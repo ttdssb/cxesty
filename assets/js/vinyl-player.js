@@ -72,9 +72,8 @@
         <div class="vinyl-platter-glow" aria-hidden="true"></div>
         <div class="vinyl-record" id="vinyl-record" title="点击黑胶播放 / 暂停">
           <div class="vinyl-label">
-            <img src="${TRACK.cover}" alt="${TRACK.album}" width="98" height="98" loading="lazy">
+            <img src="${TRACK.cover}" alt="${TRACK.album}" width="132" height="132" loading="lazy">
           </div>
-          <span class="vinyl-spindle"></span>
         </div>
 
         <!-- Sculpted Articulated Tonearm -->

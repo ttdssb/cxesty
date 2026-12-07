@@ -1966,21 +1966,11 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 }
 
 .vinyl-mini-disc img {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   object-fit: cover;
   pointer-events: none;
-}
-
-.vinyl-mini-disc::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pink);
-  border: 1px solid #111218;
 }
 
 .vinyl-mini-meta {
@@ -2182,12 +2172,12 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 
 .vinyl-label {
   position: relative;
-  width: 116px;
-  height: 116px;
+  width: 132px;
+  height: 132px;
   border-radius: 50%;
   overflow: hidden;
-  border: 3.5px solid #14151f;
-  box-shadow: 0 0 0 1px rgba(245, 194, 231, 0.32);
+  border: 3px solid #11121a;
+  box-shadow: 0 0 0 1px rgba(245, 194, 231, 0.28);
 }
 
 .vinyl-label img {
@@ -2197,25 +2187,14 @@ html.immersive-wallpaper .vinyl-dock.expanded {
   pointer-events: none;
 }
 
-.vinyl-spindle {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffffff, #cad3f5 50%, #5b6078 100%);
-  border: 2.5px solid #11121a;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
-  pointer-events: none;
-}
-
 /* Sculpted Tonearm (Pivots smoothly onto vinyl when playing) */
 .vinyl-tonearm {
   position: absolute;
-  top: 12px;
-  right: 18px;
-  width: 88px;
-  height: 176px;
-  transform-origin: 64px 21px;
+  top: 10px;
+  right: 26px;
+  width: 82px;
+  height: 164px;
+  transform-origin: 60px 20px;
   transform: rotate(-28deg);
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
