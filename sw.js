@@ -1,16 +1,16 @@
 /* ==========================================================================
-   CXESTY ON TOP — China-Resilient Offline-First Service Worker
-   - Static assets: Stale-While-Revalidate (instant repeat load)
-   - HTML navigations: Fast network race (1.5s timeout -> instant cache hit)
-     so occasional GitHub Pages TCP stalls in Mainland China never block UI.
+   CXESTY ON TOP — China-Resilient Service Worker (v5)
+   - HTML / CSS / JS: Fast Network-First (1.2s timeout -> instant cache fallback)
+     so deploys take effect immediately while staying resilient to CN stalls.
+   - Images / Icons: Stale-While-Revalidate (instant cache hit).
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v4";
+const CACHE_NAME = "cxesty-orbital-v5";
 const PRECACHE = [
   "./",
-  "./assets/css/main.css",
-  "./assets/js/app.js",
-  "./assets/js/about-drawer.js",
-  "./assets/js/space-cabin.js",
+  "./assets/css/main.css?v=5",
+  "./assets/js/app.js?v=5",
+  "./assets/js/about-drawer.js?v=5",
+  "./assets/js/space-cabin.js?v=5",
   "./assets/img/space-poster.webp",
   "./assets/img/avatar-glitch.webp",
   "./favicon.svg",
@@ -58,10 +58,16 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // HTML page navigations: try network with 1.5s timeout, fallback immediately to cache
-  if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
+  const isDocOrCode =
+    req.mode === "navigate" ||
+    (req.headers.get("accept") || "").includes("text/html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js");
+
+  // HTML, CSS, JS: Fast network race (1.2s timeout -> instant cached fallback)
+  if (isDocOrCode) {
     event.respondWith(
-      fetchWithTimeout(req, 1500)
+      fetchWithTimeout(req, 1200)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -70,13 +76,13 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match("./") || fetch(req))
+          caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./") : null) || fetch(req))
         )
     );
     return;
   }
 
-  // Static assets: Stale-While-Revalidate
+  // Images & icons: Stale-While-Revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

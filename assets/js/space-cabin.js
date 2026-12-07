@@ -31,6 +31,7 @@
     canvas.style.height = Math.ceil(BASE_H * scale) + "px";
   }
   window.addEventListener("resize", resizeCanvas, { passive: true });
+  document.addEventListener("fullscreenchange", () => setTimeout(resizeCanvas, 60));
   resizeCanvas();
 
   // Smooth mouse parallax
