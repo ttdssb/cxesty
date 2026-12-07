@@ -139,12 +139,23 @@
     const valid = MODES.includes(mode) ? mode : "macchiato";
     document.documentElement.dataset.mode = valid;
     try {
-      localStorage.setItem("cxesty_mode", valid);
+      // Only persist Macchiato / Orbital CRT; treat Komari as a temporary easter egg
+      if (valid === "komari") localStorage.removeItem("cxesty_mode");
+      else localStorage.setItem("cxesty_mode", valid);
     } catch (_) {}
     if (valid === "komari") ensureKomariBackdrop();
     const btn = document.getElementById("btn-mode");
-    if (btn) btn.textContent = `🎨 ${MODE_LABELS[valid]}`;
-    if (!silent) showToast(`主题已切换: ${MODE_LABELS[valid]}`);
+    if (btn) {
+      btn.textContent = valid === "komari" ? "🌸 退出小鞠" : `🎨 ${MODE_LABELS[valid]}`;
+      btn.classList.toggle("is-on", valid === "komari");
+    }
+    if (!silent) {
+      showToast(
+        valid === "komari"
+          ? "小鞠彩蛋已开启（再点一次或刷新页面即恢复太空舱）"
+          : `主题已切换: ${MODE_LABELS[valid]}`
+      );
+    }
   }
 
   function toggleCrt(force, silent) {
@@ -192,10 +203,14 @@
     if (e.detail) spawnSparks(e.detail.x, e.detail.y, 7);
   });
 
-  // Restore saved preferences
+  // Restore saved preferences (never auto-restore Komari easter egg on refresh)
   try {
     const savedMode = localStorage.getItem("cxesty_mode");
-    if (savedMode) applyMode(savedMode, true);
+    if (savedMode === "komari") {
+      localStorage.removeItem("cxesty_mode");
+    } else if (savedMode) {
+      applyMode(savedMode, true);
+    }
     if (localStorage.getItem("cxesty_crt") === "1") toggleCrt(true, true);
   } catch (_) {}
 
@@ -493,8 +508,14 @@
       toggleCrt();
       appendTermHtml(`<span class="term-ok">已切换 CRT 扫描线状态。</span>`);
     } else if (bin === "komari") {
-      applyMode("komari");
-      appendTermHtml(`<span class="term-cmd">小鞠知花彩蛋背景已激活！(原 8.65MB 大图已压缩至 205KB WebP 懒加载)</span>`);
+      const isKomari = document.documentElement.dataset.mode === "komari";
+      if (isKomari) {
+        applyMode("macchiato");
+        appendTermHtml(`<span class="term-ok">已关闭小鞠彩蛋，切回 Catppuccin Macchiato 太空舱壁纸。</span>`);
+      } else {
+        applyMode("komari");
+        appendTermHtml(`<span class="term-cmd">小鞠知花彩蛋背景已激活！(再输入 komari / 点右上角「退出小鞠」或刷新即可恢复)</span>`);
+      }
     } else if (bin === "wallpaper") {
       toggleImmersive(true);
       appendTermHtml(`<span class="term-ok">进入沉浸壁纸模式，按 Esc 返回。</span>`);
