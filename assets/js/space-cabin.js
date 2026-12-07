@@ -257,7 +257,7 @@
   document.addEventListener("click", (e) => {
     const tag = e.target && e.target.tagName;
     if (["A", "BUTTON", "INPUT", "TEXTAREA", "IFRAME", "LABEL"].includes(tag)) return;
-    if (e.target && e.target.closest && e.target.closest("a, button, input, .terminal-window, .modal-box, .cinema-frame, .topbar, .statusbar")) return;
+    if (e.target && e.target.closest && e.target.closest("a, button, input, .terminal-window, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop")) return;
     const rect = canvas.getBoundingClientRect();
     const cx = ((e.clientX - rect.left) / rect.width) * BASE_W;
     const cy = ((e.clientY - rect.top) / rect.height) * BASE_H;

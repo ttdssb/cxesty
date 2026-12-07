@@ -434,12 +434,13 @@
         `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">dotfiles/</span>                 Win11 Catppuccin Macchiato 配置\n` +
         `<span class="term-muted">输入 Ctrl+K 可快速跳转到任意项目。</span>`
       );
-    } else if (lower === "cat about.md" || bin === "about" || bin === "whoami") {
+    } else if (lower === "cat about.md" || bin === "about" || bin === "whoami" || bin === "ai") {
       appendTermHtml(
         `<span class="term-val">你好！我是 TTDSSB / Cxesty。</span>\n` +
-        `<span class="term-muted">从 C 语言和嵌入式出发，现在也在折腾 Python 桌面工具、Kotlin 安卓离线 AI 应用、Windows 11 Catppuccin 美化与像素太空壁纸。</span>\n` +
+        `<span class="term-muted">已为你展开侧边栏 About Me（Neon · Claude · DeepSeek 三重视角，已过滤隐私）。</span>\n` +
         `<span class="term-key">GitHub:</span> <a href="https://github.com/ttdssb" target="_blank" rel="noopener">https://github.com/ttdssb</a>`
       );
+      if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
     } else if (bin === "meow" || bin === "cat") {
       appendTermHtml(`<span class="term-cmd">喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 (/^▽^)/ ♥</span>`);
       petKitty(window.innerWidth * 0.65, window.innerHeight * 0.45);
@@ -640,6 +641,9 @@
     { label: "文章: 超越、退化与语言的重力 (2026-06-12)", tag: "post", run: () => (location.href = rel("posts/beyond-and-alienation/")) },
     { label: "文章: 第一缕阳光与锚点 (2026-05-28)", tag: "post", run: () => (location.href = rel("posts/first-ray-and-anchor/")) },
     { label: "文章: 学校教育、从众与“我是谁” (2026)", tag: "post", run: () => (location.href = rel("posts/school-and-conformity/")) },
+    { label: "侧边栏 About Me · Neon 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("neon") },
+    { label: "侧边栏 About Me · Claude 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("claude") },
+    { label: "侧边栏 About Me · DeepSeek 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("deepseek") },
     { label: "关于我与桌面配置 · About & Setup", tag: "page", run: () => (location.href = rel("about/")) },
     { label: "发射像素流星雨 · Spawn Meteor Shower", tag: "fx", run: () => window.CxestySpace && window.CxestySpace.spawnMeteorShower(8) },
     { label: "进入沉浸壁纸模式 · Space Cabin Fullscreen", tag: "view", run: () => toggleImmersive(true) },
