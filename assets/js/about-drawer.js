@@ -228,7 +228,10 @@
     <div class="drawer-body" id="drawer-ai-body"></div>
     <div class="drawer-footer">
       <span>✦ 隐私内容已脱敏过滤</span>
-      <a href="${rel("about/")}">完整 About 页 →</a>
+      <div class="drawer-footer-links">
+        <button type="button" class="drawer-shadow-link" data-open-shadow="void" title="CH-00 // 翻到背面">// 背面</button>
+        <a href="${rel("about/")}">完整 About 页 →</a>
+      </div>
     </div>
   `;
 

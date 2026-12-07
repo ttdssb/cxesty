@@ -550,6 +550,9 @@
     } else if (bin === "eggs" || bin === "egg") {
       if (window.CxestyEggs) window.CxestyEggs.trophies();
       appendTermHtml(`<span class="term-cmd">🥚 已打开空间站隐藏彩蛋图鉴。</span>`);
+    } else if (bin === "shadow" || bin === "dark" || bin === "void" || bin === "0300" || bin === "bside" || lower === "阴暗的我") {
+      if (window.CxestyShadow) window.CxestyShadow.open();
+      appendTermHtml(`<span class="term-muted">// CH-00 · 03:00 AM — 信号已切换至背面频道。</span>`);
     } else if (bin === "wallpaper") {
       toggleImmersive(true);
       appendTermHtml(`<span class="term-ok">进入沉浸壁纸模式，按 Esc 返回。</span>`);
@@ -1059,6 +1062,9 @@
     if (window.CxestyAboutDrawer && window.CxestyAboutDrawer.syncEmbed) {
       window.CxestyAboutDrawer.syncEmbed();
     }
+    if (window.CxestyShadow && window.CxestyShadow.syncFooter) {
+      window.CxestyShadow.syncFooter();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1248,6 +1254,13 @@
     { label: "访问 GitHub @ttdssb ↗", tag: "ext", run: () => window.open("https://github.com/ttdssb", "_blank", "noopener") },
   ];
 
+  const HIDDEN_PALETTE_ITEM = {
+    label: "CH-00 // 翻到背面 · 阴暗的我 (03:00 AM)",
+    tag: "hidden",
+    keywords: ["阴暗", "shadow", "dark", "void", "0300", "bside", "背面", "深夜", "ch-00"],
+    run: () => window.CxestyShadow && window.CxestyShadow.open(),
+  };
+
   let palSelected = 0;
   let palFiltered = PALETTE_ITEMS.slice();
 
@@ -1296,6 +1309,9 @@
       palFiltered = PALETTE_ITEMS.filter(
         (it) => it.label.toLowerCase().includes(q) || it.tag.toLowerCase().includes(q)
       );
+      if (q && HIDDEN_PALETTE_ITEM.keywords.some((kw) => kw.includes(q) || q.includes(kw))) {
+        palFiltered.unshift(HIDDEN_PALETTE_ITEM);
+      }
       palSelected = 0;
       renderPalette();
     });
