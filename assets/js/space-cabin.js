@@ -65,6 +65,7 @@
     canvas.style.height = Math.ceil(BASE_H * scale * extra) + "px";
   }
   window.addEventListener("resize", resizeCanvas, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 120));
   document.addEventListener("fullscreenchange", () => setTimeout(resizeCanvas, 60));
   resizeCanvas();
 
