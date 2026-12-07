@@ -158,11 +158,39 @@
     if (!silent) showToast(next ? "CRT 扫描线: ON" : "CRT 扫描线: OFF");
   }
 
+  let immersiveFullscreen = false;
   function toggleImmersive(force) {
     const next = typeof force === "boolean" ? force : !document.documentElement.classList.contains("immersive-wallpaper");
     document.documentElement.classList.toggle("immersive-wallpaper", next);
-    if (next) showToast("沉浸壁纸模式 · 点击星空发射流星 · 按 Esc 退出");
+    if (next) {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement
+          .requestFullscreen()
+          .then(() => {
+            immersiveFullscreen = true;
+          })
+          .catch(() => {});
+      }
+      if (window.CxestySpace) window.CxestySpace.spawnMeteorShower(3);
+      showToast("沉浸壁纸模式 · 点击星空发射流星 · 按 Esc 退出");
+    } else {
+      immersiveFullscreen = false;
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
   }
+
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && immersiveFullscreen) {
+      immersiveFullscreen = false;
+      document.documentElement.classList.remove("immersive-wallpaper");
+    }
+  });
+
+  window.addEventListener("cxesty:meteor-click", (e) => {
+    if (e.detail) spawnSparks(e.detail.x, e.detail.y, 7);
+  });
 
   // Restore saved preferences
   try {

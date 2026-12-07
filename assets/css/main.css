@@ -98,11 +98,17 @@ html {
 
 body {
   min-height: 100vh;
-  background-color: var(--bg-page);
+  background: transparent;
   color: var(--text);
   overflow-x: hidden;
   padding-top: var(--topbar-h);
   padding-bottom: calc(var(--statusbar-h) + 28px);
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 10;
 }
 
 ::selection {
@@ -154,7 +160,7 @@ input {
 .bg-stage {
   position: fixed;
   inset: 0;
-  z-index: -3;
+  z-index: 0;
   overflow: hidden;
   background: radial-gradient(circle at 50% 25%, #1c1f35 0%, #11121e 65%, #0b0c14 100%);
 }
@@ -166,13 +172,8 @@ input {
   transform: translate(-50%, -50%);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  opacity: 0.72;
-  transition: opacity 0.55s ease, filter 0.45s ease;
-}
-
-html.immersive-wallpaper #space-canvas {
-  opacity: 1;
-  filter: none;
+  opacity: 0.78;
+  transition: opacity 0.45s ease, filter 0.45s ease;
 }
 
 .bg-komari {
@@ -181,31 +182,40 @@ html.immersive-wallpaper #space-canvas {
   background-position: center;
   background-size: cover;
   opacity: 0;
-  transition: opacity 0.65s ease;
+  transition: opacity 0.55s ease;
   pointer-events: none;
 }
 
 html[data-mode="komari"] .bg-komari {
-  opacity: 0.34;
+  opacity: 0.4;
 }
 
 html[data-mode="komari"] #space-canvas {
-  opacity: 0.14;
+  opacity: 0.16;
+}
+
+html.immersive-wallpaper #space-canvas {
+  opacity: 1 !important;
+  filter: none;
+}
+
+html.immersive-wallpaper .bg-komari {
+  opacity: 0 !important;
 }
 
 .bg-scrim {
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 85% 65% at 50% 18%, rgba(19, 20, 32, 0.28) 0%, rgba(19, 20, 32, 0.78) 72%, rgba(15, 16, 26, 0.94) 100%),
-    linear-gradient(180deg, rgba(19, 20, 32, 0.35) 0%, rgba(19, 20, 32, 0.65) 55%, rgba(16, 17, 27, 0.96) 100%);
-  transition: opacity 0.45s ease;
+    radial-gradient(ellipse 85% 65% at 50% 18%, rgba(19, 20, 32, 0.22) 0%, rgba(19, 20, 32, 0.72) 72%, rgba(15, 16, 26, 0.92) 100%),
+    linear-gradient(180deg, rgba(19, 20, 32, 0.28) 0%, rgba(19, 20, 32, 0.58) 55%, rgba(16, 17, 27, 0.94) 100%);
+  transition: opacity 0.4s ease;
 }
 
 html.immersive-wallpaper .bg-scrim {
-  opacity: 0.08;
+  opacity: 0;
 }
 
 /* Optional CRT Scanlines Overlay */
@@ -267,7 +277,8 @@ html.immersive-wallpaper .immersive-exit {
 
 html.immersive-wallpaper .topbar,
 html.immersive-wallpaper main,
-html.immersive-wallpaper .site-footer {
+html.immersive-wallpaper .site-footer,
+html.immersive-wallpaper .statusbar {
   opacity: 0;
   pointer-events: none;
   transform: translateY(10px);
@@ -275,7 +286,8 @@ html.immersive-wallpaper .site-footer {
 
 .topbar,
 main,
-.site-footer {
+.site-footer,
+.statusbar {
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 

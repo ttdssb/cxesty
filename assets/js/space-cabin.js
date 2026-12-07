@@ -215,11 +215,11 @@
   // Interactive Pixel Meteors
   const meteors = [];
   function spawnMeteor(startX, startY) {
-    const win = startX !== undefined && startX < 200 ? "left" : "center";
-    const sx = startX !== undefined ? startX : (Math.random() < 0.25 ? 120 + Math.random() * 60 : 480 + Math.random() * 250);
-    const sy = startY !== undefined ? startY : (86 + Math.random() * 110);
-    const speed = 220 + Math.random() * 120;
-    const angle = (135 + (Math.random() - 0.5) * 16) * (Math.PI / 180);
+    const win = startX !== undefined && startX < 196 ? "left" : "center";
+    const sx = startX !== undefined ? startX : (Math.random() < 0.22 ? 125 + Math.random() * 55 : 460 + Math.random() * 270);
+    const sy = startY !== undefined ? startY : (86 + Math.random() * 120);
+    const speed = 240 + Math.random() * 130;
+    const angle = (135 + (Math.random() - 0.5) * 18) * (Math.PI / 180);
     const palette = [
       [245, 194, 231], // pink
       [198, 160, 246], // mauve
@@ -233,8 +233,8 @@
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       life: 0,
-      maxLife: 0.9 + Math.random() * 0.5,
-      len: 14 + Math.floor(Math.random() * 8),
+      maxLife: 1.0 + Math.random() * 0.45,
+      len: 22 + Math.floor(Math.random() * 10),
       rgb: palette[Math.floor(Math.random() * palette.length)],
     });
     window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 1.0 } }));
@@ -243,7 +243,45 @@
   function spawnMeteorShower(count) {
     const total = count || 6;
     for (let i = 0; i < total; i++) {
-      setTimeout(() => spawnMeteor(), i * 160);
+      setTimeout(() => spawnMeteor(), i * 150);
+    }
+  }
+
+  function drawMeteors(dt, bgDx, bgDy) {
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.life += dt;
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.life >= m.maxLife) {
+        meteors.splice(i, 1);
+        continue;
+      }
+      const p = m.life / m.maxLife;
+      const alpha = Math.sin(p * Math.PI);
+      ctx.save();
+      if (m.win === "left") clipLeftWindow(ctx);
+      else clipCenterWindow(ctx);
+      ctx.globalCompositeOperation = "lighter";
+      const mag = Math.hypot(m.vx, m.vy) || 1;
+      const ux = m.vx / mag, uy = m.vy / mag;
+      for (let k = 0; k < m.len; k++) {
+        const a = alpha * Math.pow(1 - k / m.len, 0.85);
+        const tx = snap2(m.x - ux * k * 2.4 + bgDx);
+        const ty = snap2(m.y - uy * k * 2.4 + bgDy);
+        if (k === 0) {
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(1, a * 1.15)})`;
+          ctx.fillRect(tx - 1, ty - 1, 4, 4);
+        } else {
+          ctx.fillStyle = `rgba(${m.rgb[0]},${m.rgb[1]},${m.rgb[2]},${a * 0.95})`;
+          ctx.fillRect(tx, ty, 2, 2);
+          if (k < 5) {
+            ctx.fillStyle = `rgba(255,255,255,${a * 0.45})`;
+            ctx.fillRect(tx, ty, 2, 2);
+          }
+        }
+      }
+      ctx.restore();
     }
   }
 
@@ -253,15 +291,34 @@
     spawnMeteorShower,
   };
 
-  // Click empty space or immersive canvas to fire a meteor
+  // Click empty sky or anywhere during immersive wallpaper mode to fire a pixel meteor
   document.addEventListener("click", (e) => {
     const tag = e.target && e.target.tagName;
     if (["A", "BUTTON", "INPUT", "TEXTAREA", "IFRAME", "LABEL"].includes(tag)) return;
-    if (e.target && e.target.closest && e.target.closest("a, button, input, .terminal-window, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop")) return;
+    const isImmersive = document.documentElement.classList.contains("immersive-wallpaper");
+    if (
+      !isImmersive &&
+      e.target &&
+      e.target.closest &&
+      e.target.closest(
+        "a, button, input, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab"
+      )
+    ) {
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("#btn-exit-immersive")) return;
+
     const rect = canvas.getBoundingClientRect();
     const cx = ((e.clientX - rect.left) / rect.width) * BASE_W;
     const cy = ((e.clientY - rect.top) / rect.height) * BASE_H;
-    spawnMeteor(Math.max(270, Math.min(735, cx)), Math.max(82, Math.min(260, cy)));
+    if (cx < 194) {
+      spawnMeteor(Math.max(20, Math.min(184, cx)), Math.max(82, Math.min(300, cy)));
+    } else if (cx >= 260 && cx <= 756) {
+      spawnMeteor(cx, Math.max(82, Math.min(310, cy)));
+    } else {
+      spawnMeteor();
+    }
+    window.dispatchEvent(new CustomEvent("cxesty:meteor-click", { detail: { x: e.clientX, y: e.clientY } }));
   });
 
   // Live CRT Dual-Trace Oscilloscope inside the Space Cabin monitor
@@ -361,32 +418,7 @@
         nextAutoMeteor = elapsed + 4.5 + Math.random() * 5.5;
       }
 
-      for (let i = meteors.length - 1; i >= 0; i--) {
-        const m = meteors[i];
-        m.life += dt;
-        m.x += m.vx * dt;
-        m.y += m.vy * dt;
-        if (m.life >= m.maxLife) {
-          meteors.splice(i, 1);
-          continue;
-        }
-        const p = m.life / m.maxLife;
-        const alpha = Math.sin(p * Math.PI);
-        ctx.save();
-        if (m.win === "left") clipLeftWindow(ctx);
-        else clipCenterWindow(ctx);
-        ctx.globalCompositeOperation = "lighter";
-        const mag = Math.hypot(m.vx, m.vy) || 1;
-        const ux = m.vx / mag, uy = m.vy / mag;
-        for (let k = 0; k < m.len; k++) {
-          const a = alpha * (1 - k / m.len);
-          const tx = snap2(m.x - ux * k * 2.5 + bgDx);
-          const ty = snap2(m.y - uy * k * 2.5 + bgDy);
-          ctx.fillStyle = k === 0 ? `rgba(255,255,255,${a})` : `rgba(${m.rgb[0]},${m.rgb[1]},${m.rgb[2]},${a * 0.85})`;
-          ctx.fillRect(tx, ty, 2, 2);
-        }
-        ctx.restore();
-      }
+      drawMeteors(dt, bgDx, bgDy);
 
       ctx.drawImage(planetsFgImg, -OVERSCAN + plDx, -OVERSCAN + plDy);
       if (asteroidImg && asteroidImg.complete && asteroidImg.naturalWidth > 0) {
@@ -397,6 +429,7 @@
       drawCabinOscilloscope(elapsed, cbDx, cbDy);
     } else if (posterImg.complete && posterImg.naturalWidth > 0) {
       ctx.drawImage(posterImg, 0, 0, BASE_W, BASE_H);
+      drawMeteors(dt, 0, 0);
     }
   }
 
