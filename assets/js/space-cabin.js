@@ -1017,7 +1017,7 @@
       e.target &&
       e.target.closest &&
       e.target.closest(
-        "a, button, input, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock"
+        "a, button, input, textarea, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .gb-composer, .gb-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock"
       )
     ) {
       return;

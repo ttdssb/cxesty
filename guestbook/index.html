@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="macchiato">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轨道留言板 · CXESTY ON TOP</title>
+  <meta name="description" content="Cxesty 轨道空间站留言板 — 留下你的星际坐标、想法，或者单纯喵一声。">
+  <meta name="theme-color" content="#24273A">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="alternate icon" href="../favicon.ico">
+  <style>html{background:#131420;color:#cad3f5}body{background:transparent}</style>
+  <link rel="stylesheet" href="../assets/css/main.css?v=12">
+</head>
+<body data-base="..">
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="space-canvas"></canvas>
+    <div class="bg-komari"></div>
+  </div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <button id="btn-exit-immersive" class="immersive-exit" type="button">
+    <span>✦ 点击星空发射像素流星</span>
+    <strong>退出壁纸 [Esc]</strong>
+  </button>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span class="brand-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">CXESTY ON TOP</span>
+      </a>
+      <nav class="nav-tabs" aria-label="主导航">
+        <a class="nav-tab" href="../"><span class="tab-dot"></span>~/home</a>
+        <a class="nav-tab" href="../#projects"><span class="tab-dot"></span>~/projects</a>
+        <a class="nav-tab" href="../#cinema"><span class="tab-dot"></span>~/cinema</a>
+        <a class="nav-tab" href="../posts/"><span class="tab-dot"></span>~/posts</a>
+        <a class="nav-tab active" href="./"><span class="tab-dot"></span>~/guestbook</a>
+        <a class="nav-tab" href="../about/"><span class="tab-dot"></span>~/about</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-btn" type="button" data-open-palette><span>⌘</span><span class="hide-sm">命令</span><span class="kbd hide-sm">Ctrl+K</span></button>
+        <button id="btn-crt" class="icon-btn" type="button">CRT</button>
+        <button id="btn-mode" class="icon-btn" type="button">🎨 Macchiato</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="article-wrap" style="max-width:960px;">
+    <div class="breadcrumb">
+      <a href="../">~/cxesty</a><span>/</span><span>guestbook</span>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">ORBITAL GUESTBOOK · SIGNAL WALL</div>
+        <h1 class="section-title">轨道留言板</h1>
+        <p class="section-sub">欢迎留下你的星际坐标、听完黑胶的感受、对随笔的看法，或者单纯喵一声~</p>
+      </div>
+      <a class="btn btn-ghost" href="https://github.com/ttdssb/cxesty/issues/1" target="_blank" rel="noopener">GitHub 留言源 ↗</a>
+    </div>
+
+    <!-- Catppuccin Interactive Composer -->
+    <section class="gb-composer" aria-label="写一条留言">
+      <div class="gb-mood-row" id="gb-moods" role="radiogroup" aria-label="选择信号标签">
+        <button class="gb-mood-btn active" type="button" data-mood="✦ 路过打卡">✦ 路过打卡</button>
+        <button class="gb-mood-btn" type="button" data-mood="🐱 喵一声">🐱 喵一声</button>
+        <button class="gb-mood-btn" type="button" data-mood="💡 聊聊想法">💡 聊聊想法</button>
+        <button class="gb-mood-btn" type="button" data-mood="🎵 听黑胶">🎵 听黑胶</button>
+        <button class="gb-mood-btn" type="button" data-mood="🛠️ 催更项目">🛠️ 催更项目</button>
+      </div>
+
+      <div class="gb-field-row">
+        <input id="gb-nick" class="gb-input" type="text" maxlength="28" placeholder="你的昵称 / 代号（选填）" autocomplete="nickname">
+        <span class="gb-hint">支持「GitHub 公开同步（全站访客可见）」或「免登录本地便签」</span>
+      </div>
+
+      <textarea id="gb-text" class="gb-textarea" maxlength="1000" placeholder="写点什么发送到轨道空间站...（支持换行与 `行内代码`）"></textarea>
+
+      <div class="gb-actions">
+        <div class="cta-row">
+          <button id="gb-submit-gh" class="btn btn-primary" type="button">✦ 公开留言（GitHub 同步）</button>
+          <button id="gb-submit-local" class="btn btn-ghost" type="button">📌 贴本地便签（免登录）</button>
+        </div>
+        <span id="gb-char" class="gb-hint">0 / 1000</span>
+      </div>
+    </section>
+
+    <!-- Live Guestbook Wall -->
+    <div class="gb-wall-bar">
+      <span id="gb-status">📡 正在同步轨道留言信号...</span>
+      <button id="gb-refresh" class="icon-btn" type="button">↻ 刷新留言</button>
+    </div>
+
+    <div id="gb-wall" class="gb-wall" aria-live="polite"></div>
+  </main>
+
+  <div class="statusbar">
+    <div class="sb-group">
+      <span class="sb-item sb-pill">⎇ master</span>
+      <button id="sb-kitty" class="sb-item" type="button">/\_/\ ( o.o ) ♥0</button>
+    </div>
+    <div class="sb-group">
+      <a class="sb-item" href="../">← 返回首页</a>
+      <span id="sb-clock" class="sb-item">UTC+8 --:--</span>
+    </div>
+  </div>
+
+  <div id="palette-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="modal-box">
+      <div class="palette-input-wrap">
+        <span style="color:var(--pink)">❯</span>
+        <input id="palette-input" class="palette-input" type="text" placeholder="搜索页面、主题或彩蛋..." autocomplete="off">
+        <span class="kbd">Esc</span>
+      </div>
+      <ul id="palette-list" class="palette-list"></ul>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/js/space-cabin.js?v=12" defer></script>
+  <script src="../assets/js/about-drawer.js?v=12" defer></script>
+  <script src="../assets/js/vinyl-player.js?v=12" defer></script>
+  <script src="../assets/js/app.js?v=12" defer></script>
+</body>
+</html>

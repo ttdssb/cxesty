@@ -466,6 +466,7 @@
         `  <span class="term-cmd">theme</span>        切换配色模式 (Macchiato / CRT / Komari)\n` +
         `  <span class="term-cmd">komari</span>       开关小鞠彩蛋背景模式\n` +
         `  <span class="term-cmd">vinyl</span>        展开并播放黑胶唱片机 (Odiokasetto De Saisei)\n` +
+        `  <span class="term-cmd">guestbook</span>    前往轨道留言板留个脚印\n` +
         `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
         `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
@@ -528,6 +529,9 @@
     } else if (bin === "pause" || bin === "stop") {
       if (window.CxestyVinyl) window.CxestyVinyl.pause();
       appendTermHtml(`<span class="term-muted">❚❚ 唱臂已抬起，黑胶暂停。</span>`);
+    } else if (bin === "guestbook" || bin === "gb") {
+      appendTermHtml(`<span class="term-ok">📡 正在跳转到轨道留言板...</span>`);
+      softNavigate(rel("guestbook/"), true);
     } else if (bin === "wallpaper") {
       toggleImmersive(true);
       appendTermHtml(`<span class="term-ok">进入沉浸壁纸模式，按 Esc 返回。</span>`);
@@ -663,11 +667,325 @@
     if (t.closest("#term-body")) {
       const inp = document.getElementById("term-input");
       if (inp) inp.focus();
+      return;
+    }
+
+    // Guestbook delegated buttons
+    const moodBtn = t.closest(".gb-mood-btn");
+    if (moodBtn) {
+      gbSelectedMood = moodBtn.getAttribute("data-mood") || "✦ 路过打卡";
+      document.querySelectorAll(".gb-mood-btn").forEach((b) => b.classList.toggle("active", b === moodBtn));
+      return;
+    }
+    if (t.closest("#gb-refresh")) {
+      fetchGuestbookMessages(true);
+      return;
+    }
+    const delBtn = t.closest("[data-gb-del]");
+    if (delBtn) {
+      const delId = delBtn.getAttribute("data-gb-del");
+      const next = getLocalNotes().filter((n) => n.id !== delId);
+      saveLocalNotes(next);
+      renderGuestbookWall(getCachedGhMessages());
+      showToast("已删除该本地便签");
+      return;
+    }
+    if (t.closest("#gb-submit-local")) {
+      const textEl = document.getElementById("gb-text");
+      const nickEl = document.getElementById("gb-nick");
+      const charEl = document.getElementById("gb-char");
+      const msg = (textEl && textEl.value.trim()) || "";
+      if (!msg) {
+        showToast("先写点内容再发送吧~");
+        if (textEl) textEl.focus();
+        return;
+      }
+      const nick = (nickEl && nickEl.value.trim()) || "路过的宇航员";
+      try {
+        localStorage.setItem("cxesty_gb_nick", nick);
+      } catch (_) {}
+      const list = getLocalNotes();
+      list.unshift({
+        id: "local-" + Date.now(),
+        author: nick,
+        isOwner: false,
+        mood: gbSelectedMood,
+        title: "",
+        body: msg,
+        date: new Date().toISOString(),
+        source: "local",
+      });
+      saveLocalNotes(list);
+      if (textEl) textEl.value = "";
+      if (charEl) charEl.textContent = "0 / 1000";
+      renderGuestbookWall(getCachedGhMessages());
+      spawnHearts(e.clientX, e.clientY, 6);
+      if (window.CxestySpace) window.CxestySpace.spawnMeteor();
+      showToast("📌 本地便签已贴上留言墙！");
+      return;
+    }
+    if (t.closest("#gb-submit-gh")) {
+      const textEl = document.getElementById("gb-text");
+      const nickEl = document.getElementById("gb-nick");
+      const msg = (textEl && textEl.value.trim()) || "";
+      if (!msg) {
+        showToast("先写点内容，我帮你自动填好带到 GitHub~");
+        if (textEl) textEl.focus();
+        return;
+      }
+      const nick = (nickEl && nickEl.value.trim()) || "";
+      if (nick) {
+        try {
+          localStorage.setItem("cxesty_gb_nick", nick);
+        } catch (_) {}
+      }
+      const title = `[${gbSelectedMood}] ${nick ? nick + " 的留言" : "来自轨道空间站的留言"}`;
+      const ghUrl =
+        `https://github.com/${GB_REPO}/issues/new?labels=guestbook` +
+        `&title=${encodeURIComponent(title)}` +
+        `&body=${encodeURIComponent(msg)}`;
+      window.open(ghUrl, "_blank", "noopener");
+      showToast("已预填留言前往 GitHub 确认提交，发布后刷新即全站可见 ✦");
+      return;
     }
   });
 
+  /* ------------------------------------------------------------------------
+     9B. Orbital Guestbook Engine (GitHub Issues + Issue #1 Comments + Local)
+     ------------------------------------------------------------------------ */
+  const GB_REPO = "ttdssb/cxesty";
+  const GB_CACHE_KEY = "cxesty_gb_cache_v1";
+  const GB_LOCAL_KEY = "cxesty_gb_local_v1";
+  let gbSelectedMood = "✦ 路过打卡";
+
+  const GB_FALLBACK_WELCOME = [
+    {
+      id: "gh-issue-1",
+      author: "ttdssb",
+      isOwner: true,
+      mood: "✦ 空间站公告",
+      title: "欢迎来到 CXESTY ON TOP 轨道留言板",
+      body: "欢迎来访！这里是 Cxesty 的轨道空间站留言板。\n\n可以留下你的足迹、听完《Odiokasetto De Saisei》的感受、对随笔的想法，或者单纯喵一声~ 🐱✦",
+      date: "2026-12-07T16:52:00Z",
+      url: "https://github.com/ttdssb/cxesty/issues/1",
+      avatar: rel("assets/img/avatar-glitch.webp"),
+      source: "github",
+    },
+  ];
+
+  function formatGbBody(text) {
+    return escapeHtml(String(text || "").trim())
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\r?\n/g, "<br>");
+  }
+
+  function formatGbTime(iso) {
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const utcMs = d.getTime() + d.getTimezoneOffset() * 60000;
+      const bj = new Date(utcMs + 8 * 3600000);
+      return `${bj.getFullYear()}-${pad2(bj.getMonth() + 1)}-${pad2(bj.getDate())} ${pad2(bj.getHours())}:${pad2(bj.getMinutes())}`;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function getLocalNotes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GB_LOCAL_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveLocalNotes(list) {
+    try {
+      localStorage.setItem(GB_LOCAL_KEY, JSON.stringify(list.slice(0, 30)));
+    } catch (_) {}
+  }
+
+  function getCachedGhMessages() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GB_CACHE_KEY) || "null");
+      if (Array.isArray(raw) && raw.length > 0) return raw;
+    } catch (_) {}
+    return GB_FALLBACK_WELCOME;
+  }
+
+  function renderGuestbookWall(ghItems) {
+    const wall = document.getElementById("gb-wall");
+    if (!wall) return;
+    const locals = getLocalNotes();
+    const merged = [...locals, ...ghItems].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
+
+    if (merged.length === 0) {
+      wall.innerHTML = `<div class="gb-card"><p class="gb-msg">暂时还没有留言，来当第一个留下坐标的访客吧~</p></div>`;
+      return;
+    }
+
+    wall.innerHTML = merged
+      .map((item) => {
+        const isLocal = item.source === "local";
+        const isOwner = Boolean(item.isOwner || item.author === "ttdssb");
+        const initial = escapeHtml((item.author || "C").slice(0, 1).toUpperCase());
+        const avatarHtml = item.avatar
+          ? `<img class="gb-avatar" src="${escapeHtml(item.avatar)}" alt="${escapeHtml(item.author)}" width="42" height="42" loading="lazy" onerror="this.outerHTML='<div class=\\'gb-avatar gb-avatar-fallback\\'>${initial}</div>'">`
+          : `<div class="gb-avatar gb-avatar-fallback">${initial}</div>`;
+
+        const cls = "gb-card" + (isOwner ? " is-owner" : "") + (isLocal ? " is-local" : "");
+        const badgeHtml = isOwner
+          ? `<span class="gb-badge owner">STATION MASTER</span>`
+          : isLocal
+          ? `<span class="gb-badge local">LOCAL 便签</span>`
+          : "";
+        const moodHtml = item.mood ? `<span class="gb-badge mood">${escapeHtml(item.mood)}</span>` : "";
+        const titleLine =
+          item.title && !item.title.startsWith("✦ 欢迎来到")
+            ? `<div style="font-weight:700;color:var(--text);margin-bottom:6px;font-size:15.5px;">${escapeHtml(item.title)}</div>`
+            : "";
+
+        const footLeft = isLocal
+          ? `<span>仅保存于当前浏览器</span>`
+          : `<a href="${escapeHtml(item.url || "https://github.com/ttdssb/cxesty/issues/1")}" target="_blank" rel="noopener">在 GitHub 查看 / 回复 ↗</a>`;
+        const footRight = isLocal
+          ? `<button type="button" class="gb-del-btn" data-gb-del="${escapeHtml(item.id)}">删除便签 ×</button>`
+          : `<span>#${escapeHtml(String(item.id).replace(/^gh-/, ""))}</span>`;
+
+        return `
+          <article class="${cls}">
+            <div class="gb-card-head">
+              <div class="gb-author">
+                ${avatarHtml}
+                <div>
+                  <div class="gb-name-row">
+                    <span class="gb-name">${escapeHtml(isOwner ? "Cxesty (@ttdssb)" : item.author)}</span>
+                    ${badgeHtml}
+                    ${moodHtml}
+                  </div>
+                </div>
+              </div>
+              <time class="gb-time">${escapeHtml(formatGbTime(item.date))}</time>
+            </div>
+            ${titleLine}
+            <div class="gb-msg">${formatGbBody(item.body)}</div>
+            <div class="gb-card-foot">${footLeft}${footRight}</div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  async function fetchGuestbookMessages(forceToast) {
+    const wall = document.getElementById("gb-wall");
+    const statusEl = document.getElementById("gb-status");
+    if (!wall) return;
+
+    // Immediately paint cached messages so CN visitors never see a blank wall
+    const cached = getCachedGhMessages();
+    renderGuestbookWall(cached);
+    if (statusEl) statusEl.textContent = `📡 正在从 GitHub 同步最新留言...`;
+
+    try {
+      const [issuesRes, commentsRes] = await Promise.all([
+        fetch(`https://api.github.com/repos/${GB_REPO}/issues?labels=guestbook&state=open&per_page=30`),
+        fetch(`https://api.github.com/repos/${GB_REPO}/issues/1/comments?per_page=50`),
+      ]);
+      if (!issuesRes.ok) throw new Error("GitHub API " + issuesRes.status);
+      const issues = await issuesRes.json();
+      const comments = commentsRes.ok ? await commentsRes.json() : [];
+
+      const items = [];
+      for (const iss of issues) {
+        if (iss.pull_request) continue;
+        const login = (iss.user && iss.user.login) || "guest";
+        const isOwner = login === "ttdssb";
+        let mood = "";
+        let cleanTitle = iss.title || "";
+        const m = cleanTitle.match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (m) {
+          mood = m[1];
+          cleanTitle = m[2];
+        } else if (iss.number === 1) {
+          mood = "✦ 空间站公告";
+        }
+        items.push({
+          id: "gh-issue-" + iss.number,
+          author: login,
+          isOwner,
+          mood,
+          title: cleanTitle,
+          body: iss.body || "",
+          date: iss.created_at,
+          url: iss.html_url,
+          avatar: isOwner ? rel("assets/img/avatar-glitch.webp") : (iss.user && iss.user.avatar_url) || "",
+          source: "github",
+        });
+      }
+
+      for (const c of comments) {
+        const login = (c.user && c.user.login) || "guest";
+        const isOwner = login === "ttdssb";
+        items.push({
+          id: "gh-cmt-" + c.id,
+          author: login,
+          isOwner,
+          mood: "💬 回复",
+          title: "",
+          body: c.body || "",
+          date: c.created_at,
+          url: c.html_url,
+          avatar: isOwner ? rel("assets/img/avatar-glitch.webp") : (c.user && c.user.avatar_url) || "",
+          source: "github",
+        });
+      }
+
+      if (items.length > 0) {
+        try {
+          localStorage.setItem(GB_CACHE_KEY, JSON.stringify(items));
+        } catch (_) {}
+        renderGuestbookWall(items);
+      }
+      const total = items.length + getLocalNotes().length;
+      if (statusEl) statusEl.textContent = `✦ 已同步 ${total} 条轨道留言（GitHub Issues 实时驱动）`;
+      if (forceToast) showToast("留言板已刷新！");
+    } catch (_) {
+      const total = cached.length + getLocalNotes().length;
+      if (statusEl) statusEl.textContent = `⚡ 已显示本地缓存的 ${total} 条留言（GitHub API 暂时限流或波动）`;
+    }
+  }
+
+  function initGuestbookPage() {
+    const wall = document.getElementById("gb-wall");
+    if (!wall) return;
+
+    const textEl = document.getElementById("gb-text");
+    const charEl = document.getElementById("gb-char");
+    const nickEl = document.getElementById("gb-nick");
+
+    if (nickEl && !nickEl.value) {
+      try {
+        nickEl.value = localStorage.getItem("cxesty_gb_nick") || "";
+      } catch (_) {}
+    }
+
+    if (textEl && !textEl.dataset.gbBound) {
+      textEl.dataset.gbBound = "1";
+      textEl.addEventListener("input", () => {
+        if (charEl) charEl.textContent = `${textEl.value.length} / 1000`;
+        const r = textEl.getBoundingClientRect();
+        spawnSparks(r.left + Math.min(r.width - 20, 40 + (textEl.value.length % 40) * 10), r.top + 28, 3);
+      });
+    }
+
+    fetchGuestbookMessages(false);
+  }
+
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "vinyl", "play", "pause", "wallpaper", "pet", "date", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "pet", "date", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -719,6 +1037,7 @@
     updateClocks();
     refreshTelemetry();
     mountMiniScope();
+    initGuestbookPage();
     if (window.CxestyAboutDrawer && window.CxestyAboutDrawer.syncEmbed) {
       window.CxestyAboutDrawer.syncEmbed();
     }
@@ -745,6 +1064,7 @@
 
     let section = "home";
     if (sub.startsWith("/posts")) section = "posts";
+    else if (sub.startsWith("/guestbook")) section = "guestbook";
     else if (sub.startsWith("/about")) section = "about";
     else if (urlObj.hash === "#projects") section = "projects";
     else if (urlObj.hash === "#cinema") section = "cinema";
@@ -756,6 +1076,7 @@
         (section === "projects" && text.includes("~/projects")) ||
         (section === "cinema" && text.includes("~/cinema")) ||
         (section === "posts" && text.includes("~/posts")) ||
+        (section === "guestbook" && text.includes("~/guestbook")) ||
         (section === "about" && text.includes("~/about"));
       tab.classList.toggle("active", match);
     });
@@ -886,6 +1207,7 @@
     { label: "返回首页 · Orbital Station", tag: "nav", run: () => softNavigate(rel("")) },
     { label: "浏览开源项目 · Projects", tag: "section", run: () => softNavigate(rel("#projects")) },
     { label: "打开放映厅 · Bilibili BV1H1N76PEPv", tag: "section", run: () => softNavigate(rel("#cinema")) },
+    { label: "轨道留言板 · Guestbook (写留言/打卡)", tag: "page", run: () => softNavigate(rel("guestbook/")) },
     { label: "阅读全部日志 · Posts (4)", tag: "page", run: () => softNavigate(rel("posts/")) },
     { label: "文章: 超越、退化与语言的重力 (2026-06-12)", tag: "post", run: () => softNavigate(rel("posts/beyond-and-alienation/")) },
     { label: "文章: 第一缕阳光与锚点 (2026-05-28)", tag: "post", run: () => softNavigate(rel("posts/first-ray-and-anchor/")) },

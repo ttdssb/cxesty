@@ -4,14 +4,14 @@
      so deploys take effect immediately while staying resilient to CN stalls.
    - Images / Icons: Stale-While-Revalidate (instant cache hit).
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v11";
+const CACHE_NAME = "cxesty-orbital-v12";
 const PRECACHE = [
   "./",
-  "./assets/css/main.css?v=11",
-  "./assets/js/app.js?v=11",
-  "./assets/js/about-drawer.js?v=11",
-  "./assets/js/vinyl-player.js?v=11",
-  "./assets/js/space-cabin.js?v=11",
+  "./assets/css/main.css?v=12",
+  "./assets/js/app.js?v=12",
+  "./assets/js/about-drawer.js?v=12",
+  "./assets/js/vinyl-player.js?v=12",
+  "./assets/js/space-cabin.js?v=12",
   "./assets/img/space-poster.webp",
   "./assets/img/avatar-glitch.webp",
   "./favicon.svg",
