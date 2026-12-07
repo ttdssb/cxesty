@@ -4,7 +4,7 @@
    - HTML navigations: Fast network race (1.5s timeout -> instant cache hit)
      so occasional GitHub Pages TCP stalls in Mainland China never block UI.
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v1";
+const CACHE_NAME = "cxesty-orbital-v2";
 const PRECACHE = [
   "./",
   "./assets/css/main.css",

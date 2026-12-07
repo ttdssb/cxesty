@@ -3,9 +3,9 @@
   <channel>
     <title>CXESTY ON TOP</title>
     <link>https://ttdssb.github.io/cxesty/</link>
-    <description>Cxesty (TTDSSB) 的个人轨道空间站 — Catppuccin Macchiato 终端美学与开源工具日志。</description>
+    <description>Cxesty (TTDSSB) 的个人轨道空间站 — Catppuccin Macchiato 终端美学、随笔思考与开源工具日志。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 07 Dec 2026 23:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 23:25:00 +0800</lastBuildDate>
     <atom:link href="https://ttdssb.github.io/cxesty/index.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>My First Post</title>
@@ -15,11 +15,25 @@
       <description>喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 — 轨道空间站的第一条喵星测试广播。</description>
     </item>
     <item>
-      <title>关于我 · About Cxesty</title>
-      <link>https://ttdssb.github.io/cxesty/about/</link>
-      <pubDate>Sat, 25 Jul 2026 00:00:00 +0800</pubDate>
-      <guid>https://ttdssb.github.io/cxesty/about/</guid>
-      <description>你好！我是 TTDSSB (Cxesty)，热爱本地离线工具、桌面美化与编程折腾。</description>
+      <title>超越、退化与语言的重力：谈异化与理想主义</title>
+      <link>https://ttdssb.github.io/cxesty/posts/beyond-and-alienation/</link>
+      <pubDate>Fri, 12 Jun 2026 11:05:00 +0800</pubDate>
+      <guid>https://ttdssb.github.io/cxesty/posts/beyond-and-alienation/</guid>
+      <description>理想主义者在社会异化中分化出的“beyond”与“back and depression”，以及语言的重力如何让空中阁楼落地为作品。</description>
+    </item>
+    <item>
+      <title>第一缕阳光与锚点</title>
+      <link>https://ttdssb.github.io/cxesty/posts/first-ray-and-anchor/</link>
+      <pubDate>Thu, 28 May 2026 19:59:00 +0800</pubDate>
+      <guid>https://ttdssb.github.io/cxesty/posts/first-ray-and-anchor/</guid>
+      <description>我们的感受从来不是对事物本身的直接反应，而是对“关系”的反应。世间很多烦恼，并非事情本身有多糟，而是我们的锚点发生了变化。</description>
+    </item>
+    <item>
+      <title>学校教育、从众与“我是谁”</title>
+      <link>https://ttdssb.github.io/cxesty/posts/school-and-conformity/</link>
+      <pubDate>Sun, 01 Mar 2026 00:00:00 +0800</pubDate>
+      <guid>https://ttdssb.github.io/cxesty/posts/school-and-conformity/</guid>
+      <description>关于服从性教育、模板化的作文与阅读理解，以及当固有的人生地图失效后重新审视“who is you?”。</description>
     </item>
   </channel>
 </rss>

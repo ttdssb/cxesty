@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="macchiato">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学校教育、从众与“我是谁” · CXESTY ON TOP</title>
+  <meta name="description" content="关于服从性教育、被标准化的作文与阅读理解，以及当固有的人生地图失效时，我们如何重新审视自己。">
+  <meta name="theme-color" content="#24273A">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="alternate icon" href="../../favicon.ico">
+  <style>html,body{background:#131420;color:#cad3f5}</style>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body data-base="../..">
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="space-canvas"></canvas>
+    <div class="bg-komari"></div>
+  </div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <button id="btn-exit-immersive" class="immersive-exit" type="button">
+    <span>✦ 点击星空发射像素流星</span>
+    <strong>退出壁纸 [Esc]</strong>
+  </button>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <span class="brand-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">CXESTY ON TOP</span>
+      </a>
+      <nav class="nav-tabs" aria-label="主导航">
+        <a class="nav-tab" href="../../"><span class="tab-dot"></span>~/home</a>
+        <a class="nav-tab" href="../../#projects"><span class="tab-dot"></span>~/projects</a>
+        <a class="nav-tab" href="../../#cinema"><span class="tab-dot"></span>~/cinema</a>
+        <a class="nav-tab active" href="../"><span class="tab-dot"></span>~/posts</a>
+        <a class="nav-tab" href="../../about/"><span class="tab-dot"></span>~/about</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-btn" type="button" data-open-palette><span>⌘</span><span class="hide-sm">命令</span><span class="kbd hide-sm">Ctrl+K</span></button>
+        <button id="btn-crt" class="icon-btn" type="button">CRT</button>
+        <button id="btn-mode" class="icon-btn" type="button">🎨 Macchiato</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <div class="breadcrumb">
+      <a href="../../">~/cxesty</a><span>/</span><a href="../">posts</a><span>/</span><span>school-and-conformity</span>
+    </div>
+
+    <article class="article-card">
+      <h1>学校教育、从众与“我是谁”</h1>
+      <div class="article-meta">
+        <span>By Cxesty</span>
+        <time datetime="2026">2026 · 早期随笔</time>
+        <span>Tags: #随笔 #反思 #教育</span>
+      </div>
+
+      <div class="prose">
+        <p>中国的学校教育就是屎。学校就是一个心灵创伤工厂，but 我们都没有在谈论这些 shit。</p>
+        <p>一方面，我们的见识不能用严谨的语言去描绘它的不对；另一方面，我们感觉它有害，但在长期服从性教育的压力下，我们会内化一些所谓的美德——甚至如果我们出现某些心理问题（焦虑、抑郁、社恐）等，还会觉得是自己的问题，而不是这个鸡巴环境。</p>
+
+        <h2>一、唯一的课程：“从众”</h2>
+        <p>如果你是一个有个性的人，你一定会觉得他妈的学校唯一教会你的，除了知识就是<strong>“从众”</strong>。在这个学校社会中，你被要求做一个完美的学生。从古至今，我们都要磨灭个性去强调集体服从，而不是去鼓励你去做你自己。</p>
+        <p>这并不是说完全不能表露自己个性，但是有一个前提，就是你要做老师的 gou，还有你的成绩要好。如果不是的话，你会被你的老师骂，还有同学会觉得你是个小丑。我觉得这非常的傻逼。</p>
+        <p>想象一下，每天升国旗的学生都发自内心地爱这个 gj、都想成为一个三好学生吗？我不这么认为。我们不是渴望这些东西，我们其实都只是在表演而已。我们内心真正想要的东西是会被别人瞧不起、是可耻的，所以我们不敢去展示一个真正的自己，因为你不会被包容和尊重。当然，我说的只是一个不完全归纳。</p>
+
+        <h2>二、作文与阅读理解：被标准化的表达</h2>
+        <p>拿作文举例，作文不是一种用来表达你真实情感的工具，不是用来与别人交流反馈的东西。写作在学校就是套模板，写好词好句，强行升华的节目。你不能写自己传小纸条、抄作业、谈恋爱、开玩笑、夸别人漂亮美丽帅气，你得说美丽风景、中国崛起、优秀份子——只让你写天真美好的，而不让你写动物的、私人的、个性的愿望。比如写父母的爱，就必须得套严父慈母那一套：母亲象征着等级秩序中通过奉献使人感恩，父亲就象征着秩序中硬性的一面、让人学会顺从。这样你就可以得高分，然后嘲笑别人了，哈哈哈哈。</p>
+        <p>还有就是阅读理解，真是有点好笑。这个他妈文章就一定有标准答案？你是老几，难道我读了文章，我的内心情感就必须符合标准答案，要不我就不是人了？要不你就把那个文章写得透彻一点，而不是我他妈在那被硬控去猜。</p>
+
+        <h2>三、当固有地图失效：Who is you?</h2>
+        <p>你的人生不一定就需要学校教的那样活，那是可以改变的。</p>
+        <blockquote>
+          这个价值观如果你握住了，你就会觉得人生会有一个地图、一个路径、一个方向，这会带给你一种安全感；如果你抛弃这种价值观，你会觉得没有方向，你所信奉的东西、关于你自己和一些事情可能是假的——那么那个时候，who is you?
+        </blockquote>
+        <p>我知道上学可能是一个改变你阶层的方式，但我们也需要一些别的声音去说这个事情。我们去审视这种事情，也非常重要。</p>
+        <p>感谢！</p>
+      </div>
+
+      <nav class="post-nav" aria-label="上下篇文章">
+        <a class="post-nav-card prev" href="../first-ray-and-anchor/">
+          <span class="post-nav-dir">← 较新 · 2026-05-28</span>
+          <span class="post-nav-title">第一缕阳光与锚点</span>
+        </a>
+        <a class="post-nav-card next" href="../">
+          <span class="post-nav-dir">归档总览 →</span>
+          <span class="post-nav-title">返回全部文章</span>
+        </a>
+      </nav>
+    </article>
+  </main>
+
+  <div class="statusbar">
+    <div class="sb-group">
+      <span class="sb-item sb-pill">⎇ master</span>
+      <button id="sb-kitty" class="sb-item" type="button">/\_/\ ( o.o ) ♥0</button>
+    </div>
+    <div class="sb-group">
+      <a class="sb-item" href="../">← 文章列表</a>
+      <span id="sb-clock" class="sb-item">UTC+8 --:--</span>
+    </div>
+  </div>
+
+  <div id="palette-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="modal-box">
+      <div class="palette-input-wrap">
+        <span style="color:var(--pink)">❯</span>
+        <input id="palette-input" class="palette-input" type="text" placeholder="搜索页面、主题或彩蛋..." autocomplete="off">
+        <span class="kbd">Esc</span>
+      </div>
+      <ul id="palette-list" class="palette-list"></ul>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../../assets/js/space-cabin.js" defer></script>
+  <script src="../../assets/js/app.js" defer></script>
+</body>
+</html>
