@@ -313,14 +313,51 @@ main,
 }
 
 .topbar-inner {
-  max-width: var(--container-w);
+  max-width: 100%;
   height: 100%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+}
+
+.topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.gb-top-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 194, 231, 0.36);
+  background: rgba(245, 194, 231, 0.12);
+  color: var(--pink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.gb-top-pill:hover {
+  background: rgba(245, 194, 231, 0.24);
+  border-color: var(--pink);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.gb-top-pill.active {
+  background: linear-gradient(135deg, var(--pink), var(--mauve));
+  border-color: transparent;
+  color: var(--crust);
 }
 
 .brand {

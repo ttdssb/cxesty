@@ -1076,9 +1076,11 @@
         (section === "projects" && text.includes("~/projects")) ||
         (section === "cinema" && text.includes("~/cinema")) ||
         (section === "posts" && text.includes("~/posts")) ||
-        (section === "guestbook" && text.includes("~/guestbook")) ||
         (section === "about" && text.includes("~/about"));
       tab.classList.toggle("active", match);
+    });
+    document.querySelectorAll(".topbar .gb-top-pill").forEach((pill) => {
+      pill.classList.toggle("active", section === "guestbook");
     });
   }
 
