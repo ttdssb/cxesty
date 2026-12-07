@@ -1,280 +1,511 @@
 <!DOCTYPE html>
-<html lang="zh-cn">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    
-    <title>CXESTY ON TOP | CXESTY ON TOP</title>
-    <meta name="viewport" content="width=device-width,minimum-scale=1">
-    <meta name="description" content="喵喵喵">
-    <meta name="generator" content="Hugo 0.164.0">
-    
-    
-    
-      <meta name="robots" content="index, follow">
-    
-    <meta name="author" content="cxesty">
-    
+<html lang="zh-CN" data-mode="macchiato">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CXESTY ON TOP · Catppuccin Orbital Station</title>
+  <meta name="description" content="Cxesty (TTDSSB) 的个人轨道空间站 — Catppuccin Macchiato 终端美学、本地离线工具开发、桌面美化与像素太空日志。喵喵喵~">
+  <meta name="author" content="Cxesty">
+  <meta name="theme-color" content="#24273A">
 
-    <link rel="stylesheet" href="/cxesty/ananke/css/main.02a37ad6c4e155c542d276915a0e3f83f5c7c5fec443350f6e60753f1679b7a7.css" integrity="sha256-AqN61sThVcVC0naRWg4/g/XHxf7EQzUPbmB1PxZ5t6c=" crossorigin="anonymous">
-    <script>
-  (function () {
-    "use strict";
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CXESTY ON TOP">
+  <meta property="og:title" content="CXESTY ON TOP · Catppuccin Orbital Station">
+  <meta property="og:description" content="写点趁手的本地小工具、折腾 Windows 美化与终端像素宇宙。">
+  <meta property="og:url" content="https://ttdssb.github.io/cxesty/">
+  <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 
-    
-    
-    function revealButtons() {
-      var buttons = document.querySelectorAll(".code-block .code-copy[hidden]");
-      for (var i = 0; i < buttons.length; i++) {
-        buttons[i].hidden = false;
-      }
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", revealButtons);
-    } else {
-      revealButtons();
-    }
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="alternate icon" href="./favicon.ico">
+  <link rel="apple-touch-icon" href="./assets/img/perflite-cat.webp">
+  <link rel="alternate" type="application/rss+xml" title="CXESTY ON TOP" href="./index.xml">
+  <link rel="preload" as="image" href="./assets/img/space-poster.webp" type="image/webp">
 
-    function flash(button) {
-      var label = button.querySelector(".code-copy-label");
-      var previous = label ? label.textContent : null;
-      button.classList.add("is-copied");
-      if (label) label.textContent = "Copied";
-      window.setTimeout(function () {
-        button.classList.remove("is-copied");
-        if (label && previous !== null) label.textContent = previous;
-      }, 2000);
-    }
-
-    function legacyCopy(text) {
-      var area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "absolute";
-      area.style.left = "-9999px";
-      document.body.appendChild(area);
-      area.select();
-      var ok = false;
-      try {
-        ok = document.execCommand("copy");
-      } catch (e) {
-        ok = false;
-      }
-      document.body.removeChild(area);
-      return ok;
-    }
-
-    function copyFrom(button) {
-      var container = button.closest(".code-block");
-      if (!container) return;
-      var pre = container.querySelector("pre");
-      if (!pre) return;
-      var source = pre.querySelector("code") || pre;
-      var text = source.innerText;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(
-          function () { flash(button); },
-          function () { if (legacyCopy(text)) flash(button); }
-        );
-      } else if (legacyCopy(text)) {
-        flash(button);
-      }
-    }
-
-    document.addEventListener("click", function (event) {
-      var button = event.target.closest(".code-copy");
-      if (button) copyFrom(button);
-    });
-  })();
-</script>
-
-    
-      
-<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
-
-
-    
-
-    
-    
-      <link href="/cxesty/index.xml" rel="alternate" type="application/rss+xml" title="CXESTY ON TOP" />
-      <link href="/cxesty/index.xml" rel="feed" type="application/rss+xml" title="CXESTY ON TOP" />
-      
-    
-
-    
-      <link rel="canonical" href="https://ttdssb.github.io/cxesty/">
-    
-
-    
-    
-    <meta property="og:url" content="https://ttdssb.github.io/cxesty/">
-	<meta property="og:site_name" content="CXESTY ON TOP">
-	<meta property="og:title" content="CXESTY ON TOP">
-	<meta property="og:description" content="">
-	<meta property="og:locale" content="zh_cn">
-	<meta property="og:type" content="website">
-		<meta property="og:image" content="https://ttdssb.github.io/cxesty/feature.jpg">
-
-	<meta itemprop="name" content="CXESTY ON TOP">
-	<meta itemprop="description" content="">
-	<meta itemprop="datePublished" content="2026-07-25T00:00:00+00:00">
-	<meta itemprop="dateModified" content="2026-07-25T00:00:00+00:00">
-	<meta itemprop="image" content="https://ttdssb.github.io/cxesty/feature.jpg">
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:image" content="https://ttdssb.github.io/cxesty/feature.jpg">
-	<meta name="twitter:title" content="CXESTY ON TOP">
-	<meta name="twitter:description" content="">
-
-      
-      
-    
-	
-  </head><body class="ma0 avenir bg-near-white production is-home">
-
-  
-  
-  
-  <header class="cover bg-top" style="background-image: url('/cxesty/feature.jpg');">
-    
-    <div class="bg-black-60">
-      <nav class="pv3 ph3 ph4-ns" role="navigation">
-  <div class="flex-l center items-center justify-between">
-    <a href="/cxesty/" class="f3 fw2 hover-white white-90 dib no-underline">
-      
-        CXESTY ON TOP
-      
-    </a>
-    <div class="flex-l items-center">
-      
-
-      
-      <div class="ananke-socials"></div>
-
-    </div>
+  <style>html,body{background:#131420;color:#cad3f5}</style>
+  <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body data-base=".">
+  <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="space-canvas"></canvas>
+    <div class="bg-komari"></div>
   </div>
-</nav>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
-      <div class="tc-l pv4 pv6-l ph3 ph4-ns">
-        <h1 class="f2 f-subheadline-l fw2 white-90 mb0 lh-title">
-          CXESTY ON TOP
-        </h1>
-        
+  <button id="btn-exit-immersive" class="immersive-exit" type="button">
+    <span>✦ 点击星空发射像素流星</span>
+    <strong>退出壁纸 [Esc]</strong>
+  </button>
+
+  <!-- VS Code Titlebar + Tab Strip Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">CXESTY ON TOP</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="主导航">
+        <a class="nav-tab active" href="./"><span class="tab-dot"></span>~/home</a>
+        <a class="nav-tab" href="#projects"><span class="tab-dot"></span>~/projects</a>
+        <a class="nav-tab" href="#cinema"><span class="tab-dot"></span>~/cinema</a>
+        <a class="nav-tab" href="./posts/"><span class="tab-dot"></span>~/posts</a>
+        <a class="nav-tab" href="./about/"><span class="tab-dot"></span>~/about</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" type="button" data-open-palette title="打开命令面板 (Ctrl+K)">
+          <span>⌘</span><span class="hide-sm">命令</span><span class="kbd hide-sm">Ctrl+K</span>
+        </button>
+        <button id="btn-crt" class="icon-btn" type="button" title="切换 CRT 扫描线">CRT</button>
+        <button id="btn-mode" class="icon-btn" type="button" title="切换配色模式">🎨 Macchiato</button>
       </div>
     </div>
   </header>
 
-<main class="pb7" role="main"><article class="cf ph3 ph5-l pv3 pv4-l f4 tc-l center measure-wide lh-copy nested-links mid-gray">
-    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
-    <iframe
-        src="https://player.bilibili.com/player.html?bvid=BV1H1N76PEPv&page=1&high_quality=1&danmaku=0&as_wide=0"
-        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
-        scrolling="no"
-        border="0"
-        frameborder="no"
-        framespacing="0"
-        allowfullscreen="true"
-    >
-    </iframe>
-</div>
+  <main>
+    <!-- Hero: Identity Deck + Interactive Catppuccin Shell -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Left: Identity Card -->
+          <div class="hero-card">
+            <div class="identity-row">
+              <div id="hero-avatar" class="avatar-wrap" title="点一下试试~">
+                <img src="./assets/img/avatar-glitch.webp" alt="Cxesty Glitch Avatar" width="72" height="72">
+                <span class="status-dot" title="Online"></span>
+              </div>
+              <div>
+                <div class="online-badge"><i></i>ORBITAL STATION · ONLINE</div>
+                <div class="hero-handle">@ttdssb · user Cxesty on CXESTYLAPTOP</div>
+              </div>
+            </div>
 
-  </article>
+            <h1 class="hero-title" data-text="CXESTY ON TOP">CXESTY ON TOP</h1>
+            <p class="hero-desc">
+              欢迎来到 Cxesty 的轨道空间站。在这里写点趁手的本地离线工具、折腾 Windows 11 Catppuccin Macchiato 美化、安卓效率应用与像素太空宇宙。喵喵喵~
+            </p>
 
-  
-  
-  
-  
-  
+            <div class="pixel-tags">
+              <span class="pixel-tag pink">INTP</span>
+              <span class="pixel-tag mauve">NOPLAN</span>
+              <span class="pixel-tag blue">眠る</span>
+              <span class="pixel-tag teal">Catppuccin Macchiato</span>
+              <span class="pixel-tag peach">UTC+8 Beijing</span>
+            </div>
 
-  
-    <div class="pa3 pa4-ns w-100 w-70-ns center">
-      
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#projects">✦ 探索作品集</a>
+              <button class="btn btn-ghost" type="button" data-focus-term>&gt;_ 敲一行终端</button>
+              <a class="btn btn-ghost" href="https://github.com/ttdssb" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
 
-      <section class="w-100 mw8">
-        
-        
-          <div class="w-100 mb4 relative">
-            
+            <div class="sky-hint">
+              <span>✦ 点击页面空白星空即可发射像素流星</span>
+              <button type="button" data-action="immersive">[ 全屏欣赏太空舱壁纸 ]</button>
+            </div>
+          </div>
 
-<article class="bb b--black-10">
-  <div class="db pv4 ph3 ph0-l dark-gray no-underline">
-    <div class="flex-column flex-row-ns flex">
-      
-      <div class="blah w-100">
-        
-          <time class="f6 db" datetime="2026-07-25T00:21:56+08:00">July 25, 2026</time>
-        
-        <h1 class="f3 fw1 athelas mt0 lh-title">
-          <a href="/cxesty/posts/my-first-post/" class="color-inherit dim link">
-            My First Post
-            </a>
-        </h1>
-        <div class="f6 f5-l lh-copy nested-copy-line-height nested-links">
-          <p>喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵
-喵喵喵喵喵</p>
+          <!-- Right: Interactive catppuccin-shell Terminal -->
+          <div class="terminal-window" role="region" aria-label="交互式 Catppuccin 终端">
+            <div class="terminal-header">
+              <div class="terminal-title">
+                <span class="brand-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>catppuccin-shell — pwsh</span>
+              </div>
+              <span class="terminal-pill">PowerMode ON</span>
+            </div>
+
+            <div id="term-body" class="terminal-body">
+              <div class="term-line"><span class="term-prompt-top">╭ 🐱 <span class="term-user">Cxesty@CXESTYLAPTOP</span> · <span class="term-path">~/cxesty</span> · <span class="term-branch">⎇ master</span></span>
+<span class="term-arrow">╰❯</span> <span class="term-cmd">omfetch</span></div>
+              <div class="term-line">
+                <div class="omfetch-grid">
+                  <pre class="ascii-cat">   /\_/\  
+  ( o.o ) 
+   &gt; ^ &lt;  </pre>
+                  <div class="omfetch-rows">
+                    <div><span class="term-key">OS</span>       <span class="term-val">Catppuccin WebOS · Orbital</span></div>
+                    <div><span class="term-key">Theme</span>    <span class="term-val">Macchiato (#F5C2E7 × #C6A0F6)</span></div>
+                    <div><span class="term-key">Editor</span>   <span class="term-val">VS Code · JetBrainsMono NF</span></div>
+                    <div><span class="term-key">Stack</span>    <span class="term-val">C · STM32 · Python · Kotlin</span></div>
+                    <div><span class="term-key">Status</span>   <span class="term-val">INTP · NOPLAN · 眠る</span></div>
+                    <div class="swatch-strip">
+                      <i style="background:#f5c2e7"></i><i style="background:#c6a0f6"></i>
+                      <i style="background:#8aadf4"></i><i style="background:#8bd5ca"></i>
+                      <i style="background:#a6da95"></i><i style="background:#eed49f"></i>
+                      <i style="background:#f5a97f"></i><i style="background:#ed8796"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="term-line"><span class="term-muted">试试输入 </span><span class="term-cmd">help</span><span class="term-muted"> / </span><span class="term-cmd">meteor</span><span class="term-muted"> / </span><span class="term-cmd">meow</span><span class="term-muted"> / </span><span class="term-cmd">ping</span><span class="term-muted"> / </span><span class="term-cmd">komari</span><span class="term-muted">，或直接点下方快捷指令：</span></div>
+            </div>
+
+            <div class="terminal-input-row">
+              <span class="term-arrow">╰❯</span>
+              <input id="term-input" class="terminal-input" type="text" placeholder="输入命令并回车 (支持 Tab 补全 / ↑↓ 历史)..." autocomplete="off" spellcheck="false" aria-label="终端命令输入">
+            </div>
+
+            <div class="term-chips">
+              <button class="term-chip" type="button" data-term-cmd="omfetch">omfetch</button>
+              <button class="term-chip" type="button" data-term-cmd="projects">projects</button>
+              <button class="term-chip" type="button" data-term-cmd="meteor">✦ meteor</button>
+              <button class="term-chip" type="button" data-term-cmd="meow">♥ meow</button>
+              <button class="term-chip" type="button" data-term-cmd="ping">⚡ ping</button>
+              <button class="term-chip" type="button" data-term-cmd="komari">🌸 komari</button>
+              <button class="term-chip" type="button" data-term-cmd="help">help</button>
+            </div>
+          </div>
         </div>
-        
-          <p class="f6 lh-copy mv0">By cxesty</p><a href="/cxesty/posts/my-first-post/" class="ba b--moon-gray bg-light-gray br2 color-inherit dib f7 hover-bg-moon-gray link mt2 ph2 pv1"></a>
+
+        <!-- ScreenFetch-inspired Live Telemetry Strip -->
+        <div class="telemetry-strip">
+          <div class="tele-card">
+            <div class="tele-label"><span>BEIJING CLOCK</span><span style="color:var(--pink)">● LIVE</span></div>
+            <div id="bj-clock" class="tele-val">--:--:--</div>
+            <div id="bj-date" class="tele-sub">UTC+8 · Asia/Shanghai</div>
+          </div>
+
+          <div class="tele-card">
+            <div class="tele-label"><span id="ny-label">→ NEW YEAR</span><span style="color:var(--mauve)">TIMER</span></div>
+            <div id="ny-countdown" class="tele-val">--d --h --m</div>
+            <div class="tele-sub">ScreenFetch 轨道倒计时</div>
+          </div>
+
+          <div class="tele-card clickable" data-open-diag role="button" tabindex="0" title="查看国内连接优化报告">
+            <div class="tele-label"><span>CN-FAST 体检</span><span style="color:var(--teal)">⚡ 点击详情</span></div>
+            <div id="tele-load" class="tele-val">-- ms</div>
+            <div id="tele-sw" class="tele-sub">0 墙外依赖 · WebP + SW</div>
+          </div>
+
+          <div class="tele-card">
+            <div class="tele-label"><span>ORBITAL SCOPE</span><span style="color:var(--blue)">DUAL-CH</span></div>
+            <canvas id="mini-scope" width="240" height="36" aria-hidden="true"></canvas>
+            <div class="tele-sub">交互脉冲实时波形</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Projects Bento Grid -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">SHIPPED ARTIFACTS</div>
+            <h2 class="section-title">开源作品与工具箱</h2>
+            <p class="section-sub">偏爱纯粹、轻量、100% 离线可控的桌面与移动端工具，以及极致的 Catppuccin 视觉质感。</p>
+          </div>
+          <a class="btn btn-ghost" href="https://github.com/ttdssb?tab=repositories" target="_blank" rel="noopener">全部仓库 ↗</a>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Featured Span-2: PerfLite -->
+          <article class="project-card span-2" style="--card-accent: var(--pink);">
+            <div class="project-top">
+              <div style="display:flex;gap:14px;align-items:center;">
+                <div class="project-icon">
+                  <img src="./assets/img/perflite-cat.webp" alt="PerfLite Cat" width="48" height="48" loading="lazy">
+                </div>
+                <div>
+                  <h3 class="project-name">PerfLite · Catppuccin Macchiato</h3>
+                  <div class="project-repo">ttdssb/catppuccin-perf-monitor</div>
+                </div>
+              </div>
+              <span class="project-lang">Python · Win11</span>
+            </div>
+            <p class="project-desc">
+              轻量级 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换（Macchiato 全能侧栏、太空站像素 CRT、VS Code 樱花粉抽屉、霓虹环形仪表舱、战术角标 HUD、可摸头冒爱心的萌猫灵动岛）。零管理员权限直读 P/E 混合架构、双显卡 NVML、磁盘 IOPS 与电池状态。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">6 UI Modes</span>
+              <span class="mini-pill">Win32 PDH + NVML</span>
+              <span class="mini-pill">DWM 原生圆角拖动</span>
+              <span class="mini-pill">Kitty Dynamic Island</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">★ 站点交互灵感来源之一</span>
+              <a class="project-link" href="https://github.com/ttdssb/catppuccin-perf-monitor" target="_blank" rel="noopener">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- Galaxy Portal -->
+          <article class="project-card" style="--card-accent: var(--mauve);">
+            <div class="project-top">
+              <div class="project-icon" style="color:var(--mauve);">✦</div>
+              <span class="project-lang">Kotlin · One UI</span>
+            </div>
+            <div>
+              <h3 class="project-name">星门 · Galaxy Portal</h3>
+              <div class="project-repo">ttdssb/galaxy-portal</div>
+            </div>
+            <p class="project-desc">
+              专为三星 One UI 打造的小米传送门复刻版（免 Root）。融合无障碍视图树与纯离线 ML Kit OCR，支持炸词分词、提图识图与零悬浮窗三星侧屏面板触发。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">离线 OCR</span>
+              <span class="mini-pill">Big Bang 炸词</span>
+              <span class="mini-pill">Edge Panel</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">Android 11+</span>
+              <a class="project-link" href="https://github.com/ttdssb/galaxy-portal" target="_blank" rel="noopener">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- LightTranslate Android -->
+          <article class="project-card" style="--card-accent: var(--teal);">
+            <div class="project-top">
+              <div class="project-icon" style="color:var(--teal);">译</div>
+              <span class="project-lang">Kotlin · Edge AI</span>
+            </div>
+            <div>
+              <h3 class="project-name">轻译 Android 版</h3>
+              <div class="project-repo">ttdssb/light-translate-android</div>
+            </div>
+            <p class="project-desc">
+              100% 脱离谷歌服务的纯本地离线翻译 App：支持混元 HY-MT1.5-1.8B 端侧大模型与 Opus-MT ONNX 极速双引擎，直译 33+ 语种，默认走国内镜像源按需下载。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">HY-MT 1.8B</span>
+              <span class="mini-pill">ONNX Runtime</span>
+              <span class="mini-pill">hf-mirror 直连</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">零 GMS · 系统划词</span>
+              <a class="project-link" href="https://github.com/ttdssb/light-translate-android" target="_blank" rel="noopener">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- LightTranslate Desktop -->
+          <article class="project-card" style="--card-accent: var(--blue);">
+            <div class="project-top">
+              <div class="project-icon" style="color:var(--blue);">文</div>
+              <span class="project-lang">Python · Qt6</span>
+            </div>
+            <div>
+              <h3 class="project-name">轻译桌面版 · LightTranslate</h3>
+              <div class="project-repo">ttdssb/light-translate</div>
+            </div>
+            <p class="project-desc">
+              主打「轻 + 快」的 Windows 离线桌面翻译软件：Argos 极速引擎 + 本地 Ollama Qwen 大模型双切换，支持零剪贴板干扰划词与 RapidOCR 截屏原位译图。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">PySide6</span>
+              <span class="mini-pill">30ms 离线 NMT</span>
+              <span class="mini-pill">截屏译图</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">100% 断网可用</span>
+              <a class="project-link" href="https://github.com/ttdssb/light-translate" target="_blank" rel="noopener">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- Dotfiles + Space Cabin -->
+          <article class="project-card" style="--card-accent: var(--peach);">
+            <div class="project-top">
+              <div class="project-icon" style="color:var(--peach);">&gt;_</div>
+              <span class="project-lang">PowerShell · Rice</span>
+            </div>
+            <div>
+              <h3 class="project-name">Win11 Catppuccin Dotfiles</h3>
+              <div class="project-repo">ttdssb/dotfiles</div>
+            </div>
+            <p class="project-desc">
+              一套完整的 Windows 11 Catppuccin Macchiato 终端与编辑器配置：含自写 ASCII 小猫 <code>omfetch</code>、渐变 Prompt、亚克力终端与 VS Code 樱花粉深度配色。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">omfetch</span>
+              <span class="mini-pill">JetBrainsMono NF</span>
+              <span class="mini-pill">Space Cabin</span>
+            </div>
+            <div class="project-footer">
+              <button type="button" data-action="immersive" style="background:none;border:none;color:var(--teal);font-family:var(--font-mono);font-size:12px;cursor:pointer;padding:0;">✦ 全屏预览壁纸</button>
+              <a class="project-link" href="https://github.com/ttdssb/dotfiles" target="_blank" rel="noopener">查看配置 ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Orbital Cinema: Click-to-load Bilibili Player (preserves BV1H1N76PEPv) -->
+    <section id="cinema" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">ORBITAL CINEMA · CH-01</div>
+            <h2 class="section-title">太空舱放映室</h2>
+            <p class="section-sub">保留首页专属 B 站视频信号源，升级为「点击按需加载」模式，彻底消除首屏阻塞。</p>
+          </div>
+          <a class="btn btn-ghost" href="https://www.bilibili.com/video/BV1H1N76PEPv" target="_blank" rel="noopener">在 Bilibili 打开 ↗</a>
+        </div>
+
+        <div class="cinema-frame">
+          <div class="cinema-bar">
+            <span>● REC · BILIBILI STREAM // <strong style="color:var(--pink)">BV1H1N76PEPv</strong></span>
+            <span>LAZY-MOUNT · ZERO INITIAL BLOCKING</span>
+          </div>
+          <div id="cinema-stage" class="cinema-stage">
+            <div class="cinema-facade">
+              <button id="btn-play-bili" class="cinema-play" type="button" data-bvid="BV1H1N76PEPv">
+                <span>▶</span><span>接入 B 站高清信号 · BV1H1N76PEPv</span>
+              </button>
+              <p class="cinema-note">
+                国内直连 Bilibili CDN，点击后才加载播放器 iframe，首屏打开速度直接拉满。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Posts / Transmissions -->
+    <section id="posts" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">TRANSMISSION LOG</div>
+            <h2 class="section-title">最新日志</h2>
+            <p class="section-sub">记录编程折腾过程中的收获、思考与踩过的坑。</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn btn-ghost" href="./posts/">全部文章 →</a>
+            <a class="btn btn-ghost" href="./index.xml">RSS</a>
+          </div>
+        </div>
+
+        <div class="posts-grid">
+          <a class="post-item" href="./posts/my-first-post/">
+            <time class="post-date" datetime="2026-07-25T00:21:56+08:00">2026-07-25</time>
+            <div>
+              <h3 class="post-title">My First Post</h3>
+              <p class="post-excerpt">喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 — 轨道空间站的第一条喵星广播信号。</p>
+            </div>
+            <span class="post-arrow">→</span>
+          </a>
+
+          <a class="post-item" href="./about/">
+            <time class="post-date">PROFILE</time>
+            <div>
+              <h3 class="post-title">关于我 · About &amp; Desktop Setup</h3>
+              <p class="post-excerpt">从 C 语言起步到桌面/安卓工具开发，以及我的 VS Code、Windows Terminal 与太空舱壁纸配置。</p>
+            </div>
+            <span class="post-arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aesthetic DNA: VS Code Palette & Desktop Craft -->
+    <section id="setup" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">AESTHETIC DNA</div>
+            <h2 class="section-title">桌面美学与配色基因</h2>
+            <p class="section-sub">整站视觉直接提取自我的 VS Code Catppuccin Macchiato 自定义主题与 Wallpaper Engine 像素太空舱。</p>
+          </div>
+        </div>
+
+        <div class="dna-grid">
+          <div class="glass-panel">
+            <h3 style="font-size:16px;font-family:var(--font-mono);color:var(--pink);">Catppuccin Macchiato · 点击复制色值</h3>
+            <p style="font-size:13px;color:var(--subtext0);margin-top:4px;">状态栏 / 光标 / 活动标签顶线主色 <code>#F5C2E7</code>，辅以薰衣草紫与星河蓝。</p>
+            <div class="palette-grid">
+              <button class="swatch-btn" type="button" data-hex="#F5C2E7" style="--sw:#F5C2E7"><span class="swatch-chip"></span><span class="swatch-name">Sakura Pink</span><span class="swatch-hex">#F5C2E7</span></button>
+              <button class="swatch-btn" type="button" data-hex="#C6A0F6" style="--sw:#C6A0F6"><span class="swatch-chip"></span><span class="swatch-name">Mauve</span><span class="swatch-hex">#C6A0F6</span></button>
+              <button class="swatch-btn" type="button" data-hex="#8AADF4" style="--sw:#8AADF4"><span class="swatch-chip"></span><span class="swatch-name">Blue</span><span class="swatch-hex">#8AADF4</span></button>
+              <button class="swatch-btn" type="button" data-hex="#8BD5CA" style="--sw:#8BD5CA"><span class="swatch-chip"></span><span class="swatch-name">Teal</span><span class="swatch-hex">#8BD5CA</span></button>
+              <button class="swatch-btn" type="button" data-hex="#A6DA95" style="--sw:#A6DA95"><span class="swatch-chip"></span><span class="swatch-name">Green</span><span class="swatch-hex">#A6DA95</span></button>
+              <button class="swatch-btn" type="button" data-hex="#EED49F" style="--sw:#EED49F"><span class="swatch-chip"></span><span class="swatch-name">Yellow</span><span class="swatch-hex">#EED49F</span></button>
+              <button class="swatch-btn" type="button" data-hex="#F5A97F" style="--sw:#F5A97F"><span class="swatch-chip"></span><span class="swatch-name">Peach</span><span class="swatch-hex">#F5A97F</span></button>
+              <button class="swatch-btn" type="button" data-hex="#24273A" style="--sw:#24273A"><span class="swatch-chip"></span><span class="swatch-name">Base</span><span class="swatch-hex">#24273A</span></button>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <h3 style="font-size:16px;font-family:var(--font-mono);color:var(--mauve);">Cxesty's Rig &amp; Rice</h3>
+            <ul class="setup-list">
+              <li><span class="setup-k">VS CODE THEME</span><span class="setup-v">Catppuccin Macchiato + #F5C2E7</span></li>
+              <li><span class="setup-k">FONT FAMILY</span><span class="setup-v">JetBrainsMono NF (Ligatures)</span></li>
+              <li><span class="setup-k">EDITOR FUN</span><span class="setup-v">PowerMode + vscode-pets</span></li>
+              <li><span class="setup-k">SHELL</span><span class="setup-v">PowerShell catppuccin-shell</span></li>
+              <li><span class="setup-k">WALLPAPER</span><span class="setup-v">Space Cabin Pixel + ScreenFetch</span></li>
+              <li><span class="setup-k">CN SPEED</span><span class="setup-v" style="color:var(--teal)">零境外 CDN · WebP + SW 离线缓存</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 CXESTY ON TOP · Handcrafted in Catppuccin Macchiato</span>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="./posts/">Posts</a>
+        <a href="./about/">About</a>
+        <a href="./index.xml">RSS</a>
+        <a href="https://github.com/ttdssb/cxesty" target="_blank" rel="noopener">Source ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Persistent VS Code Sakura-Pink Status Bar -->
+  <div class="statusbar" role="contentinfo">
+    <div class="sb-group">
+      <span class="sb-item sb-pill">⎇ master</span>
+      <button id="sb-kitty" class="sb-item" type="button" title="点击摸摸小猫 ♥">/\_/\ ( o.o ) ♥0</button>
+    </div>
+    <div class="sb-group">
+      <button class="sb-item" type="button" data-open-diag title="国内连接优化体检">⚡ CN-OPT</button>
+      <span class="sb-item sb-muted hide-sm">JetBrainsMono</span>
+      <span id="sb-clock" class="sb-item">UTC+8 --:--</span>
+    </div>
+  </div>
+
+  <!-- VS Code Ctrl+K Command Palette Modal -->
+  <div id="palette-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="modal-box">
+      <div class="palette-input-wrap">
+        <span style="color:var(--pink)">❯</span>
+        <input id="palette-input" class="palette-input" type="text" placeholder="输入关键词搜索页面、主题、彩蛋或命令..." autocomplete="off">
+        <span class="kbd">Esc</span>
+      </div>
+      <ul id="palette-list" class="palette-list"></ul>
+    </div>
+  </div>
+
+  <!-- China Connectivity Diagnostics Modal -->
+  <div id="diag-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="国内连接优化体检">
+    <div class="modal-box">
+      <div class="palette-input-wrap" style="justify-content:space-between;">
+        <span style="color:var(--teal);font-weight:700;">⚡ 国内直连性能体检 · CN-OPT</span>
+        <button class="icon-btn" type="button" data-close-modal>关闭 [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <p>本站已进行全链路国内访问瘦身：首屏零境外字体、零第三方 CDN、全套像素背景已压缩为超轻量 WebP，并启用离线优先 Service Worker 缓存。</p>
+        <div class="diag-grid">
+          <div class="diag-stat"><span>当前访问节点</span><strong id="diag-host">--</strong></div>
+          <div class="diag-stat"><span>TTFB 首字节延迟</span><strong id="diag-ttfb">--</strong></div>
+          <div class="diag-stat"><span>DOM 加载耗时</span><strong id="diag-load">--</strong></div>
+          <div class="diag-stat"><span>离线缓存状态</span><strong id="diag-sw">--</strong></div>
+        </div>
+        <p style="font-size:12.5px;color:var(--subtext0);">
+          <strong style="color:var(--pink);">为什么原站国内慢？</strong> 原站点首页直接加载了 8.65MB 的未压缩图片与同步 B 站 iframe，叠加 GitHub Pages 跨境链路抖动极易超时。<br><br>
+          <strong style="color:var(--teal);">进一步提速建议：</strong> 本仓库已改为纯相对路径并内置 <code>_headers</code> / <code>vercel.json</code> / <code>netlify.toml</code>，可在 <strong>EdgeOne Pages</strong>、<strong>阿里云 ESA Pages</strong> 或 <strong>Cloudflare Pages</strong> 一键关联 <code>ttdssb/cxesty</code> 自动同步，获得亚太/国内边缘节点秒开体验。
+        </p>
       </div>
     </div>
   </div>
-</article>
 
-          </div>
-        
-      </section>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      
-
-    </div>
-  
-</main><footer class="bg-black bottom-0 w-100 pa3" role="contentinfo">
-  <div class="flex justify-between">
-  <a class="f4 fw4 hover-white white-70 dn dib-ns pv2 ph3 no-underline" href="https://ttdssb.github.io/cxesty/" >
-    &copy;  CXESTY ON TOP 2026 
-  </a>
-    <div><div class="ananke-socials"></div>
-</div>
-  </div>
-</footer>
+  <script src="./assets/js/space-cabin.js" defer></script>
+  <script src="./assets/js/app.js" defer></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
