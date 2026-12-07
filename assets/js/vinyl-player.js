@@ -9,7 +9,9 @@
   "use strict";
 
   const basePath = (document.body && document.body.dataset.base) || ".";
-  const rel = (p) => (basePath === "." ? `./${p}` : `${basePath}/${p}`);
+  const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
+  window.CxestyRoot = siteRoot;
+  const rel = (p) => new URL(p || "", siteRoot).href;
 
   const TRACK = {
     title: "Odiokasetto De Saisei",

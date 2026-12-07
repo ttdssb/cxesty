@@ -7,7 +7,9 @@
   "use strict";
 
   const basePath = (document.body && document.body.dataset.base) || ".";
-  const rel = (p) => (basePath === "." ? `./${p}` : `${basePath}/${p}`);
+  const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
+  window.CxestyRoot = siteRoot;
+  const rel = (p) => new URL(p || "", siteRoot).href;
 
   const PERSPECTIVES = [
     {
@@ -300,10 +302,19 @@
     }
   });
 
+  function syncEmbed() {
+    const found = PERSPECTIVES.find((p) => p.id === activeId) || PERSPECTIVES[0];
+    const embedTabs = document.getElementById("embed-ai-tabs");
+    const embedBody = document.getElementById("embed-ai-body");
+    if (embedTabs) embedTabs.innerHTML = renderTabsHtml(found.id);
+    if (embedBody) embedBody.innerHTML = renderPerspectiveHtml(found);
+  }
+
   window.CxestyAboutDrawer = {
     open: openDrawer,
     close: closeDrawer,
     select: selectAi,
+    syncEmbed,
     perspectives: PERSPECTIVES,
   };
 })();

@@ -1,15 +1,20 @@
 /* ==========================================================================
    CXESTY ON TOP — Interactive Shell, PowerMode FX, Command Palette,
-   Kitty Pet Companion, Bilibili Facade & Mainland China Diagnostics
+   Kitty Pet Companion, Bilibili Facade, Mainland China Diagnostics,
+   & Seamless PJAX Soft Router (keeps Vinyl Audio & Space Cabin uninterrupted!)
    ========================================================================== */
 (function () {
   "use strict";
 
   const basePath = (document.body && document.body.dataset.base) || ".";
+  const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
+  window.CxestyRoot = siteRoot;
+  const siteRootUrl = new URL(siteRoot);
+
   const rel = (p) => {
-    if (!p) return basePath === "." ? "./" : `${basePath}/`;
-    if (p.startsWith("#")) return basePath === "." ? p : `${basePath}/${p}`;
-    return basePath === "." ? `./${p}` : `${basePath}/${p}`;
+    if (!p) return siteRoot;
+    if (p.startsWith("#")) return siteRoot + p;
+    return new URL(p, siteRoot).href;
   };
 
   /* ------------------------------------------------------------------------
@@ -139,7 +144,6 @@
     const valid = MODES.includes(mode) ? mode : "macchiato";
     document.documentElement.dataset.mode = valid;
     try {
-      // Only persist Macchiato / Orbital CRT; treat Komari as a temporary easter egg
       if (valid === "komari") localStorage.removeItem("cxesty_mode");
       else localStorage.setItem("cxesty_mode", valid);
     } catch (_) {}
@@ -203,7 +207,6 @@
     if (e.detail) spawnSparks(e.detail.x, e.detail.y, 7);
   });
 
-  // Restore saved preferences (never auto-restore Komari easter egg on refresh)
   try {
     const savedMode = localStorage.getItem("cxesty_mode");
     if (savedMode === "komari") {
@@ -226,36 +229,32 @@
   const btnCrt = document.getElementById("btn-crt");
   if (btnCrt) btnCrt.addEventListener("click", () => toggleCrt());
 
-  document.querySelectorAll("[data-action='immersive']").forEach((el) => {
-    el.addEventListener("click", () => toggleImmersive(true));
-  });
   const exitImmersiveBtn = document.getElementById("btn-exit-immersive");
   if (exitImmersiveBtn) {
     exitImmersiveBtn.addEventListener("click", () => toggleImmersive(false));
   }
 
   /* ------------------------------------------------------------------------
-     4. Beijing Clock (UTC+8) & Next New Year Countdown
+     4. Beijing Clock (UTC+8) & Next New Year Countdown (Live DOM lookup for PJAX)
      ------------------------------------------------------------------------ */
-  const clockMain = document.getElementById("bj-clock");
-  const clockDate = document.getElementById("bj-date");
-  const sbClock = document.getElementById("sb-clock");
-  const nyCountdown = document.getElementById("ny-countdown");
-  const nyLabel = document.getElementById("ny-label");
-
   function pad2(n) {
     return String(n).padStart(2, "0");
   }
 
   function updateClocks() {
     const now = new Date();
-    // Compute UTC+8 reliably regardless of visitor timezone
     const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
     const bj = new Date(utcMs + 8 * 3600000);
     const hh = pad2(bj.getHours());
     const mm = pad2(bj.getMinutes());
     const ss = pad2(bj.getSeconds());
     const dateStr = `${bj.getFullYear()}-${pad2(bj.getMonth() + 1)}-${pad2(bj.getDate())}`;
+
+    const clockMain = document.getElementById("bj-clock");
+    const clockDate = document.getElementById("bj-date");
+    const sbClock = document.getElementById("sb-clock");
+    const nyCountdown = document.getElementById("ny-countdown");
+    const nyLabel = document.getElementById("ny-label");
 
     if (clockMain) clockMain.textContent = `${hh}:${mm}:${ss}`;
     if (clockDate) clockDate.textContent = `${dateStr} · UTC+8`;
@@ -277,61 +276,72 @@
   setInterval(updateClocks, 1000);
 
   /* ------------------------------------------------------------------------
-     5. Mini Dual-Trace Oscilloscope (Telemetry Card)
+     5. Mini Dual-Trace Oscilloscope (Re-attachable on PJAX homepage return)
      ------------------------------------------------------------------------ */
-  const scopeCanvas = document.getElementById("mini-scope");
-  if (scopeCanvas) {
+  let scopeBoost = 0.25;
+  let scopePhase = 0;
+  let scopeRafId = null;
+
+  window.addEventListener("cxesty:pulse", (e) => {
+    scopeBoost = Math.min(1.5, scopeBoost + ((e.detail && e.detail.strength) || 0.7));
+  });
+
+  function mountMiniScope() {
+    if (scopeRafId !== null) {
+      cancelAnimationFrame(scopeRafId);
+      scopeRafId = null;
+    }
+    const scopeCanvas = document.getElementById("mini-scope");
+    if (!scopeCanvas) return;
     const sCtx = scopeCanvas.getContext("2d");
-    let boost = 0.25;
-    let phase = 0;
-    window.addEventListener("cxesty:pulse", (e) => {
-      boost = Math.min(1.5, boost + ((e.detail && e.detail.strength) || 0.7));
-    });
+    if (!sCtx) return;
+
     function drawScope() {
-      requestAnimationFrame(drawScope);
+      if (!document.body.contains(scopeCanvas)) {
+        scopeRafId = null;
+        return;
+      }
+      scopeRafId = requestAnimationFrame(drawScope);
       if (document.hidden) return;
       const w = scopeCanvas.width;
       const h = scopeCanvas.height;
       sCtx.clearRect(0, 0, w, h);
-      phase += 0.08 + boost * 0.08;
-      boost = Math.max(0.22, boost * 0.96);
+      scopePhase += 0.08 + scopeBoost * 0.08;
+      scopeBoost = Math.max(0.22, scopeBoost * 0.96);
 
-      // Grid line
       sCtx.strokeStyle = "rgba(183, 189, 248, 0.14)";
       sCtx.beginPath();
       sCtx.moveTo(0, h / 2);
       sCtx.lineTo(w, h / 2);
       sCtx.stroke();
 
-      // Trace 1 (Teal)
       sCtx.strokeStyle = "#8bd5ca";
       sCtx.lineWidth = 1.6;
       sCtx.beginPath();
       for (let x = 0; x <= w; x += 3) {
         const env = Math.sin((x / w) * Math.PI);
-        const y = h / 2 + Math.sin(x * 0.08 + phase) * (5 + boost * 9) * env;
+        const y = h / 2 + Math.sin(x * 0.08 + scopePhase) * (5 + scopeBoost * 9) * env;
         if (x === 0) sCtx.moveTo(x, y);
         else sCtx.lineTo(x, y);
       }
       sCtx.stroke();
 
-      // Trace 2 (Pink)
       sCtx.strokeStyle = "#f5c2e7";
       sCtx.lineWidth = 1.4;
       sCtx.beginPath();
       for (let x = 0; x <= w; x += 3) {
         const env = Math.sin((x / w) * Math.PI);
-        const y = h / 2 + Math.cos(x * 0.11 - phase * 1.25) * (4 + boost * 7) * env;
+        const y = h / 2 + Math.cos(x * 0.11 - scopePhase * 1.25) * (4 + scopeBoost * 7) * env;
         if (x === 0) sCtx.moveTo(x, y);
         else sCtx.lineTo(x, y);
       }
       sCtx.stroke();
     }
-    drawScope();
+    scopeRafId = requestAnimationFrame(drawScope);
   }
 
   /* ------------------------------------------------------------------------
-     6. Kitty Pet Companion in Status Bar (PerfLite + vscode-pets homage)
+     6. Kitty Pet Companion in Status Bar
      ------------------------------------------------------------------------ */
   const kittyBtn = document.getElementById("sb-kitty");
   const KITTY_FACES = ["( o.o )", "( ^.^ )", "( =^ω^= )", "( >ω< )", "( ˘ω˘ )"];
@@ -352,7 +362,9 @@
       localStorage.setItem("cxesty_pets", String(petCount));
     } catch (_) {}
     updateKittyLabel(petCount);
-    const rect = kittyBtn ? kittyBtn.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 36, width: 40 };
+    const rect = kittyBtn
+      ? kittyBtn.getBoundingClientRect()
+      : { left: window.innerWidth / 2, top: window.innerHeight - 36, width: 40 };
     spawnHearts(originX || rect.left + rect.width / 2, originY || rect.top, 6);
     window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 0.9 } }));
     const quips = ["喵~ ♥", "呼噜呼噜~", "摸头 +1 ♥", "CXESTY ON TOP!", "小猫很开心 ( ^.^ )"];
@@ -364,34 +376,24 @@
     kittyBtn.addEventListener("click", () => petKitty());
   }
 
-  // Clicking avatar also triggers a playful glitch + hearts
-  const avatarBtn = document.getElementById("hero-avatar");
-  if (avatarBtn) {
-    avatarBtn.addEventListener("click", (e) => {
-      spawnSparks(e.clientX, e.clientY, 12);
-      showToast("SIGNAL GLITCH // CXESTY ON TOP");
-    });
-  }
-
   /* ------------------------------------------------------------------------
-     7. Interactive Catppuccin Shell Terminal
+     7. Interactive Catppuccin Shell Terminal (Re-bindable on PJAX)
      ------------------------------------------------------------------------ */
-  const termBody = document.getElementById("term-body");
-  const termInput = document.getElementById("term-input");
   const cmdHistory = [];
   let histPos = -1;
 
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
   function appendTermHtml(html) {
+    const termBody = document.getElementById("term-body");
     if (!termBody) return;
     const div = document.createElement("div");
     div.className = "term-line";
     div.innerHTML = html;
     termBody.appendChild(div);
     termBody.scrollTop = termBody.scrollHeight;
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
   function renderOmfetchHtml() {
@@ -457,12 +459,12 @@
         `<span class="term-key">可用命令:</span>\n` +
         `  <span class="term-cmd">omfetch</span>      显示系统名片与 Catppuccin 色板\n` +
         `  <span class="term-cmd">projects</span>     列出我的开源项目 (ls)\n` +
-        `  <span class="term-cmd">cat about.md</span> 阅读关于我\n` +
+        `  <span class="term-cmd">cat about.md</span> 展开侧边栏 About Me（AI 三重视角）\n` +
         `  <span class="term-cmd">meteor</span>       发射一波像素流星雨 ✦\n` +
         `  <span class="term-cmd">meow</span>         喵喵喵喵喵 + 召唤爱心\n` +
         `  <span class="term-cmd">ping</span>         查看当前节点延迟与国内连接优化状态\n` +
         `  <span class="term-cmd">theme</span>        切换配色模式 (Macchiato / CRT / Komari)\n` +
-        `  <span class="term-cmd">komari</span>       开启小鞠彩蛋背景模式\n` +
+        `  <span class="term-cmd">komari</span>       开关小鞠彩蛋背景模式\n` +
         `  <span class="term-cmd">vinyl</span>        展开并播放黑胶唱片机 (Odiokasetto De Saisei)\n` +
         `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
         `  <span class="term-cmd">clear</span>        清空终端屏幕`
@@ -498,7 +500,7 @@
         `  TTFB: <span class="term-val">${st.ttfbMs}</span>  |  DOM Ready: <span class="term-val">${st.loadMs}</span>\n` +
         `  Service Worker: <span class="term-val">${st.swState}</span>\n` +
         `  外部墙外依赖: <span class="term-ok">0 (无 Google Fonts / 无境外 CDN / 全部自托管 WebP)</span>\n` +
-        `  B站播放器: <span class="term-ok">点击懒加载 (零首屏阻塞)</span>`
+        `  无缝路由: <span class="term-ok">PJAX 软切换 (切页音乐不断流)</span>`
       );
     } else if (bin === "theme") {
       const cur = document.documentElement.dataset.mode || "macchiato";
@@ -535,6 +537,7 @@
     } else if (bin === "date") {
       appendTermHtml(`<span class="term-val">${new Date().toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })} (Asia/Shanghai)</span>`);
     } else if (bin === "clear" || bin === "cls") {
+      const termBody = document.getElementById("term-body");
       if (termBody) termBody.innerHTML = "";
     } else {
       appendTermHtml(
@@ -543,109 +546,13 @@
     }
   }
 
-  if (termInput) {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "vinyl", "play", "pause", "wallpaper", "pet", "date", "clear"];
-
-    termInput.addEventListener("input", () => {
-      const r = termInput.getBoundingClientRect();
-      const x = Math.min(r.right - 8, r.left + Math.min(r.width - 12, termInput.value.length * 8 + 10));
-      spawnSparks(x, r.top + r.height / 2, 4);
-    });
-
-    termInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        const val = termInput.value;
-        termInput.value = "";
-        runCommand(val);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        if (cmdHistory.length > 0) {
-          histPos = Math.min(cmdHistory.length - 1, histPos + 1);
-          termInput.value = cmdHistory[histPos];
-        }
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        if (histPos > 0) {
-          histPos -= 1;
-          termInput.value = cmdHistory[histPos];
-        } else {
-          histPos = -1;
-          termInput.value = "";
-        }
-      } else if (e.key === "Tab") {
-        e.preventDefault();
-        const prefix = termInput.value.trim().toLowerCase();
-        const match = KNOWN.find((c) => c.startsWith(prefix));
-        if (match) termInput.value = match;
-      }
-    });
-
-    if (termBody) {
-      termBody.addEventListener("click", () => termInput.focus());
-    }
-  }
-
-  document.querySelectorAll("[data-term-cmd]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const cmd = btn.getAttribute("data-term-cmd");
-      runCommand(cmd);
-      if (termInput) termInput.focus();
-    });
-  });
-
-  document.querySelectorAll("[data-focus-term]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (termInput) {
-        termInput.scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(() => termInput.focus(), 250);
-      }
-    });
-  });
-
   /* ------------------------------------------------------------------------
-     8. Click-to-Load Bilibili Facade (Zero Initial Load Blocking in CN!)
+     8. Telemetry & Diagnostics Modal
      ------------------------------------------------------------------------ */
-  const cinemaPlayBtn = document.getElementById("btn-play-bili");
-  const cinemaStage = document.getElementById("cinema-stage");
-  if (cinemaPlayBtn && cinemaStage) {
-    cinemaPlayBtn.addEventListener("click", () => {
-      const bvid = cinemaPlayBtn.dataset.bvid || "BV1H1N76PEPv";
-      const iframe = document.createElement("iframe");
-      iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=1&high_quality=1&danmaku=0&as_wide=0&autoplay=1`;
-      iframe.allowFullscreen = true;
-      iframe.setAttribute("scrolling", "no");
-      iframe.setAttribute("frameborder", "0");
-      iframe.title = `Bilibili Video ${bvid}`;
-      cinemaStage.innerHTML = "";
-      cinemaStage.appendChild(iframe);
-      showToast("正在连接 Bilibili 高清信号源...");
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     9. Click-to-Copy Catppuccin Swatches
-     ------------------------------------------------------------------------ */
-  document.querySelectorAll(".swatch-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const hex = btn.dataset.hex;
-      if (!hex) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(hex).then(() => showToast(`已复制色值 ${hex}`));
-      } else {
-        showToast(`色值: ${hex}`);
-      }
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     10. China Connectivity Diagnostics Telemetry & Modal
-     ------------------------------------------------------------------------ */
-  const teleLoadEl = document.getElementById("tele-load");
-  const teleSwEl = document.getElementById("tele-sw");
-  const diagModal = document.getElementById("diag-modal");
-
   function refreshTelemetry() {
     const st = getPerfStats();
+    const teleLoadEl = document.getElementById("tele-load");
+    const teleSwEl = document.getElementById("tele-sw");
     if (teleLoadEl) teleLoadEl.textContent = st.loadMs;
     if (teleSwEl) teleSwEl.textContent = st.swState;
     const dHost = document.getElementById("diag-host");
@@ -658,52 +565,335 @@
     if (dSw) dSw.textContent = st.swState;
   }
 
-  window.addEventListener("load", () => setTimeout(refreshTelemetry, 120));
-
   function openDiag() {
     refreshTelemetry();
-    if (diagModal) diagModal.classList.add("open");
+    const diagModal = document.getElementById("diag-modal");
+    if (diagModal) {
+      diagModal.classList.add("open");
+    } else {
+      const st = getPerfStats();
+      showToast(`⚡ ${st.host} · TTFB ${st.ttfbMs} · 0 墙外依赖`);
+    }
   }
+
   function closeDiag() {
+    const diagModal = document.getElementById("diag-modal");
     if (diagModal) diagModal.classList.remove("open");
   }
 
-  document.querySelectorAll("[data-open-diag]").forEach((el) => {
-    el.addEventListener("click", openDiag);
-    el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openDiag();
+  window.addEventListener("load", () => setTimeout(refreshTelemetry, 120));
+
+  /* ------------------------------------------------------------------------
+     9. Delegated Page Widget Click / Key Handlers (Work seamlessly across PJAX)
+     ------------------------------------------------------------------------ */
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest("[data-action='immersive']")) {
+      toggleImmersive(true);
+      return;
+    }
+    const termChip = t.closest("[data-term-cmd]");
+    if (termChip) {
+      const cmd = termChip.getAttribute("data-term-cmd");
+      runCommand(cmd);
+      const inp = document.getElementById("term-input");
+      if (inp) inp.focus();
+      return;
+    }
+    if (t.closest("[data-focus-term]")) {
+      const inp = document.getElementById("term-input");
+      if (inp) {
+        inp.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => inp.focus(), 250);
       }
-    });
+      return;
+    }
+    const biliBtn = t.closest("#btn-play-bili");
+    if (biliBtn) {
+      const stage = document.getElementById("cinema-stage");
+      if (stage) {
+        const bvid = biliBtn.dataset.bvid || "BV1H1N76PEPv";
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=1&high_quality=1&danmaku=0&as_wide=0&autoplay=1`;
+        iframe.allowFullscreen = true;
+        iframe.setAttribute("scrolling", "no");
+        iframe.setAttribute("frameborder", "0");
+        iframe.title = `Bilibili Video ${bvid}`;
+        stage.innerHTML = "";
+        stage.appendChild(iframe);
+        showToast("正在连接 Bilibili 高清信号源...");
+      }
+      return;
+    }
+    const swatch = t.closest(".swatch-btn");
+    if (swatch && swatch.dataset.hex) {
+      const hex = swatch.dataset.hex;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hex).then(() => showToast(`已复制色值 ${hex}`));
+      } else {
+        showToast(`色值: ${hex}`);
+      }
+      return;
+    }
+    if (t.closest("[data-open-diag]")) {
+      openDiag();
+      return;
+    }
+    if (t.closest("[data-close-modal]") || t.id === "diag-modal") {
+      closeDiag();
+      return;
+    }
+    if (t.closest("#hero-avatar")) {
+      spawnSparks(e.clientX, e.clientY, 12);
+      showToast("SIGNAL GLITCH // CXESTY ON TOP");
+      return;
+    }
+    if (t.closest("#btn-meow-rain")) {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          spawnHearts(Math.random() * window.innerWidth * 0.7 + window.innerWidth * 0.15, window.innerHeight * 0.65, 5);
+        }, i * 110);
+      }
+      if (window.CxestySpace) window.CxestySpace.spawnMeteorShower(4);
+      showToast("喵喵喵喵喵！全舱喵星信号已广播 ♥");
+      return;
+    }
+    if (t.closest("#term-body")) {
+      const inp = document.getElementById("term-input");
+      if (inp) inp.focus();
+    }
   });
-  if (diagModal) {
-    diagModal.addEventListener("click", (e) => {
-      if (e.target === diagModal) closeDiag();
+
+  function bindPageLocalInputs() {
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "vinyl", "play", "pause", "wallpaper", "pet", "date", "clear"];
+    const termInput = document.getElementById("term-input");
+    if (termInput && !termInput.dataset.bound) {
+      termInput.dataset.bound = "1";
+      termInput.addEventListener("input", () => {
+        const r = termInput.getBoundingClientRect();
+        const x = Math.min(r.right - 8, r.left + Math.min(r.width - 12, termInput.value.length * 8 + 10));
+        spawnSparks(x, r.top + r.height / 2, 4);
+      });
+      termInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const val = termInput.value;
+          termInput.value = "";
+          runCommand(val);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (cmdHistory.length > 0) {
+            histPos = Math.min(cmdHistory.length - 1, histPos + 1);
+            termInput.value = cmdHistory[histPos];
+          }
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (histPos > 0) {
+            histPos -= 1;
+            termInput.value = cmdHistory[histPos];
+          } else {
+            histPos = -1;
+            termInput.value = "";
+          }
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          const prefix = termInput.value.trim().toLowerCase();
+          const match = KNOWN.find((c) => c.startsWith(prefix));
+          if (match) termInput.value = match;
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-open-diag]").forEach((el) => {
+      if (el.dataset.kbdBound) return;
+      el.dataset.kbdBound = "1";
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDiag();
+        }
+      });
     });
-    const closeBtn = diagModal.querySelector("[data-close-modal]");
-    if (closeBtn) closeBtn.addEventListener("click", closeDiag);
+
+    updateClocks();
+    refreshTelemetry();
+    mountMiniScope();
+    if (window.CxestyAboutDrawer && window.CxestyAboutDrawer.syncEmbed) {
+      window.CxestyAboutDrawer.syncEmbed();
+    }
   }
 
   /* ------------------------------------------------------------------------
-     11. VS Code Style Ctrl+K Command Palette
+     10. Seamless PJAX Soft Router (Zero Audio / Wallpaper Interruption!)
+     ------------------------------------------------------------------------ */
+  // Normalize persistent topbar & statusbar links to canonical absolute URLs once
+  function normalizePersistentLinks() {
+    document.querySelectorAll(".topbar a[href], .statusbar a[href]").forEach((a) => {
+      const raw = a.getAttribute("href");
+      if (!raw || raw.startsWith("http") || raw.startsWith("mailto:")) return;
+      a.href = new URL(raw, location.href).href;
+    });
+  }
+  normalizePersistentLinks();
+
+  function updateActiveNavTab(urlObj) {
+    const rootPath = siteRootUrl.pathname.replace(/\/$/, "");
+    let sub = urlObj.pathname;
+    if (rootPath && sub.startsWith(rootPath)) sub = sub.slice(rootPath.length);
+    sub = sub.replace(/index\.html$/, "");
+
+    let section = "home";
+    if (sub.startsWith("/posts")) section = "posts";
+    else if (sub.startsWith("/about")) section = "about";
+    else if (urlObj.hash === "#projects") section = "projects";
+    else if (urlObj.hash === "#cinema") section = "cinema";
+
+    document.querySelectorAll(".topbar .nav-tab").forEach((tab) => {
+      const text = (tab.textContent || "").toLowerCase();
+      const match =
+        (section === "home" && text.includes("~/home")) ||
+        (section === "projects" && text.includes("~/projects")) ||
+        (section === "cinema" && text.includes("~/cinema")) ||
+        (section === "posts" && text.includes("~/posts")) ||
+        (section === "about" && text.includes("~/about"));
+      tab.classList.toggle("active", match);
+    });
+  }
+
+  let navSeq = 0;
+  async function softNavigate(targetHref, pushState = true) {
+    const dest = new URL(targetHref, location.href);
+    const cur = new URL(location.href);
+
+    // Same document path -> just scroll to hash or top!
+    if (dest.origin === cur.origin && dest.pathname.replace(/index\.html$/, "") === cur.pathname.replace(/index\.html$/, "")) {
+      if (pushState && dest.hash !== cur.hash) {
+        history.pushState({ pjax: true }, "", dest.href);
+      }
+      if (dest.hash) {
+        const el = document.querySelector(dest.hash);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      updateActiveNavTab(dest);
+      return;
+    }
+
+    const seq = ++navSeq;
+    const curMain = document.querySelector("main");
+    if (curMain) curMain.style.opacity = "0.45";
+
+    try {
+      const res = await fetch(dest.href, {
+        credentials: "same-origin",
+        headers: { Accept: "text/html" },
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const html = await res.text();
+      if (seq !== navSeq) return;
+
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const newMain = doc.querySelector("main");
+      if (!newMain) throw new Error("No <main> in target");
+
+      if (pushState) {
+        history.pushState({ pjax: true }, "", dest.href);
+      }
+      document.title = doc.title || document.title;
+
+      // Sync <main>
+      const liveMain = document.querySelector("main");
+      const importedMain = document.importNode(newMain, true);
+      if (liveMain) liveMain.replaceWith(importedMain);
+
+      // Sync optional .site-footer
+      const newFooter = doc.querySelector("footer.site-footer");
+      const liveFooter = document.querySelector("footer.site-footer");
+      if (newFooter && !liveFooter) {
+        importedMain.insertAdjacentElement("afterend", document.importNode(newFooter, true));
+      } else if (!newFooter && liveFooter) {
+        liveFooter.remove();
+      } else if (newFooter && liveFooter) {
+        liveFooter.replaceWith(document.importNode(newFooter, true));
+      }
+
+      // Ensure #diag-modal exists if navigating from a subpage back to home
+      const newDiag = doc.getElementById("diag-modal");
+      if (newDiag && !document.getElementById("diag-modal")) {
+        document.body.appendChild(document.importNode(newDiag, true));
+      }
+
+      updateActiveNavTab(dest);
+      bindPageLocalInputs();
+
+      if (dest.hash) {
+        const targetEl = document.querySelector(dest.hash);
+        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth" });
+        else window.scrollTo(0, 0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    } catch (_) {
+      location.href = dest.href;
+    }
+  }
+
+  function isPjaxEligibleLink(a) {
+    if (!a || !a.href) return false;
+    if (a.target && a.target !== "_self") return false;
+    if (a.hasAttribute("download")) return false;
+    const raw = a.getAttribute("href") || "";
+    if (raw.startsWith("mailto:") || raw.startsWith("tel:") || raw.startsWith("javascript:")) return false;
+    let url;
+    try {
+      url = new URL(a.href, location.href);
+    } catch (_) {
+      return false;
+    }
+    if (url.origin !== siteRootUrl.origin) return false;
+    if (!url.pathname.startsWith(siteRootUrl.pathname.replace(/\/$/, ""))) return false;
+    if (/\.(xml|json|m4a|mp3|webp|png|jpg|jpeg|svg|ico|pdf|zip)$/i.test(url.pathname)) return false;
+    return true;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!isPjaxEligibleLink(a)) return;
+    e.preventDefault();
+    if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.close();
+    softNavigate(a.href, true);
+  });
+
+  window.addEventListener("popstate", () => {
+    softNavigate(location.href, false);
+  });
+
+  window.CxestyRouter = {
+    navigate: (url) => softNavigate(url, true),
+  };
+
+  /* ------------------------------------------------------------------------
+     11. VS Code Style Ctrl+K Command Palette (Uses PJAX so music never stops!)
      ------------------------------------------------------------------------ */
   const paletteModal = document.getElementById("palette-modal");
   const paletteInput = document.getElementById("palette-input");
   const paletteList = document.getElementById("palette-list");
 
   const PALETTE_ITEMS = [
-    { label: "返回首页 · Orbital Station", tag: "nav", run: () => (location.href = rel("")) },
-    { label: "浏览开源项目 · Projects", tag: "section", run: () => (location.href = rel("#projects")) },
-    { label: "打开放映厅 · Bilibili BV1H1N76PEPv", tag: "section", run: () => (location.href = rel("#cinema")) },
-    { label: "阅读全部日志 · Posts (4)", tag: "page", run: () => (location.href = rel("posts/")) },
-    { label: "文章: 超越、退化与语言的重力 (2026-06-12)", tag: "post", run: () => (location.href = rel("posts/beyond-and-alienation/")) },
-    { label: "文章: 第一缕阳光与锚点 (2026-05-28)", tag: "post", run: () => (location.href = rel("posts/first-ray-and-anchor/")) },
-    { label: "文章: 学校教育、从众与“我是谁” (2026)", tag: "post", run: () => (location.href = rel("posts/school-and-conformity/")) },
+    { label: "返回首页 · Orbital Station", tag: "nav", run: () => softNavigate(rel("")) },
+    { label: "浏览开源项目 · Projects", tag: "section", run: () => softNavigate(rel("#projects")) },
+    { label: "打开放映厅 · Bilibili BV1H1N76PEPv", tag: "section", run: () => softNavigate(rel("#cinema")) },
+    { label: "阅读全部日志 · Posts (4)", tag: "page", run: () => softNavigate(rel("posts/")) },
+    { label: "文章: 超越、退化与语言的重力 (2026-06-12)", tag: "post", run: () => softNavigate(rel("posts/beyond-and-alienation/")) },
+    { label: "文章: 第一缕阳光与锚点 (2026-05-28)", tag: "post", run: () => softNavigate(rel("posts/first-ray-and-anchor/")) },
+    { label: "文章: 学校教育、从众与“我是谁” (2026)", tag: "post", run: () => softNavigate(rel("posts/school-and-conformity/")) },
     { label: "侧边栏 About Me · Neon 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("neon") },
     { label: "侧边栏 About Me · Claude 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("claude") },
     { label: "侧边栏 About Me · DeepSeek 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("deepseek") },
-    { label: "关于我与桌面配置 · About & Setup", tag: "page", run: () => (location.href = rel("about/")) },
+    { label: "关于我与桌面配置 · About & Setup", tag: "page", run: () => softNavigate(rel("about/")) },
     { label: "黑胶唱片机 · 播放/暂停 Odiokasetto De Saisei", tag: "music", run: () => { if (window.CxestyVinyl) { window.CxestyVinyl.expand(true); window.CxestyVinyl.toggle(); } } },
     { label: "发射像素流星雨 · Spawn Meteor Shower", tag: "fx", run: () => window.CxestySpace && window.CxestySpace.spawnMeteorShower(8) },
     { label: "进入沉浸壁纸模式 · Space Cabin Fullscreen", tag: "view", run: () => toggleImmersive(true) },
@@ -785,7 +975,6 @@
     });
   }
 
-  // Global keyboard shortcuts: Ctrl/Cmd+K for Palette, Esc to close anything
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -800,24 +989,12 @@
     }
   });
 
-  /* ------------------------------------------------------------------------
-     12. Post Detail Meow Rain Button (for /posts/my-first-post/)
-     ------------------------------------------------------------------------ */
-  const meowRainBtn = document.getElementById("btn-meow-rain");
-  if (meowRainBtn) {
-    meowRainBtn.addEventListener("click", () => {
-      for (let i = 0; i < 5; i++) {
-        setTimeout(() => {
-          spawnHearts(Math.random() * window.innerWidth * 0.7 + window.innerWidth * 0.15, window.innerHeight * 0.65, 5);
-        }, i * 110);
-      }
-      if (window.CxestySpace) window.CxestySpace.spawnMeteorShower(4);
-      showToast("喵喵喵喵喵！全舱喵星信号已广播 ♥");
-    });
-  }
+  // Initial page bindings
+  bindPageLocalInputs();
+  updateActiveNavTab(new URL(location.href));
 
   /* ------------------------------------------------------------------------
-     13. Register Offline-First Service Worker (Huge Repeat-Visit Speedup in CN)
+     12. Register Service Worker (updateViaCache: "none")
      ------------------------------------------------------------------------ */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {

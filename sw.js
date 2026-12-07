@@ -4,14 +4,14 @@
      so deploys take effect immediately while staying resilient to CN stalls.
    - Images / Icons: Stale-While-Revalidate (instant cache hit).
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v9";
+const CACHE_NAME = "cxesty-orbital-v10";
 const PRECACHE = [
   "./",
-  "./assets/css/main.css?v=9",
-  "./assets/js/app.js?v=9",
-  "./assets/js/about-drawer.js?v=9",
-  "./assets/js/vinyl-player.js?v=9",
-  "./assets/js/space-cabin.js?v=9",
+  "./assets/css/main.css?v=10",
+  "./assets/js/app.js?v=10",
+  "./assets/js/about-drawer.js?v=10",
+  "./assets/js/vinyl-player.js?v=10",
+  "./assets/js/space-cabin.js?v=10",
   "./assets/img/space-poster.webp",
   "./assets/img/avatar-glitch.webp",
   "./favicon.svg",
@@ -64,6 +64,8 @@ self.addEventListener("fetch", (event) => {
   const isDocOrCode =
     req.mode === "navigate" ||
     (req.headers.get("accept") || "").includes("text/html") ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
     url.pathname.endsWith(".css") ||
     url.pathname.endsWith(".js");
 
