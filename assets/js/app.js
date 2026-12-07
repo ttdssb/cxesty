@@ -468,6 +468,7 @@
         `  <span class="term-cmd">vinyl</span>        展开并播放黑胶唱片机 (Odiokasetto De Saisei)\n` +
         `  <span class="term-cmd">guestbook</span>    前往轨道留言板留个脚印\n` +
         `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
+        `  <span class="term-cmd">eggs</span>         查看全站 7 个隐藏彩蛋图鉴与线索 🥚\n` +
         `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
     } else if (bin === "omfetch" || bin === "neofetch" || bin === "screenfetch") {
@@ -532,6 +533,23 @@
     } else if (bin === "guestbook" || bin === "gb") {
       appendTermHtml(`<span class="term-ok">📡 正在跳转到轨道留言板...</span>`);
       softNavigate(rel("guestbook/"), true);
+    } else if (bin === "bsod" || lower === "sudo rm -rf /") {
+      if (window.CxestyEggs) window.CxestyEggs.bsod();
+    } else if (bin === "catwalk" || bin === "petparty") {
+      if (window.CxestyEggs) window.CxestyEggs.catwalk();
+      appendTermHtml(`<span class="term-cmd">🍊 像素大橘已跳上状态栏开始巡逻！</span>`);
+    } else if (bin === "shark" || bin === "blahaj") {
+      if (window.CxestyEggs) window.CxestyEggs.shark();
+      appendTermHtml(`<span class="term-ok">🦈 一只失重的像素 Blåhaj 正在游过屏幕...</span>`);
+    } else if (bin === "matrix" || bin === "hack") {
+      if (window.CxestyEggs) window.CxestyEggs.matrix();
+      appendTermHtml(`<span class="term-cmd">🌸 正在注入 Catppuccin 樱花粉数字雨...</span>`);
+    } else if (bin === "overdrive" || bin === "konami") {
+      if (window.CxestyEggs) window.CxestyEggs.overdrive();
+      appendTermHtml(`<span class="term-ok">⚡ OVERDRIVE 已启动！</span>`);
+    } else if (bin === "eggs" || bin === "egg") {
+      if (window.CxestyEggs) window.CxestyEggs.trophies();
+      appendTermHtml(`<span class="term-cmd">🥚 已打开空间站隐藏彩蛋图鉴。</span>`);
     } else if (bin === "wallpaper") {
       toggleImmersive(true);
       appendTermHtml(`<span class="term-ok">进入沉浸壁纸模式，按 Esc 返回。</span>`);
@@ -985,7 +1003,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "pet", "date", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "eggs", "shark", "catwalk", "matrix", "bsod", "pet", "date", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";

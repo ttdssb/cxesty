@@ -2870,6 +2870,231 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 }
 
 /* ==========================================================================
+   Secret Easter Eggs (BSOD, Walking Orange Cat, Blahaj Shark, Matrix, Trophy)
+   ========================================================================== */
+.egg-bsod {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #181926;
+  color: #cad3f5;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  cursor: pointer;
+  animation: modal-in 0.14s ease-out;
+}
+
+.egg-bsod-inner {
+  max-width: 680px;
+  width: 100%;
+  border: 1px solid rgba(245, 194, 231, 0.42);
+  border-radius: 18px;
+  background: rgba(30, 32, 48, 0.96);
+  padding: 36px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(245, 194, 231, 0.18);
+}
+
+.egg-bsod-face {
+  font-size: 64px;
+  line-height: 1;
+  color: var(--pink);
+  margin-bottom: 18px;
+}
+
+.egg-bsod h2 {
+  font-size: 20px;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.egg-bsod p {
+  font-size: 14px;
+  color: var(--subtext1);
+  line-height: 1.75;
+  margin-bottom: 12px;
+}
+
+.egg-bsod-code {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--crust);
+  border: 1px solid var(--surface1);
+  color: var(--teal);
+  font-size: 13px;
+  margin: 8px 0 18px;
+}
+
+/* Walking Pixel Orange Cat on Status Bar (vscode-pets homage) */
+.egg-pet-cat {
+  position: fixed;
+  bottom: var(--statusbar-h);
+  left: 80px;
+  z-index: 75;
+  cursor: pointer;
+  user-select: none;
+  pointer-events: auto;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.egg-pet-cat canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.egg-speech {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(30, 32, 48, 0.95);
+  border: 1px solid var(--pink);
+  color: var(--pink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: modal-in 0.15s ease-out;
+}
+
+/* Swimming Pixel Blahaj Shark */
+.egg-shark {
+  position: fixed;
+  z-index: 88;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.egg-shark canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 8px 18px rgba(138, 173, 244, 0.35));
+}
+
+.egg-shark-quote {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(24, 25, 38, 0.92);
+  border: 1px solid rgba(138, 173, 244, 0.55);
+  color: var(--lavender);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Matrix Rain Canvas */
+.egg-matrix-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+/* Overdrive & Glitch Burst Effects */
+html.egg-overdrive .statusbar {
+  background: linear-gradient(90deg, #f5c2e7, #c6a0f6, #8aadf4, #8bd5ca, #f5c2e7);
+  background-size: 300% 100%;
+  color: #181926;
+  animation: egg-rainbow 2.4s linear infinite;
+}
+
+html.egg-overdrive .statusbar .sb-item {
+  color: #181926;
+  font-weight: 700;
+}
+
+@keyframes egg-rainbow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+html.egg-glitch main {
+  animation: egg-glitch-shake 0.45s steps(3, end);
+}
+
+@keyframes egg-glitch-shake {
+  0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+  25% { transform: translate(-4px, 2px); filter: hue-rotate(45deg) contrast(1.25); }
+  50% { transform: translate(4px, -2px); filter: hue-rotate(-40deg) saturate(1.6); }
+  75% { transform: translate(-2px, 1px); filter: hue-rotate(20deg); }
+  100% { transform: translate(0, 0); filter: none; }
+}
+
+/* Sleepy Twilight Tint */
+.egg-sleep-banner {
+  position: fixed;
+  top: calc(var(--topbar-h) + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 85;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(30, 32, 48, 0.94);
+  border: 1px solid rgba(198, 160, 246, 0.55);
+  color: var(--lavender);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  max-width: calc(100vw - 24px);
+  animation: modal-in 0.25s ease-out;
+}
+
+.egg-trophy-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.egg-trophy-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--crust);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.egg-trophy-item.unlocked {
+  border-color: rgba(245, 194, 231, 0.45);
+}
+
+.egg-trophy-item small {
+  color: var(--overlay2);
+  font-size: 11.5px;
+}
+
+.egg-trophy-item.unlocked strong {
+  color: var(--pink);
+}
+
+.pixel-tag.clickable-egg {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.pixel-tag.clickable-egg:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(245, 194, 231, 0.2);
+}
+
+/* ==========================================================================
    Responsive Breakpoints (Tablet & Mobile Native-Grade Adaptation)
    ========================================================================== */
 @media (max-width: 1080px) {
