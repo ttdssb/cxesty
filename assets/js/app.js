@@ -463,6 +463,7 @@
         `  <span class="term-cmd">ping</span>         查看当前节点延迟与国内连接优化状态\n` +
         `  <span class="term-cmd">theme</span>        切换配色模式 (Macchiato / CRT / Komari)\n` +
         `  <span class="term-cmd">komari</span>       开启小鞠彩蛋背景模式\n` +
+        `  <span class="term-cmd">vinyl</span>        展开并播放黑胶唱片机 (Odiokasetto De Saisei)\n` +
         `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
         `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
@@ -516,6 +517,15 @@
         applyMode("komari");
         appendTermHtml(`<span class="term-cmd">小鞠知花彩蛋背景已激活！(再输入 komari / 点右上角「退出小鞠」或刷新即可恢复)</span>`);
       }
+    } else if (bin === "vinyl" || bin === "music" || bin === "play") {
+      if (window.CxestyVinyl) {
+        window.CxestyVinyl.expand(true);
+        window.CxestyVinyl.play();
+      }
+      appendTermHtml(`<span class="term-cmd">♫ 唱臂落针：Odiokasetto De Saisei — Rory in early 20s (Setari No Miu)</span>`);
+    } else if (bin === "pause" || bin === "stop") {
+      if (window.CxestyVinyl) window.CxestyVinyl.pause();
+      appendTermHtml(`<span class="term-muted">❚❚ 唱臂已抬起，黑胶暂停。</span>`);
     } else if (bin === "wallpaper") {
       toggleImmersive(true);
       appendTermHtml(`<span class="term-ok">进入沉浸壁纸模式，按 Esc 返回。</span>`);
@@ -534,7 +544,7 @@
   }
 
   if (termInput) {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "wallpaper", "pet", "date", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "theme", "crt", "komari", "vinyl", "play", "pause", "wallpaper", "pet", "date", "clear"];
 
     termInput.addEventListener("input", () => {
       const r = termInput.getBoundingClientRect();
@@ -694,6 +704,7 @@
     { label: "侧边栏 About Me · Claude 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("claude") },
     { label: "侧边栏 About Me · DeepSeek 视角", tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("deepseek") },
     { label: "关于我与桌面配置 · About & Setup", tag: "page", run: () => (location.href = rel("about/")) },
+    { label: "黑胶唱片机 · 播放/暂停 Odiokasetto De Saisei", tag: "music", run: () => { if (window.CxestyVinyl) { window.CxestyVinyl.expand(true); window.CxestyVinyl.toggle(); } } },
     { label: "发射像素流星雨 · Spawn Meteor Shower", tag: "fx", run: () => window.CxestySpace && window.CxestySpace.spawnMeteorShower(8) },
     { label: "进入沉浸壁纸模式 · Space Cabin Fullscreen", tag: "view", run: () => toggleImmersive(true) },
     { label: "切换配色: Catppuccin Macchiato", tag: "theme", run: () => applyMode("macchiato") },

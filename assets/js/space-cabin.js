@@ -1017,12 +1017,12 @@
       e.target &&
       e.target.closest &&
       e.target.closest(
-        "a, button, input, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab"
+        "a, button, input, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock"
       )
     ) {
       return;
     }
-    if (e.target && e.target.closest && e.target.closest("#btn-exit-immersive")) return;
+    if (e.target && e.target.closest && e.target.closest("#btn-exit-immersive, .vinyl-dock")) return;
 
     const rect = canvas.getBoundingClientRect();
     const cx = ((e.clientX - rect.left) / rect.width) * BASE_W;

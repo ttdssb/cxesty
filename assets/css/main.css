@@ -1889,6 +1889,501 @@ html.immersive-wallpaper .about-edge-tab {
   }
 }
 
+/* ==========================================================================
+   Catppuccin Black Vinyl Turntable Player (Odiokasetto De Saisei)
+   ========================================================================== */
+.vinyl-dock {
+  position: fixed;
+  left: 16px;
+  bottom: 42px;
+  z-index: 68;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-mono);
+  transition: opacity 0.3s ease;
+}
+
+html.immersive-wallpaper .vinyl-dock {
+  opacity: 0.32;
+}
+html.immersive-wallpaper .vinyl-dock:hover,
+html.immersive-wallpaper .vinyl-dock.expanded {
+  opacity: 1;
+}
+
+.vinyl-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: rgba(24, 25, 38, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 194, 231, 0.34);
+  box-shadow: 0 12px 32px rgba(6, 7, 15, 0.62);
+  color: var(--text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.vinyl-mini:hover {
+  border-color: var(--pink);
+  box-shadow: 0 14px 36px rgba(6, 7, 15, 0.72), 0 0 22px rgba(245, 194, 231, 0.2);
+}
+
+.vinyl-dock.is-playing .vinyl-mini {
+  border-color: rgba(245, 194, 231, 0.65);
+  box-shadow: 0 12px 32px rgba(6, 7, 15, 0.65), 0 0 24px rgba(245, 194, 231, 0.24);
+}
+
+.vinyl-mini-disc {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(circle, #181926 0 16%, transparent 17%),
+    repeating-radial-gradient(circle, #111218 0px, #111218 1.5px, #1f212e 2px, #111218 3px);
+  display: grid;
+  place-items: center;
+  animation: vinyl-spin 12s linear infinite;
+  animation-play-state: paused;
+}
+
+.vinyl-dock.is-playing .vinyl-mini-disc {
+  animation-play-state: running;
+}
+
+.vinyl-mini-disc img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.vinyl-mini-disc::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pink);
+  border: 1px solid #111218;
+}
+
+.vinyl-mini-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 158px;
+}
+
+.vinyl-mini-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vinyl-mini-artist {
+  font-size: 10px;
+  color: var(--overlay2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vinyl-mini-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 194, 231, 0.35);
+  background: rgba(245, 194, 231, 0.14);
+  color: var(--pink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 11px;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.vinyl-mini-btn:hover {
+  background: var(--pink);
+  color: var(--crust);
+  transform: scale(1.06);
+}
+
+.vinyl-expand-btn {
+  background: transparent;
+  border: none;
+  color: var(--subtext0);
+  cursor: pointer;
+  padding: 4px 4px;
+  font-size: 11px;
+  transition: color 0.15s ease, transform 0.2s ease;
+}
+
+.vinyl-expand-btn:hover {
+  color: var(--pink);
+}
+
+.vinyl-dock.expanded .vinyl-expand-btn {
+  transform: rotate(180deg);
+  color: var(--pink);
+}
+
+/* Expanded Full Vinyl Turntable Card */
+.vinyl-deck {
+  width: 336px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(24, 25, 38, 0.96), rgba(16, 17, 26, 0.96));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(245, 194, 231, 0.36);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 36px rgba(198, 160, 246, 0.14);
+  padding: 16px 18px 18px;
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  transform-origin: bottom left;
+  animation: deck-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vinyl-dock.expanded .vinyl-deck {
+  display: flex;
+}
+
+@keyframes deck-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.vinyl-deck-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--overlay2);
+  letter-spacing: 0.06em;
+}
+
+.vinyl-deck-top strong {
+  color: var(--pink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vinyl-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--overlay0);
+  display: inline-block;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vinyl-dock.is-playing .vinyl-led {
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+/* Turntable Stage: Grooved Black Platter + Articulated Tonearm */
+.vinyl-stage {
+  position: relative;
+  height: 218px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 46% 54%, rgba(198, 160, 246, 0.14), rgba(10, 11, 18, 0.92) 72%);
+  border: 1px solid rgba(183, 189, 248, 0.12);
+  overflow: hidden;
+  padding-right: 16px;
+}
+
+.vinyl-platter-glow {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 194, 231, 0.28), rgba(198, 160, 246, 0.1) 55%, transparent 72%);
+  opacity: 0.25;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.vinyl-dock.is-playing .vinyl-platter-glow {
+  opacity: 0.92;
+}
+
+.vinyl-record {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background:
+    /* Diagonal silky light sheen like real vinyl */
+    conic-gradient(
+      from 30deg,
+      rgba(255, 255, 255, 0.09) 0deg,
+      rgba(255, 255, 255, 0.01) 38deg,
+      rgba(255, 255, 255, 0) 130deg,
+      rgba(255, 255, 255, 0.08) 185deg,
+      rgba(255, 255, 255, 0.01) 225deg,
+      rgba(255, 255, 255, 0) 320deg,
+      rgba(255, 255, 255, 0.09) 360deg
+    ),
+    /* Concentric micro-grooves */
+    repeating-radial-gradient(
+      circle at center,
+      #0c0d12 0px,
+      #0c0d12 2px,
+      #1a1c26 2.6px,
+      #0f1017 3.8px
+    );
+  border: 4px solid rgba(54, 58, 79, 0.55);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 0 22px rgba(0, 0, 0, 0.85);
+  animation: vinyl-spin 16s linear infinite;
+  animation-play-state: paused;
+}
+
+.vinyl-dock.is-playing .vinyl-record {
+  animation-play-state: running;
+}
+
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-label {
+  position: relative;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #14151f;
+  box-shadow: 0 0 0 1px rgba(245, 194, 231, 0.32);
+}
+
+.vinyl-label img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.vinyl-spindle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #cad3f5 50%, #5b6078 100%);
+  border: 2.5px solid #11121a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+
+/* Sculpted Tonearm (Pivots smoothly onto vinyl when playing) */
+.vinyl-tonearm {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  width: 74px;
+  height: 148px;
+  transform-origin: 54px 18px;
+  transform: rotate(-28deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+}
+
+.vinyl-dock.is-playing .vinyl-tonearm {
+  transform: rotate(3deg);
+}
+
+/* Track Info + Live Frequency Bars */
+.vinyl-info-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vinyl-track-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.vinyl-track-sub {
+  font-size: 11px;
+  color: var(--subtext0);
+  margin-top: 3px;
+}
+
+.vinyl-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 24px;
+  padding-bottom: 2px;
+  flex-shrink: 0;
+}
+
+.vinyl-eq span {
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--pink), var(--mauve));
+  transition: height 0.08s ease;
+}
+
+/* Progress Bar */
+.vinyl-progress-wrap {
+  display: grid;
+  gap: 5px;
+}
+
+.vinyl-seek {
+  width: 100%;
+  height: 5px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 99px;
+  background: rgba(91, 96, 120, 0.48);
+  outline: none;
+  cursor: pointer;
+}
+
+.vinyl-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 10px var(--pink);
+  cursor: pointer;
+}
+
+.vinyl-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--overlay2);
+}
+
+/* Bottom Controls Row */
+.vinyl-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vinyl-ctrl-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vinyl-play-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--pink), var(--mauve));
+  color: var(--crust);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(245, 194, 231, 0.28);
+  transition: transform 0.15s ease;
+}
+
+.vinyl-play-main:hover {
+  transform: translateY(-1px);
+}
+
+.vinyl-icon-toggle {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(36, 39, 58, 0.75);
+  color: var(--subtext0);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.vinyl-icon-toggle.active,
+.vinyl-icon-toggle:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+.vinyl-vol-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vinyl-vol {
+  width: 68px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 99px;
+  background: rgba(91, 96, 120, 0.52);
+  cursor: pointer;
+}
+
+.vinyl-vol::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+@media (max-width: 680px) {
+  .vinyl-dock {
+    left: 10px;
+    bottom: 40px;
+  }
+  .vinyl-deck {
+    width: min(330px, calc(100vw - 20px));
+  }
+  .vinyl-mini-meta {
+    max-width: 112px;
+  }
+}
+
 .meow-box {
   padding: 22px;
   border-radius: 14px;
