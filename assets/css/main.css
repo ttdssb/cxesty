@@ -3051,19 +3051,60 @@ html.egg-glitch main {
   animation: modal-in 0.25s ease-out;
 }
 
+.egg-radar-box {
+  max-width: 640px;
+}
+
+.egg-radar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.egg-radar-top p {
+  margin: 0;
+  flex: 1 1 260px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--subtext0);
+}
+
+.egg-spoiler-btn {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(245, 194, 231, 0.42);
+  background: rgba(245, 194, 231, 0.12);
+  color: var(--pink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.egg-spoiler-btn:hover,
+.egg-spoiler-btn.is-on {
+  background: rgba(245, 194, 231, 0.24);
+  border-color: var(--pink);
+}
+
 .egg-trophy-list {
   list-style: none;
   display: grid;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .egg-trophy-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 11px 13px;
   border-radius: 10px;
   background: var(--crust);
   border: 1px solid var(--border-subtle);
@@ -3071,27 +3112,171 @@ html.egg-glitch main {
   font-size: 12.5px;
 }
 
+.egg-trophy-main {
+  min-width: 0;
+}
+
+.egg-trophy-clue {
+  margin-top: 3px;
+  line-height: 1.55;
+}
+
+.egg-trophy-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.egg-try-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(139, 213, 202, 0.45);
+  background: rgba(139, 213, 202, 0.12);
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease;
+}
+
+.egg-try-btn:hover {
+  background: rgba(139, 213, 202, 0.25);
+}
+
+.egg-status-tag {
+  font-size: 11px;
+  color: var(--overlay0);
+}
+
+.egg-status-tag.is-done {
+  color: var(--green);
+  font-weight: 700;
+}
+
 .egg-trophy-item.unlocked {
   border-color: rgba(245, 194, 231, 0.45);
 }
 
 .egg-trophy-item small {
-  color: var(--overlay2);
-  font-size: 11.5px;
+  color: var(--subtext0);
+  font-size: 12px;
 }
 
 .egg-trophy-item.unlocked strong {
   color: var(--pink);
 }
 
+/* Cryptic Deep-Space Rumor Card inside Egg Radar */
+.egg-rumor-box {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border-radius: 11px;
+  background: rgba(14, 15, 24, 0.88);
+  border: 1px dashed rgba(237, 135, 150, 0.34);
+  display: grid;
+  gap: 8px;
+}
+
+.egg-rumor-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: #ed8796;
+  font-weight: 700;
+}
+
+.egg-rumor-row {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--subtext0);
+}
+
+.egg-rumor-row strong {
+  color: var(--text);
+}
+
+.egg-rumor-row code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(54, 58, 79, 0.72);
+  color: var(--pink);
+}
+
+/* Subtle interactive clues on homepage & statusbar */
+.sky-egg-btn {
+  color: var(--pink) !important;
+}
+
+.sb-egg-radar.has-unfound {
+  background: rgba(24, 25, 38, 0.14);
+  border-radius: 6px;
+}
+
 .pixel-tag.clickable-egg {
+  position: relative;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.18s ease;
+  touch-action: manipulation;
+  user-select: none;
+  padding-right: 20px;
+  transition: transform 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.pixel-tag.clickable-egg::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: currentColor;
+  opacity: 0.65;
+  animation: egg-glint 2.6s ease-in-out infinite;
+}
+
+@keyframes egg-glint {
+  0%, 100% { opacity: 0.25; transform: translateY(-50%) scale(0.85); }
+  50% { opacity: 0.95; transform: translateY(-50%) scale(1.2); }
 }
 
 .pixel-tag.clickable-egg:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(245, 194, 231, 0.2);
+  box-shadow: 0 4px 14px rgba(245, 194, 231, 0.24);
+}
+
+.online-badge.egg-hintable,
+.hero-title.egg-hintable {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.online-badge.egg-hintable:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 560px) {
+  .egg-trophy-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .egg-trophy-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .egg-spoiler-btn {
+    width: 100%;
+    text-align: center;
+  }
 }
 
 /* ==========================================================================

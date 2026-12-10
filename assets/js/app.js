@@ -1249,6 +1249,7 @@
     { label: "切换配色: Orbital CRT 荧光终端", tag: "theme", run: () => applyMode("crt") },
     { label: "切换配色: 小鞠知花彩蛋背景 (Komari)", tag: "theme", run: () => applyMode("komari") },
     { label: "开关 CRT 扫描线效果", tag: "fx", run: () => toggleCrt() },
+    { label: "彩蛋雷达与线索手册 · 7 个隐藏彩蛋 (Eggs)", tag: "eggs", run: () => window.CxestyEggs && window.CxestyEggs.trophies() },
     { label: "摸一摸状态栏小猫 ♥", tag: "pet", run: () => petKitty() },
     { label: "查看国内连接体检与加速方案", tag: "net", run: () => openDiag() },
     { label: "访问 GitHub @ttdssb ↗", tag: "ext", run: () => window.open("https://github.com/ttdssb", "_blank", "noopener") },

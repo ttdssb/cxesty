@@ -7,13 +7,55 @@
 
   const STORAGE_KEY = "cxesty_eggs_v1";
   const EGGS = [
-    { id: "bsod", name: "伪蓝屏 · 0xCAT_MEOW", hint: "连点「ONLINE」绿标 5 次，或在终端敲 bsod" },
-    { id: "petcat", name: "流浪像素橘猫 (vscode-pets)", hint: "多摸几次底栏小猫，或在终端敲 catwalk" },
-    { id: "overdrive", name: "轨道超载 · Konami Code", hint: "键盘输入 ↑↑↓↓←→←→BA，或在终端敲 overdrive" },
-    { id: "sleepy", name: "深夜「眠る」催睡信号", hint: "点一点首页的「眠る」标签（凌晨访问还有惊喜）" },
-    { id: "shark", name: "失重像素鲨鱼 · Blåhaj", hint: "点一点「INTP」或「NOPLAN」标签，或终端敲 shark" },
-    { id: "matrix", name: "樱花粉数字雨 · DevTools", hint: "打开 F12 控制台看看，或在终端敲 matrix" },
-    { id: "glitch", name: "信号错乱 · Glitch Walker", hint: "连续狂点「CXESTY ON TOP」大标题 7 次" },
+    {
+      id: "bsod",
+      name: "伪蓝屏 · 0xCAT_MEOW",
+      riddle: "首页头像旁边那颗绿色的「ONLINE」状态灯，一直戳它会过载吗？",
+      hint: "连续点击首页「ONLINE」绿标 5 次，或在终端敲 bsod",
+      cmd: "bsod",
+    },
+    {
+      id: "petcat",
+      name: "流浪像素橘猫 (vscode-pets)",
+      riddle: "底栏左下角那只颜文字小猫，连续狂撸它几次好像会引来同伴……",
+      hint: "2.4 秒内连点左下角状态栏小猫 5 次，或在终端敲 catwalk",
+      cmd: "catwalk",
+    },
+    {
+      id: "overdrive",
+      name: "轨道超载 · Konami Code",
+      riddle: "刻在玩家 DNA 里的上上下下左右左右暗号（手机党可在下方一键触发）",
+      hint: "键盘依次按 ↑↑↓↓←→←→BA，或在终端敲 overdrive",
+      cmd: "overdrive",
+    },
+    {
+      id: "sleepy",
+      name: "深夜「眠る」催睡信号",
+      riddle: "首页个人标签里藏着一个日语词，戳它一下会触发深夜彩蛋",
+      hint: "点击首页「眠る」蓝色标签（凌晨访问还有隐藏文案）",
+      cmd: null,
+    },
+    {
+      id: "shark",
+      name: "失重像素鲨鱼 · Blåhaj",
+      riddle: "太空舱里那只宜家蓝鲨鱼，就躲在首页代表性格和计划的两个标签后面",
+      hint: "点击首页「INTP」或「NOPLAN」标签，或在终端敲 shark",
+      cmd: "shark",
+    },
+    {
+      id: "matrix",
+      name: "樱花粉数字雨 · DevTools",
+      riddle: "按 F12 打开开发者控制台看看站长留的暗号，或让终端下场数字雨",
+      hint: "F12 控制台输入 cxestyEgg()，或在终端敲 matrix",
+      cmd: "matrix",
+    },
+    {
+      id: "glitch",
+      name: "信号错乱 · Glitch Walker",
+      riddle: "首页最大的发光标题「CXESTY ON TOP」，狂点它试试看会不会花屏？",
+      hint: "连续狂点首页「CXESTY ON TOP」大标题 7 次",
+      cmd: null,
+    },
   ];
 
   let unlocked = new Set();
@@ -61,23 +103,28 @@
     } catch (_) {}
   }
 
-  // Status-bar hidden egg badge (only appears once user finds at least 1 egg!)
+  // Always-visible status-bar egg radar badge so visitors know easter eggs exist!
   let eggSbBtn = null;
   function ensureEggBadge() {
-    if (unlocked.size === 0) return;
     if (!eggSbBtn) {
       const rightGroup = document.querySelector(".statusbar .sb-group:last-child");
       if (!rightGroup) return;
       eggSbBtn = document.createElement("button");
       eggSbBtn.id = "sb-eggs";
-      eggSbBtn.className = "sb-item";
+      eggSbBtn.className = "sb-item sb-egg-radar";
       eggSbBtn.type = "button";
-      eggSbBtn.title = "查看彩蛋收集进度";
+      eggSbBtn.title = "站内藏了 7 个彩蛋与隐藏频道 · 点击打开线索雷达";
       eggSbBtn.addEventListener("click", openTrophyModal);
       rightGroup.prepend(eggSbBtn);
     }
     const allDone = unlocked.size >= EGGS.length;
     eggSbBtn.textContent = allDone ? `✦ ${unlocked.size}/${EGGS.length}` : `🥚 ${unlocked.size}/${EGGS.length}`;
+    eggSbBtn.classList.toggle("has-unfound", !allDone);
+    // Sync optional homepage hint counter if present
+    const countStr = `${unlocked.size}/${EGGS.length}`;
+    document.querySelectorAll("[data-egg-count]").forEach((el) => {
+      if (el.textContent !== countStr) el.textContent = countStr;
+    });
   }
 
   function unlockEgg(id) {
@@ -107,44 +154,95 @@
     }
   }
 
-  // Trophy Modal
+  // Trophy & Clue Radar Modal (with Riddle -> Explicit Spoiler toggle + Hidden Channel whispers)
   let trophyModal = null;
+  let revealSpoilers = false;
+
+  function renderTrophyModal() {
+    if (!trophyModal) return;
+    const rows = EGGS.map((e, i) => {
+      const done = unlocked.has(e.id);
+      const clueText = done
+        ? `已解锁 ✦ (${e.hint})`
+        : revealSpoilers
+        ? `明示触发：${e.hint}`
+        : `线索：${e.riddle}`;
+      const quickTryBtn =
+        !done && revealSpoilers && e.cmd
+          ? `<button type="button" class="egg-try-btn" data-egg-try="${e.id}">直接试一下</button>`
+          : "";
+      return `<li class="egg-trophy-item ${done ? "unlocked" : ""}">
+        <div class="egg-trophy-main">
+          <strong>${done ? "✓ " + e.name : `#0${i + 1} ??? 未发现彩蛋`}</strong>
+          <div class="egg-trophy-clue"><small>${clueText}</small></div>
+        </div>
+        <div class="egg-trophy-right">
+          ${quickTryBtn}
+          <span class="egg-status-tag ${done ? "is-done" : ""}">${done ? "DONE" : "LOCK"}</span>
+        </div>
+      </li>`;
+    }).join("");
+
+    trophyModal.innerHTML = `
+      <div class="modal-box egg-radar-box">
+        <div class="palette-input-wrap" style="justify-content:space-between;">
+          <span style="color:var(--pink);font-weight:700;">🥚 空间站彩蛋雷达 (${unlocked.size} / ${EGGS.length})</span>
+          <button class="icon-btn" type="button" data-close-egg>关闭 [Esc]</button>
+        </div>
+        <div class="modal-body">
+          <div class="egg-radar-top">
+            <p>全站藏了 <strong>7 个互动彩蛋</strong>（首页带微光小点的标签和标题都能戳）。实在找不到，可以点右侧按钮偷看明确攻略：</p>
+            <button type="button" class="egg-spoiler-btn${revealSpoilers ? " is-on" : ""}" data-toggle-spoiler>
+              ${revealSpoilers ? "🙈 收起明示攻略" : "💡 显示具体触发方式"}
+            </button>
+          </div>
+          <ul class="egg-trophy-list">${rows}</ul>
+          <div class="egg-rumor-box">
+            <div class="egg-rumor-title">// 深空传闻 · 另外两个特别隐藏开关</div>
+            <div class="egg-rumor-row">
+              <span>🌸 <strong>小鞠知花隐藏壁纸</strong>：右上角主题切到第 3 档，或在首页终端输入 <code>komari</code></span>
+            </div>
+            <div class="egg-rumor-row">
+              <span>🌑 <strong>CH-00 // 独立隐藏菜单「阴暗的我」</strong>：试着在右下角 <code>UTC+8</code> 时钟上连点 <strong>3</strong> 下，或者展开右侧 <code>ABOUT ME</code> 翻到最底部的 <code>// 背面</code>……</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function openTrophyModal() {
     if (!trophyModal) {
       trophyModal = document.createElement("div");
       trophyModal.className = "modal-backdrop";
       trophyModal.setAttribute("role", "dialog");
       trophyModal.setAttribute("aria-modal", "true");
+      trophyModal.setAttribute("aria-label", "空间站彩蛋雷达与线索");
       trophyModal.addEventListener("click", (e) => {
-        if (e.target === trophyModal || (e.target.closest && e.target.closest("[data-close-egg]"))) {
+        const t = e.target;
+        if (t === trophyModal || (t.closest && t.closest("[data-close-egg]"))) {
           trophyModal.classList.remove("open");
+          return;
+        }
+        if (t.closest && t.closest("[data-toggle-spoiler]")) {
+          revealSpoilers = !revealSpoilers;
+          renderTrophyModal();
+          return;
+        }
+        const tryBtn = t.closest && t.closest("[data-egg-try]");
+        if (tryBtn) {
+          const id = tryBtn.getAttribute("data-egg-try");
+          trophyModal.classList.remove("open");
+          if (id === "bsod") triggerBsod();
+          else if (id === "petcat") spawnWalkingCat();
+          else if (id === "overdrive") triggerOverdrive();
+          else if (id === "shark") spawnBlahaj();
+          else if (id === "matrix") triggerMatrix();
         }
       });
       document.body.appendChild(trophyModal);
     }
-    const rows = EGGS.map((e) => {
-      const done = unlocked.has(e.id);
-      return `<li class="egg-trophy-item ${done ? "unlocked" : ""}">
-        <div>
-          <strong>${done ? "✓ " + e.name : "??? 未发现彩蛋"}</strong>
-          <div style="margin-top:2px;"><small>${done ? "已解锁 ✦" : "线索：" + e.hint}</small></div>
-        </div>
-        <span style="color:${done ? "var(--green)" : "var(--overlay0)"}">${done ? "DONE" : "LOCK"}</span>
-      </li>`;
-    }).join("");
-
-    trophyModal.innerHTML = `
-      <div class="modal-box">
-        <div class="palette-input-wrap" style="justify-content:space-between;">
-          <span style="color:var(--pink);font-weight:700;">🥚 轨道空间站彩蛋图鉴 (${unlocked.size} / ${EGGS.length})</span>
-          <button class="icon-btn" type="button" data-close-egg>关闭 [Esc]</button>
-        </div>
-        <div class="modal-body">
-          <p style="font-size:13px;color:var(--subtext0);">藏在空间站里的 7 个小彩蛋，致敬桌面壁纸、VS Code 宠物与深夜思考。</p>
-          <ul class="egg-trophy-list">${rows}</ul>
-        </div>
-      </div>
-    `;
+    renderTrophyModal();
     trophyModal.classList.add("open");
   }
 
@@ -494,12 +592,19 @@
     const t = e.target;
     if (!t || !t.closest) return;
 
+    // Direct trigger for Egg Radar modal ([data-open-eggs])
+    if (t.closest("[data-open-eggs]")) {
+      openTrophyModal();
+      return;
+    }
+
     // 7 clicks on hero title -> Glitch Burst
     if (t.closest(".hero-title")) {
       titleClicks++;
       clearTimeout(titleTimer);
-      titleTimer = setTimeout(() => (titleClicks = 0), 2200);
-      if (titleClicks === 4) showEggToast("信号开始抖动了... 再点几下试试？");
+      titleTimer = setTimeout(() => (titleClicks = 0), 2500);
+      if (titleClicks === 3) showEggToast("📡 标题信号开始抖动了… (3/7)");
+      else if (titleClicks === 5) showEggToast("⚠ 屏幕快撑不住了，再狂点 2 下！");
       if (titleClicks >= 7) {
         titleClicks = 0;
         triggerGlitchBurst();
@@ -511,7 +616,9 @@
     if (t.closest(".online-badge")) {
       onlineClicks++;
       clearTimeout(onlineTimer);
-      onlineTimer = setTimeout(() => (onlineClicks = 0), 2200);
+      onlineTimer = setTimeout(() => (onlineClicks = 0), 2500);
+      if (onlineClicks === 2) showEggToast("💡 状态灯闪了一下… (2/5)");
+      else if (onlineClicks === 4) showEggToast("⚠ 状态灯快过载了，再戳 1 下！");
       if (onlineClicks >= 5) {
         onlineClicks = 0;
         triggerBsod();
@@ -535,7 +642,10 @@
     if (t.closest("#sb-kitty")) {
       kittyStreak++;
       clearTimeout(kittyTimer);
-      kittyTimer = setTimeout(() => (kittyStreak = 0), 2400);
+      kittyTimer = setTimeout(() => (kittyStreak = 0), 2600);
+      if (kittyStreak === 3 && !petCatWrap) {
+        showEggToast("🐾 状态栏后面好像有大橘在探头… 再连撸 2 下！");
+      }
       if (kittyStreak >= 5 && !petCatWrap) {
         kittyStreak = 0;
         spawnWalkingCat();
@@ -543,14 +653,28 @@
     }
   });
 
-  // Mark secret clickable pixel tags softly
+  // Mark secret clickable elements softly so observant visitors notice interactive clues
   function decorateTags() {
     document.querySelectorAll(".pixel-tag").forEach((el) => {
       const txt = (el.textContent || "").trim();
       if (txt === "眠る" || txt === "INTP" || txt === "NOPLAN") {
         el.classList.add("clickable-egg");
-        el.title = "点一下试试？";
+        if (!el.title) el.title = "✦ 这里好像藏着什么，点一下试试？";
       }
+    });
+    const online = document.querySelector(".online-badge");
+    if (online && !online.classList.contains("egg-hintable")) {
+      online.classList.add("egg-hintable");
+      online.title = "系统运行正常… 千万别连戳它";
+    }
+    const heroTitle = document.querySelector(".hero-title");
+    if (heroTitle && !heroTitle.classList.contains("egg-hintable")) {
+      heroTitle.classList.add("egg-hintable");
+      heroTitle.title = "多戳几下试试？";
+    }
+    const countStr = `${unlocked.size}/${EGGS.length}`;
+    document.querySelectorAll("[data-egg-count]").forEach((el) => {
+      if (el.textContent !== countStr) el.textContent = countStr;
     });
   }
   decorateTags();
