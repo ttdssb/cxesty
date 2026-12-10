@@ -320,9 +320,15 @@
     <div class="shadow-shell" id="shadow-shell" hidden>
       <aside class="shadow-rail" aria-label="阴暗的我 · 独立菜单">
         <div class="shadow-rail-head">
-          <div class="shadow-kicker"><span class="sh-live-dot"></span>CH-00 // B-SIDE</div>
-          <div class="shadow-brand">阴暗的我</div>
-          <div class="shadow-brand-sub" id="shadow-time-status">白昼表层之下</div>
+          <div class="shadow-rail-title-wrap">
+            <div class="shadow-kicker"><span class="sh-live-dot"></span>CH-00 // B-SIDE</div>
+            <div class="shadow-brand">阴暗的我</div>
+            <div class="shadow-brand-sub" id="shadow-time-status">白昼表层之下</div>
+          </div>
+          <div class="shadow-mobile-actions">
+            <button type="button" class="sh-mob-btn" id="sh-mob-vinyl-btn" aria-label="播放或暂停黑胶唱片">♫</button>
+            <button type="button" class="sh-mob-btn is-exit" data-close-shadow>回到亮处 ✕</button>
+          </div>
         </div>
 
         <div class="shadow-wave-wrap" aria-hidden="true">
@@ -359,10 +365,26 @@
   const chapCodeEl = document.getElementById("shadow-chap-code");
   const chapTitleEl = document.getElementById("shadow-chap-title");
   const chapSubEl = document.getElementById("shadow-chap-sub");
+  const mainEl = document.getElementById("shadow-main");
   const mainBodyEl = document.getElementById("shadow-main-body");
   const timeStatusEl = document.getElementById("shadow-time-status");
   const waveCanvas = document.getElementById("shadow-wave");
   const waveCtx = waveCanvas ? waveCanvas.getContext("2d") : null;
+  const vinylBtn = document.getElementById("sh-vinyl-btn");
+  const mobVinylBtn = document.getElementById("sh-mob-vinyl-btn");
+
+  function syncVinylState() {
+    const dock = document.querySelector(".vinyl-dock");
+    const playing = Boolean(dock && dock.classList.contains("is-playing"));
+    if (vinylBtn) {
+      vinylBtn.textContent = playing ? "♫ 唱片播放中 · 点击暂停" : "♫ 唱片已暂停 · 点击播放";
+      vinylBtn.classList.toggle("is-playing", playing);
+    }
+    if (mobVinylBtn) {
+      mobVinylBtn.textContent = playing ? "♫ 暂停" : "♫ 播放";
+      mobVinylBtn.classList.toggle("is-playing", playing);
+    }
+  }
 
   function renderNav() {
     if (!navEl) return;
@@ -377,10 +399,30 @@
         </button>
       `
     ).join("");
+    // On mobile horizontal pill rail, smoothly scroll active tab into center view
+    const activeBtn = navEl.querySelector(".shadow-nav-item.active");
+    if (activeBtn && window.innerWidth <= 820 && activeBtn.scrollIntoView) {
+      try {
+        activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      } catch (_) {}
+    }
+  }
+
+  function renderPagerHtml(idx) {
+    const prev = idx > 0 ? CHAPTERS[idx - 1] : null;
+    const next = idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
+    const prevHtml = prev
+      ? `<button type="button" class="sh-pager-btn" data-sh-chap="${prev.id}"><span>← 上一频道</span><strong>${prev.num} · ${prev.title}</strong></button>`
+      : `<span class="sh-pager-spacer" aria-hidden="true"></span>`;
+    const nextHtml = next
+      ? `<button type="button" class="sh-pager-btn is-next" data-sh-chap="${next.id}"><span>下一频道 →</span><strong>${next.num} · ${next.title}</strong></button>`
+      : `<button type="button" class="sh-pager-btn is-next is-exit" data-close-shadow><span>END OF TAPE</span><strong>回到亮处 ↗</strong></button>`;
+    return `<div class="sh-chapter-pager">${prevHtml}${nextHtml}</div>`;
   }
 
   function selectChapter(id) {
-    const chap = CHAPTERS.find((c) => c.id === id) || CHAPTERS[0];
+    const idx = Math.max(0, CHAPTERS.findIndex((c) => c.id === id));
+    const chap = CHAPTERS[idx];
     activeChapter = chap.id;
     wavePulse = 1.0;
     renderNav();
@@ -388,9 +430,10 @@
     if (chapTitleEl) chapTitleEl.textContent = chap.title;
     if (chapSubEl) chapSubEl.textContent = chap.subtitle;
     if (mainBodyEl) {
-      mainBodyEl.innerHTML = chap.render();
+      mainBodyEl.innerHTML = chap.render() + renderPagerHtml(idx);
       mainBodyEl.scrollTop = 0;
     }
+    if (mainEl) mainEl.scrollTop = 0;
   }
 
   function drawWave() {
@@ -449,7 +492,8 @@
     if (gateEl) gateEl.hidden = true;
     if (shellEl) shellEl.hidden = false;
     selectChapter(activeChapter);
-    if (!waveRaf) waveRaf = requestAnimationFrame(drawWave);
+    syncVinylState();
+    if (!waveRaf && window.innerWidth > 820) waveRaf = requestAnimationFrame(drawWave);
   }
 
   function openShadow(chapId, skipGate) {
@@ -464,6 +508,7 @@
     isOpen = true;
     document.documentElement.classList.add("shadow-active");
     overlay.classList.add("open");
+    syncVinylState();
 
     if (gatePassed || skipGate) {
       showShell();
@@ -493,6 +538,10 @@
   overlay.addEventListener("click", (e) => {
     const t = e.target;
     if (!t || !t.closest) return;
+    if (t === overlay || t === gateEl) {
+      closeShadow();
+      return;
+    }
 
     if (t.closest("#shadow-enter-btn")) {
       showShell();
@@ -502,10 +551,11 @@
       closeShadow();
       return;
     }
-    if (t.closest("#sh-vinyl-btn")) {
+    if (t.closest("#sh-vinyl-btn") || t.closest("#sh-mob-vinyl-btn")) {
       if (window.CxestyVinyl && window.CxestyVinyl.toggle) {
         window.CxestyVinyl.toggle();
         wavePulse = 0.9;
+        setTimeout(syncVinylState, 160);
       }
       return;
     }
@@ -554,6 +604,40 @@
       }, 650);
     }
   });
+
+  // Mobile horizontal swipe between chapters inside reading area
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchTracking = false;
+  if (mainEl) {
+    mainEl.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!isOpen || !gatePassed || e.touches.length !== 1) return;
+        const tag = e.target && e.target.tagName;
+        if (tag === "TEXTAREA" || tag === "INPUT") return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchTracking = true;
+      },
+      { passive: true }
+    );
+    mainEl.addEventListener(
+      "touchend",
+      (e) => {
+        if (!touchTracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+        touchTracking = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+        const idx = CHAPTERS.findIndex((c) => c.id === activeChapter);
+        if (idx < 0) return;
+        if (dx < 0 && idx < CHAPTERS.length - 1) selectChapter(CHAPTERS[idx + 1].id);
+        else if (dx > 0 && idx > 0) selectChapter(CHAPTERS[idx - 1].id);
+      },
+      { passive: true }
+    );
+  }
 
   // Keyboard shortcuts while open: Esc closes, 1-5 switches chapters
   document.addEventListener("keydown", (e) => {
@@ -639,10 +723,13 @@
   window.addEventListener("hashchange", checkHash);
   setTimeout(checkHash, 120);
 
-  // Also subtly make #sb-clock look clickable only on hover without giving away the secret
+  // Also subtly make #sb-clock touch-safe (prevents iOS double-tap zoom / text highlight on 3x tap)
   const sbClock = document.getElementById("sb-clock");
   if (sbClock) {
     sbClock.style.cursor = "pointer";
+    sbClock.style.userSelect = "none";
+    sbClock.style.webkitUserSelect = "none";
+    sbClock.style.touchAction = "manipulation";
     sbClock.title = "北京时间 (UTC+8)";
   }
 
