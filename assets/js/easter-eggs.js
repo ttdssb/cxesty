@@ -6,54 +6,99 @@
   "use strict";
 
   const STORAGE_KEY = "cxesty_eggs_v1";
+  const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
+  const t = (zh, en) => (isEn() ? en : zh);
+
   const EGGS = [
     {
       id: "bsod",
-      name: "伪蓝屏 · 0xCAT_MEOW",
-      riddle: "首页头像旁边那颗绿色的「ONLINE」状态灯，一直戳它会过载吗？",
-      hint: "连续点击首页「ONLINE」绿标 5 次，或在终端敲 bsod",
+      name: { zh: "伪蓝屏 · 0xCAT_MEOW", en: "Fake BSOD · 0xCAT_MEOW" },
+      riddle: {
+        zh: "首页头像旁边那颗绿色的「ONLINE」状态灯，一直戳它会过载吗？",
+        en: 'What happens if you keep poking the green "ONLINE" badge beside the avatar?',
+      },
+      hint: {
+        zh: "连续点击首页「ONLINE」绿标 5 次，或在终端敲 bsod",
+        en: 'Click the "ONLINE" badge 5 times, or type bsod in the terminal',
+      },
       cmd: "bsod",
     },
     {
       id: "petcat",
-      name: "流浪像素橘猫 (vscode-pets)",
-      riddle: "底栏左下角那只颜文字小猫，连续狂撸它几次好像会引来同伴……",
-      hint: "2.4 秒内连点左下角状态栏小猫 5 次，或在终端敲 catwalk",
+      name: { zh: "流浪像素橘猫 (vscode-pets)", en: "Pixel Orange Cat (vscode-pets)" },
+      riddle: {
+        zh: "底栏左下角那只颜文字小猫，连续狂撸它几次好像会引来同伴……",
+        en: "Rapidly petting the kaomoji kitty on the bottom status bar might summon a friend…",
+      },
+      hint: {
+        zh: "2.4 秒内连点左下角状态栏小猫 5 次，或在终端敲 catwalk",
+        en: "Tap the status-bar kitty 5 times quickly, or type catwalk in the terminal",
+      },
       cmd: "catwalk",
     },
     {
       id: "overdrive",
-      name: "轨道超载 · Konami Code",
-      riddle: "刻在玩家 DNA 里的上上下下左右左右暗号（手机党可在下方一键触发）",
-      hint: "键盘依次按 ↑↑↓↓←→←→BA，或在终端敲 overdrive",
+      name: { zh: "轨道超载 · Konami Code", en: "Orbital Overdrive · Konami Code" },
+      riddle: {
+        zh: "刻在玩家 DNA 里的上上下下左右左右暗号（手机党可在下方一键触发）",
+        en: "The classic gamer secret code in your muscle memory (mobile users can tap Try Now below)",
+      },
+      hint: {
+        zh: "键盘依次按 ↑↑↓↓←→←→BA，或在终端敲 overdrive",
+        en: "Press ↑↑↓↓←→←→BA on keyboard, or type overdrive in the terminal",
+      },
       cmd: "overdrive",
     },
     {
       id: "sleepy",
-      name: "深夜「眠る」催睡信号",
-      riddle: "首页个人标签里藏着一个日语词，戳它一下会触发深夜彩蛋",
-      hint: "点击首页「眠る」蓝色标签（凌晨访问还有隐藏文案）",
+      name: { zh: "深夜「眠る」催睡信号", en: 'Late-Night "眠る" Sleepy Signal' },
+      riddle: {
+        zh: "首页个人标签里藏着一个日语词，戳它一下会触发深夜彩蛋",
+        en: 'One Japanese word sits among the homepage tags—tap it for a sleepy easter egg',
+      },
+      hint: {
+        zh: "点击首页「眠る」蓝色标签（凌晨访问还有隐藏文案）",
+        en: 'Click the blue "眠る" tag on the homepage (extra message after midnight)',
+      },
       cmd: null,
     },
     {
       id: "shark",
-      name: "失重像素鲨鱼 · Blåhaj",
-      riddle: "太空舱里那只宜家蓝鲨鱼，就躲在首页代表性格和计划的两个标签后面",
-      hint: "点击首页「INTP」或「NOPLAN」标签，或在终端敲 shark",
+      name: { zh: "失重像素鲨鱼 · Blåhaj", en: "Zero-G Pixel Shark · Blåhaj" },
+      riddle: {
+        zh: "太空舱里那只宜家蓝鲨鱼，就躲在首页代表性格和计划的两个标签后面",
+        en: "A plush blue shark from the space cabin hides behind the personality & plan tags",
+      },
+      hint: {
+        zh: "点击首页「INTP」或「NOPLAN」标签，或在终端敲 shark",
+        en: 'Click the "INTP" or "NOPLAN" tag, or type shark in the terminal',
+      },
       cmd: "shark",
     },
     {
       id: "matrix",
-      name: "樱花粉数字雨 · DevTools",
-      riddle: "按 F12 打开开发者控制台看看站长留的暗号，或让终端下场数字雨",
-      hint: "F12 控制台输入 cxestyEgg()，或在终端敲 matrix",
+      name: { zh: "樱花粉数字雨 · DevTools", en: "Sakura Matrix Rain · DevTools" },
+      riddle: {
+        zh: "按 F12 打开开发者控制台看看站长留的暗号，或让终端下场数字雨",
+        en: "Peek inside the F12 DevTools console for a secret command, or summon rain in the shell",
+      },
+      hint: {
+        zh: "F12 控制台输入 cxestyEgg()，或在终端敲 matrix",
+        en: "Run cxestyEgg() in F12 DevTools, or type matrix in the terminal",
+      },
       cmd: "matrix",
     },
     {
       id: "glitch",
-      name: "信号错乱 · Glitch Walker",
-      riddle: "首页最大的发光标题「CXESTY ON TOP」，狂点它试试看会不会花屏？",
-      hint: "连续狂点首页「CXESTY ON TOP」大标题 7 次",
+      name: { zh: "信号错乱 · Glitch Walker", en: "Signal Glitch · Glitch Walker" },
+      riddle: {
+        zh: "首页最大的发光标题「CXESTY ON TOP」，狂点它试试看会不会花屏？",
+        en: 'Keep tapping the giant glowing "CXESTY ON TOP" hero title—will the screen glitch?',
+      },
+      hint: {
+        zh: "连续狂点首页「CXESTY ON TOP」大标题 7 次",
+        en: 'Click the "CXESTY ON TOP" hero title 7 times rapidly',
+      },
       cmd: null,
     },
   ];
@@ -119,8 +164,8 @@
     }
     const allDone = unlocked.size >= EGGS.length;
     eggSbBtn.textContent = allDone ? `✦ ${unlocked.size}/${EGGS.length}` : `🥚 ${unlocked.size}/${EGGS.length}`;
+    eggSbBtn.title = t("站内藏了 7 个彩蛋与隐藏频道 · 点击打开线索雷达", "7 hidden eggs & secret channels · Click to open Egg Radar");
     eggSbBtn.classList.toggle("has-unfound", !allDone);
-    // Sync optional homepage hint counter if present
     const countStr = `${unlocked.size}/${EGGS.length}`;
     document.querySelectorAll("[data-egg-count]").forEach((el) => {
       if (el.textContent !== countStr) el.textContent = countStr;
@@ -135,6 +180,7 @@
       unlocked.add(id);
       saveUnlocked();
       ensureEggBadge();
+      const lang = isEn() ? "en" : "zh";
       if (unlocked.size === EGGS.length) {
         playChiptune([
           [523.25, 0, 0.1],
@@ -143,13 +189,23 @@
           [1046.5, 0.3, 0.35],
         ]);
         if (window.CxestySpace) window.CxestySpace.spawnMeteorShower(12);
-        showEggToast(`🏆 全彩蛋达成 (${EGGS.length}/${EGGS.length}) · ORBITAL ARCHITECT！`);
+        showEggToast(
+          t(
+            `🏆 全彩蛋达成 (${EGGS.length}/${EGGS.length}) · ORBITAL ARCHITECT！`,
+            `🏆 All Eggs Unlocked (${EGGS.length}/${EGGS.length}) · ORBITAL ARCHITECT!`
+          )
+        );
       } else {
         playChiptune([
           [587.33, 0, 0.08],
           [880.0, 0.09, 0.16],
         ]);
-        showEggToast(`🥚 解锁隐藏彩蛋 [${unlocked.size}/${EGGS.length}]：${egg.name}`);
+        showEggToast(
+          t(
+            `🥚 解锁隐藏彩蛋 [${unlocked.size}/${EGGS.length}]：${egg.name.zh}`,
+            `🥚 Egg Unlocked [${unlocked.size}/${EGGS.length}]: ${egg.name[lang]}`
+          )
+        );
       }
     }
   }
@@ -160,20 +216,21 @@
 
   function renderTrophyModal() {
     if (!trophyModal) return;
+    const lang = isEn() ? "en" : "zh";
     const rows = EGGS.map((e, i) => {
       const done = unlocked.has(e.id);
       const clueText = done
-        ? `已解锁 ✦ (${e.hint})`
+        ? `${t("已解锁 ✦", "Unlocked ✦")} (${e.hint[lang]})`
         : revealSpoilers
-        ? `明示触发：${e.hint}`
-        : `线索：${e.riddle}`;
+        ? `${t("明示触发：", "Exact trigger: ")}${e.hint[lang]}`
+        : `${t("线索：", "Clue: ")}${e.riddle[lang]}`;
       const quickTryBtn =
         !done && revealSpoilers && e.cmd
-          ? `<button type="button" class="egg-try-btn" data-egg-try="${e.id}">直接试一下</button>`
+          ? `<button type="button" class="egg-try-btn" data-egg-try="${e.id}">${t("直接试一下", "Try Now")}</button>`
           : "";
       return `<li class="egg-trophy-item ${done ? "unlocked" : ""}">
         <div class="egg-trophy-main">
-          <strong>${done ? "✓ " + e.name : `#0${i + 1} ??? 未发现彩蛋`}</strong>
+          <strong>${done ? "✓ " + e.name[lang] : `#0${i + 1} ??? ${t("未发现彩蛋", "Undiscovered Egg")}`}</strong>
           <div class="egg-trophy-clue"><small>${clueText}</small></div>
         </div>
         <div class="egg-trophy-right">
@@ -186,24 +243,33 @@
     trophyModal.innerHTML = `
       <div class="modal-box egg-radar-box">
         <div class="palette-input-wrap" style="justify-content:space-between;">
-          <span style="color:var(--pink);font-weight:700;">🥚 空间站彩蛋雷达 (${unlocked.size} / ${EGGS.length})</span>
-          <button class="icon-btn" type="button" data-close-egg>关闭 [Esc]</button>
+          <span style="color:var(--pink);font-weight:700;">🥚 ${t("空间站彩蛋雷达", "Orbital Egg Radar")} (${unlocked.size} / ${EGGS.length})</span>
+          <button class="icon-btn" type="button" data-close-egg>${t("关闭 [Esc]", "Close [Esc]")}</button>
         </div>
         <div class="modal-body">
           <div class="egg-radar-top">
-            <p>全站藏了 <strong>7 个互动彩蛋</strong>（首页带微光小点的标签和标题都能戳）。实在找不到，可以点右侧按钮偷看明确攻略：</p>
+            <p>${t(
+              "全站藏了 <strong>7 个互动彩蛋</strong>（首页带微光小点的标签和标题都能戳）。实在找不到，可以点右侧按钮偷看明确攻略：",
+              "There are <strong>7 interactive eggs</strong> hidden across the station (look for glowing micro-dots on tags). Stuck? Reveal exact triggers:"
+            )}</p>
             <button type="button" class="egg-spoiler-btn${revealSpoilers ? " is-on" : ""}" data-toggle-spoiler>
-              ${revealSpoilers ? "🙈 收起明示攻略" : "💡 显示具体触发方式"}
+              ${revealSpoilers ? t("🙈 收起明示攻略", "🙈 Hide Spoilers") : t("💡 显示具体触发方式", "💡 Show Exact Triggers")}
             </button>
           </div>
           <ul class="egg-trophy-list">${rows}</ul>
           <div class="egg-rumor-box">
-            <div class="egg-rumor-title">// 深空传闻 · 另外两个特别隐藏开关</div>
+            <div class="egg-rumor-title">${t("// 深空传闻 · 另外两个特别隐藏开关", "// DEEP-SPACE RUMORS · 2 EXTRA SECRET MODES")}</div>
             <div class="egg-rumor-row">
-              <span>🌸 <strong>小鞠知花隐藏壁纸</strong>：右上角主题切到第 3 档，或在首页终端输入 <code>komari</code></span>
+              <span>${t(
+                "🌸 <strong>小鞠知花隐藏壁纸</strong>：右上角主题切到第 3 档，或在首页终端输入 <code>komari</code>",
+                "🌸 <strong>Komari Secret Wallpaper</strong>: Cycle the top-right theme button to mode 3, or type <code>komari</code> in the shell"
+              )}</span>
             </div>
             <div class="egg-rumor-row">
-              <span>🌑 <strong>CH-00 // 独立隐藏菜单「阴暗的我」</strong>：试着在右下角 <code>UTC+8</code> 时钟上连点 <strong>3</strong> 下，或者展开右侧 <code>ABOUT ME</code> 翻到最底部的 <code>// 背面</code>……</span>
+              <span>${t(
+                "🌑 <strong>CH-00 // 独立隐藏菜单「阴暗的我」</strong>：试着在右下角 <code>UTC+8</code> 时钟上连点 <strong>3</strong> 下，或者展开右侧 <code>ABOUT ME</code> 翻到最底部的 <code>// 背面</code>……",
+                "🌑 <strong>CH-00 // Hidden B-Side Menu \"The Shadow Self\"</strong>: Triple-click the bottom-right <code>UTC+8</code> clock, or open the right <code>ABOUT ME</code> drawer and click <code>// B-Side</code> at the bottom…"
+              )}</span>
             </div>
           </div>
         </div>
@@ -258,11 +324,11 @@
     overlay.innerHTML = `
       <div class="egg-bsod-inner">
         <div class="egg-bsod-face">:(</div>
-        <h2>CXESTY 轨道空间站遇到了一点小问题，需要补充猫薄荷。</h2>
-        <p>我们正在收集你的脑内过载转储信息，然后就可以假装什么都没发生继续摸鱼。</p>
-        <p id="bsod-pct" style="color:var(--pink);font-weight:700;">0% 完成</p>
+        <h2>${t("CXESTY 轨道空间站遇到了一点小问题，需要补充猫薄荷。", "CXESTY Orbital Station ran into a tiny problem and needs catnip.")}</h2>
+        <p>${t("我们正在收集你的脑内过载转储信息，然后就可以假装什么都没发生继续摸鱼。", "We're just collecting some overthinking crash dumps, then we'll pretend nothing happened.")}</p>
+        <p id="bsod-pct" style="color:var(--pink);font-weight:700;">${t("0% 完成", "0% complete")}</p>
         <div class="egg-bsod-code">STOP CODE: INTP_OVERTHINKING_AT_3AM // 0xCAT_MEOW</div>
-        <p style="font-size:12.5px;color:var(--overlay2);">致敬 Wallpaper Engine ScreenFetch 1% 蓝屏彩蛋 · 点击任意处或按任意键重启空间站</p>
+        <p style="font-size:12.5px;color:var(--overlay2);">${t("致敬 Wallpaper Engine ScreenFetch 1% 蓝屏彩蛋 · 点击任意处或按任意键重启空间站", "Homage to the 1% ScreenFetch BSOD egg · Click anywhere or press any key to reboot")}</p>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -270,7 +336,11 @@
     const pctEl = overlay.querySelector("#bsod-pct");
     const timer = setInterval(() => {
       pct = Math.min(100, pct + Math.floor(Math.random() * 19 + 8));
-      if (pctEl) pctEl.textContent = `${pct}% 完成${pct === 100 ? "（好了别装了点一下回去吧）" : ""}`;
+      if (pctEl) {
+        pctEl.textContent = isEn()
+          ? `${pct}% complete${pct === 100 ? " (okay click anywhere to go back)" : ""}`
+          : `${pct}% 完成${pct === 100 ? "（好了别装了点一下回去吧）" : ""}`;
+      }
       if (pct >= 100) clearInterval(timer);
     }, 260);
 
@@ -455,8 +525,14 @@
     const hr = bj.getHours();
     const msg =
       hr >= 0 && hr < 6
-        ? `🌙 北京时间已经凌晨 ${String(hr).padStart(2, "0")}:${String(bj.getMinutes()).padStart(2, "0")} 了，深夜想出来的东西容易偏暗，听完这首就去眠る吧~`
-        : "🌙 眠る模式启动：哪怕是白天，也允许自己发会儿呆、充一会儿电 zZz";
+        ? t(
+            `🌙 北京时间已经凌晨 ${String(hr).padStart(2, "0")}:${String(bj.getMinutes()).padStart(2, "0")} 了，深夜想出来的东西容易偏暗，听完这首就去眠る吧~`,
+            `🌙 It's ${String(hr).padStart(2, "0")}:${String(bj.getMinutes()).padStart(2, "0")} UTC+8 already—late-night thoughts lean dark. Finish this track and get some sleep~`
+          )
+        : t(
+            "🌙 眠る模式启动：哪怕是白天，也允许自己发会儿呆、充一会儿电 zZz",
+            "🌙 Sleepy mode on: even in daylight, give yourself permission to zone out and recharge zZz"
+          );
 
     const banner = document.createElement("div");
     banner.className = "egg-sleep-banner";
@@ -499,12 +575,19 @@
       }
     }
 
-    const QUOTES = [
-      "Blåhaj 路过：理智想早睡，脑子凌晨三点在拆拉康",
-      "Blåhaj：NOPLAN 就是最顶级的 PLAN",
-      "Blåhaj：先做一个能跑起来的原型再说！",
-      "Blåhaj：抱紧鲨鱼，宇宙再大也不怕 🦈",
-    ];
+    const QUOTES = isEn()
+      ? [
+          "Blåhaj passing by: reason wants sleep, brain is unpacking Lacan at 3 AM",
+          "Blåhaj: NOPLAN is the ultimate PLAN",
+          "Blåhaj: ship a runnable prototype first!",
+          "Blåhaj: hug the shark, the cosmos isn't that scary 🦈",
+        ]
+      : [
+          "Blåhaj 路过：理智想早睡，脑子凌晨三点在拆拉康",
+          "Blåhaj：NOPLAN 就是最顶级的 PLAN",
+          "Blåhaj：先做一个能跑起来的原型再说！",
+          "Blåhaj：抱紧鲨鱼，宇宙再大也不怕 🦈",
+        ];
     const q = document.createElement("div");
     q.className = "egg-shark-quote";
     q.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
@@ -589,22 +672,22 @@
   let kittyStreak = 0, kittyTimer = null;
 
   document.addEventListener("click", (e) => {
-    const t = e.target;
-    if (!t || !t.closest) return;
+    const tEl = e.target;
+    if (!tEl || !tEl.closest) return;
 
     // Direct trigger for Egg Radar modal ([data-open-eggs])
-    if (t.closest("[data-open-eggs]")) {
+    if (tEl.closest("[data-open-eggs]")) {
       openTrophyModal();
       return;
     }
 
     // 7 clicks on hero title -> Glitch Burst
-    if (t.closest(".hero-title")) {
+    if (tEl.closest(".hero-title")) {
       titleClicks++;
       clearTimeout(titleTimer);
       titleTimer = setTimeout(() => (titleClicks = 0), 2500);
-      if (titleClicks === 3) showEggToast("📡 标题信号开始抖动了… (3/7)");
-      else if (titleClicks === 5) showEggToast("⚠ 屏幕快撑不住了，再狂点 2 下！");
+      if (titleClicks === 3) showEggToast(t("📡 标题信号开始抖动了… (3/7)", "📡 Title signal flickering… (3/7)"));
+      else if (titleClicks === 5) showEggToast(t("⚠ 屏幕快撑不住了，再狂点 2 下！", "⚠ Signal destabilizing—2 more taps!"));
       if (titleClicks >= 7) {
         titleClicks = 0;
         triggerGlitchBurst();
@@ -613,12 +696,12 @@
     }
 
     // 5 clicks on ONLINE badge -> Fake Catppuccin BSOD
-    if (t.closest(".online-badge")) {
+    if (tEl.closest(".online-badge")) {
       onlineClicks++;
       clearTimeout(onlineTimer);
       onlineTimer = setTimeout(() => (onlineClicks = 0), 2500);
-      if (onlineClicks === 2) showEggToast("💡 状态灯闪了一下… (2/5)");
-      else if (onlineClicks === 4) showEggToast("⚠ 状态灯快过载了，再戳 1 下！");
+      if (onlineClicks === 2) showEggToast(t("💡 状态灯闪了一下… (2/5)", "💡 Status LED flickered… (2/5)"));
+      else if (onlineClicks === 4) showEggToast(t("⚠ 状态灯快过载了，再戳 1 下！", "⚠ Overheating—1 more poke!"));
       if (onlineClicks >= 5) {
         onlineClicks = 0;
         triggerBsod();
@@ -627,7 +710,7 @@
     }
 
     // Pixel tags: 眠る / INTP / NOPLAN
-    const ptag = t.closest(".pixel-tag");
+    const ptag = tEl.closest(".pixel-tag");
     if (ptag) {
       const txt = (ptag.textContent || "").trim();
       if (txt === "眠る") {
@@ -639,12 +722,12 @@
     }
 
     // Rapid 5 pets on status-bar kitty -> Summon walking orange cat!
-    if (t.closest("#sb-kitty")) {
+    if (tEl.closest("#sb-kitty")) {
       kittyStreak++;
       clearTimeout(kittyTimer);
       kittyTimer = setTimeout(() => (kittyStreak = 0), 2600);
       if (kittyStreak === 3 && !petCatWrap) {
-        showEggToast("🐾 状态栏后面好像有大橘在探头… 再连撸 2 下！");
+        showEggToast(t("🐾 状态栏后面好像有大橘在探头… 再连撸 2 下！", "🐾 Something orange is peeking behind the bar… 2 more pets!"));
       }
       if (kittyStreak >= 5 && !petCatWrap) {
         kittyStreak = 0;
@@ -711,6 +794,11 @@
     glitch: triggerGlitchBurst,
     trophies: openTrophyModal,
   };
+
+  window.addEventListener("cxesty:lang-change", () => {
+    ensureEggBadge();
+    if (trophyModal && trophyModal.classList.contains("open")) renderTrophyModal();
+  });
 
   ensureEggBadge();
 })();

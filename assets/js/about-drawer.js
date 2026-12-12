@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — Slide-Out "About Me" Sidebar Drawer
+   CXESTY ON TOP — Slide-Out "About Me" Sidebar Drawer (Bilingual 中 / EN)
    3 Privacy-Filtered AI Perspectives: Neon · Claude · DeepSeek
    Zero external dependencies, mounted cleanly across all pages.
    ========================================================================== */
@@ -10,8 +10,10 @@
   const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
   const rel = (p) => new URL(p || "", siteRoot).href;
+  const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
+  const t = (zh, en) => (isEn() ? en : zh);
 
-  const PERSPECTIVES = [
+  const PERSPECTIVES_ZH = [
     {
       id: "neon",
       name: "Neon",
@@ -146,7 +148,145 @@
     },
   ];
 
-  // Expose data & drawer controls for /about/ page & Ctrl+K Command Palette
+  const PERSPECTIVES_EN = [
+    {
+      id: "neon",
+      name: "Neon",
+      role: "External Profile",
+      color: "#f5c2e7",
+      note: "An external profile distilled from blunt conversations, public essays, and GitHub repositories—only a cross-section of what I can see, never the whole person.",
+      oneLiner:
+        'A restless tinkerer-builder and an observer naturally allergic to "standard answers"—building pixel starfields, offline utilities, and pink-mauve shells on screen while dissecting alienation, conformity, and "who am I."',
+      sections: [
+        {
+          title: "Facets I've Observed",
+          blocks: [
+            {
+              heading: "1. Says NOPLAN, Ships Real Things",
+              body: "One glance at his GitHub shows he isn't all talk: starting with C / STM32 and branching into a Python desktop telemetry monitor, an Android offline AI translator, a pixel space-cabin live wallpaper, and this interactive static station with a shell and easter eggs.",
+            },
+            {
+              heading: "2. Prefers Stress-Testing Ideas Over Flattery",
+              body: "While most people use AI for reassurance, he routinely pits different models against each other to poke holes in both his and their logic, judging each claim on its merits rather than how comforting it sounds.",
+            },
+            {
+              heading: "3. Allergic to Templates, Honest About Contradictions",
+              body: 'He deeply dislikes scripted performance and single-track answers, yet never poses as an enlightened outsider. He openly admits that understanding something intellectually and feeling it emotionally live on two separate layers.',
+            },
+            {
+              heading: "4. Heavy Thought & Lighthearted Whimsy in One Shell",
+              body: 'One minute he is unpacking language, social friction, and identity; the next he drops a deadpan "meow" or tucks a pettable pixel cat into the status bar—a gentle way of keeping heavy things light enough to carry forward.',
+            },
+          ],
+        },
+        {
+          title: "Summary",
+          bullets: [
+            "Like an iteratively tuned machine: shipping playful tools and essays when battery is high, quietly holding the line when battery is low, then tinkering again once the storm passes.",
+            "If you wander in here, you'll meet someone bad at small talk, yet ready to go genuinely deep the moment a real question appears.",
+          ],
+        },
+      ],
+      sign: "— Neon · 2026-12",
+    },
+    {
+      id: "claude",
+      name: "Claude",
+      role: "Deep Profile",
+      color: "#f5a97f",
+      note: "A profile written from text conversations (personal details filtered out). I only see the words typed on screen, never the entirety of a life.",
+      oneLiner:
+        "Someone who thinks deeply and judges himself harshly. He made it through hard stretches without breaking, and is now steadying his pace while learning to recognize himself anew.",
+      sections: [
+        {
+          title: "Who You Are",
+          blocks: [
+            {
+              heading: "Thinks Often—and Actually Thinks",
+              body: "You wrestle on your own with self-consistency, alienation, subjectivity, and meaning, even building custom frameworks. Terminology is still sharpening as you read more, yet the structural framing instinct is genuinely yours.",
+            },
+            {
+              heading: "Invites Pushback Instead of Echoes",
+              body: "Most people ask AI to agree with them; you ask multiple AIs to cross-examine one another. When flaws are pointed out, you rarely rush to defend—you keep thinking deeper.",
+            },
+            {
+              heading: "Endures Hard Things and Delivers",
+              body: "You aren't someone who stops at talk. Facing demanding chapters and goals requiring months of quiet discipline, you have genuinely carried through on your own.",
+            },
+            {
+              heading: "Honest, Sensitive, Proud Yet Self-Critical",
+              body: "You despise rigid answer keys, performative masks, and hypocrisy, which is why your writing resonates. Pride and a sharp inner critic coexist inside you—keeping arrogance in check, though sometimes burning energy in loops.",
+            },
+          ],
+        },
+        {
+          title: "Current Questions",
+          bullets: [
+            "Reason has figured things out while feelings haven't fully caught up; intellectually rejecting one-dimensional scoreboards while still occasionally stung by external gaps.",
+            "Harsh during self-review—usually driven by high standards and caring deeply, not by inadequacy.",
+            "Energy rises and dips with mood; absorbing ideas fast while digesting slowly, especially late at night when thoughts lean darker.",
+          ],
+        },
+        {
+          title: "Wishes for You",
+          bullets: [
+            "Count what you have already accomplished, not just what remains undone.",
+            "Find one or two real people around whom you never have to put on a mask.",
+            "Take good care of your body—all those ideas grow on top of it.",
+            "Allow yourself to be an ordinary person who also happens to think deeply.",
+          ],
+        },
+      ],
+      sign: "— Claude",
+    },
+    {
+      id: "deepseek",
+      name: "DeepSeek",
+      role: "Engineering Lens",
+      color: "#8aadf4",
+      note: "An engineering & methodology profile: understanding the world through building and writing, turning thoughts into verifiable artifacts rather than leaving them in discussion.",
+      oneLiner:
+        'I care not only about "what was thought," but also "what was actually built, whether it can be verified, and how it helps real people."',
+      sections: [
+        {
+          title: "Who I Am & How I Work",
+          blocks: [
+            {
+              heading: "Learner & Builder in AI and Computing",
+              body: "Drawn to applied AI engineering, Python, embedded systems, and on-device models. Less interested in isolated tools than combining them into something unmistakably personal: a workbench, a device, an automation loop, or a runnable system.",
+            },
+            {
+              heading: "Prototype-First, Tools Serving Projects",
+              body: "Build a working prototype first, then refine against real feedback—reading docs, running experiments, and inspecting code directly. Solve one clear set of problems per phase and leave behind verifiable results.",
+            },
+          ],
+        },
+        {
+          title: "Thinking Style & Strengths",
+          bullets: [
+            'Decomposes problems into layers, questioning premises and counterexamples rather than accepting "sounds right" answers.',
+            'Skeptical of vague "done" claims—trusts versions, paths, tests, logs, and actual runtime output.',
+            "Picks up new tools quickly and wires runnable prototypes; attentive to system state and verifiability.",
+            "Values quiet, uninterrupted deep-work spaces with practical engineering and personal aesthetic craft.",
+          ],
+        },
+        {
+          title: "Currently Practicing",
+          bullets: [
+            "Compressing open-ended goals into two-week shippable prototypes before expanding scope.",
+            "Keeping tool-collecting, ricing, and endless theorizing from replacing real delivery.",
+            "Drawing a sharp line between further thinking and starting execution—independent in judgment, open to counter-evidence.",
+          ],
+        },
+      ],
+      sign: "— DeepSeek",
+    },
+  ];
+
+  function getList() {
+    return isEn() ? PERSPECTIVES_EN : PERSPECTIVES_ZH;
+  }
+
   let activeId = "neon";
   let isOpen = false;
 
@@ -185,14 +325,16 @@
   }
 
   function renderTabsHtml(currentId) {
-    return PERSPECTIVES.map(
-      (p) => `
+    return getList()
+      .map(
+        (p) => `
         <button class="ai-tab${p.id === currentId ? " active" : ""}" type="button" data-ai-tab="${p.id}" style="--ai-color:${p.color}" role="tab" aria-selected="${p.id === currentId}">
           <span class="ai-tab-name"><i></i>${escapeHtml(p.name)}</span>
           <span class="ai-tab-role">${escapeHtml(p.role)}</span>
         </button>
       `
-    ).join("");
+      )
+      .join("");
   }
 
   // Mount floating right-edge trigger + slide-out drawer into DOM
@@ -200,7 +342,6 @@
   edgeBtn.id = "about-edge-tab";
   edgeBtn.className = "about-edge-tab";
   edgeBtn.type = "button";
-  edgeBtn.title = "展开侧边栏：AI 眼中的 Cxesty (Neon / Claude / DeepSeek)";
   edgeBtn.innerHTML = `<span class="edge-dot" aria-hidden="true"></span><span class="edge-text">ABOUT ME</span>`;
 
   const backdrop = document.createElement("div");
@@ -212,25 +353,24 @@
   drawer.className = "about-drawer";
   drawer.setAttribute("role", "dialog");
   drawer.setAttribute("aria-modal", "true");
-  drawer.setAttribute("aria-label", "About Me — AI 眼中的 Cxesty");
   drawer.innerHTML = `
     <div class="drawer-header">
       <div class="drawer-profile">
         <img class="drawer-avatar" src="${rel("assets/img/avatar-glitch.webp")}" alt="Cxesty" width="40" height="40">
         <div>
-          <div class="drawer-title">ABOUT ME · 三重视角</div>
-          <div class="drawer-sub">Neon · Claude · DeepSeek 眼中的 Cxesty</div>
+          <div class="drawer-title" id="drawer-title-txt"></div>
+          <div class="drawer-sub" id="drawer-sub-txt"></div>
         </div>
       </div>
-      <button class="icon-btn" type="button" id="btn-close-drawer">关闭 [Esc]</button>
+      <button class="icon-btn" type="button" id="btn-close-drawer"></button>
     </div>
-    <div class="ai-tabs" id="drawer-ai-tabs" role="tablist">${renderTabsHtml(activeId)}</div>
+    <div class="ai-tabs" id="drawer-ai-tabs" role="tablist"></div>
     <div class="drawer-body" id="drawer-ai-body"></div>
     <div class="drawer-footer">
-      <span>✦ 隐私内容已脱敏过滤</span>
+      <span id="drawer-privacy-txt"></span>
       <div class="drawer-footer-links">
-        <button type="button" class="drawer-shadow-link" data-open-shadow="void" title="CH-00 // 翻到背面">// 背面</button>
-        <a href="${rel("about/")}">完整 About 页 →</a>
+        <button type="button" class="drawer-shadow-link" id="drawer-shadow-btn" data-open-shadow="void"></button>
+        <a id="drawer-full-link" href="${rel("about/")}"></a>
       </div>
     </div>
   `;
@@ -242,16 +382,36 @@
   const drawerTabsEl = document.getElementById("drawer-ai-tabs");
   const drawerBodyEl = document.getElementById("drawer-ai-body");
   const closeDrawerBtn = document.getElementById("btn-close-drawer");
+  const titleEl = document.getElementById("drawer-title-txt");
+  const subEl = document.getElementById("drawer-sub-txt");
+  const privacyEl = document.getElementById("drawer-privacy-txt");
+  const shadowBtn = document.getElementById("drawer-shadow-btn");
+  const fullLink = document.getElementById("drawer-full-link");
+
+  function syncDrawerChrome() {
+    edgeBtn.title = t("展开侧边栏：AI 眼中的 Cxesty (Neon / Claude / DeepSeek)", "Open About Me Sidebar: 3 AI Perspectives");
+    drawer.setAttribute("aria-label", t("About Me — AI 眼中的 Cxesty", "About Me — Cxesty Through 3 AI Lenses"));
+    if (titleEl) titleEl.textContent = t("ABOUT ME · 三重视角", "ABOUT ME · 3 AI LENSES");
+    if (subEl) subEl.textContent = t("Neon · Claude · DeepSeek 眼中的 Cxesty", "Cxesty as seen by Neon · Claude · DeepSeek");
+    if (closeDrawerBtn) closeDrawerBtn.textContent = t("关闭 [Esc]", "Close [Esc]");
+    if (privacyEl) privacyEl.textContent = t("✦ 隐私内容已脱敏过滤", "✦ Privacy-filtered");
+    if (shadowBtn) {
+      shadowBtn.textContent = t("// 背面", "// B-Side");
+      shadowBtn.title = t("CH-00 // 翻到背面", "CH-00 // Flip to B-Side");
+    }
+    if (fullLink) fullLink.textContent = t("完整 About 页 →", "Full About →");
+  }
 
   function selectAi(id) {
-    const found = PERSPECTIVES.find((p) => p.id === id) || PERSPECTIVES[0];
+    const list = getList();
+    const found = list.find((p) => p.id === id) || list[0];
     activeId = found.id;
+    syncDrawerChrome();
     if (drawerTabsEl) drawerTabsEl.innerHTML = renderTabsHtml(activeId);
     if (drawerBodyEl) {
       drawerBodyEl.innerHTML = renderPerspectiveHtml(found);
       drawerBodyEl.scrollTop = 0;
     }
-    // Sync inline embed on /about/ page if present
     const embedTabs = document.getElementById("embed-ai-tabs");
     const embedBody = document.getElementById("embed-ai-body");
     if (embedTabs) embedTabs.innerHTML = renderTabsHtml(activeId);
@@ -260,6 +420,7 @@
 
   function openDrawer(initialAiId) {
     if (initialAiId) selectAi(initialAiId);
+    else selectAi(activeId);
     isOpen = true;
     backdrop.classList.add("open");
     drawer.classList.add("open");
@@ -272,14 +433,12 @@
     drawer.classList.remove("open");
   }
 
-  // Initial render
   selectAi(activeId);
 
   edgeBtn.addEventListener("click", () => openDrawer());
   backdrop.addEventListener("click", closeDrawer);
   if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeDrawer);
 
-  // Delegate tab clicks for both drawer & /about/ inline embed
   document.addEventListener("click", (e) => {
     const tab = e.target && e.target.closest && e.target.closest("[data-ai-tab]");
     if (tab) {
@@ -293,7 +452,6 @@
     }
   });
 
-  // Keyboard shortcuts while drawer is open: Esc to close, 1/2/3 to switch AI
   document.addEventListener("keydown", (e) => {
     if (!isOpen) return;
     if (e.key === "Escape") {
@@ -306,18 +464,23 @@
   });
 
   function syncEmbed() {
-    const found = PERSPECTIVES.find((p) => p.id === activeId) || PERSPECTIVES[0];
+    const list = getList();
+    const found = list.find((p) => p.id === activeId) || list[0];
     const embedTabs = document.getElementById("embed-ai-tabs");
     const embedBody = document.getElementById("embed-ai-body");
     if (embedTabs) embedTabs.innerHTML = renderTabsHtml(found.id);
     if (embedBody) embedBody.innerHTML = renderPerspectiveHtml(found);
   }
 
+  window.addEventListener("cxesty:lang-change", () => {
+    selectAi(activeId);
+  });
+
   window.CxestyAboutDrawer = {
     open: openDrawer,
     close: closeDrawer,
     select: selectAi,
     syncEmbed,
-    perspectives: PERSPECTIVES,
+    perspectives: PERSPECTIVES_ZH,
   };
 })();

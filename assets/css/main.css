@@ -3383,6 +3383,10 @@ html.egg-glitch main {
     padding: 0 9px;
     font-size: 12px;
   }
+  .btn-lang {
+    padding: 0 8px;
+    font-weight: 700;
+  }
   .nav-tabs {
     height: 38px;
     margin: 0 -12px;
@@ -4944,6 +4948,9 @@ html.shadow-active body {
 }
 
 @media (max-width: 480px) {
+  #btn-crt {
+    display: none;
+  }
   .shadow-gate-actions {
     flex-direction: column;
     gap: 10px;

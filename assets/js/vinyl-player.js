@@ -12,6 +12,7 @@
   const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
   const rel = (p) => new URL(p || "", siteRoot).href;
+  const t = (zh, en) => (window.CxestyI18n && window.CxestyI18n.isEn() ? en : zh);
 
   const TRACK = {
     title: "Odiokasetto De Saisei",
@@ -103,7 +104,7 @@
         <input id="vinyl-seek" class="vinyl-seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
         <div class="vinyl-times">
           <span id="vinyl-cur">00:00</span>
-          <span style="color:var(--overlay0)">作曲: ${TRACK.composer}</span>
+          <span id="vinyl-composer" style="color:var(--overlay0)">作曲: ${TRACK.composer}</span>
           <span id="vinyl-dur">02:13</span>
         </div>
       </div>
@@ -149,6 +150,7 @@
   const elSeek = document.getElementById("vinyl-seek");
   const elCur = document.getElementById("vinyl-cur");
   const elDur = document.getElementById("vinyl-dur");
+  const elComposer = document.getElementById("vinyl-composer");
   const eqBars = Array.from(document.querySelectorAll("#vinyl-eq span"));
 
   function fmtTime(sec) {
@@ -218,9 +220,21 @@
   function syncUi() {
     const playing = !audio.paused;
     dock.classList.toggle("is-playing", playing);
+    dock.setAttribute("aria-label", t("黑胶唱片机播放器", "Black Vinyl Turntable Player"));
     elMiniPlay.textContent = playing ? "❚❚" : "▶";
-    elPlayMain.textContent = playing ? "❚❚ 抬针暂停" : "▶ 落针播放";
-    elMiniStatus.textContent = playing ? "正在播放 · 33⅓ RPM" : `${TRACK.artist} · 点击落针`;
+    elMiniPlay.title = t("播放 / 暂停", "Play / Pause");
+    elPlayMain.textContent = playing ? t("❚❚ 抬针暂停", "❚❚ Lift Arm") : t("▶ 落针播放", "▶ Drop Needle");
+    elMiniStatus.textContent = playing ? t("正在播放 · 33⅓ RPM", "Spinning · 33⅓ RPM") : `${TRACK.artist} · ${t("点击落针", "Click to play")}`;
+    elCollapse.textContent = t("收起 ▾", "Hide ▾");
+    elCollapse.title = t("收起唱片机", "Collapse turntable");
+    elLoop.textContent = t("↻ 循环", "↻ Loop");
+    elLoop.title = t("单曲循环", "Loop track");
+    elMute.title = t("静音", "Mute");
+    elRecord.title = t("点击黑胶播放 / 暂停", "Click vinyl to play / pause");
+    elMiniDisc.title = t("展开黑胶唱片机", "Expand vinyl turntable");
+    elMiniMeta.title = t("展开黑胶唱片机", "Expand vinyl turntable");
+    elExpand.title = t("展开 / 收起黑胶唱片机", "Expand / collapse turntable");
+    if (elComposer) elComposer.textContent = `${t("作曲:", "Composer:")} ${TRACK.composer}`;
     if (playing && !eqRaf) eqRaf = requestAnimationFrame(tickEq);
   }
 
@@ -234,7 +248,7 @@
           syncUi();
         })
         .catch(() => {
-          elMiniStatus.textContent = "加载音频失败 · 请重试";
+          elMiniStatus.textContent = t("加载音频失败 · 请重试", "Audio failed · Retry");
         });
     } else {
       audio.pause();
@@ -309,6 +323,8 @@
   audio.addEventListener("play", syncUi);
   audio.addEventListener("pause", syncUi);
   audio.addEventListener("ended", syncUi);
+  window.addEventListener("cxesty:lang-change", syncUi);
+  syncUi();
 
   // Close expanded deck on Esc
   document.addEventListener("keydown", (e) => {
