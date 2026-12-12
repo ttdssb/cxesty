@@ -402,6 +402,57 @@ main,
   gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* v20: allow shrinking + scrolling instead of overlapping neighbours */
+  flex: 0 1 auto;
+  min-width: 0;
+  position: relative; /* offsetParent for tab scroll-into-view math */
+}
+.nav-tabs.fade-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+}
+.nav-tabs.fade-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px);
+  mask-image: linear-gradient(90deg, transparent, #000 36px);
+}
+.nav-tabs.fade-left.fade-right {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+.topbar-actions {
+  flex-shrink: 0;
+}
+
+/* v20: keyboard a11y — skip link + visible focus ring */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 300;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--crust);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform 0.18s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: none;
+}
+:where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+html {
+  scroll-padding-top: calc(var(--topbar-h) + 14px);
 }
 .nav-tabs::-webkit-scrollbar {
   display: none;
@@ -875,6 +926,92 @@ main,
 .term-key { color: var(--mauve); font-weight: 600; }
 .term-val { color: var(--text); }
 .term-muted { color: var(--overlay1); }
+
+/* v20 · 小 Claude 嘻嘻喵 */
+.claude-ascii {
+  color: var(--peach);
+  font-weight: 700;
+}
+.term-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--peach);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.term-link:hover {
+  color: var(--pink);
+}
+.term-chip.chip-claude {
+  border-color: rgba(245, 169, 127, 0.4);
+  color: var(--peach);
+}
+.term-chip.chip-claude:hover {
+  border-color: var(--peach);
+  background: rgba(245, 169, 127, 0.14);
+}
+.claude-buddy {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--statusbar-h) + 10px);
+  z-index: 70;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  animation: claude-pop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1), claude-bob 1.2s ease-in-out 0.45s infinite;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.claude-buddy.leaving {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.claude-bubble {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(30, 32, 48, 0.92);
+  border: 1px solid rgba(245, 169, 127, 0.55);
+  color: var(--peach);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(8, 9, 18, 0.5);
+}
+.claude-body {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(36, 39, 58, 0.9);
+  border: 1px solid rgba(245, 169, 127, 0.4);
+  color: var(--peach);
+  font-size: 13px;
+  line-height: 1.25;
+  text-shadow: 0 0 8px rgba(245, 169, 127, 0.45);
+}
+@keyframes claude-pop {
+  from { opacity: 0; transform: translateY(24px) scale(0.6); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes claude-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@media (max-width: 680px) {
+  .claude-buddy {
+    right: 36px;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .claude-buddy {
+    animation: none;
+  }
+}
 .term-ok { color: var(--green); }
 .term-warn { color: var(--yellow); }
 .term-err { color: var(--red); }
@@ -1002,6 +1139,17 @@ main,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+.tele-label > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tele-label > span:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .tele-val {
@@ -3282,8 +3430,36 @@ html.egg-glitch main {
 /* ==========================================================================
    Responsive Breakpoints (Tablet & Mobile Native-Grade Adaptation)
    ========================================================================== */
-@media (max-width: 1080px) {
+@media (min-width: 1241px) and (max-width: 1480px) {
+  /* v20: compact single-row topbar for laptop widths (prevents ~/about being clipped) */
+  .topbar-inner {
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .topbar-left {
+    gap: 10px;
+  }
+  .nav-tab {
+    padding: 0 11px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .topbar-actions {
+    gap: 6px;
+  }
+  .topbar-actions .icon-btn {
+    padding: 0 10px;
+  }
+  .topbar-actions .hide-sm {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
   /* 2-tier sleek topbar: row 1 = brand + guestbook + actions, row 2 = scrollable nav tabs */
+  html {
+    scroll-padding-top: 118px;
+  }
   .topbar {
     height: auto;
   }
@@ -3339,6 +3515,7 @@ html.egg-glitch main {
 @media (max-width: 680px) {
   html {
     font-size: 15.5px;
+    scroll-padding-top: 108px;
   }
   body {
     padding-top: 98px;
@@ -3502,9 +3679,11 @@ html.egg-glitch main {
   }
   .tele-label {
     font-size: 10.5px;
+    letter-spacing: 0.03em;
   }
   .tele-val {
-    font-size: 16.5px;
+    font-size: clamp(12px, 3.5vw, 16.5px);
+    white-space: nowrap;
   }
   .tele-sub {
     font-size: 11px;
@@ -3630,10 +3809,25 @@ html.egg-glitch main {
     top: 56%;
     right: 0;
     transform: translateY(-50%);
-    padding: 11px 7px;
-    font-size: 11px;
-    gap: 6px;
-    border-radius: 12px 0 0 12px;
+    padding: 11px 5px;
+    font-size: 10.5px;
+    gap: 5px;
+    border-radius: 10px 0 0 10px;
+    opacity: 0.88;
+  }
+  /* invisible extended hit area to the left -> easier to tap without triggering
+     the system edge-swipe-back gesture */
+  .about-edge-tab::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    left: -14px;
+    right: 0;
+  }
+  .about-edge-tab .edge-dot {
+    width: 5px;
+    height: 5px;
   }
   .about-drawer {
     width: 100vw;
@@ -3700,6 +3894,21 @@ html.egg-glitch main {
   .vinyl-mini-btn {
     width: 30px;
     height: 30px;
+  }
+  /* v20: collapsed dock = compact disc + play capsule so it stops covering content;
+     tap the spinning disc to open the full deck */
+  .vinyl-dock:not(.expanded) .vinyl-mini {
+    padding: 5px 4px 5px 5px;
+    gap: 4px;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini-meta {
+    display: none;
+  }
+  /* keep a tiny ▲ so first-time visitors know the deck can expand */
+  .vinyl-dock:not(.expanded) .vinyl-expand-btn {
+    width: 18px;
+    font-size: 10px;
+    opacity: 0.7;
   }
   .vinyl-deck {
     width: 100%;

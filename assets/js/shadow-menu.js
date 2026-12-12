@@ -539,6 +539,9 @@
     </div>
   `;
   document.body.appendChild(overlay);
+  // v20: hidden overlay must not trap Tab focus or leak to screen readers
+  overlay.inert = true;
+  overlay.setAttribute("aria-hidden", "true");
 
   const gateEl = document.getElementById("shadow-gate");
   const shellEl = document.getElementById("shadow-shell");
@@ -717,6 +720,8 @@
       activeChapter = chapId;
     }
     isOpen = true;
+    overlay.inert = false;
+    overlay.removeAttribute("aria-hidden");
     document.documentElement.classList.add("shadow-active");
     overlay.classList.add("open");
 
@@ -733,6 +738,8 @@
     isOpen = false;
     document.documentElement.classList.remove("shadow-active");
     overlay.classList.remove("open");
+    overlay.inert = true;
+    overlay.setAttribute("aria-hidden", "true");
     if (waveRaf) {
       cancelAnimationFrame(waveRaf);
       waveRaf = null;

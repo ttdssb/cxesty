@@ -384,6 +384,58 @@
   }
 
   /* ------------------------------------------------------------------------
+     6b. v20 · 小 Claude 嘻嘻喵 (terminal `claude` / chip) — Claude's Signature
+     ------------------------------------------------------------------------ */
+  let claudeSummons = 0;
+  const CLAUDE_QUIPS = {
+    zh: [
+      "嘻嘻喵～我是小 Claude，今天也在轨道站值夜班 ✻",
+      "刚帮你把暗室菜单的 Tab 穿透堵上了，摸摸头奖励一下？",
+      "Catppuccin Macchiato 永远的神，嘻嘻喵",
+      "检测到站长又在深夜改 CSS……记得喝水喵",
+      "我不会抢 ABOUT ME 的台词，我只是路过卖个萌 (=^･ω･^=)",
+      "v20 已就位，?v=N 也同步升了，红线一条没踩喵 ✓",
+      "再召唤我一次，我就……还是只会嘻嘻喵",
+    ],
+    en: [
+      "Hehe-meow~ Little Claude reporting for night shift at the Orbital Station ✻",
+      "Just plugged the Tab leak into the Shadow room. Headpat, please?",
+      "Catppuccin Macchiato forever, hehe-meow",
+      "Detected the station keeper tweaking CSS late again... drink some water, meow",
+      "Not stealing ABOUT ME's lines, just dropping by to be cute (=^･ω･^=)",
+      "v20 is live, ?v=N bumped everywhere, zero red lines crossed ✓",
+      "Summon me again and I'll... still only say hehe-meow",
+    ],
+  };
+
+  function summonClaudeBuddy() {
+    const list = isEn() ? CLAUDE_QUIPS.en : CLAUDE_QUIPS.zh;
+    const quip = list[claudeSummons % list.length];
+    claudeSummons += 1;
+
+    appendTermHtml(
+      `<span class="claude-ascii">  ✻    /\\_/\\\n ✻ ✻  ( ^ω^ )  ${t("小 Claude · 嘻嘻喵", "Little Claude · hehe-meow")}\n  ✻    &gt; ✻ &lt;</span>\n` +
+        `<span class="term-val">${escapeHtml(quip)}</span>\n` +
+        `<span class="term-muted">${t("想看 Claude 眼中的 Cxesty？", "Curious how Claude sees Cxesty?")}</span> ` +
+        `<button type="button" class="term-link" data-open-about="claude">${t("→ 翻开 Claude 视角", "→ Open Claude lens")}</button>`
+    );
+
+    // Floating buddy (pointer-events: none -> never blocks clicks / meteor canvas)
+    document.querySelectorAll(".claude-buddy").forEach((n) => n.remove());
+    const buddy = document.createElement("div");
+    buddy.className = "claude-buddy";
+    buddy.setAttribute("aria-hidden", "true");
+    buddy.innerHTML = `<div class="claude-bubble">${escapeHtml(t("嘻嘻喵 ✻", "hehe-meow ✻"))}</div><pre class="claude-body"> /\\_/\\ \n( ^ω^ )\n &gt; ✻ &lt; </pre>`;
+    document.body.appendChild(buddy);
+    setTimeout(() => buddy.classList.add("leaving"), 3600);
+    setTimeout(() => buddy.remove(), 4300);
+
+    const r = buddy.getBoundingClientRect();
+    spawnHearts(r.left + r.width / 2, r.top, 5);
+    window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 0.8 } }));
+  }
+
+  /* ------------------------------------------------------------------------
      7. Interactive Catppuccin Shell Terminal (Re-bindable on PJAX)
      ------------------------------------------------------------------------ */
   const cmdHistory = [];
@@ -478,6 +530,7 @@
             `  <span class="term-cmd">guestbook</span>    Open Orbital Guestbook\n` +
             `  <span class="term-cmd">wallpaper</span>    Enter fullscreen Space Cabin wallpaper\n` +
             `  <span class="term-cmd">eggs</span>         Open 7-Egg Radar & secret clues 🥚\n` +
+            `  <span class="term-cmd" style="color:var(--peach)">claude</span>       Summon Little Claude, hehe-meow ✻\n` +
             `  <span class="term-cmd">clear</span>        Clear terminal`
           : `<span class="term-key">可用命令:</span>\n` +
             `  <span class="term-cmd">omfetch</span>      显示系统名片与 Catppuccin 色板\n` +
@@ -493,6 +546,7 @@
             `  <span class="term-cmd">guestbook</span>    前往轨道留言板留个脚印\n` +
             `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
             `  <span class="term-cmd">eggs</span>         查看全站 7 个隐藏彩蛋图鉴与线索 🥚\n` +
+            `  <span class="term-cmd" style="color:var(--peach)">claude</span>       召唤小 Claude · 嘻嘻喵 ✻\n` +
             `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
     } else if (bin === "lang" || bin === "en" || bin === "zh" || bin === "english" || lower === "中文") {
@@ -524,6 +578,8 @@
         `<span class="term-key">GitHub:</span> <a href="https://github.com/ttdssb" target="_blank" rel="noopener">https://github.com/ttdssb</a>`
       );
       if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
+    } else if (bin === "claude" || bin === "xiaoclaude" || lower === "小claude" || bin === "nya") {
+      summonClaudeBuddy();
     } else if (bin === "meow" || bin === "cat") {
       appendTermHtml(`<span class="term-cmd">${t("喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 (/^▽^)/ ♥", "Meow meow meow meow meow (/^▽^)/ ♥")}</span>`);
       petKitty(window.innerWidth * 0.65, window.innerHeight * 0.45);
@@ -1041,7 +1097,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "eggs", "shark", "catwalk", "matrix", "bsod", "pet", "date", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "eggs", "shark", "catwalk", "matrix", "bsod", "pet", "date", "claude", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -1141,7 +1197,57 @@
     document.querySelectorAll(".topbar .gb-top-pill").forEach((pill) => {
       pill.classList.toggle("active", section === "guestbook");
     });
+    revealActiveNavTab();
   }
+
+  // v20: horizontally scrollable nav tabs -> edge fade cues + keep active tab in view
+  function syncNavOverflow() {
+    const nav = document.querySelector(".topbar .nav-tabs");
+    if (!nav) return;
+    const max = nav.scrollWidth - nav.clientWidth;
+    nav.classList.toggle("fade-left", max > 2 && nav.scrollLeft > 2);
+    nav.classList.toggle("fade-right", max > 2 && nav.scrollLeft < max - 2);
+  }
+  function revealActiveNavTab() {
+    const nav = document.querySelector(".topbar .nav-tabs");
+    const active = nav && nav.querySelector(".nav-tab.active");
+    if (nav && active && nav.scrollWidth > nav.clientWidth + 2) {
+      // offsetLeft is relative to the offsetParent; subtract nav's own offset so the
+      // math stays correct even if .nav-tabs is not the positioned ancestor
+      const base = active.offsetParent === nav ? 0 : nav.offsetLeft;
+      const left = active.offsetLeft - base - (nav.clientWidth - active.offsetWidth) / 2;
+      nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    }
+    requestAnimationFrame(syncNavOverflow);
+  }
+  (function bindNavOverflow() {
+    const nav = document.querySelector(".topbar .nav-tabs");
+    if (!nav) return;
+    nav.addEventListener("scroll", syncNavOverflow, { passive: true });
+    window.addEventListener("resize", syncNavOverflow, { passive: true });
+    window.addEventListener("cxesty:lang-change", () => requestAnimationFrame(syncNavOverflow));
+    revealActiveNavTab();
+  })();
+
+  // v20: keyboard "skip to content" link (survives PJAX because it targets the live <main>)
+  (function mountSkipLink() {
+    if (document.querySelector(".skip-link")) return;
+    const skip = document.createElement("a");
+    skip.className = "skip-link";
+    skip.href = "#main";
+    const label = () => (skip.textContent = t("跳到正文", "Skip to content"));
+    label();
+    skip.addEventListener("click", (e) => {
+      const main = document.querySelector("main");
+      if (!main) return;
+      e.preventDefault();
+      main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+      main.scrollIntoView({ block: "start" });
+    });
+    window.addEventListener("cxesty:lang-change", label);
+    document.body.insertAdjacentElement("afterbegin", skip);
+  })();
 
   let navSeq = 0;
   async function softNavigate(targetHref, pushState = true) {

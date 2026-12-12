@@ -353,6 +353,9 @@
   drawer.className = "about-drawer";
   drawer.setAttribute("role", "dialog");
   drawer.setAttribute("aria-modal", "true");
+  // Closed drawer is offscreen via transform -> keep it out of Tab order & screen readers
+  drawer.inert = true;
+  drawer.setAttribute("aria-hidden", "true");
   drawer.innerHTML = `
     <div class="drawer-header">
       <div class="drawer-profile">
@@ -418,12 +421,18 @@
     if (embedBody) embedBody.innerHTML = renderPerspectiveHtml(found);
   }
 
+  let lastFocus = null;
+
   function openDrawer(initialAiId) {
     if (initialAiId) selectAi(initialAiId);
     else selectAi(activeId);
     isOpen = true;
+    lastFocus = document.activeElement;
+    drawer.inert = false;
+    drawer.removeAttribute("aria-hidden");
     backdrop.classList.add("open");
     drawer.classList.add("open");
+    if (closeDrawerBtn) setTimeout(() => closeDrawerBtn.focus({ preventScroll: true }), 60);
     window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 0.7 } }));
   }
 
@@ -431,6 +440,12 @@
     isOpen = false;
     backdrop.classList.remove("open");
     drawer.classList.remove("open");
+    drawer.inert = true;
+    drawer.setAttribute("aria-hidden", "true");
+    if (lastFocus && typeof lastFocus.focus === "function" && document.contains(lastFocus)) {
+      lastFocus.focus({ preventScroll: true });
+    }
+    lastFocus = null;
   }
 
   selectAi(activeId);
