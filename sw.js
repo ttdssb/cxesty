@@ -4,21 +4,23 @@
      so deploys take effect immediately while staying resilient to CN stalls.
    - Images / Icons: Stale-While-Revalidate (instant cache hit).
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v21";
+const CACHE_NAME = "cxesty-orbital-v22";
 const PRECACHE = [
   "./",
-  "./assets/css/main.css?v=21",
-  "./assets/css/lab.css?v=21",
-  "./assets/js/i18n.js?v=21",
-  "./assets/js/app.js?v=21",
-  "./assets/js/about-drawer.js?v=21",
-  "./assets/js/vinyl-player.js?v=21",
-  "./assets/js/easter-eggs.js?v=21",
-  "./assets/js/shadow-menu.js?v=21",
-  "./assets/js/orbital-lab.js?v=21",
-  "./assets/js/space-cabin.js?v=21",
+  "./assets/css/main.css?v=22",
+  "./assets/css/lab.css?v=22",
+  "./assets/js/i18n.js?v=22",
+  "./assets/js/app.js?v=22",
+  "./assets/js/about-drawer.js?v=22",
+  "./assets/js/vinyl-player.js?v=22",
+  "./assets/js/easter-eggs.js?v=22",
+  "./assets/js/shadow-menu.js?v=22",
+  "./assets/js/orbital-lab.js?v=22",
+  "./assets/js/space-cabin.js?v=22",
   "./assets/img/space-poster.webp",
   "./assets/img/avatar-glitch.webp",
+  "./favicon.png?v=22",
+  "./favicon.ico?v=22",
   "./favicon.svg",
 ];
 
