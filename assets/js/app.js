@@ -530,6 +530,7 @@
             `  <span class="term-cmd">guestbook</span>    Open Orbital Guestbook\n` +
             `  <span class="term-cmd">wallpaper</span>    Enter fullscreen Space Cabin wallpaper\n` +
             `  <span class="term-cmd">eggs</span>         Open 7-Egg Radar & secret clues 🥚\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">lab</span>          Orbital Lab 6 Toys (paint/synth/debate/cosmos/radio/wm)\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       Summon Little Claude, hehe-meow ✻\n` +
             `  <span class="term-cmd">clear</span>        Clear terminal`
           : `<span class="term-key">可用命令:</span>\n` +
@@ -546,6 +547,7 @@
             `  <span class="term-cmd">guestbook</span>    前往轨道留言板留个脚印\n` +
             `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
             `  <span class="term-cmd">eggs</span>         查看全站 7 个隐藏彩蛋图鉴与线索 🥚\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">lab</span>          打开空间站实验舱 6 大玩具 (paint/synth/debate/cosmos/radio/wm)\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       召唤小 Claude · 嘻嘻喵 ✻\n` +
             `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
@@ -641,6 +643,27 @@
     } else if (bin === "eggs" || bin === "egg") {
       if (window.CxestyEggs) window.CxestyEggs.trophies();
       appendTermHtml(`<span class="term-cmd">${t("🥚 已打开空间站隐藏彩蛋图鉴。", "🥚 Opened Orbital Egg Radar.")}</span>`);
+    } else if (bin === "lab" || bin === "toys") {
+      if (window.CxestyLab) window.CxestyLab.open("paint");
+      appendTermHtml(`<span class="term-ok">${t("🧪 已开启空间站实验舱（6 大互动玩具）！", "🧪 Opened Orbital Lab (6 Interactive Toys)!")}</span>`);
+    } else if (bin === "paint" || bin === "draw") {
+      if (window.CxestyLab) window.CxestyLab.open("paint");
+      appendTermHtml(`<span class="term-cmd">${t("🎨 16×16 像素放飞画板已就绪，画完点发射就能飘去窗外！", "🎨 16×16 Pixel Painter ready — draw & launch outside the cabin!")}</span>`);
+    } else if (bin === "synth" || bin === "piano") {
+      if (window.CxestyLab) window.CxestyLab.open("synth");
+      appendTermHtml(`<span class="term-cmd">${t("🎹 迷你 8-Bit 太空合成器已开机（五声音阶防跑调）！", "🎹 8-Bit Pentatonic Space Synth online!")}</span>`);
+    } else if (bin === "debate" || bin === "arena") {
+      if (window.CxestyLab) window.CxestyLab.open("debate");
+      appendTermHtml(`<span class="term-cmd">${t("🤖 Neon × Claude × DeepSeek 三模型互呛剧场开场！", "🤖 Neon × Claude × DeepSeek Debate Theater live!")}</span>`);
+    } else if (bin === "cosmos" || bin === "hud") {
+      if (window.CxestyLab) window.CxestyLab.open("cosmos");
+      appendTermHtml(`<span class="term-ok">${t("⏳ 宇宙尺度遥测面板已展开。", "⏳ Cosmic Perspective HUD opened.")}</span>`);
+    } else if (bin === "radio" || bin === "signal") {
+      if (window.CxestyLab) window.CxestyLab.open("radio");
+      appendTermHtml(`<span class="term-ok">${t("📻 深空信号盲盒接收器正在监听 1420MHz...", "📻 Deep-Space Signal Receiver tuning 1420MHz...")}</span>`);
+    } else if (bin === "wm" || bin === "os") {
+      if (window.CxestyLab) window.CxestyLab.enterWebOs();
+      appendTermHtml(`<span class="term-cmd">${t("🖥️ Catppuccin WebOS 自由拖拽桌面模式已启动！", "🖥️ Catppuccin WebOS Floating Window Mode launched!")}</span>`);
     } else if (bin === "shadow" || bin === "dark" || bin === "void" || bin === "0300" || bin === "bside" || lower === "阴暗的我") {
       if (window.CxestyShadow) window.CxestyShadow.open();
       appendTermHtml(`<span class="term-muted">${t("// CH-00 · 03:00 AM — 信号已切换至背面频道。", "// CH-00 · 03:00 AM — switched to B-Side channel.")}</span>`);
@@ -1097,7 +1120,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "eggs", "shark", "catwalk", "matrix", "bsod", "pet", "date", "claude", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "claude", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -1396,6 +1419,13 @@
       { label: t("切换配色: 小鞠知花彩蛋背景 (Komari)", "Theme: Komari Secret Wallpaper"), tag: "theme", run: () => applyMode("komari") },
       { label: t("开关 CRT 扫描线效果", "Toggle CRT Scanlines"), tag: "fx", run: () => toggleCrt() },
       { label: t("彩蛋雷达与线索手册 · 7 个隐藏彩蛋 (Eggs)", "Orbital Egg Radar & Clues (7 Eggs)"), tag: "eggs", run: () => window.CxestyEggs && window.CxestyEggs.trophies() },
+      { label: t("🧪 空间站实验舱 · 16×16 像素放飞画板", "🧪 Orbital Lab · 16×16 Pixel Sprite Painter"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.open("paint") },
+      { label: t("🎹 迷你 8-Bit 太空合成器 (五声音阶)", "🎹 8-Bit Pentatonic Space Synth"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.open("synth") },
+      { label: t("🤖 三模型互呛剧场 (Neon × Claude × DeepSeek)", "🤖 3-AI Debate Theater (Neon × Claude × DeepSeek)"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.open("debate") },
+      { label: t("⏳ 宇宙尺度遥测仪 (地球里程 / 光速 / 世纪进度)", "⏳ Cosmic Perspective HUD (Earth / Light / Century)"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.open("cosmos") },
+      { label: t("📻 深空信号盲盒机 (怪话 / ASCII / 现算旋律)", "📻 Deep-Space Signal Blind-Box Radio"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.open("radio") },
+      { label: t("🖥️ 启动 Catppuccin WebOS 自由拖拽桌面模式", "🖥️ Launch Catppuccin WebOS Floating Windows"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.enterWebOs() },
+      { label: t("✻ 召唤小 Claude · 嘻嘻喵", "✻ Summon Little Claude · hehe-meow"), tag: "fun", run: () => summonClaudeBuddy() },
       { label: t("摸一摸状态栏小猫 ♥", "Pet the Status-Bar Kitty ♥"), tag: "pet", run: () => petKitty() },
       { label: t("查看国内连接体检与加速方案", "Performance & Zero-CDN Diagnostics"), tag: "net", run: () => openDiag() },
       { label: t("访问 GitHub @ttdssb ↗", "Open GitHub @ttdssb ↗"), tag: "ext", run: () => window.open("https://github.com/ttdssb", "_blank", "noopener") },

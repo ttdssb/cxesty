@@ -1,0 +1,1055 @@
+/* ==========================================================================
+   CXESTY ON TOP — ORBITAL LAB (6 Interactive Toys) & Catppuccin WebOS Mode
+   Zero nested @media, mobile touch-ready, Catppuccin Macchiato palette
+   ========================================================================== */
+html.lab-open,
+html.lab-open body {
+  overflow: hidden;
+}
+
+/* Lab Modal Overlay */
+.lab-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(11, 12, 20, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+  overscroll-behavior: contain;
+}
+
+.lab-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lab-overlay button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lab-shell {
+  width: min(980px, 100%);
+  max-height: min(760px, calc(100vh - 40px));
+  max-height: min(760px, calc(100dvh - 40px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: rgba(24, 25, 38, 0.96);
+  border: 1px solid rgba(245, 194, 231, 0.34);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(198, 160, 246, 0.14);
+  overflow: hidden;
+}
+
+.lab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: rgba(30, 32, 48, 0.95);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lab-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.lab-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(245, 194, 231, 0.14);
+  border: 1px solid rgba(245, 194, 231, 0.45);
+  color: var(--pink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.lab-header h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 6-Toy Tab Strip */
+.lab-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 18px;
+  background: rgba(20, 22, 34, 0.88);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lab-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(36, 39, 58, 0.52);
+  color: var(--subtext0);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.lab-tab:hover {
+  border-color: rgba(245, 194, 231, 0.45);
+  color: var(--text);
+}
+
+.lab-tab.active {
+  background: linear-gradient(135deg, rgba(245, 194, 231, 0.18), rgba(198, 160, 246, 0.16));
+  border-color: var(--pink);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(245, 194, 231, 0.16);
+}
+
+.lab-tab-ic {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.lab-tab-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lab-tab-txt strong {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab-tab-txt small {
+  font-size: 10.5px;
+  color: var(--overlay2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 22px 24px 26px;
+}
+
+.lab-subhead {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--mauve);
+  margin-bottom: 10px;
+}
+
+.lab-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-mini-btn {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(36, 39, 58, 0.72);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.lab-mini-btn:hover,
+.lab-mini-btn.active {
+  border-color: var(--pink);
+  background: rgba(245, 194, 231, 0.15);
+  color: #ffffff;
+}
+
+.lab-muted-txt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--subtext0);
+}
+
+/* ==========================================================================
+   Toy #1: 16x16 Pixel Sprite Painter
+   ========================================================================== */
+.lab-paint-layout {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.lab-paint-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#lab-paint-canvas {
+  width: 288px;
+  height: 288px;
+  border-radius: 14px;
+  border: 2px solid rgba(245, 194, 231, 0.42);
+  background: #181926;
+  cursor: crosshair;
+  touch-action: none;
+  image-rendering: pixelated;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.lab-paint-tip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--overlay2);
+}
+
+.lab-paint-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lab-swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lab-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: var(--sw);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.lab-swatch:hover {
+  transform: scale(1.08);
+}
+
+.lab-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--crust), 0 0 14px var(--sw);
+  transform: scale(1.1);
+}
+
+.lab-tool-btn {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px dashed var(--overlay0);
+  background: rgba(30, 32, 48, 0.8);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lab-tool-btn.active {
+  border-style: solid;
+  border-color: var(--red);
+  color: var(--red);
+  background: rgba(237, 135, 150, 0.14);
+}
+
+.lab-launch-box {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(30, 32, 48, 0.72);
+  border: 1px solid rgba(198, 160, 246, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lab-launch-stat {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--subtext1);
+}
+
+.lab-launch-stat strong {
+  color: var(--pink);
+}
+
+/* ==========================================================================
+   Toy #2: 8-Bit Pentatonic Space Synth
+   ========================================================================== */
+.lab-synth-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lab-synth-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lab-oct-readout {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal);
+  min-width: 24px;
+  text-align: center;
+}
+
+.lab-synth-keys {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lab-synth-key {
+  height: 158px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--key-c) 45%, transparent);
+  background: linear-gradient(180deg, rgba(36, 39, 58, 0.88), rgba(24, 25, 38, 0.96));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 6px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.lab-synth-key:hover {
+  border-color: var(--key-c);
+}
+
+.lab-synth-key.is-hit,
+.lab-synth-key:active {
+  transform: translateY(4px) scale(0.97);
+  background: color-mix(in srgb, var(--key-c) 32%, #181926);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--key-c) 55%, transparent);
+}
+
+.lab-key-note {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--key-c);
+}
+
+.lab-key-kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(17, 18, 28, 0.8);
+  border: 1px solid rgba(183, 189, 248, 0.18);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--subtext0);
+}
+
+.lab-synth-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   Toy #3: 3-AI Debate Theater
+   ========================================================================== */
+.lab-debate-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lab-debate-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lab-msg {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(30, 32, 48, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-left: 3.5px solid var(--ai-c, var(--pink));
+}
+
+.lab-msg.is-user {
+  --ai-c: var(--teal);
+  background: rgba(139, 213, 202, 0.08);
+}
+
+.lab-msg.is-chorus {
+  --ai-c: var(--yellow);
+  background: rgba(238, 212, 159, 0.07);
+}
+
+.lab-msg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.lab-msg-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ai-c, var(--pink));
+}
+
+.lab-msg-head strong i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ai-c, var(--pink));
+}
+
+.lab-msg-head span {
+  color: var(--overlay2);
+  font-size: 11px;
+}
+
+.lab-msg p {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.lab-debate-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab-rebut-row {
+  display: flex;
+  gap: 8px;
+}
+
+.lab-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--crust);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+}
+
+.lab-input:focus {
+  border-color: var(--pink);
+}
+
+/* ==========================================================================
+   Toy #4: Cosmic Perspective HUD
+   ========================================================================== */
+.lab-cosmos-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lab-cosmos-hero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lab-cosmos-stat {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(18, 20, 32, 0.85);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab-stat-k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--overlay2);
+}
+
+.lab-stat-v {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 3.2vw, 30px);
+  font-weight: 800;
+  color: var(--pink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-stat-v.is-teal {
+  color: var(--teal);
+}
+
+.lab-cosmos-stat small {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--subtext0);
+}
+
+.lab-prog-list {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(18, 20, 32, 0.8);
+  border: 1px solid var(--border-subtle);
+}
+
+.lab-prog-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--subtext1);
+  margin-bottom: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-prog-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(54, 58, 79, 0.58);
+  overflow: hidden;
+}
+
+.lab-prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.12s linear;
+}
+
+.lab-prog-fill.is-pink { background: linear-gradient(90deg, var(--pink), var(--mauve)); }
+.lab-prog-fill.is-mauve { background: linear-gradient(90deg, var(--mauve), var(--blue)); }
+.lab-prog-fill.is-blue { background: linear-gradient(90deg, var(--blue), var(--teal)); }
+
+.lab-sunrise-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(245, 169, 127, 0.1), rgba(245, 194, 231, 0.08));
+  border: 1px solid rgba(245, 169, 127, 0.34);
+}
+
+.lab-sunrise-val {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--peach);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-sunrise-quote {
+  max-width: 40ch;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--subtext1);
+}
+
+/* ==========================================================================
+   Toy #5: Deep-Space Signal Blind-Box Radio
+   ========================================================================== */
+.lab-radio-bezel {
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #121420, #0c0d16);
+  border: 1px solid rgba(139, 213, 202, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lab-radio-top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--teal);
+}
+
+.lab-radio-screen {
+  min-height: 220px;
+  padding: 24px 20px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(139, 213, 202, 0.03) 0px, rgba(139, 213, 202, 0.03) 1px, transparent 1px, transparent 3px),
+    #080910;
+  border: 1px solid rgba(139, 213, 202, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.lab-radio-screen.is-static {
+  background: repeating-linear-gradient(90deg, rgba(245, 194, 231, 0.14) 0 4px, rgba(139, 213, 202, 0.1) 4px 8px), #0a0b12;
+}
+
+.radio-static-txt {
+  font-family: var(--font-mono);
+  color: var(--pink);
+  letter-spacing: 0.1em;
+}
+
+.radio-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.radio-quote {
+  max-width: 52ch;
+  font-size: 17px;
+  line-height: 1.82;
+  color: var(--text);
+}
+
+.radio-ascii {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--pink);
+  text-align: left;
+}
+
+.radio-sub {
+  font-size: 13px;
+  color: var(--subtext0);
+}
+
+.radio-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 36px;
+}
+
+.radio-bars span {
+  width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--pink), var(--teal));
+  animation: radio-eq 0.9s ease-in-out infinite alternate;
+}
+
+.radio-bars span:nth-child(2n) { animation-delay: 0.18s; }
+.radio-bars span:nth-child(3n) { animation-delay: 0.34s; }
+
+@keyframes radio-eq {
+  from { height: 8px; }
+  to { height: 34px; }
+}
+
+.lab-radio-controls {
+  display: flex;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   Toy #6: Catppuccin WebOS Draggable Floating Window Mode
+   ========================================================================== */
+.lab-wm-intro {
+  text-align: center;
+  padding: 14px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.lab-wm-intro p {
+  max-width: 56ch;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--subtext0);
+}
+
+.lab-wm-preview {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.lab-wm-mock-win {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(30, 32, 48, 0.9);
+  border: 1px solid rgba(245, 194, 231, 0.38);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  display: flex;
+  gap: 10px;
+  color: var(--pink);
+}
+
+.lab-wm-mock-win.is-b { border-color: rgba(139, 213, 202, 0.4); color: var(--teal); }
+.lab-wm-mock-win.is-c { border-color: rgba(198, 160, 246, 0.4); color: var(--mauve); }
+
+/* Live WebOS Mode Over Space Cabin */
+html.wm-mode-on main,
+html.wm-mode-on .site-footer,
+html.wm-mode-on .about-edge-tab {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.lab-wm-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.lab-wm-layer[hidden] {
+  display: none;
+}
+
+.lab-wm-win {
+  position: fixed;
+  pointer-events: auto;
+  border-radius: 14px;
+  background: rgba(24, 25, 38, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 194, 231, 0.36);
+  box-shadow: 0 20px 56px rgba(4, 5, 14, 0.72);
+  overflow: hidden;
+}
+
+.lab-wm-win.is-min {
+  display: none;
+}
+
+.lab-wm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: rgba(36, 39, 58, 0.92);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.lab-wm-bar:active {
+  cursor: grabbing;
+}
+
+.wm-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.wm-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  background: var(--yellow);
+  cursor: pointer;
+}
+
+.wm-title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.wm-drag-hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--overlay1);
+}
+
+.lab-wm-body {
+  padding: 12px;
+}
+
+.wm-sticky {
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: rgba(18, 19, 30, 0.78);
+  color: var(--text);
+  padding: 9px 10px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.wm-hud-grid {
+  display: grid;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+
+.wm-hud-grid > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(18, 19, 30, 0.72);
+}
+
+.wm-hud-grid span { color: var(--subtext0); }
+.wm-hud-grid strong { color: var(--pink); }
+
+.wm-synth-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wm-pad {
+  height: 58px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--key-c) 50%, transparent);
+  background: rgba(30, 32, 48, 0.9);
+  color: var(--key-c);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wm-pad.is-hit {
+  background: color-mix(in srgb, var(--key-c) 35%, #181926);
+  transform: scale(0.95);
+}
+
+.wm-sub {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--overlay2);
+  text-align: center;
+}
+
+.wm-ctrl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Bottom WebOS Taskbar Dock */
+.lab-wm-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--statusbar-h) + 14px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(24, 25, 38, 0.92);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 194, 231, 0.42);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lab-wm-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.wm-dock-brand {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pink);
+  white-space: nowrap;
+}
+
+.wm-dock-tasks {
+  display: flex;
+  gap: 6px;
+}
+
+.wm-dock-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(36, 39, 58, 0.65);
+  color: var(--subtext0);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wm-dock-pill.active {
+  border-color: var(--pink);
+  color: #ffffff;
+  background: rgba(245, 194, 231, 0.16);
+}
+
+.wm-dock-exit {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(237, 135, 150, 0.5);
+  background: rgba(237, 135, 150, 0.15);
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sky-lab-btn {
+  color: var(--teal) !important;
+}
+
+/* ==========================================================================
+   Mobile Responsive Rules (<= 820px & <= 560px)
+   ========================================================================== */
+@media (max-width: 820px) {
+  .lab-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+  .lab-shell {
+    width: 100%;
+    max-height: 100vh;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+  .lab-header {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+  }
+  .lab-header h2 {
+    font-size: 15.5px;
+  }
+  .lab-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .lab-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .lab-tab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+  }
+  .lab-tab-txt small {
+    display: none;
+  }
+  .lab-body {
+    padding: 16px 14px calc(26px + env(safe-area-inset-bottom, 0px));
+  }
+  .lab-paint-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  #lab-paint-canvas {
+    width: min(288px, calc(100vw - 36px));
+    height: min(288px, calc(100vw - 36px));
+  }
+  .lab-synth-keys {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .lab-synth-key {
+    height: 92px;
+    padding: 10px 4px;
+  }
+  .lab-cosmos-hero {
+    grid-template-columns: 1fr;
+  }
+  .lab-input,
+  .wm-sticky {
+    font-size: 16px;
+  }
+  .lab-wm-dock {
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 560px) {
+  .lab-rebut-row {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-bars span {
+    animation: none;
+    height: 18px;
+  }
+}

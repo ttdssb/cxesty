@@ -209,6 +209,8 @@
         const curCnt = (eggBtn.querySelector("[data-egg-count]") && eggBtn.querySelector("[data-egg-count]").textContent) || "0/7";
         setHtml(eggBtn, `[ 🥚 Egg Radar <span data-egg-count>${curCnt}</span> ]`);
       }
+      const labBtn = skyHint.querySelector("[data-open-lab]");
+      if (labBtn) setText(labBtn, "[ 🧪 Orbital Lab (6) ]");
     }
 
     // Terminal initial prompt hint & input placeholder

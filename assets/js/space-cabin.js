@@ -752,7 +752,110 @@
         ctx.restore();
       }
     }
+
+    // Custom user-painted 16x16 pixel sprites drifting outside the center window!
+    if (customFloaters.length > 0) {
+      for (const cf of customFloaters) {
+        cf.x += cf.vx * dt;
+        cf.y += cf.vy * dt;
+        if (cf.x > 790) cf.x = 235;
+        if (cf.x < 225) cf.x = 780;
+        if (cf.y > 350) cf.y = 104;
+        if (cf.y < 96) cf.y = 344;
+        const dx = snap2(cf.x + midDx);
+        const dy = snap2(cf.y + Math.sin(t * cf.bobFreq + cf.phase) * cf.bobAmp + midDy);
+        ctx.save();
+        clipCenterWindow(ctx);
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = 0.94;
+        ctx.drawImage(cf.bmp, dx, dy, 32, 32);
+        ctx.restore();
+      }
+    }
   }
+
+  // --- Custom Painted Sprite Registry (Toy #1: 16x16 Pixel Painter -> Space Window) ---
+  const CUSTOM_SPRITE_KEY = "cxesty_custom_sprites_v1";
+  const customFloaters = [];
+
+  function buildSpriteCanvas(grid) {
+    const off = document.createElement("canvas");
+    off.width = 16;
+    off.height = 16;
+    const g = off.getContext("2d");
+    if (!g || !Array.isArray(grid)) return off;
+    for (let r = 0; r < 16; r++) {
+      const row = grid[r];
+      if (!Array.isArray(row)) continue;
+      for (let c = 0; c < 16; c++) {
+        const col = row[c];
+        if (col && typeof col === "string") {
+          g.fillStyle = col;
+          g.fillRect(c, r, 1, 1);
+        }
+      }
+    }
+    return off;
+  }
+
+  function makeCustomFloater(item, idx) {
+    const dir = idx % 2 === 0 ? 1 : -1;
+    return {
+      id: item.id || String(Date.now() + idx),
+      name: item.name || "Sprite",
+      grid: item.grid,
+      bmp: buildSpriteCanvas(item.grid),
+      x: 310 + ((idx * 97) % 360),
+      y: 125 + ((idx * 61) % 185),
+      vx: dir * (7.5 + (idx % 3) * 2.5),
+      vy: (idx % 2 === 0 ? 1 : -1) * 1.4,
+      bobFreq: 0.75 + (idx % 4) * 0.18,
+      bobAmp: 4.5 + (idx % 3) * 1.5,
+      phase: idx * 1.37,
+    };
+  }
+
+  function saveCustomSprites() {
+    try {
+      const payload = customFloaters.slice(-6).map((f) => ({ id: f.id, name: f.name, grid: f.grid }));
+      localStorage.setItem(CUSTOM_SPRITE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function loadCustomSprites() {
+    customFloaters.length = 0;
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOM_SPRITE_KEY) || "[]");
+      if (Array.isArray(raw)) {
+        raw.slice(-6).forEach((it, i) => {
+          if (it && Array.isArray(it.grid)) customFloaters.push(makeCustomFloater(it, i));
+        });
+      }
+    } catch (_) {}
+  }
+
+  function addCustomSprite(grid, name) {
+    if (!Array.isArray(grid)) return 0;
+    const item = { id: "sp-" + Date.now(), name: name || "Pixel Sprite", grid };
+    if (customFloaters.length >= 6) customFloaters.shift();
+    const fl = makeCustomFloater(item, customFloaters.length);
+    // Start nicely visible in upper-center cabin window right upon launch!
+    fl.x = 460 + (Math.random() - 0.5) * 120;
+    fl.y = 170 + (Math.random() - 0.5) * 60;
+    customFloaters.push(fl);
+    saveCustomSprites();
+    spawnMeteorShower(3);
+    return customFloaters.length;
+  }
+
+  function clearCustomSprites() {
+    customFloaters.length = 0;
+    try {
+      localStorage.removeItem(CUSTOM_SPRITE_KEY);
+    } catch (_) {}
+  }
+
+  loadCustomSprites();
 
   // --- Layer 5: Dual-Trace Retro CRT Oscilloscope (Drawn BEFORE cabin-fg.webp!) ---
   const GRAPH_POINTS = 24;
@@ -1018,12 +1121,12 @@
       e.target &&
       e.target.closest &&
       e.target.closest(
-        "a, button, input, textarea, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .gb-composer, .gb-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock, .egg-pet-cat, .egg-bsod, .shadow-overlay, .shadow-whisper-btn, .claude-buddy"
+        "a, button, input, textarea, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .gb-composer, .gb-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock, .egg-pet-cat, .egg-bsod, .shadow-overlay, .shadow-whisper-btn, .claude-buddy, .lab-overlay, .lab-wm-layer, .lab-wm-win, .lab-wm-dock"
       )
     ) {
       return;
     }
-    if (e.target && e.target.closest && e.target.closest("#btn-exit-immersive, .vinyl-dock")) return;
+    if (e.target && e.target.closest && e.target.closest("#btn-exit-immersive, .vinyl-dock, .lab-overlay, .lab-wm-win, .lab-wm-dock")) return;
 
     const rect = canvas.getBoundingClientRect();
     const cx = ((e.clientX - rect.left) / rect.width) * BASE_W;
@@ -1044,6 +1147,9 @@
     config,
     spawnMeteor,
     spawnMeteorShower,
+    addCustomSprite,
+    getCustomSprites: () => customFloaters.map((f) => ({ id: f.id, name: f.name })),
+    clearCustomSprites,
   };
 
   // --- Main Render Loop with visibilitychange Power-Saving ---
