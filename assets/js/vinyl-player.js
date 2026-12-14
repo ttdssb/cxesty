@@ -1,9 +1,10 @@
 /* ==========================================================================
-   CXESTY ON TOP — Black Vinyl Turntable Player (Odiokasetto De Saisei)
-   - Realistic grooved spinning vinyl + articulated SVG tonearm
-   - Lazy audio load (preload="none", zero initial page-load cost in CN)
-   - Live Web Audio API frequency EQ + beat pulse synced to homepage scope
-   - Persistent volume/loop + graceful session time restore
+   CXESTY ON TOP — Black Vinyl Turntable Player (v23)
+   - Multi-Track Vinyl Rack (Audio files + built-in 0-KB Generative Space Lo-Fi)
+   - 3-Channel 0-KB Web Audio Ambient Mixer (Vinyl Crackle / Cabin Hum / Rain)
+   - Fullscreen Black Vinyl Radial Particle Spectrum Screensaver
+   - Clean full-cover vinyl disc (no center nail!), articulated SVG tonearm
+   - Lazy audio load (preload="none"), PJAX-safe, Bilingual 中 / EN, full inert a11y
    ========================================================================== */
 (function () {
   "use strict";
@@ -14,16 +15,34 @@
   const rel = (p) => new URL(p || "", siteRoot).href;
   const t = (zh, en) => (window.CxestyI18n && window.CxestyI18n.isEn() ? en : zh);
 
-  const TRACK = {
-    title: "Odiokasetto De Saisei",
-    artist: "Rory in early 20s",
-    album: "Setari No Miu",
-    composer: "Shizuma Lietova",
-    src: rel("assets/audio/odiokasetto.m4a"),
-    cover: rel("assets/img/avatar-glitch.webp"),
-  };
+  // Drop additional .m4a/.mp3 files into assets/audio/ and append to TRACKS anytime!
+  const TRACKS = [
+    {
+      id: "odiokasetto",
+      kind: "audio",
+      title: "Odiokasetto De Saisei",
+      artist: "Rory in early 20s",
+      album: "Setari No Miu",
+      composer: "Shizuma Lietova",
+      src: rel("assets/audio/odiokasetto.m4a"),
+      cover: rel("assets/img/avatar-glitch.webp"),
+      durLabel: "02:13",
+    },
+    {
+      id: "orbital-drift",
+      kind: "generative",
+      title: "Orbital Drift (03:00 Lo-Fi)",
+      artist: "Space Cabin Synth",
+      album: "0-KB Generative Tape",
+      composer: "Web Audio API",
+      cover: rel("assets/img/space-poster.webp"),
+      durLabel: "∞ LIVE",
+    },
+  ];
 
-  // Create audio element (preload="none" so ZERO bandwidth is used until user clicks Play)
+  let trackIdx = 0;
+  const curTrack = () => TRACKS[trackIdx];
+
   const audio = new Audio();
   audio.preload = "none";
   audio.loop = true;
@@ -36,14 +55,15 @@
   } catch (_) {}
   audio.volume = savedVol;
 
-  let srcLoaded = false;
+  let loadedSrc = "";
   function ensureAudioSrc() {
-    if (srcLoaded) return;
-    audio.src = TRACK.src;
-    srcLoaded = true;
+    const tr = curTrack();
+    if (tr.kind !== "audio" || loadedSrc === tr.src) return;
+    audio.src = tr.src;
+    loadedSrc = tr.src;
     try {
       const savedTime = parseFloat(sessionStorage.getItem("cxesty_vinyl_t") || "0");
-      if (savedTime > 1 && savedTime < 128) {
+      if (tr.id === "odiokasetto" && savedTime > 1 && savedTime < 128) {
         audio.addEventListener(
           "loadedmetadata",
           () => {
@@ -55,7 +75,214 @@
     } catch (_) {}
   }
 
-  // Mount floating Vinyl Dock + Expanded Turntable Deck
+  /* ------------------------------------------------------------------------
+     Shared Web Audio Graph (Analyser + 3-Channel Ambient Mixer + Gen Lo-Fi)
+     ------------------------------------------------------------------------ */
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+  let mediaSrcConnected = false;
+
+  // Ambient Mixer Nodes
+  let crackleGain = null;
+  let humGain = null;
+  let rainGain = null;
+  let ambientReady = false;
+  const ambLevels = { crackle: 0, hum: 0, rain: 0 };
+
+  // Generative Track #2 State
+  let genPlaying = false;
+  let genTimer = null;
+  let genStep = 0;
+
+  function ensureAudioCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      audioCtx = new AC();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.8;
+      analyser.connect(audioCtx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function connectMediaAnalyser() {
+    const ctx = ensureAudioCtx();
+    if (!ctx || mediaSrcConnected) return;
+    try {
+      const srcNode = ctx.createMediaElementSource(audio);
+      srcNode.connect(analyser);
+      mediaSrcConnected = true;
+    } catch (_) {}
+  }
+
+  function setupAmbientMixer() {
+    const ctx = ensureAudioCtx();
+    if (!ctx || ambientReady) return;
+    ambientReady = true;
+
+    // 1. Vinyl Crackle (2s looping procedural micro-pop buffer)
+    const cLen = ctx.sampleRate * 2;
+    const cBuf = ctx.createBuffer(1, cLen, ctx.sampleRate);
+    const cData = cBuf.getChannelData(0);
+    for (let i = 0; i < cLen; i++) {
+      let v = (Math.random() * 2 - 1) * 0.015;
+      if (Math.random() < 0.00055) v += (Math.random() * 2 - 1) * 0.42;
+      cData[i] = v;
+    }
+    const cSrc = ctx.createBufferSource();
+    cSrc.buffer = cBuf;
+    cSrc.loop = true;
+    const cHp = ctx.createBiquadFilter();
+    cHp.type = "highpass";
+    cHp.frequency.value = 1100;
+    crackleGain = ctx.createGain();
+    crackleGain.gain.value = 0;
+    cSrc.connect(cHp);
+    cHp.connect(crackleGain);
+    crackleGain.connect(analyser);
+    cSrc.start();
+
+    // 2. Space Cabin Low Engine Hum (warm filtered dual-harmonic drone)
+    const humOsc1 = ctx.createOscillator();
+    const humOsc2 = ctx.createOscillator();
+    humOsc1.type = "sine";
+    humOsc1.frequency.value = 58;
+    humOsc2.type = "triangle";
+    humOsc2.frequency.value = 116.5;
+    const hLp = ctx.createBiquadFilter();
+    hLp.type = "lowpass";
+    hLp.frequency.value = 175;
+    humGain = ctx.createGain();
+    humGain.gain.value = 0;
+    humOsc1.connect(hLp);
+    humOsc2.connect(hLp);
+    hLp.connect(humGain);
+    humGain.connect(analyser);
+    humOsc1.start();
+    humOsc2.start();
+
+    // 3. Space Rain (3s looping pink-filtered soft rain noise)
+    const rLen = ctx.sampleRate * 3;
+    const rBuf = ctx.createBuffer(1, rLen, ctx.sampleRate);
+    const rData = rBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < rLen; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.950 * b2 + white * 0.048;
+      rData[i] = (b0 + b1 + b2 + white * 0.04) * 0.35;
+    }
+    const rSrc = ctx.createBufferSource();
+    rSrc.buffer = rBuf;
+    rSrc.loop = true;
+    const rBp = ctx.createBiquadFilter();
+    rBp.type = "bandpass";
+    rBp.frequency.value = 920;
+    rBp.Q.value = 0.65;
+    rainGain = ctx.createGain();
+    rainGain.gain.value = 0;
+    rSrc.connect(rBp);
+    rBp.connect(rainGain);
+    rainGain.connect(analyser);
+    rSrc.start();
+  }
+
+  function setAmbientChannel(name, pct) {
+    const val = Math.max(0, Math.min(100, Number(pct) || 0));
+    ambLevels[name] = val;
+    if (val > 0) setupAmbientMixer();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const norm = val / 100;
+    if (name === "crackle" && crackleGain) crackleGain.gain.setTargetAtTime(norm * 0.36, now, 0.06);
+    if (name === "hum" && humGain) humGain.gain.setTargetAtTime(norm * 0.16, now, 0.06);
+    if (name === "rain" && rainGain) rainGain.gain.setTargetAtTime(norm * 0.34, now, 0.06);
+    updateAmbientBadge();
+  }
+
+  function startGenerativeTrack() {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    genPlaying = true;
+    const CHORDS = [
+      [220.0, 261.63, 329.63, 392.0], // Am7
+      [174.61, 220.0, 261.63, 329.63], // Fmaj7
+      [196.0, 246.94, 293.66, 392.0], // G6
+      [164.81, 246.94, 293.66, 392.0], // Em7
+    ];
+    const MELODY = [523.25, 587.33, 659.25, 783.99, 880.0];
+
+    function triggerBar() {
+      if (!genPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const master = audio.muted ? 0 : audio.volume;
+      if (master <= 0) {
+        genStep += 1;
+        return;
+      }
+      const chordPeak = Math.max(0.0002, 0.048 * master);
+      const bellPeak = Math.max(0.0002, 0.055 * master);
+      const chord = CHORDS[genStep % CHORDS.length];
+      chord.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const lp = audioCtx.createBiquadFilter();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+        lp.type = "lowpass";
+        lp.frequency.value = 950;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(chordPeak, now + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.7);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(analyser);
+        osc.start(now);
+        osc.stop(now + 2.8);
+      });
+      // Soft space bell pluck
+      const bellFreq = MELODY[(genStep * 3 + Math.floor(Math.random() * 2)) % MELODY.length];
+      const bOsc = audioCtx.createOscillator();
+      const bGain = audioCtx.createGain();
+      bOsc.type = "sine";
+      bOsc.frequency.setValueAtTime(bellFreq, now + 0.6);
+      bGain.gain.setValueAtTime(0.0001, now + 0.6);
+      bGain.gain.linearRampToValueAtTime(bellPeak, now + 0.64);
+      bGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+      bOsc.connect(bGain);
+      bGain.connect(analyser);
+      bOsc.start(now + 0.6);
+      bOsc.stop(now + 2.2);
+
+      genStep += 1;
+      window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 0.6 } }));
+    }
+
+    triggerBar();
+    clearInterval(genTimer);
+    genTimer = setInterval(triggerBar, 2600);
+    syncUi();
+  }
+
+  function stopGenerativeTrack() {
+    genPlaying = false;
+    clearInterval(genTimer);
+    genTimer = null;
+  }
+
+  function isAnyPlaying() {
+    return curTrack().kind === "generative" ? genPlaying : !audio.paused;
+  }
+
+  /* ------------------------------------------------------------------------
+     Mount Floating Vinyl Dock + Expanded Turntable Deck
+     ------------------------------------------------------------------------ */
   const dock = document.createElement("div");
   dock.id = "vinyl-dock";
   dock.className = "vinyl-dock";
@@ -66,18 +293,20 @@
     <div class="vinyl-deck" id="vinyl-deck">
       <div class="vinyl-deck-top">
         <strong><i class="vinyl-led"></i>VINYL DECK · 33⅓ RPM</strong>
-        <button type="button" class="vinyl-icon-toggle" id="vinyl-collapse" title="收起唱片机">收起 ▾</button>
+        <div class="vinyl-top-acts">
+          <button type="button" class="vinyl-icon-toggle" id="vinyl-viz-btn" title="全屏粒子屏保">✨ 屏保</button>
+          <button type="button" class="vinyl-icon-toggle" id="vinyl-collapse" title="收起唱片机">收起 ▾</button>
+        </div>
       </div>
 
       <div class="vinyl-stage">
         <div class="vinyl-platter-glow" aria-hidden="true"></div>
         <div class="vinyl-record" id="vinyl-record" title="点击黑胶播放 / 暂停">
           <div class="vinyl-label">
-            <img src="${TRACK.cover}" alt="${TRACK.album}" width="132" height="132" loading="lazy">
+            <img id="vinyl-cover-img" src="${TRACKS[0].cover}" alt="${TRACKS[0].album}" width="132" height="132" loading="lazy">
           </div>
         </div>
 
-        <!-- Sculpted Articulated Tonearm -->
         <svg class="vinyl-tonearm" viewBox="0 0 74 148" fill="none" aria-hidden="true">
           <circle cx="54" cy="18" r="11" fill="#24273a" stroke="#cad3f5" stroke-width="2.5"/>
           <circle cx="54" cy="18" r="4.5" fill="#f5c2e7"/>
@@ -92,8 +321,8 @@
 
       <div class="vinyl-info-row">
         <div style="min-width:0;">
-          <div class="vinyl-track-name">${TRACK.title}</div>
-          <div class="vinyl-track-sub">${TRACK.artist} · ${TRACK.album}</div>
+          <div class="vinyl-track-name" id="vinyl-track-name">${TRACKS[0].title}</div>
+          <div class="vinyl-track-sub" id="vinyl-track-sub">${TRACKS[0].artist} · ${TRACKS[0].album}</div>
         </div>
         <div class="vinyl-eq" id="vinyl-eq" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -104,30 +333,53 @@
         <input id="vinyl-seek" class="vinyl-seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
         <div class="vinyl-times">
           <span id="vinyl-cur">00:00</span>
-          <span id="vinyl-composer" style="color:var(--overlay0)">作曲: ${TRACK.composer}</span>
-          <span id="vinyl-dur">02:13</span>
+          <span id="vinyl-composer" style="color:var(--overlay0)">作曲: ${TRACKS[0].composer}</span>
+          <span id="vinyl-dur">${TRACKS[0].durLabel}</span>
         </div>
       </div>
 
       <div class="vinyl-controls">
         <div class="vinyl-ctrl-left">
+          <button id="vinyl-prev" class="vinyl-icon-toggle" type="button" title="上一张唱片">‹</button>
           <button id="vinyl-play-main" class="vinyl-play-main" type="button">▶ 落针播放</button>
-          <button id="vinyl-loop" class="vinyl-icon-toggle active" type="button" title="单曲循环">↻ 循环</button>
+          <button id="vinyl-next" class="vinyl-icon-toggle" type="button" title="下一张唱片">›</button>
+          <button id="vinyl-amb-toggle" class="vinyl-icon-toggle" type="button" title="0 KB 环境白噪音混音器">🌧️</button>
+          <button id="vinyl-loop" class="vinyl-icon-toggle active" type="button" title="单曲循环">↻</button>
         </div>
         <div class="vinyl-vol-wrap">
           <button id="vinyl-mute" class="vinyl-icon-toggle" type="button" title="静音">🔊</button>
           <input id="vinyl-vol" class="vinyl-vol" type="range" min="0" max="100" value="${Math.round(savedVol * 100)}" aria-label="音量">
         </div>
       </div>
+
+      <!-- 3-Channel 0-KB Web Audio Ambient Mixer -->
+      <div class="vinyl-ambient" id="vinyl-ambient" hidden>
+        <div class="vinyl-amb-head">
+          <span id="vinyl-amb-title">🌧️ 太空舱环境音 · 0 KB 实时合成</span>
+          <button type="button" class="vinyl-amb-preset" id="vinyl-amb-preset">✦ 深夜预设</button>
+        </div>
+        <label class="vinyl-amb-row">
+          <span id="amb-lbl-crackle">黑胶炒豆底噪</span>
+          <input type="range" min="0" max="100" value="0" data-amb-ch="crackle">
+        </label>
+        <label class="vinyl-amb-row">
+          <span id="amb-lbl-hum">太空舱低频引擎</span>
+          <input type="range" min="0" max="100" value="0" data-amb-ch="hum">
+        </label>
+        <label class="vinyl-amb-row">
+          <span id="amb-lbl-rain">星际敲窗雨声</span>
+          <input type="range" min="0" max="100" value="0" data-amb-ch="rain">
+        </label>
+      </div>
     </div>
 
     <div class="vinyl-mini">
       <div class="vinyl-mini-disc" id="vinyl-mini-disc" title="展开黑胶唱片机">
-        <img src="${TRACK.cover}" alt="${TRACK.album}" width="20" height="20" loading="lazy">
+        <img id="vinyl-mini-cover" src="${TRACKS[0].cover}" alt="${TRACKS[0].album}" width="20" height="20" loading="lazy">
       </div>
       <div class="vinyl-mini-meta" id="vinyl-mini-meta" title="展开黑胶唱片机">
-        <span class="vinyl-mini-title">${TRACK.title}</span>
-        <span class="vinyl-mini-artist" id="vinyl-mini-status">${TRACK.artist} · 点击落针</span>
+        <span class="vinyl-mini-title" id="vinyl-mini-title">${TRACKS[0].title}</span>
+        <span class="vinyl-mini-artist" id="vinyl-mini-status">${TRACKS[0].artist} · 点击落针</span>
       </div>
       <button id="vinyl-mini-play" class="vinyl-mini-btn" type="button" title="播放 / 暂停">▶</button>
       <button id="vinyl-expand" class="vinyl-expand-btn" type="button" title="展开 / 收起黑胶唱片机">▲</button>
@@ -136,7 +388,41 @@
 
   document.body.appendChild(dock);
 
+  /* ------------------------------------------------------------------------
+     Mount Fullscreen Black Vinyl Particle Spectrum Screensaver
+     ------------------------------------------------------------------------ */
+  const vizOverlay = document.createElement("div");
+  vizOverlay.id = "vinyl-screensaver";
+  vizOverlay.className = "vinyl-screensaver";
+  vizOverlay.setAttribute("role", "dialog");
+  vizOverlay.setAttribute("aria-modal", "true");
+  vizOverlay.inert = true;
+  vizOverlay.setAttribute("aria-hidden", "true");
+  vizOverlay.innerHTML = `
+    <canvas id="viz-canvas" aria-hidden="true"></canvas>
+    <div class="viz-hud">
+      <div class="viz-meta">
+        <div class="viz-kicker">ORBITAL SCREENSAVER · 33⅓ RPM</div>
+        <div class="viz-title" id="viz-title">${TRACKS[0].title}</div>
+        <div class="viz-sub" id="viz-sub">${TRACKS[0].artist} · ${TRACKS[0].album}</div>
+      </div>
+      <div class="viz-controls">
+        <button type="button" class="icon-btn" id="viz-prev">‹</button>
+        <button type="button" class="btn btn-primary" id="viz-play">▶ Play</button>
+        <button type="button" class="icon-btn" id="viz-next">›</button>
+        <button type="button" class="icon-btn" id="viz-amb-btn">🌧️ 深夜底噪</button>
+        <button type="button" class="icon-btn" id="viz-close">✕ 退出 [Esc]</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(vizOverlay);
+
   const elRecord = document.getElementById("vinyl-record");
+  const elCoverImg = document.getElementById("vinyl-cover-img");
+  const elMiniCover = document.getElementById("vinyl-mini-cover");
+  const elTrackName = document.getElementById("vinyl-track-name");
+  const elTrackSub = document.getElementById("vinyl-track-sub");
+  const elMiniTitle = document.getElementById("vinyl-mini-title");
   const elMiniDisc = document.getElementById("vinyl-mini-disc");
   const elMiniMeta = document.getElementById("vinyl-mini-meta");
   const elMiniPlay = document.getElementById("vinyl-mini-play");
@@ -144,6 +430,8 @@
   const elExpand = document.getElementById("vinyl-expand");
   const elCollapse = document.getElementById("vinyl-collapse");
   const elPlayMain = document.getElementById("vinyl-play-main");
+  const elPrev = document.getElementById("vinyl-prev");
+  const elNext = document.getElementById("vinyl-next");
   const elLoop = document.getElementById("vinyl-loop");
   const elMute = document.getElementById("vinyl-mute");
   const elVol = document.getElementById("vinyl-vol");
@@ -151,7 +439,20 @@
   const elCur = document.getElementById("vinyl-cur");
   const elDur = document.getElementById("vinyl-dur");
   const elComposer = document.getElementById("vinyl-composer");
+  const elAmbToggle = document.getElementById("vinyl-amb-toggle");
+  const elAmbBox = document.getElementById("vinyl-ambient");
+  const elAmbPreset = document.getElementById("vinyl-amb-preset");
+  const elVizBtn = document.getElementById("vinyl-viz-btn");
   const eqBars = Array.from(document.querySelectorAll("#vinyl-eq span"));
+
+  const vizCanvas = document.getElementById("viz-canvas");
+  const vizCtx = vizCanvas ? vizCanvas.getContext("2d") : null;
+  let vizOpen = false;
+  let vizRaf = null;
+  let vizRot = 0;
+  let vizStars = [];
+  let vizCoverImgObj = new Image();
+  vizCoverImgObj.src = TRACKS[0].cover;
 
   function fmtTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -160,36 +461,18 @@
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
-  // Real-time Web Audio Analyser (powers EQ bars + feeds real beats into homepage oscilloscope!)
-  let audioCtx = null;
-  let analyser = null;
-  let freqData = null;
+  function updateAmbientBadge() {
+    const active = ambLevels.crackle > 0 || ambLevels.hum > 0 || ambLevels.rain > 0;
+    if (elAmbToggle) elAmbToggle.classList.toggle("active", active);
+    const vAmb = document.getElementById("viz-amb-btn");
+    if (vAmb) vAmb.classList.toggle("is-on", active);
+  }
+
   let eqRaf = null;
   let pulseThrottle = 0;
 
-  function setupAnalyser() {
-    if (audioCtx) {
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      return;
-    }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    try {
-      audioCtx = new AC();
-      const srcNode = audioCtx.createMediaElementSource(audio);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.78;
-      srcNode.connect(analyser);
-      analyser.connect(audioCtx.destination);
-      freqData = new Uint8Array(analyser.frequencyBinCount);
-    } catch (_) {
-      analyser = null;
-    }
-  }
-
   function tickEq(now) {
-    if (audio.paused) {
+    if (!isAnyPlaying()) {
       eqRaf = null;
       eqBars.forEach((b) => (b.style.height = "4px"));
       return;
@@ -204,49 +487,140 @@
         const h = Math.max(4, Math.round((val / 255) * 23));
         eqBars[i].style.height = h + "px";
       }
-      if (now - pulseThrottle > 120 && bassSum > 360) {
+      if (now - pulseThrottle > 120 && bassSum > 340) {
         pulseThrottle = now;
         window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: Math.min(1.1, bassSum / 650) } }));
       }
     } else {
-      const t = now / 180;
+      const tm = now / 180;
       eqBars.forEach((b, i) => {
-        const h = Math.round(6 + Math.abs(Math.sin(t + i * 0.85)) * 15);
+        const h = Math.round(6 + Math.abs(Math.sin(tm + i * 0.85)) * 15);
         b.style.height = h + "px";
       });
     }
   }
 
+  function syncTrackMeta() {
+    const tr = curTrack();
+    if (elCoverImg) {
+      elCoverImg.src = tr.cover;
+      elCoverImg.alt = tr.album;
+    }
+    if (elMiniCover) elMiniCover.src = tr.cover;
+    if (elTrackName) elTrackName.textContent = tr.title;
+    if (elTrackSub) elTrackSub.textContent = `${tr.artist} · ${tr.album}`;
+    if (elMiniTitle) elMiniTitle.textContent = tr.title;
+    if (elDur) {
+      elDur.textContent =
+        tr.kind === "audio" && loadedSrc === tr.src && Number.isFinite(audio.duration) && audio.duration > 0
+          ? fmtTime(audio.duration)
+          : tr.durLabel;
+    }
+    if (elSeek) {
+      elSeek.disabled = tr.kind === "generative";
+      if (tr.kind === "generative") {
+        elSeek.value = "0";
+      } else if (loadedSrc === tr.src && Number.isFinite(audio.duration) && audio.duration > 0) {
+        elSeek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+      } else {
+        elSeek.value = "0";
+      }
+    }
+    if (elCur) {
+      elCur.textContent = tr.kind === "generative" ? "LIVE" : fmtTime(loadedSrc === tr.src ? audio.currentTime || 0 : 0);
+    }
+    vizCoverImgObj = new Image();
+    vizCoverImgObj.src = tr.cover;
+    const vt = document.getElementById("viz-title");
+    const vs = document.getElementById("viz-sub");
+    if (vt) vt.textContent = tr.title;
+    if (vs) vs.textContent = `${tr.artist} · ${tr.album}`;
+  }
+
   function syncUi() {
-    const playing = !audio.paused;
+    const tr = curTrack();
+    const playing = isAnyPlaying();
     dock.classList.toggle("is-playing", playing);
     dock.setAttribute("aria-label", t("黑胶唱片机播放器", "Black Vinyl Turntable Player"));
     elMiniPlay.textContent = playing ? "❚❚" : "▶";
     elMiniPlay.title = t("播放 / 暂停", "Play / Pause");
-    elPlayMain.textContent = playing ? t("❚❚ 抬针暂停", "❚❚ Lift Arm") : t("▶ 落针播放", "▶ Drop Needle");
-    elMiniStatus.textContent = playing ? t("正在播放 · 33⅓ RPM", "Spinning · 33⅓ RPM") : `${TRACK.artist} · ${t("点击落针", "Click to play")}`;
+    elPlayMain.textContent = playing ? t("❚❚ 暂停", "❚❚ Pause") : t("▶ 落针", "▶ Play");
+    elMiniStatus.textContent = playing
+      ? tr.kind === "generative"
+        ? t("实时合成中 · ∞", "Synthesizing · ∞")
+        : t("正在播放 · 33⅓ RPM", "Spinning · 33⅓ RPM")
+      : `${tr.artist} · ${t("点击落针", "Click to play")}`;
     elCollapse.textContent = t("收起 ▾", "Hide ▾");
-    elCollapse.title = t("收起唱片机", "Collapse turntable");
-    elLoop.textContent = t("↻ 循环", "↻ Loop");
-    elLoop.title = t("单曲循环", "Loop track");
-    elMute.title = t("静音", "Mute");
-    elRecord.title = t("点击黑胶播放 / 暂停", "Click vinyl to play / pause");
-    elMiniDisc.title = t("展开黑胶唱片机", "Expand vinyl turntable");
-    elMiniMeta.title = t("展开黑胶唱片机", "Expand vinyl turntable");
-    elExpand.title = t("展开 / 收起黑胶唱片机", "Expand / collapse turntable");
-    if (elComposer) elComposer.textContent = `${t("作曲:", "Composer:")} ${TRACK.composer}`;
+    elCollapse.title = t("收起唱片机", "Collapse Turntable");
+    if (elVizBtn) {
+      elVizBtn.textContent = t("✨ 屏保", "✨ Viz");
+      elVizBtn.title = t("全屏粒子屏保", "Fullscreen Particle Screensaver");
+    }
+    if (elRecord) elRecord.title = t("点击黑胶播放 / 暂停", "Click Vinyl to Play / Pause");
+    if (elPrev) elPrev.title = t("上一张唱片", "Previous Track");
+    if (elNext) elNext.title = t("下一张唱片", "Next Track");
+    if (elAmbToggle) elAmbToggle.title = t("0 KB 环境白噪音混音器", "0-KB Ambient Noise Mixer");
+    if (elLoop) elLoop.title = t("单曲循环", "Repeat Track");
+    if (elMute) elMute.title = t("静音", "Mute / Unmute");
+    if (elMiniDisc) elMiniDisc.title = t("展开黑胶唱片机", "Expand Vinyl Turntable");
+    if (elMiniMeta) elMiniMeta.title = t("展开黑胶唱片机", "Expand Vinyl Turntable");
+    if (elExpand) elExpand.title = t("展开 / 收起黑胶唱片机", "Expand / Collapse Vinyl Turntable");
+    if (elSeek) elSeek.setAttribute("aria-label", t("播放进度", "Playback Progress"));
+    if (elVol) elVol.setAttribute("aria-label", t("音量", "Volume"));
+    if (elComposer) elComposer.textContent = `${t("作曲:", "By:")} ${tr.composer}`;
+    const ambTitle = document.getElementById("vinyl-amb-title");
+    if (ambTitle) ambTitle.textContent = t("🌧️ 太空舱环境音 · 0 KB 实时合成", "🌧️ Space Ambient · 0-KB Live Synth");
+    if (elAmbPreset) elAmbPreset.textContent = t("✦ 深夜预设", "✦ Midnight Mix");
+    const lc = document.getElementById("amb-lbl-crackle");
+    const lh = document.getElementById("amb-lbl-hum");
+    const lr = document.getElementById("amb-lbl-rain");
+    if (lc) lc.textContent = t("黑胶炒豆底噪", "Vinyl Crackle");
+    if (lh) lh.textContent = t("太空舱低频引擎", "Cabin Hum");
+    if (lr) lr.textContent = t("星际敲窗雨声", "Space Rain");
+
+    const vPrev = document.getElementById("viz-prev");
+    const vNext = document.getElementById("viz-next");
+    const vPlay = document.getElementById("viz-play");
+    const vAmb = document.getElementById("viz-amb-btn");
+    const vClose = document.getElementById("viz-close");
+    if (vPrev) vPrev.title = t("上一张唱片", "Previous Track");
+    if (vNext) vNext.title = t("下一张唱片", "Next Track");
+    if (vPlay) vPlay.textContent = playing ? t("❚❚ 暂停", "❚❚ Pause") : t("▶ 播放", "▶ Play");
+    if (vAmb) vAmb.textContent = t("🌧️ 深夜底噪", "🌧️ Ambient");
+    if (vClose) vClose.textContent = t("✕ 退出 [Esc]", "✕ Exit [Esc]");
+
     if (playing && !eqRaf) eqRaf = requestAnimationFrame(tickEq);
   }
 
+  function switchTrack(delta) {
+    const wasPlaying = isAnyPlaying();
+    audio.pause();
+    stopGenerativeTrack();
+    trackIdx = (trackIdx + delta + TRACKS.length) % TRACKS.length;
+    syncTrackMeta();
+    if (wasPlaying) togglePlay();
+    else syncUi();
+  }
+
   function togglePlay() {
+    const tr = curTrack();
+    if (tr.kind === "generative") {
+      audio.pause();
+      if (genPlaying) {
+        stopGenerativeTrack();
+        syncUi();
+      } else {
+        startGenerativeTrack();
+      }
+      return;
+    }
+    stopGenerativeTrack();
     ensureAudioSrc();
     if (audio.paused) {
-      setupAnalyser();
+      connectMediaAnalyser();
       audio
         .play()
-        .then(() => {
-          syncUi();
-        })
+        .then(() => syncUi())
         .catch(() => {
           elMiniStatus.textContent = t("加载音频失败 · 请重试", "Audio failed · Retry");
         });
@@ -261,17 +635,188 @@
     dock.classList.toggle("expanded", target);
   }
 
+  function applyMidnightAmbientPreset() {
+    const anyOn = ambLevels.crackle > 0 || ambLevels.hum > 0 || ambLevels.rain > 0;
+    const preset = anyOn ? { crackle: 0, hum: 0, rain: 0 } : { crackle: 38, hum: 28, rain: 34 };
+    Object.keys(preset).forEach((k) => {
+      setAmbientChannel(k, preset[k]);
+      const inp = elAmbBox && elAmbBox.querySelector(`[data-amb-ch="${k}"]`);
+      if (inp) inp.value = String(preset[k]);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Fullscreen Radial Spectrum & Particle Visualizer Screensaver
+     ------------------------------------------------------------------------ */
+  function resizeViz() {
+    if (!vizCanvas) return;
+    vizCanvas.width = window.innerWidth;
+    vizCanvas.height = window.innerHeight;
+    vizStars = Array.from({ length: 72 }, () => ({
+      a: Math.random() * Math.PI * 2,
+      r: 80 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.55,
+      s: 1 + Math.random() * 2.2,
+      sp: 0.2 + Math.random() * 0.55,
+      c: Math.random() < 0.4 ? "#f5c2e7" : Math.random() < 0.7 ? "#c6a0f6" : "#8bd5ca",
+    }));
+  }
+
+  function drawViz(now) {
+    if (!vizOpen || !vizCtx || !vizCanvas) {
+      vizRaf = null;
+      return;
+    }
+    vizRaf = requestAnimationFrame(drawViz);
+    if (document.hidden) return;
+    const w = vizCanvas.width;
+    const h = vizCanvas.height;
+    const cx = w / 2;
+    const cy = h / 2 - 22;
+    const playing = isAnyPlaying();
+
+    vizCtx.fillStyle = "rgba(11, 12, 20, 0.34)";
+    vizCtx.fillRect(0, 0, w, h);
+
+    let bass = 0;
+    const bars = 64;
+    const vals = new Array(bars).fill(0);
+    if (analyser && freqData && playing) {
+      analyser.getByteFrequencyData(freqData);
+      for (let i = 0; i < bars; i++) {
+        const v = (freqData[i % freqData.length] || 0) / 255;
+        vals[i] = v;
+        if (i < 6) bass += v;
+      }
+      bass /= 6;
+    } else {
+      const tm = now / 900;
+      for (let i = 0; i < bars; i++) {
+        vals[i] = playing ? 0.16 + 0.14 * Math.sin(tm * 3 + i * 0.35) : 0.06 + 0.04 * Math.sin(tm + i * 0.25);
+      }
+      bass = playing ? 0.25 : 0.06;
+    }
+
+    // Orbiting starlight dust
+    for (const st of vizStars) {
+      st.r += st.sp * (0.4 + bass * 2.8);
+      st.a += 0.0012;
+      const maxR = Math.hypot(w, h) * 0.6;
+      if (st.r > maxR) st.r = 95 + Math.random() * 40;
+      const sx = cx + Math.cos(st.a) * st.r;
+      const sy = cy + Math.sin(st.a) * st.r;
+      vizCtx.fillStyle = st.c;
+      vizCtx.globalAlpha = Math.min(0.85, (st.r - 80) / 240);
+      vizCtx.fillRect(Math.round(sx), Math.round(sy), st.s, st.s);
+    }
+    vizCtx.globalAlpha = 1;
+
+    // Radial Sakura/Mauve/Teal Spectrum
+    const discR = Math.min(w, h) * 0.19;
+    const baseR = discR + 14 + bass * 10;
+    for (let i = 0; i < bars; i++) {
+      const ang = (i / bars) * Math.PI * 2 - Math.PI / 2;
+      const len = 10 + vals[i] * Math.min(w, h) * 0.16;
+      const x1 = cx + Math.cos(ang) * baseR;
+      const y1 = cy + Math.sin(ang) * baseR;
+      const x2 = cx + Math.cos(ang) * (baseR + len);
+      const y2 = cy + Math.sin(ang) * (baseR + len);
+      vizCtx.strokeStyle = i % 3 === 0 ? "#f5c2e7" : i % 3 === 1 ? "#c6a0f6" : "#8bd5ca";
+      vizCtx.lineWidth = 3;
+      vizCtx.lineCap = "round";
+      vizCtx.beginPath();
+      vizCtx.moveTo(x1, y1);
+      vizCtx.lineTo(x2, y2);
+      vizCtx.stroke();
+    }
+
+    // Center Grooved Spinning Vinyl Disc + Full Cover Artwork
+    if (playing) vizRot += 0.012;
+    vizCtx.save();
+    vizCtx.translate(cx, cy);
+    vizCtx.rotate(vizRot);
+
+    vizCtx.beginPath();
+    vizCtx.arc(0, 0, discR, 0, Math.PI * 2);
+    vizCtx.fillStyle = "#101119";
+    vizCtx.fill();
+    vizCtx.lineWidth = 2;
+    vizCtx.strokeStyle = "rgba(245, 194, 231, 0.4)";
+    vizCtx.stroke();
+
+    // Subtle vinyl grooves
+    vizCtx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+    vizCtx.lineWidth = 1;
+    for (let gr = discR * 0.68; gr < discR - 5; gr += 5) {
+      vizCtx.beginPath();
+      vizCtx.arc(0, 0, gr, 0, Math.PI * 2);
+      vizCtx.stroke();
+    }
+
+    // Clean full cover artwork (zero center nail!)
+    const covR = discR * 0.62;
+    vizCtx.beginPath();
+    vizCtx.arc(0, 0, covR, 0, Math.PI * 2);
+    vizCtx.clip();
+    if (vizCoverImgObj && vizCoverImgObj.complete && vizCoverImgObj.naturalWidth > 0) {
+      vizCtx.drawImage(vizCoverImgObj, -covR, -covR, covR * 2, covR * 2);
+    }
+    vizCtx.restore();
+  }
+
+  function openScreensaver() {
+    vizOpen = true;
+    vizOverlay.inert = false;
+    vizOverlay.removeAttribute("aria-hidden");
+    vizOverlay.classList.add("open");
+    document.documentElement.classList.add("viz-open");
+    resizeViz();
+    syncUi();
+    if (!vizRaf) vizRaf = requestAnimationFrame(drawViz);
+  }
+
+  function closeScreensaver() {
+    if (!vizOpen) return;
+    vizOpen = false;
+    vizOverlay.classList.remove("open");
+    vizOverlay.inert = true;
+    vizOverlay.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("viz-open");
+    if (vizRaf) {
+      cancelAnimationFrame(vizRaf);
+      vizRaf = null;
+    }
+  }
+
+  window.addEventListener("resize", () => {
+    if (vizOpen) resizeViz();
+  });
+
+  // Wire controls
   elMiniPlay.addEventListener("click", (e) => {
     e.stopPropagation();
     togglePlay();
   });
   elPlayMain.addEventListener("click", togglePlay);
   elRecord.addEventListener("click", togglePlay);
+  if (elPrev) elPrev.addEventListener("click", () => switchTrack(-1));
+  if (elNext) elNext.addEventListener("click", () => switchTrack(1));
 
   elMiniDisc.addEventListener("click", () => setExpanded());
   elMiniMeta.addEventListener("click", () => setExpanded());
   elExpand.addEventListener("click", () => setExpanded());
   elCollapse.addEventListener("click", () => setExpanded(false));
+  if (elVizBtn) elVizBtn.addEventListener("click", openScreensaver);
+
+  if (elAmbToggle && elAmbBox) {
+    elAmbToggle.addEventListener("click", () => {
+      elAmbBox.hidden = !elAmbBox.hidden;
+    });
+    elAmbBox.addEventListener("input", (e) => {
+      const ch = e.target && e.target.getAttribute && e.target.getAttribute("data-amb-ch");
+      if (ch) setAmbientChannel(ch, e.target.value);
+    });
+  }
+  if (elAmbPreset) elAmbPreset.addEventListener("click", applyMidnightAmbientPreset);
 
   elLoop.addEventListener("click", () => {
     audio.loop = !audio.loop;
@@ -307,12 +852,23 @@
     }
   });
 
+  // Screensaver controls
+  vizOverlay.addEventListener("click", (e) => {
+    const el = e.target;
+    if (!el || !el.closest) return;
+    if (el.closest("#viz-close")) closeScreensaver();
+    else if (el.closest("#viz-play")) togglePlay();
+    else if (el.closest("#viz-prev")) switchTrack(-1);
+    else if (el.closest("#viz-next")) switchTrack(1);
+    else if (el.closest("#viz-amb-btn")) applyMidnightAmbientPreset();
+  });
+
   audio.addEventListener("loadedmetadata", () => {
-    elDur.textContent = fmtTime(audio.duration);
+    if (curTrack().kind === "audio") elDur.textContent = fmtTime(audio.duration);
   });
 
   audio.addEventListener("timeupdate", () => {
-    if (seeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    if (curTrack().kind !== "audio" || seeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
     elCur.textContent = fmtTime(audio.currentTime);
     elSeek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
     try {
@@ -324,25 +880,37 @@
   audio.addEventListener("pause", syncUi);
   audio.addEventListener("ended", syncUi);
   window.addEventListener("cxesty:lang-change", syncUi);
-  syncUi();
 
-  // Close expanded deck on Esc
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && dock.classList.contains("expanded")) {
-      setExpanded(false);
+    if (e.key === "Escape") {
+      if (vizOpen) {
+        e.stopPropagation();
+        closeScreensaver();
+        return;
+      }
+      if (dock.classList.contains("expanded")) {
+        setExpanded(false);
+      }
     }
   });
 
-  // Expose API for terminal & Ctrl+K command palette
+  syncTrackMeta();
+  syncUi();
+
   window.CxestyVinyl = {
     toggle: togglePlay,
     play: () => {
-      if (audio.paused) togglePlay();
+      if (!isAnyPlaying()) togglePlay();
     },
     pause: () => {
-      if (!audio.paused) togglePlay();
+      if (isAnyPlaying()) togglePlay();
     },
+    next: () => switchTrack(1),
+    prev: () => switchTrack(-1),
     expand: (v) => setExpanded(v),
-    isPlaying: () => !audio.paused,
+    openScreensaver,
+    closeScreensaver,
+    toggleAmbientPreset: applyMidnightAmbientPreset,
+    isPlaying: isAnyPlaying,
   };
 })();

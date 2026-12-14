@@ -123,11 +123,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Theme Mode (Macchiato / Orbital CRT / Komari) & CRT & Immersive Mode
+     3. Theme Mode (Macchiato / Latte / Orbital CRT / Komari) & CRT & Immersive
      ------------------------------------------------------------------------ */
-  const MODES = ["macchiato", "crt", "komari"];
+  const MODES = ["macchiato", "latte", "crt", "komari"];
   const MODE_LABELS = {
     macchiato: "Macchiato",
+    latte: "Latte ☀",
     crt: "Orbital CRT",
     komari: "Komari",
   };
@@ -150,6 +151,8 @@
       else localStorage.setItem("cxesty_mode", valid);
     } catch (_) {}
     if (valid === "komari") ensureKomariBackdrop();
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", valid === "latte" ? "#EFF1F5" : "#24273A");
     const btn = document.getElementById("btn-mode");
     if (btn) {
       btn.textContent = valid === "komari" ? t("🌸 退出小鞠", "🌸 Exit Komari") : `🎨 ${MODE_LABELS[valid]}`;
@@ -210,6 +213,10 @@
 
   window.addEventListener("cxesty:meteor-click", (e) => {
     if (e.detail) spawnSparks(e.detail.x, e.detail.y, 7);
+  });
+
+  window.addEventListener("cxesty:set-mode", (e) => {
+    if (e.detail && e.detail.mode) applyMode(e.detail.mode);
   });
 
   try {
@@ -524,12 +531,17 @@
             `  <span class="term-cmd">meow</span>         Meow broadcast + floating hearts\n` +
             `  <span class="term-cmd">ping</span>         Check latency & zero-CDN optimization\n` +
             `  <span class="term-cmd">lang</span>         Toggle 中文 / English mode (en / zh)\n` +
-            `  <span class="term-cmd">theme</span>        Switch theme (Macchiato / CRT / Komari)\n` +
+            `  <span class="term-cmd">theme</span>        Switch theme (Macchiato / Latte / CRT / Komari)\n` +
+            `  <span class="term-cmd">latte</span>        Switch to Catppuccin Latte daylight theme ☀\n` +
             `  <span class="term-cmd">komari</span>       Toggle Komari secret wallpaper\n` +
             `  <span class="term-cmd">vinyl</span>        Expand & play vinyl (Odiokasetto De Saisei)\n` +
+            `  <span class="term-cmd">viz</span>          Fullscreen vinyl spectrum screensaver ✨\n` +
+            `  <span class="term-cmd">ambient</span>      Toggle midnight cabin white-noise mixer 🌧️\n` +
+            `  <span class="term-cmd">memos</span>        Open Orbital Memos micro-timeline\n` +
             `  <span class="term-cmd">guestbook</span>    Open Orbital Guestbook\n` +
+            `  <span class="term-cmd">install</span>      Install as standalone Desktop/Mobile App (PWA)\n` +
             `  <span class="term-cmd">wallpaper</span>    Enter fullscreen Space Cabin wallpaper\n` +
-            `  <span class="term-cmd">eggs</span>         Open 7-Egg Radar & secret clues 🥚\n` +
+            `  <span class="term-cmd">eggs</span>         Open 7-Egg Radar & Orbital Pass card 🥚\n` +
             `  <span class="term-cmd" style="color:var(--teal)">lab</span>          Orbital Lab 6 Toys (paint/synth/debate/cosmos/radio/wm)\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       Summon Little Claude, hehe-meow ✻\n` +
             `  <span class="term-cmd">clear</span>        Clear terminal`
@@ -541,12 +553,17 @@
             `  <span class="term-cmd">meow</span>         喵喵喵喵喵 + 召唤爱心\n` +
             `  <span class="term-cmd">ping</span>         查看当前节点延迟与国内连接优化状态\n` +
             `  <span class="term-cmd">lang</span>         切换中文 / 英文模式 (en / zh)\n` +
-            `  <span class="term-cmd">theme</span>        切换配色模式 (Macchiato / CRT / Komari)\n` +
+            `  <span class="term-cmd">theme</span>        切换配色模式 (Macchiato / Latte / CRT / Komari)\n` +
+            `  <span class="term-cmd">latte</span>        切换 Catppuccin Latte 樱花白昼主题 ☀\n` +
             `  <span class="term-cmd">komari</span>       开关小鞠彩蛋背景模式\n` +
             `  <span class="term-cmd">vinyl</span>        展开并播放黑胶唱片机 (Odiokasetto De Saisei)\n` +
+            `  <span class="term-cmd">viz</span>          开启黑胶全屏粒子光谱屏保 ✨\n` +
+            `  <span class="term-cmd">ambient</span>      一键开关深夜黑胶白噪音混音 🌧️\n` +
+            `  <span class="term-cmd">memos</span>        前往轨道碎片随手记时间轴\n` +
             `  <span class="term-cmd">guestbook</span>    前往轨道留言板留个脚印\n` +
+            `  <span class="term-cmd">install</span>      安装为独立桌面/手机应用 (PWA)\n` +
             `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
-            `  <span class="term-cmd">eggs</span>         查看全站 7 个隐藏彩蛋图鉴与线索 🥚\n` +
+            `  <span class="term-cmd">eggs</span>         查看 7 彩蛋雷达与登舱纪念卡 🥚\n` +
             `  <span class="term-cmd" style="color:var(--teal)">lab</span>          打开空间站实验舱 6 大玩具 (paint/synth/debate/cosmos/radio/wm)\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       召唤小 Claude · 嘻嘻喵 ✻\n` +
             `  <span class="term-cmd">clear</span>        清空终端屏幕`
@@ -602,6 +619,9 @@
       const next = MODES[(MODES.indexOf(cur) + 1) % MODES.length];
       applyMode(next);
       appendTermHtml(`<span class="term-ok">${t("已切换到主题:", "Theme switched:")} ${MODE_LABELS[next]}</span>`);
+    } else if (bin === "latte" || bin === "light" || bin === "day") {
+      applyMode("latte");
+      appendTermHtml(`<span class="term-ok">${t("☀ 已切换至 Catppuccin Latte 樱花白昼主题！(输入 theme 可切回暗色)", "☀ Switched to Catppuccin Latte daylight theme! (Type theme to cycle back)")}</span>`);
     } else if (bin === "crt") {
       toggleCrt();
       appendTermHtml(`<span class="term-ok">${t("已切换 CRT 扫描线状态。", "Toggled CRT scanlines.")}</span>`);
@@ -623,6 +643,18 @@
     } else if (bin === "pause" || bin === "stop") {
       if (window.CxestyVinyl) window.CxestyVinyl.pause();
       appendTermHtml(`<span class="term-muted">${t("❚❚ 唱臂已抬起，黑胶暂停。", "❚❚ Tonearm lifted, vinyl paused.")}</span>`);
+    } else if (bin === "screensaver" || bin === "viz") {
+      if (window.CxestyVinyl && window.CxestyVinyl.openScreensaver) window.CxestyVinyl.openScreensaver();
+      appendTermHtml(`<span class="term-cmd">${t("✨ 已启动黑胶全屏粒子光谱屏保！(按 Esc 退出)", "✨ Launched fullscreen vinyl spectrum screensaver! (Esc to exit)")}</span>`);
+    } else if (bin === "ambient" || bin === "rain") {
+      if (window.CxestyVinyl && window.CxestyVinyl.toggleAmbientPreset) window.CxestyVinyl.toggleAmbientPreset();
+      appendTermHtml(`<span class="term-ok">${t("🌧️ 已切换深夜太空舱环境白噪音混音（底噪 / 舱室低鸣 / 星际细雨）。", "🌧️ Toggled midnight cabin ambient mixer (Crackle / Hum / Space Rain).")}</span>`);
+    } else if (bin === "memos" || bin === "memo") {
+      appendTermHtml(`<span class="term-ok">${t("📝 正在前往轨道碎片随手记...", "📝 Opening Orbital Memos...")}</span>`);
+      softNavigate(rel("posts/"), true);
+    } else if (bin === "install" || bin === "pwa") {
+      if (window.CxestyPlus && window.CxestyPlus.installPwa) window.CxestyPlus.installPwa();
+      appendTermHtml(`<span class="term-ok">${t("📱 已呼出独立应用 (PWA) 安装引导。", "📱 Triggered standalone App (PWA) install flow.")}</span>`);
     } else if (bin === "guestbook" || bin === "gb") {
       appendTermHtml(`<span class="term-ok">${t("📡 正在跳转到轨道留言板...", "📡 Opening Orbital Guestbook...")}</span>`);
       softNavigate(rel("guestbook/"), true);
@@ -1120,7 +1152,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "crt", "komari", "vinyl", "play", "pause", "guestbook", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "claude", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "claude", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -1178,6 +1210,9 @@
     }
     if (window.CxestyShadow && window.CxestyShadow.syncFooter) {
       window.CxestyShadow.syncFooter();
+    }
+    if (window.CxestyPlus && window.CxestyPlus.syncPage) {
+      window.CxestyPlus.syncPage();
     }
   }
 
@@ -1412,9 +1447,14 @@
       { label: t("侧边栏 About Me · DeepSeek 视角", "About Me Drawer · DeepSeek Lens"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("deepseek") },
       { label: t("关于我与桌面配置 · About & Setup", "About & Desktop Setup"), tag: "page", run: () => softNavigate(rel("about/")) },
       { label: t("黑胶唱片机 · 播放/暂停 Odiokasetto De Saisei", "Vinyl Player · Play/Pause Odiokasetto De Saisei"), tag: "music", run: () => { if (window.CxestyVinyl) { window.CxestyVinyl.expand(true); window.CxestyVinyl.toggle(); } } },
+      { label: t("✨ 黑胶全屏粒子光谱屏保 (Screensaver)", "✨ Fullscreen Vinyl Spectrum Screensaver"), tag: "music", run: () => window.CxestyVinyl && window.CxestyVinyl.openScreensaver() },
+      { label: t("🌧️ 开关深夜白噪音混音 (底噪 / 舱室 / 细雨)", "🌧️ Toggle Midnight Ambient White Noise"), tag: "music", run: () => window.CxestyVinyl && window.CxestyVinyl.toggleAmbientPreset() },
+      { label: t("📝 轨道碎片随手记 · Orbital Memos", "📝 Orbital Memos Micro-Timeline"), tag: "page", run: () => softNavigate(rel("posts/")) },
+      { label: t("📱 安装为独立桌面/手机应用 (PWA)", "📱 Install as Standalone Desktop/Mobile App (PWA)"), tag: "pwa", run: () => window.CxestyPlus && window.CxestyPlus.installPwa() },
       { label: t("发射像素流星雨 · Spawn Meteor Shower", "Spawn Pixel Meteor Shower"), tag: "fx", run: () => window.CxestySpace && window.CxestySpace.spawnMeteorShower(8) },
       { label: t("进入沉浸壁纸模式 · Space Cabin Fullscreen", "Fullscreen Space Cabin Wallpaper"), tag: "view", run: () => toggleImmersive(true) },
       { label: t("切换配色: Catppuccin Macchiato", "Theme: Catppuccin Macchiato"), tag: "theme", run: () => applyMode("macchiato") },
+      { label: t("☀️ 切换配色: Catppuccin Latte 樱花白昼", "☀️ Theme: Catppuccin Latte Daylight"), tag: "theme", run: () => applyMode("latte") },
       { label: t("切换配色: Orbital CRT 荧光终端", "Theme: Orbital CRT"), tag: "theme", run: () => applyMode("crt") },
       { label: t("切换配色: 小鞠知花彩蛋背景 (Komari)", "Theme: Komari Secret Wallpaper"), tag: "theme", run: () => applyMode("komari") },
       { label: t("开关 CRT 扫描线效果", "Toggle CRT Scanlines"), tag: "fx", run: () => toggleCrt() },

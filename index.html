@@ -16,15 +16,19 @@
   <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=22">
-  <link rel="icon" href="./favicon.ico?v=22" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=22">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=23">
+  <link rel="icon" href="./favicon.ico?v=23" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=23">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="CXESTY ON TOP" href="./index.xml">
   <link rel="preload" as="image" href="./assets/img/space-poster.webp" type="image/webp">
 
   <style>html{background:#131420;color:#cad3f5}body{background:transparent}</style>
-  <link rel="stylesheet" href="./assets/css/main.css?v=22">
-  <link rel="stylesheet" href="./assets/css/lab.css?v=22">
+  <link rel="stylesheet" href="./assets/css/main.css?v=23">
+  <link rel="stylesheet" href="./assets/css/lab.css?v=23">
+  <link rel="stylesheet" href="./assets/css/plus.css?v=23">
 </head>
 <body data-base=".">
   <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
@@ -344,6 +348,24 @@
       </div>
     </section>
 
+    <!-- Orbital Pulse: Live GitHub Contribution Heatmap & NOW Card -->
+    <section id="pulse" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">ORBITAL PULSE · LIVE TELEMETRY</div>
+            <h2 class="section-title">近况与开源脉搏</h2>
+            <p class="section-sub">每日自动同步 GitHub 真实提交热力图与仓库数据，零前端 API 限流。</p>
+          </div>
+          <button id="btn-pwa-install" class="btn btn-ghost" type="button" hidden>📱 安装为桌面 App</button>
+        </div>
+        <div class="pulse-grid">
+          <div id="now-card-slot" class="pulse-card"></div>
+          <div id="gh-heatmap-slot" class="pulse-card"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Orbital Cinema: Click-to-load Bilibili Player (preserves BV1H1N76PEPv) -->
     <section id="cinema" class="section">
       <div class="container">
@@ -536,13 +558,14 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/i18n.js?v=22" defer></script>
-  <script src="./assets/js/space-cabin.js?v=22" defer></script>
-  <script src="./assets/js/about-drawer.js?v=22" defer></script>
-  <script src="./assets/js/vinyl-player.js?v=22" defer></script>
-  <script src="./assets/js/easter-eggs.js?v=22" defer></script>
-  <script src="./assets/js/shadow-menu.js?v=22" defer></script>
-  <script src="./assets/js/orbital-lab.js?v=22" defer></script>
-  <script src="./assets/js/app.js?v=22" defer></script>
+  <script src="./assets/js/i18n.js?v=23" defer></script>
+  <script src="./assets/js/space-cabin.js?v=23" defer></script>
+  <script src="./assets/js/about-drawer.js?v=23" defer></script>
+  <script src="./assets/js/vinyl-player.js?v=23" defer></script>
+  <script src="./assets/js/easter-eggs.js?v=23" defer></script>
+  <script src="./assets/js/shadow-menu.js?v=23" defer></script>
+  <script src="./assets/js/orbital-lab.js?v=23" defer></script>
+  <script src="./assets/js/station-plus.js?v=23" defer></script>
+  <script src="./assets/js/app.js?v=23" defer></script>
 </body>
 </html>

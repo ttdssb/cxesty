@@ -1,0 +1,37 @@
+[
+  {
+    "id": "m-05",
+    "date": "2026-12-14 03:50",
+    "tag": "#station",
+    "zh": "把 16×16 像素画板直接接进了太空舱窗外图层，顺手把网站图标也换成了故障艺术封面。半夜折腾完看自己画的小猫飘过星窗，挺解压的。",
+    "en": "Wired the 16×16 pixel painter straight into the space cabin's outer window layer and swapped in the glitch artwork favicon. Watching a hand-drawn cat drift across the window at 3 AM is oddly soothing."
+  },
+  {
+    "id": "m-04",
+    "date": "2026-12-12 23:40",
+    "tag": "#ai",
+    "zh": "让不同 AI 互相挑代码和观点的毛病真的很好玩——嘴硬的负责挑硬伤，温和的负责补边界，最后做裁判的还是自己。",
+    "en": "Having different AIs review each other's code and arguments is genuinely fun—the blunt one catches real flaws, the calm one checks blind spots, and I still get to be the final judge."
+  },
+  {
+    "id": "m-03",
+    "date": "2026-12-08 01:10",
+    "tag": "#craft",
+    "zh": "把黑胶唱片机中央那个突兀的大钉子去掉、顺手用 PJAX 让切页音乐不断流之后，整个站突然有了「真的住着人」的感觉。",
+    "en": "Once I removed the awkward center spindle nail from the vinyl cover and added PJAX so music never drops across pages, the whole site suddenly felt lived-in."
+  },
+  {
+    "id": "m-02",
+    "date": "2026-12-05 22:15",
+    "tag": "#thought",
+    "zh": "大问题留给白天晒完太阳再想，凌晨的大脑只适合听歌、撸猫和写点无关痛痒的小玩具。",
+    "en": "Save heavy questions for daylight after seeing the sun; a post-midnight brain is best reserved for vinyl tracks, pixel cats, and small harmless toys."
+  },
+  {
+    "id": "m-01",
+    "date": "2026-11-28 19:20",
+    "tag": "#noplan",
+    "zh": "NOPLAN 不是什么都不做，而是不等一份十页计划书，先把能跑起来的 0.1 版本搓出来再说。",
+    "en": "NOPLAN doesn't mean doing nothing—it means skipping the ten-page roadmap and shipping a working v0.1 first."
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "name": "CXESTY ON TOP · Catppuccin Orbital Station",
+  "short_name": "CXESTY",
+  "description": "Cxesty (@ttdssb) 的个人轨道空间站 — Catppuccin Macchiato 美学、像素太空舱、黑胶唱片机、实验舱玩具与随笔。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131420",
+  "theme_color": "#24273A",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./favicon.png?v=23",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "./apple-touch-icon.png?v=23",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png?v=23",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

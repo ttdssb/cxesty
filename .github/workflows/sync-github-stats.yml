@@ -1,0 +1,128 @@
+name: Sync Live GitHub Stats
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch GitHub repo metrics & contribution calendar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          token = os.environ["GH_TOKEN"]
+          username = "ttdssb"
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "cxesty-orbital-sync",
+          }
+
+          def rest(path):
+              req = urllib.request.Request(f"https://api.github.com/{path}", headers=headers)
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          user = rest(f"users/{username}")
+          all_repos = rest(f"users/{username}/repos?per_page=100&sort=updated")
+          wanted = {"catppuccin-perf-monitor", "galaxy-portal", "light-translate-android", "light-translate", "dotfiles", "cxesty"}
+
+          stats = {
+              "username": username,
+              "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "publicRepos": user.get("public_repos", 0),
+              "followers": user.get("followers", 0),
+              "totalStars": sum(r.get("stargazers_count", 0) for r in all_repos),
+              "repos": {
+                  r["name"]: {
+                      "stars": r.get("stargazers_count", 0),
+                      "forks": r.get("forks_count", 0),
+                      "language": r.get("language") or "",
+                      "pushedAt": (r.get("pushed_at") or "")[:10],
+                  }
+                  for r in all_repos if r.get("name") in wanted
+              },
+              "totalContributions": 0,
+              "weeks": [],
+          }
+
+          gql = {
+              "query": """
+              query($login: String!) {
+                user(login: $login) {
+                  contributionsCollection {
+                    contributionCalendar {
+                      totalContributions
+                      weeks {
+                        contributionDays {
+                          date
+                          contributionCount
+                          contributionLevel
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              """,
+              "variables": {"login": username},
+          }
+          req = urllib.request.Request(
+              "https://api.github.com/graphql",
+              data=json.dumps(gql).encode("utf-8"),
+              headers={**headers, "Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  gdata = json.loads(r.read().decode("utf-8"))
+              cal = gdata["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+              stats["totalContributions"] = cal.get("totalContributions", 0)
+              lvl = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+              stats["weeks"] = [
+                  [{"d": d["date"], "c": d["contributionCount"], "l": lvl.get(d["contributionLevel"], 0)} for d in w["contributionDays"]]
+                  for w in cal.get("weeks", [])[-22:]
+              ]
+          except Exception as e:
+              print("GraphQL calendar warning:", e)
+
+          out = Path("assets/data/github-stats.json")
+          if not stats["weeks"] and out.exists():
+              try:
+                  prev = json.loads(out.read_text(encoding="utf-8"))
+                  if prev.get("weeks"):
+                      stats["totalContributions"] = prev.get("totalContributions", 0)
+                      stats["weeks"] = prev["weeks"]
+                      print("Preserved previous heatmap calendar from existing github-stats.json")
+              except Exception as e:
+                  print("Previous calendar read warning:", e)
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("Synced stats successfully:", stats["publicRepos"], "repos,", stats["totalContributions"], "contributions")
+          PY
+
+      - name: Commit updated stats if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/github-stats.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): daily sync GitHub stats & heatmap"
+            git push
+          else
+            echo "No changes to commit."
+          fi

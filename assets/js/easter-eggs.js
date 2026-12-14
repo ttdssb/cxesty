@@ -257,12 +257,30 @@
             </button>
           </div>
           <ul class="egg-trophy-list">${rows}</ul>
+          <div class="egg-pass-box">
+            <div class="egg-pass-head">
+              <div>
+                <strong>🎫 ${t("ORBITAL PASS · 空间站登舱纪念卡", "ORBITAL PASS · BOARDING CARD")}</strong>
+                <div class="egg-pass-sub">${
+                  unlocked.size >= EGGS.length
+                    ? t("🏆 7/7 全成就达成！已解锁金色 ARCHITECT 通行证与限定白昼主题", "🏆 7/7 COMPLETE! Gold ARCHITECT Pass & Latte Theme unlocked")
+                    : t(`当前进度 ${unlocked.size}/${EGGS.length} · 集齐 7/7 升级为金色 ARCHITECT 认证`, `Progress ${unlocked.size}/${EGGS.length} · Reach 7/7 to upgrade to Gold ARCHITECT`)
+                }</div>
+              </div>
+              <button type="button" class="egg-try-btn" data-egg-latte>☀️ ${t("体验 Latte 白昼主题", "Try Latte Theme")}</button>
+            </div>
+            <div class="egg-pass-form">
+              <input id="egg-pass-name" class="egg-pass-input" type="text" maxlength="20" placeholder="${t("输入你的登舱代号 / 昵称...", "Enter your callsign / name...")}" value="${escapeAttr(getSavedPassName())}">
+              <button type="button" class="egg-spoiler-btn" data-pass-download>⬇ ${t("下载 PNG 纪念卡", "Download PNG")}</button>
+            </div>
+            <canvas id="egg-pass-canvas" width="900" height="520" aria-label="Orbital Pass Preview"></canvas>
+          </div>
           <div class="egg-rumor-box">
             <div class="egg-rumor-title">${t("// 深空传闻 · 另外两个特别隐藏开关", "// DEEP-SPACE RUMORS · 2 EXTRA SECRET MODES")}</div>
             <div class="egg-rumor-row">
               <span>${t(
-                "🌸 <strong>小鞠知花隐藏壁纸</strong>：右上角主题切到第 3 档，或在首页终端输入 <code>komari</code>",
-                "🌸 <strong>Komari Secret Wallpaper</strong>: Cycle the top-right theme button to mode 3, or type <code>komari</code> in the shell"
+                "🌸 <strong>小鞠知花隐藏壁纸</strong>：右上角主题切到第 4 档，或在首页终端输入 <code>komari</code>",
+                "🌸 <strong>Komari Secret Wallpaper</strong>: Cycle the top-right theme button to mode 4, or type <code>komari</code> in the shell"
               )}</span>
             </div>
             <div class="egg-rumor-row">
@@ -277,6 +295,138 @@
     `;
   }
 
+  function escapeAttr(s) {
+    return String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function getSavedPassName() {
+    try {
+      return localStorage.getItem("cxesty_pass_name") || localStorage.getItem("cxesty_gb_nick") || "STAR TRAVELER";
+    } catch (_) {
+      return "STAR TRAVELER";
+    }
+  }
+
+  function drawOrbitalPass(callsign) {
+    const c = document.getElementById("egg-pass-canvas");
+    if (!c) return;
+    const g = c.getContext("2d");
+    const W = c.width;
+    const H = c.height;
+    const master = unlocked.size >= EGGS.length;
+    const rank = master ? "ORBITAL ARCHITECT · 7/7" : unlocked.size >= 3 ? `STAR EXPLORER · ${unlocked.size}/7` : `CABIN VISITOR · ${unlocked.size}/7`;
+    const accent = master ? "#eed49f" : "#f5c2e7";
+    const accent2 = master ? "#f5a97f" : "#c6a0f6";
+
+    // Card background
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#181926");
+    bg.addColorStop(0.55, "#24273a");
+    bg.addColorStop(1, "#1a1c2e");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    // Subtle cosmic glow
+    const rad = g.createRadialGradient(W * 0.82, H * 0.22, 10, W * 0.82, H * 0.22, 340);
+    rad.addColorStop(0, master ? "rgba(238, 212, 159, 0.26)" : "rgba(245, 194, 231, 0.22)");
+    rad.addColorStop(1, "rgba(24, 25, 38, 0)");
+    g.fillStyle = rad;
+    g.fillRect(0, 0, W, H);
+
+    // Decorative pixel stars
+    for (let i = 0; i < 42; i++) {
+      const sx = (i * 197 + 43) % (W - 40) + 20;
+      const sy = (i * 113 + 29) % (H - 40) + 20;
+      g.fillStyle = i % 3 === 0 ? accent : "rgba(202, 211, 245, 0.35)";
+      g.fillRect(sx, sy, i % 5 === 0 ? 4 : 2, i % 5 === 0 ? 4 : 2);
+    }
+
+    // Double outer border
+    g.strokeStyle = accent;
+    g.lineWidth = 4;
+    g.strokeRect(18, 18, W - 36, H - 36);
+    g.strokeStyle = "rgba(183, 189, 248, 0.22)";
+    g.lineWidth = 1.5;
+    g.strokeRect(30, 30, W - 60, H - 60);
+
+    // Top bar
+    g.fillStyle = accent;
+    g.font = "700 18px Consolas, monospace";
+    g.fillText("✦ CXESTY ON TOP // ORBITAL BOARDING PASS", 56, 78);
+    g.fillStyle = "#8bd5ca";
+    g.textAlign = "right";
+    g.fillText(master ? "TIER: GOLD MASTER" : "GATE: SPACE CABIN", W - 56, 78);
+    g.textAlign = "left";
+
+    // Horizontal divider
+    g.strokeStyle = "rgba(183, 189, 248, 0.2)";
+    g.beginPath();
+    g.moveTo(56, 102);
+    g.lineTo(W - 56, 102);
+    g.stroke();
+
+    // Passenger callsign
+    g.fillStyle = "#a5adcb";
+    g.font = "600 15px Consolas, monospace";
+    g.fillText("PASSENGER CALLSIGN", 56, 152);
+    g.fillStyle = "#ffffff";
+    g.font = "800 46px 'Microsoft YaHei UI', system-ui, sans-serif";
+    g.fillText((callsign || "STAR TRAVELER").slice(0, 20), 56, 208, 540);
+
+    // Rank pill
+    g.fillStyle = master ? "rgba(238, 212, 159, 0.16)" : "rgba(245, 194, 231, 0.16)";
+    g.fillRect(56, 236, 360, 44);
+    g.strokeStyle = accent;
+    g.lineWidth = 2;
+    g.strokeRect(56, 236, 360, 44);
+    g.fillStyle = accent;
+    g.font = "700 20px Consolas, monospace";
+    g.fillText(rank, 74, 265);
+
+    // ASCII Kitty seal on right
+    g.fillStyle = accent2;
+    g.font = "700 26px Consolas, monospace";
+    g.fillText("  /\\_/\\  ", W - 260, 175);
+    g.fillText(" ( o.o ) ", W - 260, 210);
+    g.fillText("  > ^ <  ", W - 260, 245);
+    g.fillStyle = "#8087a2";
+    g.font = "600 14px Consolas, monospace";
+    g.fillText("VERIFIED BY CXESTY", W - 265, 282);
+
+    // Egg progress dots (7 slots)
+    g.fillStyle = "#a5adcb";
+    g.font = "600 14px Consolas, monospace";
+    g.fillText("SIGNAL SIGNATURES", 56, 336);
+    EGGS.forEach((egg, i) => {
+      const done = unlocked.has(egg.id);
+      const bx = 56 + i * 62;
+      g.fillStyle = done ? accent : "rgba(54, 58, 79, 0.8)";
+      g.fillRect(bx, 352, 48, 16);
+      g.fillStyle = done ? "#181926" : "#6e738d";
+      g.font = "700 11px Consolas, monospace";
+      g.fillText(`0${i + 1}`, bx + 16, 364);
+    });
+
+    // Bottom metadata & barcode
+    const now = new Date();
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    const bj = new Date(utcMs + 8 * 3600000);
+    const stamp = `${bj.getFullYear()}-${String(bj.getMonth() + 1).padStart(2, "0")}-${String(bj.getDate()).padStart(2, "0")} ${String(bj.getHours()).padStart(2, "0")}:${String(bj.getMinutes()).padStart(2, "0")} UTC+8`;
+    const serial = `CX-${bj.getFullYear()}-${String((callsign || "C").length * 137 + unlocked.size * 73).padStart(4, "0")}`;
+
+    g.fillStyle = "#939ab7";
+    g.font = "600 15px Consolas, monospace";
+    g.fillText(`ISSUED: ${stamp}`, 56, 434);
+    g.fillText(`SERIAL: #${serial}   ·   ttdssb.github.io/cxesty`, 56, 462);
+
+    // Stylized barcode on bottom right
+    g.fillStyle = "#cad3f5";
+    for (let i = 0; i < 34; i++) {
+      const bw = ((i * 7 + unlocked.size) % 3) + 1;
+      g.fillRect(W - 256 + i * 6, 408, bw, 56);
+    }
+  }
+
   function openTrophyModal() {
     if (!trophyModal) {
       trophyModal = document.createElement("div");
@@ -284,18 +434,47 @@
       trophyModal.setAttribute("role", "dialog");
       trophyModal.setAttribute("aria-modal", "true");
       trophyModal.setAttribute("aria-label", "空间站彩蛋雷达与线索");
+      trophyModal.addEventListener("input", (e) => {
+        if (e.target && e.target.id === "egg-pass-name") {
+          const val = e.target.value;
+          try {
+            localStorage.setItem("cxesty_pass_name", val);
+          } catch (_) {}
+          drawOrbitalPass(val);
+        }
+      });
       trophyModal.addEventListener("click", (e) => {
-        const t = e.target;
-        if (t === trophyModal || (t.closest && t.closest("[data-close-egg]"))) {
+        const tEl = e.target;
+        if (tEl === trophyModal || (tEl.closest && tEl.closest("[data-close-egg]"))) {
           trophyModal.classList.remove("open");
           return;
         }
-        if (t.closest && t.closest("[data-toggle-spoiler]")) {
+        if (tEl.closest && tEl.closest("[data-toggle-spoiler]")) {
           revealSpoilers = !revealSpoilers;
           renderTrophyModal();
+          drawOrbitalPass(getSavedPassName());
           return;
         }
-        const tryBtn = t.closest && t.closest("[data-egg-try]");
+        if (tEl.closest && tEl.closest("[data-egg-latte]")) {
+          trophyModal.classList.remove("open");
+          window.dispatchEvent(new CustomEvent("cxesty:set-mode", { detail: { mode: "latte" } }));
+          return;
+        }
+        if (tEl.closest && tEl.closest("[data-pass-download]")) {
+          const inp = document.getElementById("egg-pass-name");
+          const name = (inp && inp.value.trim()) || "STAR TRAVELER";
+          drawOrbitalPass(name);
+          const c = document.getElementById("egg-pass-canvas");
+          if (c) {
+            const a = document.createElement("a");
+            a.download = `cxesty-orbital-pass-${unlocked.size}of7.png`;
+            a.href = c.toDataURL("image/png");
+            a.click();
+            showEggToast(t("🎫 登舱纪念卡 PNG 已保存！", "🎫 Orbital Pass PNG downloaded!"));
+          }
+          return;
+        }
+        const tryBtn = tEl.closest && tEl.closest("[data-egg-try]");
         if (tryBtn) {
           const id = tryBtn.getAttribute("data-egg-try");
           trophyModal.classList.remove("open");
@@ -309,6 +488,7 @@
       document.body.appendChild(trophyModal);
     }
     renderTrophyModal();
+    drawOrbitalPass(getSavedPassName());
     trophyModal.classList.add("open");
   }
 
@@ -797,7 +977,10 @@
 
   window.addEventListener("cxesty:lang-change", () => {
     ensureEggBadge();
-    if (trophyModal && trophyModal.classList.contains("open")) renderTrophyModal();
+    if (trophyModal && trophyModal.classList.contains("open")) {
+      renderTrophyModal();
+      drawOrbitalPass(getSavedPassName());
+    }
   });
 
   ensureEggBadge();

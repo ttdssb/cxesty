@@ -301,6 +301,17 @@
       });
     }
 
+    // Pulse section (NOW + GitHub Heatmap)
+    const pulseSec = document.getElementById("pulse");
+    if (pulseSec) {
+      setText(pulseSec.querySelector(".section-title"), "Now & Open-Source Pulse");
+      setText(
+        pulseSec.querySelector(".section-sub"),
+        "Daily auto-synced GitHub contribution heatmap & live stars — zero client API rate limits."
+      );
+      setText(document.getElementById("btn-pwa-install"), "📱 Install App");
+    }
+
     // Cinema section
     const cinSec = document.getElementById("cinema");
     if (cinSec) {
