@@ -73,6 +73,7 @@
     if (/\/posts\/school-and-conformity\/?$/.test(p)) return "post:school-and-conformity";
     if (/\/posts\/?$/.test(p)) return "posts";
     if (/\/guestbook\/?$/.test(p)) return "guestbook";
+    if (/\/miu\/?$/.test(p)) return "miu";
     if (/\/about\/?$/.test(p)) return "about";
     if (/\/categories\/?$/.test(p)) return "categories";
     if (/\/tags\/?$/.test(p)) return "tags";
@@ -82,6 +83,7 @@
   const PAGE_TITLES = {
     home: ["CXESTY ON TOP · Catppuccin Orbital Station", "CXESTY ON TOP · Catppuccin Orbital Station"],
     about: ["关于我 · CXESTY ON TOP", "About · CXESTY ON TOP"],
+    miu: ["未寻 / Miu-3250 · SECTOR 3-250 · CXESTY ON TOP", "Miu-3250 · SECTOR 3-250 · CXESTY ON TOP"],
     guestbook: ["轨道留言板 · CXESTY ON TOP", "Orbital Guestbook · CXESTY ON TOP"],
     posts: ["日志归档 · CXESTY ON TOP", "Transmission Archive · CXESTY ON TOP"],
     "post:my-first-post": ["My First Post · CXESTY ON TOP", "My First Post · CXESTY ON TOP"],
@@ -211,7 +213,18 @@
       }
       const labBtn = skyHint.querySelector("[data-open-lab]");
       if (labBtn) setText(labBtn, "[ 🧪 Orbital Lab (6) ]");
+      const miuCabinBtn = skyHint.querySelector("[data-cycle-miu-cabin]");
+      if (miuCabinBtn) setText(miuCabinBtn, "[ 🐾 Cabin Miu ]");
     }
+
+    const miuSig = document.querySelector(".miu-signal-tag");
+    if (miuSig) setAttr(miuSig, "title", "Switch Hero terminal to Miu-3250 CH-250");
+    const chCx = document.querySelector('.term-ch-tab[data-term-ch="cxesty"]');
+    if (chCx) setAttr(chCx, "title", "Cxesty Orbital Station Main Shell");
+    const chMiu = document.querySelector('.term-ch-tab[data-term-ch="miu"]');
+    if (chMiu) setAttr(chMiu, "title", "Miu-3250 SECTOR 3-250 Webcore Archive Terminal");
+    const miuChip = document.querySelector('.term-chip[data-term-cmd="miu"]');
+    if (miuChip) setAttr(miuChip, "title", "Switch to Miu-3250 Archive Channel");
 
     // Terminal initial prompt hint & input placeholder
     const termLines = document.querySelectorAll("#term-body > .term-line");
@@ -310,6 +323,21 @@
         "Daily auto-synced GitHub contribution heatmap & live stars — zero client API rate limits."
       );
       setText(document.getElementById("btn-pwa-install"), "📱 Install App");
+    }
+
+    // Miu-3250 Homepage Portal Banner
+    const miuSec = document.getElementById("miu-showcase");
+    if (miuSec) {
+      setText(miuSec.querySelector(".miu-showcase-title, h2"), "Weixun / Miu-3250 · Webcore Archive Cabin");
+      setText(
+        miuSec.querySelector(".miu-showcase-desc, p"),
+        "A low-battery metaverse observer residing in CX-ORBITAL SECTOR 3-250 (250 KB) — with a bottom-left pixel companion, Hero CH-250 dual shell, zero-G Space Cabin crossover, and a dedicated concept gallery."
+      );
+      setText(miuSec.querySelector("[data-open-miu-modal]"), "📡 Open 3-250 Terminal");
+      setText(miuSec.querySelector("[data-open-miu-ch]"), "Switch to CH-250");
+      setText(miuSec.querySelector('a[href$="miu/"]'), "🏛️ Enter /miu/ Cabin →");
+      const spImg = miuSec.querySelector("[data-miu-pat]");
+      if (spImg) setAttr(spImg, "title", "Click to pat Miu-3250 ♥");
     }
 
     // Cinema section
@@ -646,6 +674,75 @@
     });
   }
 
+  function applyMiu() {
+    const wrap = document.querySelector(".miu-cabin-wrap");
+    if (!wrap) return;
+    setText(wrap.querySelector(".miu-cabin-head h1, .miu-cabin-head .section-title"), "Weixun / Miu-3250");
+    setText(
+      wrap.querySelector(".miu-cabin-head .section-sub"),
+      "Hand-pixeled Webcore observer in CX-ORBITAL SECTOR 3-250 · Archive Terminal × OC Bible × Art Gallery"
+    );
+    setText(wrap.querySelector('.miu-cabin-jumps a[href="#miu-dossier"]'), "OC Bible");
+    setText(wrap.querySelector('.miu-cabin-jumps a[href="#miu-gallery"]'), "Art Gallery (6)");
+
+    const pod = document.getElementById("miu-pod");
+    if (pod) {
+      setText(pod.querySelector(".miu-pod-name"), "Weixun · Miu-3250");
+      setAttr(pod.querySelector(".miu-pet-pill"), "title", "Click to pat Miu-3250 ♥");
+      setAttr(document.getElementById("miu-pod-sprite"), "title", "Click to pat Miu-3250 ♥");
+      const podBands = { flat: "Flat", glitch: "Glitch", dissoc: "Dissoc", breach: "4th Wall" };
+      Object.keys(podBands).forEach((k) => {
+        const b = pod.querySelector(`[data-miu-band="${k}"]`);
+        if (b) setText(b, podBands[k]);
+      });
+      const cabBtn = pod.querySelector("[data-cycle-miu-cabin]");
+      if (cabBtn) setText(cabBtn, "🛸 Cabin Miu");
+      const brBtn = pod.querySelector("[data-toggle-miu-breach]");
+      if (brBtn) setText(brBtn, "⚡ 4th Wall Breach");
+    }
+
+    const dossier = wrap.querySelector(".miu-dossier-card");
+    if (dossier) {
+      setText(dossier.querySelector(".miu-dossier-head .section-title, h2"), "Character Dossier · OC Bible");
+      const tabEn = {
+        lore: "Core Profile",
+        outfit: "Visual & Outfit DNA",
+        tape: "Tape & Voice Lines",
+        bands: "4 Psychological Bands",
+      };
+      Object.keys(tabEn).forEach((k) => {
+        const btn = dossier.querySelector(`[data-miu-tab="${k}"]`);
+        if (btn) setText(btn, tabEn[k]);
+      });
+      setText(dossier.querySelector(".miu-palette-wrap .miu-subhead"), "Official Palette (Click to Copy HEX)");
+      const bandSyncEn = {
+        flat: "⚡ Sync Scope to Flat",
+        glitch: "⚡ Sync Scope to Glitch",
+        dissoc: "⚡ Sync Scope to Dissoc",
+        breach: "⚡ Sync Scope to 4th Wall",
+      };
+      Object.keys(bandSyncEn).forEach((k) => {
+        const btn = dossier.querySelector(`[data-band-card="${k}"] [data-miu-band="${k}"]`);
+        if (btn) setText(btn, bandSyncEn[k]);
+      });
+    }
+
+    const gallery = wrap.querySelector(".miu-gallery-sec");
+    if (gallery) {
+      setText(gallery.querySelector(".miu-gallery-head .section-title, h2"), "Curated Concept Art Gallery");
+      const filterEn = {
+        all: "All (6)",
+        kv: "Key Visual (2)",
+        sheet: "Sheets (2)",
+        pixel: "Pixel & Chibi (2)",
+      };
+      Object.keys(filterEn).forEach((k) => {
+        const btn = gallery.querySelector(`[data-miu-filter="${k}"]`);
+        if (btn) setText(btn, filterEn[k]);
+      });
+    }
+  }
+
   function applyDom() {
     document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
     document.documentElement.dataset.lang = currentLang;
@@ -656,6 +753,7 @@
 
     applyCommonChrome();
     if (route === "home") applyHome();
+    else if (route === "miu") applyMiu();
     else if (route === "posts") applyPostsArchive();
     else if (route === "guestbook") applyGuestbook();
     else if (route === "about") applyAboutPage();

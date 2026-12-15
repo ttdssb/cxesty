@@ -1,0 +1,1847 @@
+/* ==========================================================================
+   CXESTY ON TOP — Miu-3250 All-In-One Integration Stylesheet (v24)
+   - Bottom-left living pixel companion (#miu-dock) opposite bottom-right .vinyl-dock
+   - Pop-out SECTOR 3-250 Webcore Archive Terminal Modal (#miu-modal)
+   - Reusable embedded terminal (.miu-term-box: hero / modal / page)
+   - Homepage Hero CH-01/CH-250 channel switcher & #miu-showcase portal banner
+   - Dedicated /miu/ Specimen Pod, Dossier Tabs, Gallery & Dark-Scoped Lightbox
+   - Non-blocking 4TH WALL BREACH chromatic scanline HUD (#miu-breach-hud)
+   - Full Catppuccin Macchiato (dark) + Catppuccin Latte (light) contrast
+   - Zero external CDNs/fonts · Zero nested @media
+   ========================================================================== */
+
+:root {
+  --miu-magenta: #ff18b8;
+  --miu-cyan: #00f0ff;
+  --miu-panel-bg: rgba(24, 25, 38, 0.92);
+  --miu-panel-soft: rgba(30, 32, 48, 0.86);
+  --miu-panel-inner: rgba(20, 21, 33, 0.92);
+  --miu-border: rgba(198, 160, 246, 0.3);
+  --miu-border-hi: rgba(255, 24, 184, 0.52);
+  --miu-grid-line: rgba(198, 160, 246, 0.055);
+}
+
+html[data-mode="latte"] {
+  --miu-magenta: #c4128d;
+  --miu-cyan: #0b8ba3;
+  --miu-panel-bg: rgba(239, 241, 245, 0.96);
+  --miu-panel-soft: rgba(230, 233, 239, 0.92);
+  --miu-panel-inner: #dce0e8;
+  --miu-border: rgba(136, 57, 239, 0.28);
+  --miu-border-hi: rgba(196, 18, 141, 0.48);
+  --miu-grid-line: rgba(136, 57, 239, 0.065);
+}
+
+.miu-pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* --------------------------------------------------------------------------
+   1. 6-Tab Topbar Comfort Fit (1280px / 1440px / Wide) & Dock Anti-Collision
+   -------------------------------------------------------------------------- */
+.topbar .nav-tab {
+  padding: 0 14px;
+}
+
+/* Move existing .vinyl-dock cleanly to bottom-right so bottom-left #miu-dock
+   and bottom-right .vinyl-dock stay strictly opposite with ZERO overlap. */
+.vinyl-dock {
+  left: auto;
+  right: 18px;
+  align-items: flex-end;
+}
+
+.vinyl-deck {
+  transform-origin: bottom right;
+}
+
+.toast {
+  bottom: 108px;
+}
+
+.claude-buddy {
+  bottom: calc(var(--statusbar-h) + 84px);
+}
+
+/* --------------------------------------------------------------------------
+   2. Hero SIGNAL Badge, CH-01/CH-250 Channel Switcher & #miu-showcase Banner
+   -------------------------------------------------------------------------- */
+.pixel-tag.miu-signal-tag {
+  cursor: pointer;
+  border-color: var(--miu-border-hi);
+  color: var(--miu-magenta);
+  background: rgba(255, 24, 184, 0.12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.pixel-tag.miu-signal-tag:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 24, 184, 0.22);
+  box-shadow: 0 4px 16px rgba(255, 24, 184, 0.26);
+}
+
+.term-ch-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 12px 0;
+  background: rgba(24, 25, 38, 0.92);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+}
+
+.term-ch-tab {
+  padding: 6px 12px;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--subtext0);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.term-ch-tab:hover {
+  color: var(--text);
+  background: rgba(54, 58, 79, 0.45);
+}
+
+.term-ch-tab.active {
+  background: rgba(30, 32, 48, 0.96);
+  color: var(--pink);
+  border-color: var(--border-subtle);
+  border-top: 2px solid var(--pink);
+}
+
+.term-ch-tab.active[data-term-ch="miu"] {
+  color: var(--miu-magenta);
+  border-top-color: var(--miu-magenta);
+}
+
+.term-ch-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.term-ch-pane[hidden] {
+  display: none;
+}
+
+#hero-miu-term-slot {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.term-chip.chip-miu {
+  border-color: rgba(255, 24, 184, 0.48);
+  color: var(--miu-magenta);
+  background: rgba(255, 24, 184, 0.1);
+}
+
+.term-chip.chip-miu:hover {
+  background: var(--miu-magenta);
+  border-color: var(--miu-magenta);
+  color: #ffffff;
+}
+
+/* Homepage Compact Miu-3250 Portal Banner */
+.miu-showcase-sec {
+  padding-top: 12px;
+  padding-bottom: 24px;
+}
+
+.miu-showcase {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--miu-border);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.miu-showcase::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--miu-magenta), var(--mauve), var(--teal));
+}
+
+.miu-showcase-media {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.miu-showcase-sprite {
+  width: 96px;
+  height: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.42));
+  transition: transform 0.18s ease;
+}
+
+.miu-showcase-sprite:hover {
+  transform: translateY(-4px) scale(1.04);
+}
+
+.miu-showcase-art {
+  width: 92px;
+  height: 122px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--miu-border);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.miu-showcase-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.miu-showcase-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.miu-band-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--miu-border);
+  background: var(--miu-panel-inner);
+  color: var(--teal);
+}
+
+.miu-showcase-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.miu-showcase-desc {
+  font-size: 14px;
+  color: var(--subtext1);
+  line-height: 1.65;
+}
+
+.miu-showcase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Global Bottom-Left Living Pixel Companion (#miu-dock)
+   -------------------------------------------------------------------------- */
+.miu-dock {
+  position: fixed;
+  left: 14px;
+  bottom: 44px;
+  z-index: 67;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--font-mono);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.miu-dock > * {
+  pointer-events: auto;
+}
+
+html.immersive-wallpaper .miu-dock {
+  opacity: 0.28;
+}
+
+html.immersive-wallpaper .miu-dock:hover {
+  opacity: 1;
+}
+
+.miu-dock-bubble {
+  max-width: 236px;
+  margin-bottom: 6px;
+  padding: 7px 10px;
+  border-radius: 11px 11px 11px 4px;
+  background: var(--miu-panel-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--miu-border);
+  border-left: 3px solid var(--miu-magenta);
+  box-shadow: 0 10px 26px rgba(6, 7, 15, 0.45);
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.48;
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.miu-dock-bubble.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.miu-dock-bubble-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--miu-magenta);
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+
+.miu-dock-expanded {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.miu-dock-stage {
+  position: relative;
+  width: 116px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-bottom: -8px;
+  z-index: 2;
+  cursor: pointer;
+  user-select: none;
+}
+
+.miu-dock-aura {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 92px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(139, 213, 202, 0.42), transparent 72%);
+  pointer-events: none;
+}
+
+.miu-dock-sprite {
+  width: 92px;
+  height: auto;
+  position: relative;
+  z-index: 2;
+  animation: miu-float 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.46));
+  transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.miu-dock-stage:hover .miu-dock-sprite {
+  transform: translateY(-4px) scale(1.04);
+}
+
+.miu-dock-stage.is-boop .miu-dock-sprite {
+  transform: translateY(-6px) scale(1.07, 0.94);
+}
+
+.miu-dock-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+
+.miu-spark {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+  animation: miu-spark-up 0.85s ease-out forwards;
+}
+
+@keyframes miu-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes miu-jitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-1.5px, -2px); }
+  50% { transform: translate(1.5px, -1px); }
+  75% { transform: translate(-1px, -3px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes miu-spark-up {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.8); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), -38px) scale(1.18); }
+}
+
+/* 4-Band Visual Auras (Synced on #miu-dock & #miu-pod) */
+.miu-dock[data-band="glitch"] .miu-dock-aura,
+.miu-pod[data-band="glitch"] .miu-pod-stage {
+  box-shadow: inset 0 0 28px rgba(255, 24, 184, 0.2);
+}
+
+.miu-dock[data-band="glitch"] .miu-dock-aura {
+  background: radial-gradient(ellipse at center, rgba(255, 24, 184, 0.5), transparent 72%);
+  box-shadow: none;
+}
+
+.miu-dock[data-band="glitch"] .miu-dock-sprite,
+.miu-pod[data-band="glitch"] .miu-pod-sprite {
+  animation: miu-jitter 1.2s steps(2, end) infinite;
+  filter: drop-shadow(-2px 0 0 rgba(255, 24, 184, 0.72)) drop-shadow(2px 0 0 rgba(0, 240, 255, 0.72)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+}
+
+.miu-dock[data-band="dissoc"] .miu-dock-aura {
+  background: radial-gradient(ellipse at center, rgba(198, 160, 246, 0.48), transparent 72%);
+}
+
+.miu-dock[data-band="dissoc"] .miu-dock-sprite,
+.miu-pod[data-band="dissoc"] .miu-pod-sprite {
+  opacity: 0.84;
+  filter: saturate(0.72) drop-shadow(-3px 0 6px rgba(198, 160, 246, 0.55)) drop-shadow(3px 0 6px rgba(139, 213, 202, 0.35));
+}
+
+.miu-dock[data-band="breach"] .miu-dock-aura {
+  background: radial-gradient(ellipse at center, rgba(245, 194, 231, 0.55), transparent 72%);
+}
+
+.miu-dock[data-band="breach"] .miu-dock-sprite,
+.miu-pod[data-band="breach"] .miu-pod-sprite {
+  filter: drop-shadow(-2.5px -1px 0 rgba(255, 24, 184, 0.72)) drop-shadow(2.5px 1px 0 rgba(0, 240, 255, 0.72)) drop-shadow(0 0 14px rgba(245, 194, 231, 0.45));
+}
+
+.miu-dock-bar {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: var(--miu-panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--miu-border);
+  box-shadow: 0 10px 26px rgba(6, 7, 15, 0.52);
+}
+
+.miu-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--miu-panel-inner);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.miu-dock-btn:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+.miu-dock-btn.is-accent {
+  border-color: var(--miu-border-hi);
+  color: var(--miu-magenta);
+}
+
+.miu-dock-btn.is-accent:hover {
+  background: var(--miu-magenta);
+  color: #ffffff;
+}
+
+.miu-dock-btn.is-pat {
+  color: var(--pink);
+}
+
+/* Compact Mini Pill */
+.miu-dock-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 999px;
+  background: var(--miu-panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--miu-border);
+  box-shadow: 0 10px 26px rgba(6, 7, 15, 0.5);
+  color: var(--text);
+  font-size: 11.5px;
+}
+
+.miu-dock-pill-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid var(--miu-magenta);
+  background: var(--crust);
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.miu-dock-pill-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.miu-dock-pill-label {
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 0 2px;
+}
+
+.miu-dock-pill-btn {
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--miu-panel-inner);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.miu-dock-pill-btn:hover {
+  border-color: var(--miu-magenta);
+  color: var(--miu-magenta);
+}
+
+.miu-dock.is-collapsed:not(.force-expand) .miu-dock-expanded,
+.miu-dock.is-miu-page:not(.force-expand) .miu-dock-expanded {
+  display: none;
+}
+
+.miu-dock.is-collapsed:not(.force-expand) .miu-dock-pill,
+.miu-dock.is-miu-page:not(.force-expand) .miu-dock-pill {
+  display: inline-flex;
+}
+
+/* --------------------------------------------------------------------------
+   4. Reusable Webcore Archive Terminal (.miu-term-box: hero / modal / page)
+   -------------------------------------------------------------------------- */
+.miu-term-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--miu-panel-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  background-image:
+    linear-gradient(var(--miu-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--miu-grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.miu-term-box[data-variant="page"] {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--miu-border);
+  box-shadow: var(--shadow-card);
+  min-height: 520px;
+}
+
+.miu-term-box[data-variant="hero"] {
+  flex: 1;
+  padding: 10px 12px;
+  gap: 7px;
+  background-color: transparent;
+}
+
+.miu-term-box[data-variant="modal"] {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 16px 14px;
+}
+
+.miu-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.miu-term-id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.miu-term-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  border: 1.5px solid var(--miu-magenta);
+  object-fit: cover;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.miu-term-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.04em;
+  text-shadow: -1px 0 var(--miu-magenta), 1px 0 var(--miu-cyan);
+}
+
+.miu-term-sub {
+  font-size: 10.5px;
+  color: var(--subtext0);
+}
+
+.miu-term-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.miu-term-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--miu-panel-inner);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.miu-term-btn:hover,
+.miu-term-btn.active {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+.miu-term-btn.is-cabin {
+  border-color: var(--miu-border-hi);
+  color: var(--miu-magenta);
+  font-weight: 700;
+}
+
+.miu-term-btn.is-cabin:hover {
+  background: var(--miu-magenta);
+  color: #ffffff;
+}
+
+.miu-term-bands {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.miu-term-osc-wrap {
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--border-subtle);
+}
+
+.miu-term-osc-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--teal);
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.miu-term-osc-clock {
+  color: var(--subtext0);
+}
+
+.miu-term-osc {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+
+.miu-term-box[data-variant="hero"] .miu-term-osc {
+  height: 44px;
+}
+
+.miu-term-log {
+  flex: 1;
+  min-height: 150px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  line-height: 1.56;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.miu-term-box[data-variant="hero"] .miu-term-log {
+  min-height: 128px;
+  max-height: 158px;
+  font-size: 12px;
+}
+
+.miu-term-box[data-variant="page"] .miu-term-log {
+  min-height: 230px;
+  max-height: 310px;
+}
+
+.miu-log-line {
+  margin-bottom: 7px;
+}
+
+.miu-log-line.is-cmd {
+  color: var(--pink);
+  font-weight: 700;
+}
+
+.miu-log-line.is-sys {
+  color: var(--teal);
+}
+
+.miu-log-line.is-err {
+  color: var(--miu-magenta);
+}
+
+.miu-log-line.is-txt {
+  color: var(--text);
+}
+
+.miu-term-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.miu-term-chip {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--miu-panel-soft);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.miu-term-chip:hover {
+  border-color: var(--miu-magenta);
+  color: var(--miu-magenta);
+}
+
+.miu-term-form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--border-subtle);
+}
+
+.miu-term-form:focus-within {
+  border-color: var(--miu-magenta);
+}
+
+.miu-term-prompt {
+  color: var(--miu-magenta);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.miu-term-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.miu-term-run {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--miu-border-hi);
+  background: rgba(255, 24, 184, 0.16);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.miu-term-run:hover {
+  background: var(--miu-magenta);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   5. Global Pop-out SECTOR 3-250 Modal (#miu-modal)
+   -------------------------------------------------------------------------- */
+.miu-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 112;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(10, 11, 18, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.miu-modal.open {
+  display: flex;
+}
+
+.miu-modal-box {
+  width: min(860px, 100%);
+  max-height: min(86vh, 760px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--miu-panel-bg);
+  border: 1px solid var(--miu-border-hi);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.64), 0 0 36px rgba(255, 24, 184, 0.16);
+  overflow: hidden;
+}
+
+.miu-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--crust);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  flex-wrap: wrap;
+}
+
+.miu-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.miu-modal-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  text-shadow: -1px 0 var(--miu-magenta), 1px 0 var(--miu-cyan);
+}
+
+.miu-modal-flag {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--miu-border-hi);
+  background: rgba(255, 24, 184, 0.12);
+  color: var(--miu-magenta);
+  font-weight: 700;
+}
+
+.miu-modal-close {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(237, 135, 150, 0.52);
+  background: transparent;
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.miu-modal-close:hover {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.miu-modal-slot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* --------------------------------------------------------------------------
+   6. Non-Blocking 4TH WALL BREACH Chromatic HUD (#miu-breach-hud)
+   -------------------------------------------------------------------------- */
+.miu-breach-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 108;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.miu-breach-hud.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.miu-breach-frame {
+  position: absolute;
+  inset: 6px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 24, 184, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(0, 240, 255, 0.32), 0 0 24px rgba(255, 24, 184, 0.24);
+  pointer-events: none;
+}
+
+.miu-breach-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 24, 184, 0.05) 0px,
+    rgba(255, 24, 184, 0.05) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+.miu-breach-pill {
+  position: fixed;
+  top: calc(var(--topbar-h) + 12px);
+  right: 18px;
+  z-index: 109;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  background: var(--miu-panel-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--miu-border-hi);
+  box-shadow: -2px 0 0 rgba(0, 240, 255, 0.45), 2px 0 0 rgba(255, 24, 184, 0.55), 0 10px 26px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text);
+}
+
+.miu-breach-tag {
+  color: var(--miu-magenta);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.miu-breach-xy {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.miu-breach-close {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--miu-border-hi);
+  background: rgba(255, 24, 184, 0.16);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.miu-breach-close:hover {
+  background: var(--miu-magenta);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   7. Dedicated /miu/ Cabin Page Styles
+   -------------------------------------------------------------------------- */
+.article-wrap.miu-cabin-wrap {
+  max-width: 1220px;
+}
+
+.miu-cabin-head {
+  margin-bottom: 22px;
+}
+
+.miu-cabin-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.miu-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 350px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+
+.miu-pod {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--miu-border);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-mono);
+}
+
+.miu-pod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.miu-pod-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.miu-pod-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1.5px solid var(--miu-magenta);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.miu-pod-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.miu-pod-sub {
+  font-size: 11px;
+  color: var(--subtext0);
+}
+
+.miu-pet-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(245, 194, 231, 0.14);
+  color: var(--pink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.miu-pet-pill:hover {
+  background: var(--pink);
+  color: var(--crust);
+}
+
+.miu-pod-speech {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--miu-magenta);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.miu-pod-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 248px;
+  padding: 16px 12px 10px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 62%, rgba(198, 160, 246, 0.14), rgba(20, 21, 33, 0.72));
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.miu-pod-sprite {
+  width: 168px;
+  height: auto;
+  cursor: pointer;
+  animation: miu-float 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.48));
+  transition: transform 0.16s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.miu-pod-sprite:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.miu-pod-specs {
+  gap: 6px;
+}
+
+.miu-pod-bands {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.miu-band-btn {
+  padding: 5px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--miu-panel-inner);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.miu-band-btn:hover {
+  border-color: var(--mauve);
+  color: var(--text);
+}
+
+.miu-band-btn.active[data-miu-band="flat"] {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: rgba(139, 213, 202, 0.16);
+  font-weight: 700;
+}
+
+.miu-band-btn.active[data-miu-band="glitch"] {
+  border-color: var(--miu-magenta);
+  color: var(--miu-magenta);
+  background: rgba(255, 24, 184, 0.16);
+  font-weight: 700;
+}
+
+.miu-band-btn.active[data-miu-band="dissoc"] {
+  border-color: var(--mauve);
+  color: var(--mauve);
+  background: rgba(198, 160, 246, 0.18);
+  font-weight: 700;
+}
+
+.miu-band-btn.active[data-miu-band="breach"] {
+  border-color: var(--pink);
+  color: var(--pink);
+  background: rgba(245, 194, 231, 0.18);
+  font-weight: 700;
+}
+
+.miu-pod-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.miu-pod-ctrl-btn {
+  padding: 8px 10px;
+  font-size: 12px;
+  justify-content: center;
+}
+
+.miu-term-host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Dossier Card */
+.miu-dossier-card {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 32px;
+}
+
+.miu-dossier-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.miu-dossier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.miu-tab-btn,
+.miu-filter-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--miu-panel-inner);
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.miu-tab-btn:hover,
+.miu-filter-btn:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+.miu-tab-btn.active,
+.miu-filter-btn.active {
+  background: linear-gradient(135deg, var(--pink), var(--mauve));
+  border-color: transparent;
+  color: var(--crust);
+  font-weight: 700;
+}
+
+.miu-pitch {
+  padding: 15px 18px;
+  border-radius: 12px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--mauve);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.75;
+  margin-bottom: 18px;
+}
+
+.miu-dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.miu-dossier-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.miu-info-box,
+.miu-band-card {
+  padding: 16px 18px;
+  border-radius: 13px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.miu-info-box h3,
+.miu-band-card h3 {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--pink);
+}
+
+.miu-info-box p,
+.miu-band-card p {
+  font-size: 14px;
+  color: var(--subtext1);
+  line-height: 1.68;
+}
+
+.miu-band-card.is-active {
+  border-color: var(--miu-border-hi);
+  box-shadow: 0 0 20px rgba(255, 24, 184, 0.14);
+}
+
+.miu-kv {
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.miu-kv > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dotted var(--border-subtle);
+}
+
+.miu-kv dt {
+  font-family: var(--font-mono);
+  color: var(--overlay2);
+  font-size: 12.5px;
+}
+
+.miu-kv dd {
+  color: var(--text);
+}
+
+.miu-palette-wrap {
+  margin-top: 18px;
+}
+
+.miu-subhead {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--subtext0);
+  margin-bottom: 10px;
+}
+
+.miu-tape-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--miu-border);
+  margin-bottom: 16px;
+}
+
+.miu-tape-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--teal);
+  letter-spacing: 0.08em;
+}
+
+.miu-tape-title {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.miu-tape-cmds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.miu-quote-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.miu-quote-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--miu-panel-inner);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--miu-magenta);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.miu-quote-wide {
+  grid-column: span 2;
+}
+
+.miu-quote-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--mauve);
+  font-weight: 700;
+}
+
+.miu-quote-item p {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.72;
+}
+
+/* Concept Art Gallery */
+.miu-gallery-sec {
+  margin-bottom: 24px;
+}
+
+.miu-gallery-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.miu-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.miu-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.miu-art-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.miu-art-card:hover,
+.miu-art-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--miu-border-hi);
+  box-shadow: var(--shadow-card), 0 0 24px rgba(198, 160, 246, 0.2);
+  outline: none;
+}
+
+.miu-art-card[hidden] {
+  display: none;
+}
+
+.miu-art-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--miu-panel-inner);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.miu-art-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+.miu-art-card:hover .miu-art-media img {
+  transform: scale(1.03);
+}
+
+.miu-art-meta {
+  padding: 12px 15px 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.miu-art-title {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.miu-art-cap {
+  font-size: 12.5px;
+  color: var(--subtext0);
+  margin-top: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Dark-Scoped Artwork Lightbox (#miu-lightbox)
+   -------------------------------------------------------------------------- */
+.miu-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 135;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 9, 16, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  --text: #cad3f5;
+  --subtext0: #a5adcb;
+  --subtext1: #b8c0e0;
+  --crust: #181926;
+  --pink: #f5c2e7;
+  --mauve: #c6a0f6;
+  color: #cad3f5;
+}
+
+.miu-lightbox.open {
+  display: flex;
+}
+
+.miu-lb-dialog {
+  width: min(1040px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.miu-lb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+}
+
+.miu-lb-counter {
+  font-size: 12.5px;
+  color: #f5c2e7;
+  font-weight: 700;
+}
+
+.miu-lb-close,
+.miu-lb-nav {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 194, 231, 0.38);
+  background: rgba(30, 32, 48, 0.88);
+  color: #cad3f5;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.miu-lb-close:hover,
+.miu-lb-nav:hover {
+  background: #f5c2e7;
+  color: #181926;
+}
+
+.miu-lb-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  flex: 1;
+}
+
+.miu-lb-img {
+  max-width: calc(100% - 110px);
+  max-height: 70vh;
+  border-radius: 12px;
+  border: 1px solid rgba(198, 160, 246, 0.34);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  object-fit: contain;
+  background: #131420;
+}
+
+.miu-lb-meta {
+  text-align: center;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(24, 25, 38, 0.88);
+  border: 1px solid rgba(198, 160, 246, 0.24);
+}
+
+.miu-lb-title {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: #f5c2e7;
+}
+
+.miu-lb-cap {
+  font-size: 13px;
+  color: #b8c0e0;
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   9. Catppuccin Latte Daylight Theme Overrides
+   -------------------------------------------------------------------------- */
+html[data-mode="latte"] .term-ch-tabs {
+  background: #dce0e8;
+}
+
+html[data-mode="latte"] .term-ch-tab {
+  color: #5c5f77;
+}
+
+html[data-mode="latte"] .term-ch-tab:hover {
+  background: rgba(204, 208, 218, 0.65);
+  color: #4c4f69;
+}
+
+html[data-mode="latte"] .term-ch-tab.active {
+  background: #eff1f5;
+  color: #8839ef;
+  border-top-color: #8839ef;
+}
+
+html[data-mode="latte"] .term-ch-tab.active[data-term-ch="miu"] {
+  color: #c4128d;
+  border-top-color: #c4128d;
+}
+
+html[data-mode="latte"] .miu-pod-stage {
+  background: radial-gradient(circle at 50% 62%, rgba(136, 57, 239, 0.14), rgba(220, 224, 232, 0.88));
+}
+
+html[data-mode="latte"] .miu-pet-pill {
+  background: rgba(136, 57, 239, 0.12);
+  color: #8839ef;
+}
+
+html[data-mode="latte"] .miu-pet-pill:hover {
+  background: #8839ef;
+  border-color: #8839ef;
+  color: #ffffff;
+}
+
+html[data-mode="latte"] .miu-tab-btn.active,
+html[data-mode="latte"] .miu-filter-btn.active {
+  color: #ffffff;
+}
+
+html[data-mode="latte"] .miu-term-btn.active,
+html[data-mode="latte"] .miu-term-btn:not(.is-cabin):hover,
+html[data-mode="latte"] .miu-dock-btn:not(.is-accent):hover,
+html[data-mode="latte"] .miu-tab-btn:not(.active):hover,
+html[data-mode="latte"] .miu-filter-btn:not(.active):hover {
+  border-color: #8839ef;
+  color: #8839ef;
+}
+
+html[data-mode="latte"] .miu-term-title,
+html[data-mode="latte"] .miu-modal-title {
+  text-shadow: -1px 0 rgba(196, 18, 141, 0.22), 1px 0 rgba(11, 139, 163, 0.22);
+}
+
+html[data-mode="latte"] .miu-info-box h3,
+html[data-mode="latte"] .miu-band-card h3,
+html[data-mode="latte"] .miu-log-line.is-cmd,
+html[data-mode="latte"] .miu-dock-btn.is-pat {
+  color: #8839ef;
+}
+
+html[data-mode="latte"] .miu-modal {
+  background: rgba(76, 79, 105, 0.38);
+}
+
+html[data-mode="latte"] .miu-modal-box {
+  box-shadow: 0 24px 60px rgba(76, 79, 105, 0.25);
+}
+
+html[data-mode="latte"] .miu-dock-bar,
+html[data-mode="latte"] .miu-dock-pill,
+html[data-mode="latte"] .miu-dock-bubble,
+html[data-mode="latte"] .miu-breach-pill {
+  box-shadow: 0 10px 26px rgba(76, 79, 105, 0.18);
+}
+
+html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
+  color: #8839ef;
+  border-color: #8839ef;
+  background: rgba(136, 57, 239, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   10. Top-Level Responsive Breakpoints (ZERO Nested @media)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1241px) and (max-width: 1480px) {
+  .topbar-inner {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .topbar .nav-tab {
+    padding: 0 9px;
+    font-size: 13.5px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .miu-stage-grid {
+    grid-template-columns: 1fr;
+  }
+  .miu-dossier-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .miu-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .miu-showcase {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px;
+  }
+  .miu-dossier-grid,
+  .miu-dossier-grid-3,
+  .miu-quote-list {
+    grid-template-columns: 1fr;
+  }
+  .miu-quote-wide {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .article-wrap.miu-cabin-wrap {
+    padding: 24px 14px 44px;
+  }
+  .miu-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+  .miu-dossier-card {
+    padding: 16px;
+  }
+  .miu-kv > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .miu-dock {
+    left: 10px;
+    right: auto;
+    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .miu-dock:not(.force-expand) .miu-dock-expanded {
+    display: none;
+  }
+  .miu-dock:not(.force-expand) .miu-dock-pill {
+    display: inline-flex;
+  }
+  .miu-dock-bubble {
+    max-width: 210px;
+  }
+  .vinyl-dock {
+    left: auto;
+    right: 10px;
+    align-items: flex-end;
+    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .vinyl-dock.expanded {
+    left: 10px;
+    right: 10px;
+  }
+  .toast {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .claude-buddy {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .miu-modal {
+    padding: 10px;
+  }
+  .miu-term-prompt {
+    display: none;
+  }
+  .miu-breach-pill {
+    top: calc(104px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    right: 10px;
+    left: 10px;
+    justify-content: space-between;
+  }
+  .miu-lb-img {
+    max-width: 100%;
+    max-height: 60vh;
+  }
+  .miu-lb-stage {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miu-dock-sprite,
+  .miu-pod-sprite,
+  .miu-spark {
+    animation: none;
+  }
+}

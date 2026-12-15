@@ -16,9 +16,9 @@
   <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=23">
-  <link rel="icon" href="./favicon.ico?v=23" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=23">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=24">
+  <link rel="icon" href="./favicon.ico?v=24" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=24">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,9 +26,10 @@
   <link rel="preload" as="image" href="./assets/img/space-poster.webp" type="image/webp">
 
   <style>html{background:#131420;color:#cad3f5}body{background:transparent}</style>
-  <link rel="stylesheet" href="./assets/css/main.css?v=23">
-  <link rel="stylesheet" href="./assets/css/lab.css?v=23">
-  <link rel="stylesheet" href="./assets/css/plus.css?v=23">
+  <link rel="stylesheet" href="./assets/css/main.css?v=24">
+  <link rel="stylesheet" href="./assets/css/lab.css?v=24">
+  <link rel="stylesheet" href="./assets/css/plus.css?v=24">
+  <link rel="stylesheet" href="./assets/css/miu.css?v=24">
 </head>
 <body data-base=".">
   <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
@@ -61,6 +62,7 @@
         <a class="nav-tab" href="#projects"><span class="tab-dot"></span>~/projects</a>
         <a class="nav-tab" href="#cinema"><span class="tab-dot"></span>~/cinema</a>
         <a class="nav-tab" href="./posts/"><span class="tab-dot"></span>~/posts</a>
+        <a class="nav-tab" href="./miu/"><span class="tab-dot"></span>~/miu</a>
         <a class="nav-tab" href="./about/"><span class="tab-dot"></span>~/about</a>
       </nav>
 
@@ -104,6 +106,7 @@
               <span class="pixel-tag blue">眠る</span>
               <span class="pixel-tag teal">Catppuccin Macchiato</span>
               <span class="pixel-tag peach">UTC+8 Beijing</span>
+              <button type="button" class="pixel-tag miu-signal-tag" data-open-miu-ch="miu" title="切换至未寻 CH-250 终端">SIGNAL: MIU-3250</button>
             </div>
 
             <div class="cta-row">
@@ -117,6 +120,7 @@
               <button type="button" data-action="immersive">[ 全屏欣赏太空舱壁纸 ]</button>
               <button type="button" data-open-eggs class="sky-egg-btn">[ 🥚 彩蛋雷达 <span data-egg-count>0/7</span> ]</button>
               <button type="button" data-open-lab="paint" class="sky-lab-btn">[ 🧪 实验舱 (6) ]</button>
+              <button type="button" data-cycle-miu-cabin>[ 🐾 舱外未寻 ]</button>
             </div>
           </div>
 
@@ -130,50 +134,62 @@
               <span class="terminal-pill">PowerMode ON</span>
             </div>
 
-            <div id="term-body" class="terminal-body">
-              <div class="term-line"><span class="term-prompt-top">╭ 🐱 <span class="term-user">Cxesty@CXESTYLAPTOP</span> · <span class="term-path">~/cxesty</span> · <span class="term-branch">⎇ master</span></span>
+            <div class="term-ch-tabs" role="tablist" aria-label="终端频道切换">
+              <button type="button" class="term-ch-tab active" data-term-ch="cxesty" role="tab" aria-selected="true" title="Cxesty 轨道空间站主终端">CH-01 // Cxesty</button>
+              <button type="button" class="term-ch-tab" data-term-ch="miu" role="tab" aria-selected="false" title="未寻 Miu-3250 SECTOR 3-250 网核档案终端">CH-250 // Miu-3250</button>
+            </div>
+
+            <div id="hero-ch-cxesty" class="term-ch-pane active">
+              <div id="term-body" class="terminal-body">
+                <div class="term-line"><span class="term-prompt-top">╭ 🐱 <span class="term-user">Cxesty@CXESTYLAPTOP</span> · <span class="term-path">~/cxesty</span> · <span class="term-branch">⎇ master</span></span>
 <span class="term-arrow">╰❯</span> <span class="term-cmd">omfetch</span></div>
-              <div class="term-line">
-                <div class="omfetch-grid">
-                  <pre class="ascii-cat">   /\_/\  
+                <div class="term-line">
+                  <div class="omfetch-grid">
+                    <pre class="ascii-cat">   /\_/\  
   ( o.o ) 
    &gt; ^ &lt;  </pre>
-                  <div class="omfetch-rows">
-                    <div><span class="term-key">OS</span>       <span class="term-val">Catppuccin WebOS · Orbital</span></div>
-                    <div><span class="term-key">Theme</span>    <span class="term-val">Macchiato (#F5C2E7 × #C6A0F6)</span></div>
-                    <div><span class="term-key">Editor</span>   <span class="term-val">VS Code · JetBrainsMono NF</span></div>
-                    <div><span class="term-key">Stack</span>    <span class="term-val">C · STM32 · Python · Kotlin</span></div>
-                    <div><span class="term-key">Status</span>   <span class="term-val">INTP · NOPLAN · 眠る</span></div>
-                    <div class="swatch-strip">
-                      <i style="background:#f5c2e7"></i><i style="background:#c6a0f6"></i>
-                      <i style="background:#8aadf4"></i><i style="background:#8bd5ca"></i>
-                      <i style="background:#a6da95"></i><i style="background:#eed49f"></i>
-                      <i style="background:#f5a97f"></i><i style="background:#ed8796"></i>
+                    <div class="omfetch-rows">
+                      <div><span class="term-key">OS</span>       <span class="term-val">Catppuccin WebOS · Orbital</span></div>
+                      <div><span class="term-key">Theme</span>    <span class="term-val">Macchiato (#F5C2E7 × #C6A0F6)</span></div>
+                      <div><span class="term-key">Editor</span>   <span class="term-val">VS Code · JetBrainsMono NF</span></div>
+                      <div><span class="term-key">Stack</span>    <span class="term-val">C · STM32 · Python · Kotlin</span></div>
+                      <div><span class="term-key">Status</span>   <span class="term-val">INTP · NOPLAN · 眠る</span></div>
+                      <div class="swatch-strip">
+                        <i style="background:#f5c2e7"></i><i style="background:#c6a0f6"></i>
+                        <i style="background:#8aadf4"></i><i style="background:#8bd5ca"></i>
+                        <i style="background:#a6da95"></i><i style="background:#eed49f"></i>
+                        <i style="background:#f5a97f"></i><i style="background:#ed8796"></i>
+                      </div>
                     </div>
                   </div>
                 </div>
+                <div class="term-line"><span class="term-muted">试试输入 </span><span class="term-cmd">help</span><span class="term-muted"> / </span><span class="term-cmd">meteor</span><span class="term-muted"> / </span><span class="term-cmd">meow</span><span class="term-muted"> / </span><span class="term-cmd">miu</span><span class="term-muted"> / </span><span class="term-cmd">komari</span><span class="term-muted">，或直接点下方快捷指令：</span></div>
               </div>
-              <div class="term-line"><span class="term-muted">试试输入 </span><span class="term-cmd">help</span><span class="term-muted"> / </span><span class="term-cmd">meteor</span><span class="term-muted"> / </span><span class="term-cmd">meow</span><span class="term-muted"> / </span><span class="term-cmd">ping</span><span class="term-muted"> / </span><span class="term-cmd">komari</span><span class="term-muted">，或直接点下方快捷指令：</span></div>
+
+              <div class="terminal-input-row">
+                <span class="term-arrow">╰❯</span>
+                <input id="term-input" class="terminal-input" type="text" placeholder="输入命令并回车 (支持 Tab 补全 / ↑↓ 历史)..." autocomplete="off" spellcheck="false" aria-label="终端命令输入">
+              </div>
+
+              <div class="term-chips">
+                <button class="term-chip" type="button" data-term-cmd="omfetch">omfetch</button>
+                <button class="term-chip" type="button" data-term-cmd="projects">projects</button>
+                <button class="term-chip" type="button" data-term-cmd="meteor">✦ meteor</button>
+                <button class="term-chip" type="button" data-term-cmd="meow">♥ meow</button>
+                <button class="term-chip" type="button" data-term-cmd="ping">⚡ ping</button>
+                <button class="term-chip" type="button" data-term-cmd="vinyl">♫ vinyl</button>
+                <button class="term-chip" type="button" data-term-cmd="komari">🌸 komari</button>
+                <button class="term-chip" type="button" data-term-cmd="eggs">🥚 eggs</button>
+                <button class="term-chip" type="button" data-term-cmd="lab">🧪 lab</button>
+                <button class="term-chip chip-miu" type="button" data-term-cmd="miu" title="切换至未寻 Miu-3250 档案频道">🐾 miu</button>
+                <button class="term-chip chip-claude" type="button" data-term-cmd="claude" title="召唤小 Claude · 嘻嘻喵">✻ claude</button>
+                <button class="term-chip" type="button" data-term-cmd="lang">🌐 lang</button>
+                <button class="term-chip" type="button" data-term-cmd="help">help</button>
+              </div>
             </div>
 
-            <div class="terminal-input-row">
-              <span class="term-arrow">╰❯</span>
-              <input id="term-input" class="terminal-input" type="text" placeholder="输入命令并回车 (支持 Tab 补全 / ↑↓ 历史)..." autocomplete="off" spellcheck="false" aria-label="终端命令输入">
-            </div>
-
-            <div class="term-chips">
-              <button class="term-chip" type="button" data-term-cmd="omfetch">omfetch</button>
-              <button class="term-chip" type="button" data-term-cmd="projects">projects</button>
-              <button class="term-chip" type="button" data-term-cmd="meteor">✦ meteor</button>
-              <button class="term-chip" type="button" data-term-cmd="meow">♥ meow</button>
-              <button class="term-chip" type="button" data-term-cmd="ping">⚡ ping</button>
-              <button class="term-chip" type="button" data-term-cmd="vinyl">♫ vinyl</button>
-              <button class="term-chip" type="button" data-term-cmd="komari">🌸 komari</button>
-              <button class="term-chip" type="button" data-term-cmd="eggs">🥚 eggs</button>
-              <button class="term-chip" type="button" data-term-cmd="lab">🧪 lab</button>
-              <button class="term-chip chip-claude" type="button" data-term-cmd="claude" title="召唤小 Claude · 嘻嘻喵">✻ claude</button>
-              <button class="term-chip" type="button" data-term-cmd="lang">🌐 lang</button>
-              <button class="term-chip" type="button" data-term-cmd="help">help</button>
+            <div id="hero-ch-miu" class="term-ch-pane" hidden>
+              <div id="hero-miu-term-slot"></div>
             </div>
           </div>
         </div>
@@ -362,6 +378,33 @@
         <div class="pulse-grid">
           <div id="now-card-slot" class="pulse-card"></div>
           <div id="gh-heatmap-slot" class="pulse-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Miu-3250 Compact OC Portal Banner -->
+    <section id="miu-showcase" class="section miu-showcase-sec">
+      <div class="container">
+        <div class="miu-showcase">
+          <div class="miu-showcase-media">
+            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
+            <img class="miu-showcase-art" src="./assets/img/miu/v3_5_master_anchor.webp" alt="未寻 Miu-3250 v3.5 立绘定稿锚点" loading="lazy">
+          </div>
+          <div class="miu-showcase-body">
+            <div class="miu-showcase-top">
+              <span class="section-kicker">SECTOR 3-250 · OC ARCHIVE</span>
+              <span id="miu-showcase-band" class="miu-band-pill">FLATLINE · 平线</span>
+            </div>
+            <h2 class="miu-showcase-title">未寻 / Miu-3250 · 网核档案舱</h2>
+            <p class="miu-showcase-desc">
+              驻留在 CX-ORBITAL 扇区 3-250 的低电量二次元观测者（250 KB）——支持左下角常驻看板娘、首页 CH-250 双频道终端、太空舱窗外零重力飘游与独立立绘画廊舱室。
+            </p>
+            <div class="miu-showcase-actions">
+              <button type="button" class="btn btn-primary" data-open-miu-modal>📡 打开 3-250 终端</button>
+              <button type="button" class="btn btn-ghost" data-open-miu-ch="miu">CH-250 切频道</button>
+              <a class="btn btn-ghost" href="./miu/">🏛️ 进入 /miu/ 舱室 →</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -558,14 +601,15 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/i18n.js?v=23" defer></script>
-  <script src="./assets/js/space-cabin.js?v=23" defer></script>
-  <script src="./assets/js/about-drawer.js?v=23" defer></script>
-  <script src="./assets/js/vinyl-player.js?v=23" defer></script>
-  <script src="./assets/js/easter-eggs.js?v=23" defer></script>
-  <script src="./assets/js/shadow-menu.js?v=23" defer></script>
-  <script src="./assets/js/orbital-lab.js?v=23" defer></script>
-  <script src="./assets/js/station-plus.js?v=23" defer></script>
-  <script src="./assets/js/app.js?v=23" defer></script>
+  <script src="./assets/js/i18n.js?v=24" defer></script>
+  <script src="./assets/js/space-cabin.js?v=24" defer></script>
+  <script src="./assets/js/about-drawer.js?v=24" defer></script>
+  <script src="./assets/js/vinyl-player.js?v=24" defer></script>
+  <script src="./assets/js/easter-eggs.js?v=24" defer></script>
+  <script src="./assets/js/shadow-menu.js?v=24" defer></script>
+  <script src="./assets/js/orbital-lab.js?v=24" defer></script>
+  <script src="./assets/js/station-plus.js?v=24" defer></script>
+  <script src="./assets/js/miu-companion.js?v=24" defer></script>
+  <script src="./assets/js/app.js?v=24" defer></script>
 </body>
 </html>

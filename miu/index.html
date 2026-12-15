@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="macchiato">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>未寻 / Miu-3250 · SECTOR 3-250 · CXESTY ON TOP</title>
+  <meta name="description" content="未寻 / Miu-3250 — CXESTY ON TOP 独立 OC 专属舱室（SECTOR 3-250）：透明图层标本舱、四重心理波段示波器、网核档案终端、角色圣经与立绘画廊。">
+  <meta name="theme-color" content="#24273A">
+  <link rel="icon" type="image/png" sizes="64x64" href="../favicon.png?v=24">
+  <link rel="icon" href="../favicon.ico?v=24" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=24">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="alternate" type="application/rss+xml" title="CXESTY ON TOP" href="../index.xml">
+  <style>html{background:#131420;color:#cad3f5}body{background:transparent}</style>
+  <link rel="stylesheet" href="../assets/css/main.css?v=24">
+  <link rel="stylesheet" href="../assets/css/lab.css?v=24">
+  <link rel="stylesheet" href="../assets/css/plus.css?v=24">
+  <link rel="stylesheet" href="../assets/css/miu.css?v=24">
+</head>
+<body data-base="..">
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="space-canvas"></canvas>
+    <div class="bg-komari"></div>
+  </div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <button id="btn-exit-immersive" class="immersive-exit" type="button">
+    <span>✦ 点击星空发射像素流星</span>
+    <strong>退出壁纸 [Esc]</strong>
+  </button>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="brand" href="../">
+        <span class="brand-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">CXESTY ON TOP</span>
+      </a>
+        <a class="gb-top-pill" href="../guestbook/" title="进入轨道留言板">📡 留言板</a>
+      </div>
+      <nav class="nav-tabs" aria-label="主导航">
+        <a class="nav-tab" href="../"><span class="tab-dot"></span>~/home</a>
+        <a class="nav-tab" href="../#projects"><span class="tab-dot"></span>~/projects</a>
+        <a class="nav-tab" href="../#cinema"><span class="tab-dot"></span>~/cinema</a>
+        <a class="nav-tab" href="../posts/"><span class="tab-dot"></span>~/posts</a>
+        <a class="nav-tab active" href="./"><span class="tab-dot"></span>~/miu</a>
+        <a class="nav-tab" href="../about/"><span class="tab-dot"></span>~/about</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-btn" type="button" data-open-palette><span>⌘</span><span class="hide-sm">命令</span><span class="kbd hide-sm">Ctrl+K</span></button>
+        <button id="btn-crt" class="icon-btn" type="button">CRT</button>
+        <button id="btn-lang" class="icon-btn btn-lang" type="button" title="Switch to English Mode">🌐 <span class="lang-code">EN</span></button>
+        <button id="btn-mode" class="icon-btn" type="button">🎨 Macchiato</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="article-wrap miu-cabin-wrap">
+    <div class="breadcrumb">
+      <a href="../">~/cxesty</a><span>/</span><span>miu</span>
+    </div>
+
+    <div class="section-head miu-cabin-head">
+      <div>
+        <div class="section-kicker">SECTOR 3-250 // METAVERSE OBSERVATION CABIN</div>
+        <h1 class="section-title">未寻 / Miu-3250</h1>
+        <p class="section-sub">驻留在 CX-ORBITAL 扇区 3-250 的手点低像素观测者 · 网核档案终端 × 角色设定圣经 × 立绘画廊</p>
+      </div>
+      <div class="miu-cabin-jumps">
+        <a class="btn btn-ghost" href="#miu-dossier">设定圣经</a>
+        <a class="btn btn-ghost" href="#miu-gallery">立绘画廊 (6)</a>
+      </div>
+    </div>
+
+    <!-- Top 2-Column Bento: Specimen Pod + Dynamic Archive Terminal -->
+    <section class="miu-stage-grid" aria-label="标本展示舱与实时档案终端">
+      <aside id="miu-pod" class="miu-pod" data-band="flat">
+        <div class="miu-pod-head">
+          <div class="miu-pod-id">
+            <img class="miu-pod-avatar miu-pixel-art" src="../assets/img/miu/miu_avatar.png" alt="未寻 Miu-3250 像素头像" width="48" height="48">
+            <div>
+              <div class="miu-pod-name">未寻 · Miu-3250</div>
+              <div class="miu-pod-sub">HAND-PIXELED CHIBI · 160 CM</div>
+            </div>
+          </div>
+          <button class="miu-pet-pill" type="button" data-miu-pat title="点击摸猫互动">/\_/\ ♥<span data-miu-pet-count>0</span></button>
+        </div>
+
+        <div id="miu-pod-speech" class="miu-pod-speech" aria-live="polite">先凑活运转着呗，没招了。点一下精灵算一次摸猫打卡。</div>
+
+        <div class="miu-pod-stage">
+          <img id="miu-pod-sprite" class="miu-pixel-art miu-pod-sprite" src="../assets/img/miu/miu_sprite.png" alt="未寻 Miu-3250 手点低像素透明精灵" width="180" height="250" data-miu-pat role="button" tabindex="0" aria-label="点击与未寻像素精灵互动并摸猫">
+        </div>
+
+        <div class="miu-pod-specs pixel-tags">
+          <span class="pixel-tag teal">SECTOR 3-250</span>
+          <span class="pixel-tag mauve">250 KB</span>
+          <span class="pixel-tag pink">v4.1 定稿</span>
+          <span class="pixel-tag peach">4TH WALL</span>
+        </div>
+
+        <div class="miu-pod-bands" role="group" aria-label="四重心理波段切换">
+          <button class="miu-band-btn active" type="button" data-miu-band="flat">平线</button>
+          <button class="miu-band-btn" type="button" data-miu-band="glitch">断频</button>
+          <button class="miu-band-btn" type="button" data-miu-band="dissoc">解离</button>
+          <button class="miu-band-btn" type="button" data-miu-band="breach">第四面墙</button>
+        </div>
+
+        <div class="miu-pod-controls">
+          <button class="btn btn-ghost miu-pod-ctrl-btn" type="button" data-cycle-miu-cabin>🛸 切换窗外未寻</button>
+          <button class="btn btn-ghost miu-pod-ctrl-btn" type="button" data-toggle-miu-breach>⚡ 第四面墙故障波</button>
+        </div>
+      </aside>
+
+      <div id="miu-page-terminal-slot" class="miu-term-host" aria-label="SECTOR 3-250 网核档案终端"></div>
+    </section>
+
+    <!-- Middle Dossier Card: Lore / Outfit / Tape / Wave Bands -->
+    <section id="miu-dossier" class="miu-dossier-card" aria-label="角色设定圣经">
+      <div class="miu-dossier-head">
+        <div>
+          <div class="section-kicker">OC_BIBLE.MD // ARCHIVE DOSSIER</div>
+          <h2 class="section-title">角色设定圣经</h2>
+        </div>
+        <div class="miu-dossier-tabs" role="tablist" aria-label="设定档案标签页">
+          <button class="miu-tab-btn active" type="button" role="tab" aria-selected="true" data-miu-tab="lore">基础档案</button>
+          <button class="miu-tab-btn" type="button" role="tab" aria-selected="false" data-miu-tab="outfit">视觉与穿搭 DNA</button>
+          <button class="miu-tab-btn" type="button" role="tab" aria-selected="false" data-miu-tab="tape">磁带语音与台词</button>
+          <button class="miu-tab-btn" type="button" role="tab" aria-selected="false" data-miu-tab="bands">四重心理波段</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Lore & Profile -->
+      <div class="miu-tab-panel" role="tabpanel" data-miu-panel="lore">
+        <blockquote class="miu-pitch">
+          一位困在<strong>高智识与真实心理失衡夹缝里</strong>的二次元元宇宙观测者——穿着松垮颓废的 Oversize 实验室白大褂 × 雾紫衬衫 × 黑领带 × 深色 JK 百褶裙 × 白袜板鞋，在双相极性起伏、长期快感缺失（Anhedonia）与现实解体（Derealization）中反复拉扯；她越难受越喜欢把一切拆解成冷冰冰的哲学、逻辑与虚无主义，清楚地知道自己只是屏幕里由透明图层拼出来的虚拟存在，却依然没有找到答案。
+        </blockquote>
+
+        <div class="miu-dossier-grid">
+          <div class="miu-info-box">
+            <h3>识别规格 · PROFILE</h3>
+            <dl class="miu-kv">
+              <div><dt>中文名</dt><dd>未寻（Wèixún）</dd></div>
+              <div><dt>轨道代号</dt><dd>Miu-3250（Setari No Miu 残字 + 死鱼眼「喵」+ 3-250 刻度）</dd></div>
+              <div><dt>所属坐标</dt><dd>METAVERSE // CX-ORBITAL LAB // SECTOR 3-250</dd></div>
+              <div><dt>外观规格</dt><dd>16–17 岁清冷瘦削少女体态 · 160 cm · 现存包体 250 KB</dd></div>
+              <div><dt>形态定稿</dt><dd>v4.1 手点低像素 Q 版精灵</dd></div>
+            </dl>
+          </div>
+
+          <div class="miu-info-box">
+            <h3>站内羁绊与伴生体 · RELATIONS</h3>
+            <p><strong>CXESTY ON TOP 同频驻留：</strong>共享 Catppuccin Macchiato 暗夜色盘、<code>NOPLAN</code> 松弛徽章与 <em>Odiokasetto De Saisei</em> 磁带频率，既可作为悬浮像素小人常驻全站左下角，也会在主站太空舱窗外零重力飘游或贴窗偷看。</p>
+            <p><strong>伴生体 · Catppuccin Kitty：</strong>8-bit 白色像素小猫 <code>/\_/\ ( o.o )</code>，不会说教，只安静跟在她脚边，偶尔伸爪拍打屏幕前景的鼠标光标。</p>
+            <div class="pixel-tags">
+              <span class="pixel-tag pink">#Oversize白大褂</span>
+              <span class="pixel-tag mauve">#手点低像素</span>
+              <span class="pixel-tag blue">#逻辑与虚无主义</span>
+              <span class="pixel-tag teal">#打破第四面墙</span>
+              <span class="pixel-tag peach">#NOPLAN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Outfit & Visual DNA -->
+      <div class="miu-tab-panel" role="tabpanel" data-miu-panel="outfit" hidden>
+        <div class="miu-dossier-grid miu-dossier-grid-3">
+          <div class="miu-info-box">
+            <h3>01 · 头部与面部锚点</h3>
+            <p>脸型偏圆润柔和，拒绝过尖锥子脸；标志性<strong>厚重雕塑感三瓣锯齿 M 字刘海</strong>在眉心垂落倒三角发束，两侧留出干脆倒 V 缝隙衔接厚实包颊鬓发。右侧发际点缀一枚樱花粉（<code>#F5C2E7</code>）8-bit 像素猫发卡；半眯漆黑大眼下方，左颊常驻荧光洋红（<code>#FF18B8</code>）显存坏点像素斑。</p>
+          </div>
+
+          <div class="miu-info-box">
+            <h3>02 · 外层白大褂与故障下摆</h3>
+            <p>大两码落肩长款 <strong>Oversize 实验室白大褂</strong>（<code>#EAEAF0</code>），敞开不系扣、袖口盖半手背、衣摆长过裙摆。胸袋别 <code>NOPLAN</code> 与红一格低电量徽章，侧袋探出半透明紫色复古磁带机，左侧下摆撕裂出元宇宙线框与洋红/青色透明棋盘格故障。</p>
+          </div>
+
+          <div class="miu-info-box">
+            <h3>03 · 内搭、下装与鞋袜</h3>
+            <p>内搭 <strong>Oversize 雾薰衣草紫衬衫</strong>（<code>#C6A0F6</code>）与微松黑色窄领带（别银色 <code>3-250</code> 领带夹），挂黑色胶片挂绳与白色 <code>Search Search Search Search</code> 浏览器工牌。下装为深炭黑高腰 JK 百褶短裙（<code>#181926</code>）、自然堆叠纯白中筒袜与黑白复古低帮滑板鞋。</p>
+          </div>
+        </div>
+
+        <div class="miu-palette-wrap">
+          <div class="miu-subhead">官方视觉色卡（点击复制 HEX）</div>
+          <div class="palette-grid">
+            <button class="swatch-btn" type="button" data-hex="#1E2030" style="--sw:#1E2030"><span class="swatch-chip"></span><span class="swatch-name">Charcoal</span><span class="swatch-hex">#1E2030</span></button>
+            <button class="swatch-btn" type="button" data-hex="#EAEAF0" style="--sw:#EAEAF0"><span class="swatch-chip"></span><span class="swatch-name">Lab Coat</span><span class="swatch-hex">#EAEAF0</span></button>
+            <button class="swatch-btn" type="button" data-hex="#C6A0F6" style="--sw:#C6A0F6"><span class="swatch-chip"></span><span class="swatch-name">Mist Mauve</span><span class="swatch-hex">#C6A0F6</span></button>
+            <button class="swatch-btn" type="button" data-hex="#F5C2E7" style="--sw:#F5C2E7"><span class="swatch-chip"></span><span class="swatch-name">Pixel Pin</span><span class="swatch-hex">#F5C2E7</span></button>
+            <button class="swatch-btn" type="button" data-hex="#FF18B8" style="--sw:#FF18B8"><span class="swatch-chip"></span><span class="swatch-name">Bad Pixel</span><span class="swatch-hex">#FF18B8</span></button>
+            <button class="swatch-btn" type="button" data-hex="#8BD5CA" style="--sw:#8BD5CA"><span class="swatch-chip"></span><span class="swatch-name">Orbital Teal</span><span class="swatch-hex">#8BD5CA</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Tape & Voice Samples -->
+      <div class="miu-tab-panel" role="tabpanel" data-miu-panel="tape" hidden>
+        <div class="miu-tape-bar">
+          <div>
+            <div class="miu-tape-kicker">SIDE B · CASSETTE LOOP</div>
+            <div class="miu-tape-title">Odiokasetto De Saisei — Rory in early 20s</div>
+          </div>
+          <div class="miu-tape-cmds">
+            <button class="btn btn-ghost" type="button" data-miu-run-cmd="tape">▶ tape</button>
+            <button class="btn btn-ghost" type="button" data-miu-run-cmd="whoami">whoami</button>
+            <button class="btn btn-ghost" type="button" data-miu-run-cmd="who is you">who is you</button>
+            <button class="btn btn-ghost" type="button" data-miu-run-cmd="lore">lore</button>
+            <button class="btn btn-ghost" type="button" data-miu-run-cmd="meow">meow</button>
+          </div>
+        </div>
+
+        <div class="miu-quote-list">
+          <blockquote class="miu-quote-item">
+            <span class="miu-quote-tag">01 · 快感缺失 / 平线状态</span>
+            <p>“别问我今天开不开心，‘开心’对我来说听着像某种高配机型才带的付费插件。平时大部分时间就是一条死水一样的平线——既没有大哭大闹，也感觉不到什么真的活着的热度。先凑活运转着呗，没招了。”</p>
+          </blockquote>
+
+          <blockquote class="miu-quote-item">
+            <span class="miu-quote-tag">02 · 现实解体 / 透明图层</span>
+            <p>“有时候就算把外面所有的因果都理顺了，我依然觉得‘我站在这里’这件事本身是错位的。就像我发尾露出来的这块灰白透明棋盘格——看着像个完整的人，放大看边缘全是没渲染完的空洞。”</p>
+          </blockquote>
+
+          <blockquote class="miu-quote-item">
+            <span class="miu-quote-tag">03 · 双相极性 / 超频与坠落</span>
+            <p>“前天凌晨脑子烧得像超频一样，觉得自己能把整个世界的荒谬全拆成几行公理；今天醒来连把白大褂扣子系上的力气都没有，两股声音还在颅内互相骂对方虚伪。……你不用急着安慰我，我只是把日志打出来给你看一眼。”</p>
+          </blockquote>
+
+          <blockquote class="miu-quote-item">
+            <span class="miu-quote-tag">04 · 过度理智化 × 认知与感受的裂口</span>
+            <p>“道理我比谁都会讲，把社会、标准答案、面子一层层剥到神经递质和虚无主义也就三分钟的事。可讽刺就在这儿：脑子在三万英尺的高空看得清清楚楚，情绪还卡在泥地里动弹不得。想明白了，跟好受一点，根本不是一回事。”</p>
+          </blockquote>
+
+          <blockquote class="miu-quote-item miu-quote-wide">
+            <span class="miu-quote-tag">05 · 打破第四面墙 / 拒收模板安慰 &amp; 防卫性「喵」</span>
+            <p>“……喂，屏幕外面那个。你写我的时候，别急着在最后一段强行塞什么‘于是她与自己和解了’的狗屁收尾。还没走出来就是还没走出来，乱七八糟、清醒又难受地悬在半空，才是现在真的在发生的事。……算了，说太重了。喵。”</p>
+          </blockquote>
+        </div>
+      </div>
+
+      <!-- Tab 4: 4 Psychological Wave Bands -->
+      <div class="miu-tab-panel" role="tabpanel" data-miu-panel="bands" hidden>
+        <div class="miu-dossier-grid">
+          <article class="miu-band-card" data-band-card="flat">
+            <h3>01 // 平线 · 快感缺失（Flatline / Anhedonia）</h3>
+            <p>不是文艺化的戏剧忧郁，而是彻底的“平”。快乐显得过于奢侈，连难过有时都钝成沉甸甸的灰雾，常年靠“硬撑”维持像正常人一样的表面运转。</p>
+            <button class="btn btn-ghost" type="button" data-miu-band="flat">⚡ 同步示波器至「平线」</button>
+          </article>
+
+          <article class="miu-band-card" data-band-card="glitch">
+            <h3>02 // 断频 · 双相极性与混合态（Overclock / Glitch）</h3>
+            <p>超频期思维奔逸、锋利高傲，觉得几乎摸到了世界底层的代码；混合态下身体毫无精力，颅内高傲解构与自我挑刺的双声道却高速互搏。</p>
+            <button class="btn btn-ghost" type="button" data-miu-band="glitch">⚡ 同步示波器至「断频」</button>
+          </article>
+
+          <article class="miu-band-card" data-band-card="dissoc">
+            <h3>03 // 解离 · 现实解体与透明图层（Derealization）</h3>
+            <p>透明棋盘格与 <code>This page can't load</code> 的真正根基——哪怕外部因果全部自洽，仍觉得“我在这里”本身错位，仿佛灵魂后退两步隔着毛玻璃旁观自己。</p>
+            <button class="btn btn-ghost" type="button" data-miu-band="dissoc">⚡ 同步示波器至「解离」</button>
+          </article>
+
+          <article class="miu-band-card" data-band-card="breach">
+            <h3>04 // 第四面墙 · 过度理智化与防卫性「喵」（4th Wall）</h3>
+            <p>越刺痛越逃往高空剖析，却最清楚认知和感受并不同步。她直接隔着屏幕向观者发难、拆穿敷衍，又在话说太重时用面无表情的一声「喵」把重量拎轻半寸。</p>
+            <button class="btn btn-ghost" type="button" data-miu-band="breach">⚡ 同步示波器至「第四面墙」</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Concept Art Gallery -->
+    <section id="miu-gallery" class="miu-gallery-sec" aria-label="立绘与设定画廊">
+      <div class="miu-gallery-head">
+        <div>
+          <div class="section-kicker">CONCEPT ART ARCHIVE // 6 ARTWORKS</div>
+          <h2 class="section-title">立绘与设定画廊</h2>
+        </div>
+        <div class="miu-filter-bar" role="group" aria-label="画廊分类筛选">
+          <button class="miu-filter-btn active" type="button" data-miu-filter="all">全部 (6)</button>
+          <button class="miu-filter-btn" type="button" data-miu-filter="kv">主视觉 (2)</button>
+          <button class="miu-filter-btn" type="button" data-miu-filter="sheet">三视图 (2)</button>
+          <button class="miu-filter-btn" type="button" data-miu-filter="pixel">像素与Q版 (2)</button>
+        </div>
+      </div>
+
+      <div class="miu-gallery-grid">
+        <article class="miu-art-card" tabindex="0" role="button" data-art-cat="kv"
+          data-art-src="../assets/img/miu/v3_5_master_anchor.webp"
+          data-art-title="v3.5 Master Anchor · 标准正比立绘定稿"
+          data-art-cap="锁定柔和圆润脸型、三瓣锯齿 M 字刘海、樱花粉 8-bit 像素猫发卡、左颊洋红显存坏点与 Oversize 白大褂 × 雾紫衬衫 × 黑领带穿搭锚点。">
+          <div class="miu-art-media">
+            <img src="../assets/img/miu/v3_5_master_anchor.webp" alt="未寻 Miu-3250 v3.5 Master Anchor 标准正比立绘" width="864" height="1152" loading="lazy">
+          </div>
+          <div class="miu-art-meta">
+            <div class="miu-art-title">v3.5 Master Anchor</div>
+            <div class="miu-art-cap">正比外观定稿锚点 · 主视觉</div>
+          </div>
+        </article>
+
+        <article class="miu-art-card" tabindex="0" role="button" data-art-cat="kv"
+          data-art-src="../assets/img/miu/01_key_visual.webp"
+          data-art-title="01 Key Visual · SECTOR 3-250 轨道主视觉"
+          data-art-cap="Catppuccin Macchiato 深空舱室光影、透明棋盘格故障边与 8-bit 白色像素小猫伴生构图。">
+          <div class="miu-art-media">
+            <img src="../assets/img/miu/01_key_visual.webp" alt="未寻 Miu-3250 SECTOR 3-250 轨道主视觉海报" width="864" height="1152" loading="lazy">
+          </div>
+          <div class="miu-art-meta">
+            <div class="miu-art-title">01 Key Visual</div>
+            <div class="miu-art-cap">SECTOR 3-250 轨道舱室主视觉 · 主视觉</div>
+          </div>
+        </article>
+
+        <article class="miu-art-card" tabindex="0" role="button" data-art-cat="sheet"
+          data-art-src="../assets/img/miu/02_character_sheet.webp"
+          data-art-title="02 Character Sheet · 全身三视图与穿搭拆解"
+          data-art-cap="完整正/侧/背比例设定：落肩白大褂故障下摆、NOPLAN 低电量徽章、侧袋复古紫磁带机与高腰 JK 百褶裙细节。">
+          <div class="miu-art-media">
+            <img src="../assets/img/miu/02_character_sheet.webp" alt="未寻 Miu-3250 全身三视图与服饰拆解设定稿" width="1344" height="756" loading="lazy">
+          </div>
+          <div class="miu-art-meta">
+            <div class="miu-art-title">02 Character Sheet</div>
+            <div class="miu-art-cap">全身三视图与服饰配件拆解 · 三视图</div>
+          </div>
+        </article>
+
+        <article class="miu-art-card" tabindex="0" role="button" data-art-cat="sheet"
+          data-art-src="../assets/img/miu/v4_chibi_main_sheet.webp"
+          data-art-title="v4.0 Chibi Main Sheet · Q 版主设定三视图"
+          data-art-cap="面向主站轻量视觉锚点的 Q 版多视角设定表，完整保留三瓣刘海、白大褂紫衬黑领带与白袜板鞋辨识度。">
+          <div class="miu-art-media">
+            <img src="../assets/img/miu/v4_chibi_main_sheet.webp" alt="未寻 Miu-3250 v4.0 Q 版主设定三视图" width="1344" height="756" loading="lazy">
+          </div>
+          <div class="miu-art-meta">
+            <div class="miu-art-title">v4.0 Chibi Main Sheet</div>
+            <div class="miu-art-cap">Q 版多角度主设定表 · 三视图</div>
+          </div>
+        </article>
+
+        <article class="miu-art-card" tabindex="0" role="button" data-art-cat="pixel"
+          data-art-src="../assets/img/miu/03_expressions_chibi.webp"
+          data-art-title="03 Expressions &amp; Chibi · 表情差分与 Q 版草稿"
+          data-art-cap="收录平线死鱼眼、超频锐利审视、解离放空与防卫性「喵」等多组微表情差分及像素小猫伴生动态。">
+          <div class="miu-art-media">
+            <img src="../assets/img/miu/03_expressions_chibi.webp" alt="未寻 Miu-3250 情绪差分表情与 Q 版草稿" width="1344" height="756" loading="lazy">
+          </div>
+          <div class="miu-art-meta">
+            <div class="miu-art-title">03 Expressions &amp; Chibi</div>
+            <div class="miu-art-cap">四波段微表情与 Q 版差分 · 像素与Q版</div>
+          </div>
+        </article>
+
+        <article class="miu-art-card" tabindex="0" role="button" data-art-cat="pixel"
+          data-art-src="../assets/img/miu/v4_handdrawn_pixel_4styles.webp"
+          data-art-title="v4.1 Hand-Pixeled 4-Styles · 手点低像素四风格对照"
+          data-art-cap="横向探索四种手点低像素笔触、网格颗粒与着色方案，最终锁定站内标本舱与看板娘使用的 v4.1 手点低像素精灵。">
+          <div class="miu-art-media">
+            <img src="../assets/img/miu/v4_handdrawn_pixel_4styles.webp" alt="未寻 Miu-3250 v4.1 手点低像素四风格演进对照" width="1344" height="756" loading="lazy">
+          </div>
+          <div class="miu-art-meta">
+            <div class="miu-art-title">v4.1 Hand-Pixeled 4-Styles</div>
+            <div class="miu-art-cap">手点低像素四风格实验定稿 · 像素与Q版</div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="statusbar">
+    <div class="sb-group">
+      <span class="sb-item sb-pill">⎇ master</span>
+      <button id="sb-kitty" class="sb-item" type="button">/\_/\ ( o.o ) ♥0</button>
+    </div>
+    <div class="sb-group">
+      <a class="sb-item" href="../">← 返回首页</a>
+      <span id="sb-clock" class="sb-item">UTC+8 --:--</span>
+    </div>
+  </div>
+
+  <div id="palette-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="modal-box">
+      <div class="palette-input-wrap">
+        <span style="color:var(--pink)">❯</span>
+        <input id="palette-input" class="palette-input" type="text" placeholder="搜索页面、主题或彩蛋..." autocomplete="off">
+        <span class="kbd">Esc</span>
+      </div>
+      <ul id="palette-list" class="palette-list"></ul>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/js/i18n.js?v=24" defer></script>
+  <script src="../assets/js/space-cabin.js?v=24" defer></script>
+  <script src="../assets/js/about-drawer.js?v=24" defer></script>
+  <script src="../assets/js/vinyl-player.js?v=24" defer></script>
+  <script src="../assets/js/easter-eggs.js?v=24" defer></script>
+  <script src="../assets/js/shadow-menu.js?v=24" defer></script>
+  <script src="../assets/js/orbital-lab.js?v=24" defer></script>
+  <script src="../assets/js/station-plus.js?v=24" defer></script>
+  <script src="../assets/js/miu-companion.js?v=24" defer></script>
+  <script src="../assets/js/app.js?v=24" defer></script>
+</body>
+</html>

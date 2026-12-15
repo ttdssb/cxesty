@@ -6,12 +6,12 @@
 
 <p>
   <strong>Cxesty (<code>@ttdssb</code>) 的个人轨道空间站</strong><br/>
-  <sub>100% 纯静态原生构建 · Catppuccin Macchiato / Latte 双主题 · 可安装 PWA · 像素太空舱 · 多轨黑胶 &amp; 粒子屏保 · 实验舱 6 大玩具 · 中英双语 · 中国大陆直连秒开</sub>
+  <sub>100% 纯静态原生构建 · Catppuccin Macchiato / Latte 双主题 · 可安装 PWA · 像素太空舱 · 未寻 / Miu-3250 全生态舱室 · 多轨黑胶 &amp; 粒子屏保 · 实验舱 6 大玩具 · 中英双语 · 中国大陆直连秒开</sub>
 </p>
 
 <p>
   <a href="https://ttdssb.github.io/cxesty/"><img src="https://img.shields.io/badge/Live-ttdssb.github.io%2Fcxesty-f5c2e7?style=for-the-badge&logo=githubpages&logoColor=181926&labelColor=24273a" alt="Live Site"/></a>
-  <img src="https://img.shields.io/badge/Release-v23_PWA-eed49f?style=for-the-badge&labelColor=24273a" alt="Release v23 PWA"/>
+  <img src="https://img.shields.io/badge/Release-v24_Miu_3250-eed49f?style=for-the-badge&labelColor=24273a" alt="Release v24 Miu-3250"/>
   <a href="https://ttdssb.github.io/cxesty/?lang=en"><img src="https://img.shields.io/badge/Mode-中文_%2F_English-c6a0f6?style=for-the-badge&labelColor=24273a" alt="Bilingual"/></a>
   <img src="https://img.shields.io/badge/Stack-Pure_HTML_%2F_CSS_%2F_JS-8aadf4?style=for-the-badge&labelColor=24273a" alt="Pure Vanilla"/>
   <img src="https://img.shields.io/badge/External_CDN-0_Blocked_Deps-8bd5ca?style=for-the-badge&labelColor=24273a" alt="Zero CDN"/>
@@ -21,6 +21,7 @@
   <a href="https://ttdssb.github.io/cxesty/">🚀 进入空间站</a> ·
   <a href="https://ttdssb.github.io/cxesty/?lang=en">🌐 English Mode</a> ·
   <a href="https://ttdssb.github.io/cxesty/posts/">📝 随笔 &amp; 碎片</a> ·
+  <a href="https://ttdssb.github.io/cxesty/miu/">🐾 未寻舱室</a> ·
   <a href="https://ttdssb.github.io/cxesty/guestbook/">📡 轨道留言板</a> ·
   <a href="https://ttdssb.github.io/cxesty/about/">👤 About Me</a> ·
   <a href="https://ttdssb.github.io/cxesty/index.xml">📰 RSS</a>
@@ -34,13 +35,14 @@
 
 | 模块 | 亮点说明 |
 | --- | --- |
-| **🌌 7 层像素太空舱实时壁纸** | 1024×576 像素锁定渲染（`imageSmoothingEnabled = false`），含 Bayer 4×4 宇宙极光、星座连线、双层视差、被舱框精准遮罩的双通道 CRT 示波器、CCTV 扫光与点击空白星空发射像素流星，支持真全屏沉浸观赏。 |
+| **🌌 7 层像素太空舱实时壁纸** | 1024×576 像素锁定渲染（`imageSmoothingEnabled = false`），含 Bayer 4×4 宇宙极光、星座连线、双层视差、被舱框精准遮罩的双通道 CRT 示波器、CCTV 扫光、**窗外未寻零重力漂浮/趴窗联动**与点击空白星空发射像素流星，支持真全屏沉浸观赏。 |
+| **🐾 未寻 / Miu-3250 全生态联动（`v24`）** | 集结全站左下角常驻像素陪护挂件（摸头计次 / 波段同步 / 气泡台词）、独立专属舱室 `/miu/`（透明标本舱 + 角色档案 + 6 幅轻量化设定集画廊与灯箱）、首页 Hero 双频道终端（`CH-01 // Cxesty` ↔ `CH-250 // Miu-3250`）与弹层 `SECTOR 3-250` 网核终端（实时双通道示波器 + 0-KB 磁带底噪）、太空舱窗外实景联动及一键开关的非阻塞 **4TH WALL BREACH** 第四面墙故障 HUD。 |
 | **💿 多轨黑胶 · 环境混音 · 粒子屏保** | 支持双轨切换（母带优化音频 *Odiokasetto De Saisei* + 0-KB 实时合成 *Orbital Drift* 太空 Lo-Fi），配干净无中心钉满幅封面、仿真唱臂、**3 通道 0-KB Web Audio 环境白噪音混音器**（黑胶炒豆底噪 / 太空舱低频引擎 / 星际敲窗雨声 + 一键深夜预设）与 **64 柱全屏环绕粒子光谱屏保**。全站 PJAX 软切换，**切页、换语言、开暗室时音乐与壁纸全程零中断**。 |
 | **📊 近况与开源脉搏（`#pulse`）** | 通过 GitHub Actions 每日定时自动同步至静态 JSON（零前端 API 限流），驱动首页 Catppuccin 配色**开源代码提交热力图**、站长 **`NOW` 近况卡片**（电量条 / 状态 / 正在折腾 / 单曲循环）以及开源项目卡片实时 `★ Stars` 徽标。 |
 | **📝 轨道碎片（Memos）& 阅读增强** | `/posts/` 内置可按标签筛选的 **Orbital Memos 随手记微时间轴**；随笔正文页支持顶栏樱花粉阅读进度条、中英文字数与阅读时长估算、代码块一键复制按钮，以及长文自动折叠目录（Auto-TOC）。 |
 | **🧪 空间站实验舱（Orbital Lab · 6 大玩具）** | `🎨 16×16 像素画板`（画完直接发射进太空舱窗外图层飘浮）、`🎹 五声音阶 8-Bit 太空琴`、`🤖 Neon × Claude × DeepSeek 三模型互呛剧场`、`⏳ 宇宙尺度遥测仪`、`📻 深空信号盲盒调频机`、`🖥️ Catppuccin WebOS 自由拖拽桌面模式`。 |
 | **💻 交互式 `catppuccin-shell` & `Ctrl+K`** | 浏览器内可真实敲命令的 PowerShell 风格终端（PowerMode 打字火花 + Tab 补全 + 历史记录 + **小 Claude · 嘻嘻喵 ✻**），配升级版 VS Code 风格全局 `Ctrl+K` 命令面板，一键直达主题、屏保、白噪音、碎片与 PWA 安装。 |
-| **🎨 4 档配色 & 🌐 全站无损双语** | 支持 **Catppuccin Macchiato** / **Latte 樱花白昼**（`data-mode="latte"`）/ **Orbital CRT** / **小鞠知花彩蛋壁纸** 4 档即时切换；顶栏 `🌐 EN` / `🌐 中文`、终端 `lang` 或 URL `?lang=en` 零重载秒切，覆盖全部 10 页、4 篇随笔、轨道碎片、3 AI 侧写、留言板、彩蛋雷达、实验舱与暗室菜单。 |
+| **🎨 4 档配色 & 🌐 全站无损双语** | 支持 **Catppuccin Macchiato** / **Latte 樱花白昼**（`data-mode="latte"`）/ **Orbital CRT** / **小鞠知花彩蛋壁纸** 4 档即时切换；顶栏 `🌐 EN` / `🌐 中文`、终端 `lang` 或 URL `?lang=en` 零重载秒切，覆盖全部 11 页（含 `/miu/` 舱室）、4 篇随笔、轨道碎片、3 AI 侧写、留言板、彩蛋雷达、实验舱、未寻终端与暗室菜单。 |
 | **📡 轨道留言板 & `ABOUT ME` 三重视角** | 左上角胶囊直达留言板（GitHub Issues 实时驱动 + 本地缓存兜底 + 免登录便签）；右侧悬浮签滑出 Neon / Claude / DeepSeek 三重视角侧写。 |
 | **🥚 7 彩蛋 · 登舱纪念卡 & 🌑 深夜 B-Side** | 底栏常驻 `🥚 X/7` 彩蛋雷达（谜语 → 明示攻略 / 一键试玩），内置 Canvas 本地生成的 **`ORBITAL PASS` 可下载 PNG 登舱纪念卡**（支持自定义代号，集齐 7/7 自动升级金色 `GOLD MASTER` 认证并直通 Latte 白昼主题）；全站还藏着独立暗室菜单 **CH-00（03:00 AM）**。 |
 | **📱 可安装 PWA · 移动端 & ⌨️ 键盘无障碍** | 内置 `manifest.webmanifest` 与 512×512 Maskable 图标，支持桌面端与 iOS 添加到主屏幕作为独立 App 运行；全断点安全区适配、横向渐隐导航栏、触控防误放大，并支持 `Tab` 跳正文、`:focus-visible` 焦点环与浮层 `inert` 隔离。 |
@@ -62,6 +64,9 @@ latte        切换 Catppuccin Latte 樱花白昼主题（theme 循环 4 档配�
 memos        前往 /posts/ 轨道碎片随手记时间轴
 install      呼出桌面 / 手机独立应用（PWA）安装引导（别名 pwa）
 eggs         打开 7 彩蛋雷达与 ORBITAL PASS PNG 登舱纪念卡生成器
+miu          切至首页 CH-250 // Miu-3250 频道或呼出 SECTOR 3-250 档案终端（别名 weixun / 3250）
+breach       开关非阻塞第四面墙故障波 HUD（4TH WALL BREACH，别名 4th-wall）
+miucabin     循环切换太空舱窗外未寻状态：零重力漂浮 / 趴窗探头 / 隐藏（别名 peek）
 claude       召唤小 Claude · 嘻嘻喵 ✻
 meteor       向星空发射 7 颗像素流星
 komari       开关小鞠知花隐藏背景彩蛋
@@ -88,7 +93,7 @@ help         查看完整命令列表
 | **Peach** | `#F5A97F` | Claude 视角、小 Claude 彩蛋、日出倒计时 |
 | **Base / Crust** | `#24273A` / `#181926` | 毛玻璃深空基底与暗室容器 |
 
-> ☀️ `v23` 同步内置 **Catppuccin Latte** 樱花白昼主题（`data-mode="latte"`）：基底 `#EFF1F5`、文字 `#4C4F69`、主强调 `#EA76CB` / `#8839EF`，白天浏览同样高对比清晰。
+> ☀️ 同步内置 **Catppuccin Latte** 樱花白昼主题（`data-mode="latte"`）：基底 `#EFF1F5`、文字 `#4C4F69`、主强调 `#EA76CB` / `#8839EF`，白天浏览（含 `/miu/` 舱室与浮层组件）同样高对比清晰。
 
 ---
 
@@ -97,7 +102,7 @@ help         查看完整命令列表
 1. **零境外阻塞依赖**：无 Google Fonts、无 jsDelivr / unpkg / cdnjs、无第三方追踪脚本；字体采用本地优先 `JetBrainsMono NF` + 原生 CJK 字体栈，零白屏闪烁。
 2. **极限资源瘦身 & 0-KB 合成音效**：全套太空舱分层壁纸与头像均为轻量自托管 WebP；黑胶主音频为 96k AAC `+faststart` 懒加载（未点击播放时零流量），第 2 轨 *Orbital Drift* 与 3 通道环境白噪音均由 Web Audio API 0-KB 实时合成；B 站放映室 `BV1H1N76PEPv` 点击按需挂载 iframe。
 3. **静态化实时数据（零前端 API 限流）**：通过 `.github/workflows/sync-github-stats.yml` 每日定时拉取 GitHub 仓库与近一年贡献热力图并写入 `assets/data/github-stats.json`，前端仅请求同源静态 JSON。
-4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v23`），图片采用 Stale-While-Revalidate，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
+4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v24`），图片采用 Stale-While-Revalidate，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
 5. **100% 纯相对路径**：内置 `_headers`、`vercel.json`、`netlify.toml` 与 `.nojekyll`，无需改代码即可直接迁移到独立域名或国内边缘节点。
 
 ---
@@ -108,7 +113,8 @@ help         查看完整命令列表
 cxesty/
 ├── .github/workflows/
 │   └── sync-github-stats.yml   # 每日定时同步 GitHub 贡献热力图与仓库数据
-├── index.html                  # 首页（身份卡 · 终端 · 遥测 · 作品集 · 近况与脉搏 · 放映室 · 日志 · 配色）
+├── index.html                  # 首页（身份卡 · 双频道终端 · 遥测 · 作品集 · 脉搏 · 未寻入口 · 放映室 · 日志）
+├── miu/index.html              # 未寻 / Miu-3250 专属舱室（标本舱 · 网核终端 · 角色档案 · 立绘画廊）
 ├── about/index.html            # 关于页（内嵌 3 AI 侧写 · 技术栈 · 桌面配置）
 ├── guestbook/index.html        # 轨道留言板（GitHub Issues + 本地便签）
 ├── posts/                      # 日志归档、轨道碎片（Orbital Memos）与 4 篇随笔正文
@@ -116,30 +122,32 @@ cxesty/
 ├── 404.html                    # 独立信号丢失 404 页
 ├── manifest.webmanifest        # PWA 应用清单（standalone 独立窗口 + 512px Maskable 图标）
 ├── icon-512.png                # 512×512 PWA 主图标
-├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v23）
+├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v24）
 ├── index.xml / sitemap.xml     # RSS 订阅源与站点地图
 ├── favicon.{png,ico,svg}       # 全尺寸浏览器与移动端图标（+ apple-touch-icon.png）
 └── assets/
     ├── css/
     │   ├── main.css            # 全站主样式、高 DPI 缩放、暗室菜单与移动端断点
     │   ├── lab.css             # Orbital Lab 6 大玩具与 WebOS 拖拽浮窗样式
-    │   └── plus.css            # Latte 白昼主题、热力图、NOW 卡、屏保、碎片、阅读增强与登舱卡样式
+    │   ├── plus.css            # Latte 白昼主题、热力图、NOW 卡、屏保、碎片、阅读增强与登舱卡样式
+    │   └── miu.css             # 未寻 / Miu-3250 挂件、终端、舱室、画廊灯箱、故障 HUD 与防碰撞适配
     ├── data/
     │   ├── github-stats.json   # GitHub Actions 每日同步的贡献日历与仓库数据
     │   ├── now.json            # 首页 NOW 近况卡片双语数据源
     │   └── memos.json          # /posts/ 轨道碎片微时间轴双语数据源
-    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=23）：
-    │   ├── i18n.js             #   1. 集中式无损中/英双语引擎
-    │   ├── space-cabin.js      #   2. 7 层像素太空舱壁纸 + 自定义放飞精灵层
+    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=24）：
+    │   ├── i18n.js             #   1. 集中式无损中/英双语引擎（含 /miu/ 舱室与首页双频道）
+    │   ├── space-cabin.js      #   2. 7 层像素太空舱壁纸 + 窗外未寻联动 + 自定义放飞精灵层
     │   ├── about-drawer.js     #   3. 右侧滑出 ABOUT ME 抽屉
     │   ├── vinyl-player.js     #   4. 多轨黑胶唱片机 + 3 通道环境混音 + 全屏粒子光谱屏保
     │   ├── easter-eggs.js      #   5. 7 个隐藏彩蛋 + 彩蛋雷达 + ORBITAL PASS PNG 纪念卡
     │   ├── shadow-menu.js      #   6. CH-00 独立暗室隐藏菜单
     │   ├── orbital-lab.js      #   7. Orbital Lab 6 大互动玩具 + WebOS 模式
     │   ├── station-plus.js     #   8. PWA 安装、热力图/Stars/NOW、Memos 与文章阅读增强
-    │   └── app.js              #   9. 主控制器（终端 · PJAX · 留言板 · Ctrl+K · 小 Claude）
+    │   ├── miu-companion.js    #   9. 未寻 / Miu-3250 统一引擎（挂件 · 双频道/弹层/舱室终端 · 示波器 · 故障 HUD · 灯箱）
+    │   └── app.js              #  10. 主控制器（终端 · PJAX · 留言板 · Ctrl+K · 小 Claude）
     ├── audio/odiokasetto.m4a   # 黑胶音频（1.54 MB，-15 LUFS）
-    └── img/                    # 10 张轻量 WebP / JPG 视觉素材
+    └── img/                    # 10 张空间站视觉素材 + miu/（8 张像素 PNG & 优化 WebP 设定集）
 ```
 
 ---
@@ -162,10 +170,10 @@ python -m http.server 8080
 ### 日常维护：文章、碎片与缓存更新
 1. **新增文章**：复制任意现有文章目录到 `posts/<your-slug>/index.html` 修改 `<div class="prose">` 内容，并同步补充入口到 `posts/index.html`、`index.html`（`#posts`）、`index.xml` 和 `sitemap.xml`；
 2. **更新近况 / 碎片 / 数据**：直接编辑 `assets/data/now.json` 与 `assets/data/memos.json` 即可实时更新首页 `NOW` 卡与 `/posts/` 轨道碎片；GitHub 贡献热力图每日由 Actions 自动同步，也可在仓库 Actions 页手动触发 `Sync Live GitHub Stats`；
-3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=23`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
+3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=24`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
 
 ---
 
 <div align="center">
-  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v23 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
+  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v24 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
 </div>

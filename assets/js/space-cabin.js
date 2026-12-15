@@ -91,6 +91,7 @@
     planetsFgImg = loadImg("planets-fg.webp");
     cabinFgImg = loadImg("cabin-fg.webp");
     asteroidLeftImg = loadImg("asteroid-left.webp");
+    ensureMiuSprite();
   }
 
   posterImg.addEventListener("load", () => {
@@ -772,6 +773,153 @@
         ctx.restore();
       }
     }
+
+    // Miu-3250 native pixel crossover sprite behind the center window glass
+    drawMiuCabinSprite(dt, t, midDx, midDy);
+  }
+
+  // --- Miu-3250 Real Window Crossover (Layer 4: Drift / Peek / Off + Glitch Wave) ---
+  const MIU_CABIN_KEY = "cxesty_miu_cabin";
+  const MIU_MODES = ["drift", "peek", "off"];
+  let miuMode = "drift";
+  try {
+    const savedMiu = localStorage.getItem(MIU_CABIN_KEY);
+    if (MIU_MODES.includes(savedMiu)) miuMode = savedMiu;
+  } catch (_) {}
+
+  let miuSpriteImg = null;
+  let miuGlitchUntil = 0;
+  let miuDriftX = 636;
+  let miuDriftDir = -1;
+
+  function ensureMiuSprite() {
+    if (miuSpriteImg || miuMode === "off") return;
+    const img = new Image();
+    img.decoding = "async";
+    try {
+      const root = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
+      img.src = new URL("assets/img/miu/miu_sprite.png", root).href;
+    } catch (_) {
+      img.src = imgUrl("miu/miu_sprite.png");
+    }
+    miuSpriteImg = img;
+  }
+
+  function setMiuMode(mode) {
+    const next = MIU_MODES.includes(mode) ? mode : "drift";
+    miuMode = next;
+    try {
+      localStorage.setItem(MIU_CABIN_KEY, next);
+    } catch (_) {}
+    if (next !== "off") ensureMiuSprite();
+    window.dispatchEvent(new CustomEvent("cxesty:miu-cabin-change", { detail: { mode: next } }));
+    return next;
+  }
+
+  function getMiuMode() {
+    return miuMode;
+  }
+
+  function cycleMiuMode() {
+    const idx = MIU_MODES.indexOf(miuMode);
+    return setMiuMode(MIU_MODES[(idx + 1) % MIU_MODES.length]);
+  }
+
+  function triggerMiuGlitch() {
+    miuGlitchUntil = performance.now() + 1250;
+    if (miuMode !== "off") ensureMiuSprite();
+    return true;
+  }
+
+  function drawMiuCabinSprite(dt, t, midDx, midDy) {
+    if (miuMode === "off") return;
+    if (!miuSpriteImg) {
+      ensureMiuSprite();
+      return;
+    }
+    if (!miuSpriteImg.complete || miuSpriteImg.naturalWidth <= 0) return;
+
+    const aspect = miuSpriteImg.naturalWidth / miuSpriteImg.naturalHeight;
+    const glitching = performance.now() < miuGlitchUntil;
+    let drawH, drawW, cx, cy, rot;
+
+    if (miuMode === "peek") {
+      drawH = 126;
+      drawW = Math.round(drawH * aspect);
+      const bob = reducedMotion ? 0 : Math.sin(t * 1.45) * 14;
+      const swayX = reducedMotion ? 0 : Math.sin(t * 0.42) * 24;
+      cx = 640 + swayX + midDx;
+      cy = 378 + bob + midDy;
+      rot = reducedMotion ? 0 : Math.sin(t * 0.85) * 0.04;
+    } else {
+      if (!reducedMotion) {
+        miuDriftX += miuDriftDir * 8.5 * dt;
+        if (miuDriftX > 702) {
+          miuDriftX = 702;
+          miuDriftDir = -1;
+        } else if (miuDriftX < 528) {
+          miuDriftX = 528;
+          miuDriftDir = 1;
+        }
+      }
+      drawH = 92;
+      drawW = Math.round(drawH * aspect);
+      const bob = reducedMotion ? 0 : Math.sin(t * 1.15) * 9;
+      cx = miuDriftX + midDx;
+      cy = 178 + bob + midDy;
+      rot = reducedMotion ? 0 : Math.sin(t * 0.72) * 0.075;
+    }
+
+    ctx.save();
+    clipCenterWindow(ctx);
+    ctx.imageSmoothingEnabled = false;
+
+    // Subtle pastel zero-G pixel motes around Miu
+    for (let k = 0; k < 4; k++) {
+      const ang = t * 0.9 + k * (Math.PI / 2);
+      const rad = (miuMode === "peek" ? 48 : 38) + Math.sin(t * 1.8 + k) * 4;
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = k % 2 === 0 ? "#f5c2e7" : "#8bd5ca";
+      ctx.fillRect(snap2(cx + Math.cos(ang) * rad), snap2(cy + Math.sin(ang) * rad * 0.75), 2, 2);
+    }
+    ctx.globalAlpha = 0.96;
+
+    const sx = snap2(cx);
+    const sy = snap2(cy);
+    if (glitching) {
+      // Magenta/cyan chromatic scanline slice offset over Miu (~1.25s)
+      const sliceCount = 6;
+      const srcSliceH = miuSpriteImg.naturalHeight / sliceCount;
+      const dstSliceH = drawH / sliceCount;
+      const baseLeft = Math.round(sx - drawW / 2);
+      const baseTop = Math.round(sy - drawH / 2);
+
+      for (let s = 0; s < sliceCount; s++) {
+        const wave = Math.sin(t * 42 + s * 2.1);
+        const shift = Math.round(wave * (s % 2 === 0 ? 6 : -5));
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = s % 2 === 0 ? "rgba(255, 24, 184, 0.45)" : "rgba(0, 240, 255, 0.40)";
+        ctx.fillRect(baseLeft - 6, Math.round(baseTop + s * dstSliceH), drawW + 12, 3);
+        ctx.globalAlpha = 0.96;
+        ctx.drawImage(
+          miuSpriteImg,
+          0,
+          Math.floor(s * srcSliceH),
+          miuSpriteImg.naturalWidth,
+          Math.ceil(srcSliceH),
+          baseLeft + shift,
+          Math.round(baseTop + s * dstSliceH),
+          drawW,
+          Math.ceil(dstSliceH)
+        );
+      }
+    } else {
+      ctx.translate(sx, sy);
+      ctx.rotate(rot);
+      ctx.drawImage(miuSpriteImg, Math.round(-drawW / 2), Math.round(-drawH / 2), drawW, drawH);
+    }
+
+    ctx.restore();
   }
 
   // --- Custom Painted Sprite Registry (Toy #1: 16x16 Pixel Painter -> Space Window) ---
@@ -1121,12 +1269,12 @@
       e.target &&
       e.target.closest &&
       e.target.closest(
-        "a, button, input, textarea, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .gb-composer, .gb-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock, .vinyl-screensaver, .pulse-card, .memos-box, .auto-toc, .egg-pet-cat, .egg-bsod, .shadow-overlay, .shadow-whisper-btn, .claude-buddy, .lab-overlay, .lab-wm-layer, .lab-wm-win, .lab-wm-dock"
+        "a, button, input, textarea, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .gb-composer, .gb-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock, .vinyl-screensaver, .pulse-card, .memos-box, .auto-toc, .egg-pet-cat, .egg-bsod, .shadow-overlay, .shadow-whisper-btn, .claude-buddy, .lab-overlay, .lab-wm-layer, .lab-wm-win, .lab-wm-dock, .miu-dock, .miu-modal, .miu-breach-hud, .miu-lightbox, .miu-pod, .miu-term-box, .miu-showcase, .miu-dossier-card, .miu-art-card"
       )
     ) {
       return;
     }
-    if (e.target && e.target.closest && e.target.closest("#btn-exit-immersive, .vinyl-dock, .vinyl-screensaver, .lab-overlay, .lab-wm-win, .lab-wm-dock")) return;
+    if (e.target && e.target.closest && e.target.closest("#btn-exit-immersive, .vinyl-dock, .vinyl-screensaver, .lab-overlay, .lab-wm-win, .lab-wm-dock, .miu-dock, .miu-modal, .miu-breach-hud, .miu-lightbox, .miu-pod, .miu-term-box, .miu-showcase, .miu-dossier-card, .miu-art-card")) return;
 
     const rect = canvas.getBoundingClientRect();
     const cx = ((e.clientX - rect.left) / rect.width) * BASE_W;
@@ -1150,6 +1298,10 @@
     addCustomSprite,
     getCustomSprites: () => customFloaters.map((f) => ({ id: f.id, name: f.name })),
     clearCustomSprites,
+    setMiuMode,
+    getMiuMode,
+    cycleMiuMode,
+    triggerMiuGlitch,
   };
 
   // --- Main Render Loop with visibilitychange Power-Saving ---

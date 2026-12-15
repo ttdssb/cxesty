@@ -4,28 +4,32 @@
      so deploys take effect immediately while staying resilient to CN stalls.
    - Images / Icons: Stale-While-Revalidate (instant cache hit).
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v23";
+const CACHE_NAME = "cxesty-orbital-v24";
 const PRECACHE = [
   "./",
-  "./assets/css/main.css?v=23",
-  "./assets/css/lab.css?v=23",
-  "./assets/css/plus.css?v=23",
-  "./assets/js/i18n.js?v=23",
-  "./assets/js/app.js?v=23",
-  "./assets/js/about-drawer.js?v=23",
-  "./assets/js/vinyl-player.js?v=23",
-  "./assets/js/easter-eggs.js?v=23",
-  "./assets/js/shadow-menu.js?v=23",
-  "./assets/js/orbital-lab.js?v=23",
-  "./assets/js/station-plus.js?v=23",
-  "./assets/js/space-cabin.js?v=23",
+  "./assets/css/main.css?v=24",
+  "./assets/css/lab.css?v=24",
+  "./assets/css/plus.css?v=24",
+  "./assets/css/miu.css?v=24",
+  "./assets/js/i18n.js?v=24",
+  "./assets/js/app.js?v=24",
+  "./assets/js/about-drawer.js?v=24",
+  "./assets/js/vinyl-player.js?v=24",
+  "./assets/js/easter-eggs.js?v=24",
+  "./assets/js/shadow-menu.js?v=24",
+  "./assets/js/orbital-lab.js?v=24",
+  "./assets/js/station-plus.js?v=24",
+  "./assets/js/miu-companion.js?v=24",
+  "./assets/js/space-cabin.js?v=24",
   "./assets/img/space-poster.webp",
   "./assets/img/avatar-glitch.webp",
-  "./favicon.png?v=23",
-  "./favicon.ico?v=23",
+  "./assets/img/miu/miu_sprite.png",
+  "./assets/img/miu/miu_avatar.png",
+  "./favicon.png?v=24",
+  "./favicon.ico?v=24",
   "./favicon.svg",
   "./manifest.webmanifest",
-  "./icon-512.png?v=23",
+  "./icon-512.png?v=24",
 ];
 
 self.addEventListener("install", (event) => {

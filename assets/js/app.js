@@ -543,6 +543,9 @@
             `  <span class="term-cmd">wallpaper</span>    Enter fullscreen Space Cabin wallpaper\n` +
             `  <span class="term-cmd">eggs</span>         Open 7-Egg Radar & Orbital Pass card 🥚\n` +
             `  <span class="term-cmd" style="color:var(--teal)">lab</span>          Orbital Lab 6 Toys (paint/synth/debate/cosmos/radio/wm)\n` +
+            `  <span class="term-cmd" style="color:var(--pink)">miu</span>          Switch to Miu-3250 SECTOR 3-250 Archive Channel 🐾\n` +
+            `  <span class="term-cmd" style="color:var(--mauve)">breach</span>       Toggle 4th-Wall Breach Glitch HUD ⚡\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     Cycle Space Cabin Miu (drift / peek / off) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       Summon Little Claude, hehe-meow ✻\n` +
             `  <span class="term-cmd">clear</span>        Clear terminal`
           : `<span class="term-key">可用命令:</span>\n` +
@@ -565,6 +568,9 @@
             `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
             `  <span class="term-cmd">eggs</span>         查看 7 彩蛋雷达与登舱纪念卡 🥚\n` +
             `  <span class="term-cmd" style="color:var(--teal)">lab</span>          打开空间站实验舱 6 大玩具 (paint/synth/debate/cosmos/radio/wm)\n` +
+            `  <span class="term-cmd" style="color:var(--pink)">miu</span>          切换至未寻 Miu-3250 网核档案频道 (CH-250) 🐾\n` +
+            `  <span class="term-cmd" style="color:var(--mauve)">breach</span>       开关第四面墙故障波 (4TH WALL BREACH) ⚡\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     切换太空舱窗外未寻模式 (漂浮 / 贴窗 / 隐藏) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       召唤小 Claude · 嘻嘻喵 ✻\n` +
             `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
@@ -599,6 +605,32 @@
       if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
     } else if (bin === "claude" || bin === "xiaoclaude" || lower === "小claude" || bin === "nya") {
       summonClaudeBuddy();
+    } else if (bin === "miu" || bin === "weixun" || bin === "3250" || lower === "未寻") {
+      const hasHeroCh = Boolean(document.getElementById("hero-ch-miu"));
+      if (hasHeroCh && window.CxestyMiu && window.CxestyMiu.switchHeroChannel) {
+        appendTermHtml(`<span class="term-cmd">${t("📡 正在切入 CH-250 // 未寻 Miu-3250 网核档案终端 (SECTOR 3-250)...", "📡 Switching to CH-250 // Miu-3250 Archive Terminal (SECTOR 3-250)...")}</span>`);
+        window.CxestyMiu.switchHeroChannel("miu");
+      } else if (window.CxestyMiu && window.CxestyMiu.openModal) {
+        window.CxestyMiu.openModal();
+        appendTermHtml(`<span class="term-cmd">${t("📡 已呼出 SECTOR 3-250 // 未寻 Miu-3250 档案终端。", "📡 Opened SECTOR 3-250 // Miu-3250 Archive Terminal.")}</span>`);
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("未寻档案模块尚未就绪。", "Miu-3250 module is not ready yet.")}</span>`);
+      }
+    } else if (bin === "breach" || bin === "4th-wall") {
+      const on = window.CxestyMiu && window.CxestyMiu.toggleBreach ? window.CxestyMiu.toggleBreach() : false;
+      appendTermHtml(
+        on
+          ? `<span class="term-cmd">${t("⚡ 已开启第四面墙故障波 (4TH WALL BREACH · 按 Esc 可关闭)。", "⚡ Enabled 4th-Wall Breach glitch HUD (press Esc to dismiss).")}</span>`
+          : `<span class="term-ok">${t("✦ 已关闭第四面墙故障波 (4TH WALL BREACH)。", "✦ Disabled 4th-Wall Breach glitch HUD.")}</span>`
+      );
+    } else if (bin === "miucabin" || bin === "peek") {
+      const mode = window.CxestySpace && window.CxestySpace.cycleMiuMode ? window.CxestySpace.cycleMiuMode() : "drift";
+      const modeLabels = {
+        drift: t("零重力漂浮 (drift)", "Zero-G Drift (drift)"),
+        peek: t("贴窗偷看 (peek)", "Window Peek (peek)"),
+        off: t("隐藏 (off)", "Hidden (off)"),
+      };
+      appendTermHtml(`<span class="term-ok">${t("🛸 太空舱窗外未寻模式已切换 -> ", "🛸 Space Cabin Miu mode switched -> ")}${modeLabels[mode] || mode}</span>`);
     } else if (bin === "meow" || bin === "cat") {
       appendTermHtml(`<span class="term-cmd">${t("喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 (/^▽^)/ ♥", "Meow meow meow meow meow (/^▽^)/ ♥")}</span>`);
       petKitty(window.innerWidth * 0.65, window.innerHeight * 0.45);
@@ -774,10 +806,14 @@
       return;
     }
     if (tEl.closest("[data-focus-term]")) {
-      const inp = document.getElementById("term-input");
-      if (inp) {
-        inp.scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(() => inp.focus(), 250);
+      const miuPane = document.getElementById("hero-ch-miu");
+      const activeInp =
+        miuPane && !miuPane.hidden
+          ? miuPane.querySelector("input")
+          : document.getElementById("term-input");
+      if (activeInp) {
+        activeInp.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => activeInp.focus(), 250);
       }
       return;
     }
@@ -1152,7 +1188,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "claude", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -1214,6 +1250,9 @@
     if (window.CxestyPlus && window.CxestyPlus.syncPage) {
       window.CxestyPlus.syncPage();
     }
+    if (window.CxestyMiu && window.CxestyMiu.syncPage) {
+      window.CxestyMiu.syncPage();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1238,6 +1277,7 @@
     let section = "home";
     if (sub.startsWith("/posts")) section = "posts";
     else if (sub.startsWith("/guestbook")) section = "guestbook";
+    else if (sub.startsWith("/miu")) section = "miu";
     else if (sub.startsWith("/about")) section = "about";
     else if (urlObj.hash === "#projects") section = "projects";
     else if (urlObj.hash === "#cinema") section = "cinema";
@@ -1249,6 +1289,7 @@
         (section === "projects" && text.includes("~/projects")) ||
         (section === "cinema" && text.includes("~/cinema")) ||
         (section === "posts" && text.includes("~/posts")) ||
+        (section === "miu" && text.includes("~/miu")) ||
         (section === "about" && text.includes("~/about"));
       tab.classList.toggle("active", match);
     });
@@ -1438,6 +1479,10 @@
       { label: t("浏览开源项目 · Projects", "Browse Projects"), tag: "section", run: () => softNavigate(rel("#projects")) },
       { label: t("打开放映厅 · Bilibili BV1H1N76PEPv", "Orbital Cinema · Bilibili BV1H1N76PEPv"), tag: "section", run: () => softNavigate(rel("#cinema")) },
       { label: t("轨道留言板 · Guestbook (写留言/打卡)", "Orbital Guestbook · Leave a Note"), tag: "page", run: () => softNavigate(rel("guestbook/")) },
+      { label: t("🐾 专属舱室 · 未寻 / Miu-3250 (/miu/)", "🐾 Miu-3250 Dedicated Cabin (/miu/)"), tag: "miu", run: () => softNavigate(rel("miu/")) },
+      { label: t("📡 弹出 SECTOR 3-250 网核档案终端", "📡 Open SECTOR 3-250 Webcore Terminal"), tag: "miu", run: () => window.CxestyMiu && window.CxestyMiu.openModal() },
+      { label: t("🛸 切换太空舱窗外未寻 (漂浮 / 贴窗 / 隐藏)", "🛸 Cycle Space Cabin Miu (Drift / Peek / Off)"), tag: "miu", run: () => { if (window.CxestySpace && window.CxestySpace.cycleMiuMode) { const m = window.CxestySpace.cycleMiuMode(); showToast(t("🛸 窗外未寻模式: ", "🛸 Cabin Miu mode: ") + m); } } },
+      { label: t("⚡ 开关第四面墙故障波 (4TH WALL BREACH)", "⚡ Toggle 4th-Wall Breach Glitch HUD"), tag: "miu", run: () => window.CxestyMiu && window.CxestyMiu.toggleBreach() },
       { label: t("阅读全部日志 · Posts (4)", "All Transmissions · Posts (4)"), tag: "page", run: () => softNavigate(rel("posts/")) },
       { label: t("文章: 超越、退化与语言的重力 (2026-06-12)", "Essay: Beyond, Regression & Gravity of Language"), tag: "post", run: () => softNavigate(rel("posts/beyond-and-alienation/")) },
       { label: t("文章: 第一缕阳光与锚点 (2026-05-28)", "Essay: The First Ray of Sunlight & Anchors"), tag: "post", run: () => softNavigate(rel("posts/first-ray-and-anchor/")) },
