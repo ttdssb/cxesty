@@ -112,6 +112,10 @@ main,
   z-index: 10;
 }
 
+main {
+  overflow-x: clip;
+}
+
 ::selection {
   background: rgba(245, 194, 231, 0.28);
   color: #ffffff;
@@ -612,6 +616,7 @@ html {
 
 .hero-card {
   position: relative;
+  min-width: 0;
   padding: 36px;
   border-radius: var(--radius-lg);
   background: linear-gradient(160deg, rgba(30, 32, 48, 0.84), rgba(24, 25, 38, 0.78));
@@ -637,6 +642,10 @@ html {
   align-items: center;
   gap: 16px;
   margin-bottom: 20px;
+}
+
+.identity-row > div {
+  min-width: 0;
 }
 
 .avatar-wrap {
@@ -709,6 +718,7 @@ html {
   font-family: var(--font-mono);
   font-size: 14.5px;
   color: var(--subtext0);
+  overflow-wrap: anywhere;
 }
 
 .hero-title {
@@ -851,6 +861,7 @@ html {
    Interactive Catppuccin Shell / omfetch Terminal
    ========================================================================== */
 .terminal-window {
+  min-width: 0;
   border-radius: var(--radius-lg);
   background: rgba(24, 25, 38, 0.88);
   backdrop-filter: blur(18px);
@@ -878,6 +889,7 @@ html {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .terminal-pill {
@@ -1040,6 +1052,8 @@ html {
   display: grid;
   gap: 3px;
   font-size: 13.5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .swatch-strip {
@@ -1067,6 +1081,7 @@ html {
 
 .terminal-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
@@ -1118,6 +1133,7 @@ html {
 }
 
 .tele-card {
+  min-width: 0;
   padding: 18px 20px;
   border-radius: var(--radius-md);
   background: var(--bg-glass);
@@ -1158,6 +1174,7 @@ html {
   font-weight: 700;
   color: var(--text);
   letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .tele-sub {
@@ -1192,6 +1209,7 @@ html {
 
 .project-card {
   position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1232,6 +1250,11 @@ html {
   gap: 14px;
 }
 
+.project-top > div,
+.project-top > div > div {
+  min-width: 0;
+}
+
 .project-icon {
   width: 56px;
   height: 56px;
@@ -1270,6 +1293,7 @@ html {
   font-weight: 700;
   color: var(--text);
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .project-repo {
@@ -1277,6 +1301,7 @@ html {
   font-size: 13.5px;
   color: var(--overlay2);
   margin-top: 3px;
+  overflow-wrap: anywhere;
 }
 
 .project-desc {
@@ -1420,6 +1445,7 @@ html {
 }
 
 .post-item {
+  min-width: 0;
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr) auto;
   gap: 20px;
@@ -1430,6 +1456,10 @@ html {
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
   transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.post-item > div {
+  min-width: 0;
 }
 
 .post-item:hover {
@@ -1449,12 +1479,14 @@ html {
   font-weight: 700;
   color: var(--text);
   margin-bottom: 6px;
+  overflow-wrap: anywhere;
 }
 
 .post-excerpt {
   font-size: 15.5px;
   line-height: 1.68;
   color: var(--subtext0);
+  overflow-wrap: anywhere;
 }
 
 .post-arrow {
@@ -1473,6 +1505,7 @@ html {
 }
 
 .glass-panel {
+  min-width: 0;
   padding: 24px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
@@ -1558,6 +1591,7 @@ html {
   color: var(--text);
   font-weight: 500;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================================
@@ -1572,14 +1606,19 @@ html {
 .breadcrumb {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  row-gap: 4px;
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 14px;
   color: var(--overlay2);
   margin-bottom: 20px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .article-card {
+  min-width: 0;
   padding: 42px;
   border-radius: var(--radius-lg);
   background: var(--bg-glass-strong);
@@ -1626,6 +1665,10 @@ html {
   border-left: 3.5px solid var(--pink);
 }
 
+.prose a {
+  overflow-wrap: anywhere;
+}
+
 .prose code {
   font-family: var(--font-mono);
   font-size: 0.9em;
@@ -1633,6 +1676,7 @@ html {
   border-radius: 5px;
   background: rgba(54, 58, 79, 0.72);
   color: var(--pink);
+  overflow-wrap: anywhere;
 }
 
 .prose pre {
@@ -1641,6 +1685,8 @@ html {
   background: var(--crust);
   border: 1px solid var(--border-subtle);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
   margin: 20px 0;
   font-family: var(--font-mono);
   font-size: 14.5px;
@@ -2634,6 +2680,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 }
 
 .gb-card {
+  min-width: 0;
   padding: 22px 24px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
@@ -2671,6 +2718,11 @@ html.immersive-wallpaper .vinyl-dock.expanded {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+}
+
+.gb-author > div {
+  min-width: 0;
 }
 
 .gb-avatar {
@@ -2704,6 +2756,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .gb-badge {
@@ -2743,6 +2796,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
   line-height: 1.78;
   color: var(--subtext1);
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .gb-msg code {
@@ -2923,6 +2977,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 
 .palette-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
@@ -2976,6 +3031,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 }
 
 .diag-stat {
+  min-width: 0;
   padding: 12px;
   border-radius: 10px;
   background: var(--crust);
@@ -2990,6 +3046,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 .diag-stat strong {
   font-size: 16px;
   color: var(--teal);
+  overflow-wrap: anywhere;
 }
 
 /* Toast notification */
@@ -3458,14 +3515,15 @@ html.egg-glitch main {
 @media (max-width: 1240px) {
   /* 2-tier sleek topbar: row 1 = brand + guestbook + actions, row 2 = scrollable nav tabs */
   html {
-    scroll-padding-top: 118px;
+    scroll-padding-top: calc(118px + env(safe-area-inset-top, 0px));
   }
   .topbar {
     height: auto;
+    padding-top: env(safe-area-inset-top, 0px);
   }
   .topbar-inner {
     flex-wrap: wrap;
-    padding: 8px 16px 0;
+    padding: 8px calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
     row-gap: 6px;
     column-gap: 10px;
   }
@@ -3491,14 +3549,14 @@ html.egg-glitch main {
     font-size: 13.5px;
   }
   body {
-    padding-top: 104px;
+    padding-top: calc(104px + env(safe-area-inset-top, 0px));
   }
 }
 
 @media (max-width: 980px) {
   .hero-grid,
   .dna-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
   .telemetry-strip {
@@ -3515,11 +3573,24 @@ html.egg-glitch main {
 @media (max-width: 680px) {
   html {
     font-size: 15.5px;
-    scroll-padding-top: 108px;
+    scroll-padding-top: calc(104px + env(safe-area-inset-top, 0px));
   }
   body {
-    padding-top: 98px;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    padding-top: calc(92px + env(safe-area-inset-top, 0px));
+    padding-bottom: 0;
+  }
+  main.article-wrap,
+  main.article-wrap.miu-cabin-wrap,
+  footer.site-footer {
+    padding-bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  }
+  footer.site-footer {
+    padding-top: 22px;
+  }
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
   .container {
     padding: 0 14px;
@@ -3540,38 +3611,63 @@ html.egg-glitch main {
 
   /* Compact 2-tier mobile topbar */
   .topbar-inner {
-    padding: 7px 12px 0;
+    padding: 6px calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
+    column-gap: 6px;
+    row-gap: 5px;
+  }
+  .topbar-left {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 6px;
   }
   .brand-dots,
   .hide-sm {
     display: none;
   }
   .brand {
-    font-size: 14px;
-    gap: 6px;
+    font-size: 13.5px;
+    gap: 5px;
+    letter-spacing: 0.01em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .gb-top-pill {
-    height: 30px;
-    padding: 0 10px;
-    font-size: 12px;
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  .topbar-actions {
+    gap: 5px;
+    flex: 0 0 auto;
   }
   .icon-btn {
-    height: 30px;
-    padding: 0 9px;
-    font-size: 12px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    justify-content: center;
+  }
+  #btn-mode {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .btn-lang {
     padding: 0 8px;
     font-weight: 700;
   }
   .nav-tabs {
-    height: 38px;
+    height: 40px;
     margin: 0 -12px;
     padding: 0 8px;
+    -webkit-overflow-scrolling: touch;
   }
-  .nav-tab {
+  .topbar .nav-tabs .nav-tab {
     padding: 0 11px;
     font-size: 13px;
+    min-height: 40px;
   }
 
   /* Hero & Terminal mobile rhythm */
@@ -3620,14 +3716,17 @@ html.egg-glitch main {
     gap: 8px;
   }
   .btn {
+    min-height: 40px;
     padding: 10px 14px;
     font-size: 13.5px;
   }
   .sky-hint {
+    justify-content: flex-start;
     font-size: 12px;
     gap: 6px;
   }
   .sky-hint button {
+    min-height: 32px;
     font-size: 12px;
   }
 
@@ -3635,6 +3734,8 @@ html.egg-glitch main {
   .terminal-header {
     padding: 10px 12px;
     font-size: 12px;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .terminal-body {
     height: 280px;
@@ -3642,7 +3743,7 @@ html.egg-glitch main {
     font-size: 13px;
   }
   .omfetch-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .omfetch-rows {
@@ -3652,6 +3753,11 @@ html.egg-glitch main {
     padding: 10px 12px;
   }
   /* 16px prevents iOS Safari automatic zoom on input focus */
+  #term-input,
+  #palette-input,
+  #gb-nick,
+  #gb-text,
+  #egg-pass-name,
   .terminal-input,
   .palette-input,
   .gb-input,
@@ -3663,6 +3769,7 @@ html.egg-glitch main {
     gap: 6px;
   }
   .term-chip {
+    min-height: 32px;
     font-size: 12px;
     padding: 5px 9px;
   }
@@ -3674,24 +3781,36 @@ html.egg-glitch main {
     margin-top: 16px;
   }
   .tele-card {
-    padding: 12px 13px;
-    min-height: 82px;
+    padding: 11px 11px;
+    min-height: 78px;
+    min-width: 0;
   }
   .tele-label {
     font-size: 10.5px;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
+    gap: 4px;
   }
   .tele-val {
-    font-size: clamp(12px, 3.5vw, 16.5px);
+    font-size: clamp(11.5px, 3.4vw, 16.5px);
+    letter-spacing: 0;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #ny-countdown {
+    font-size: clamp(11px, 3.1vw, 15.5px);
+    letter-spacing: -0.02em;
   }
   .tele-sub {
     font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   /* Projects, Cinema, Posts & DNA */
   .bento-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
   .project-card {
@@ -3700,6 +3819,9 @@ html.egg-glitch main {
   }
   .project-card.span-2 {
     grid-column: span 1;
+  }
+  .project-top > div {
+    gap: 10px;
   }
   .project-icon {
     width: 46px;
@@ -3712,20 +3834,28 @@ html.egg-glitch main {
   .project-desc {
     font-size: 14.5px;
   }
+  .project-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .cinema-bar {
     padding: 10px 14px;
     font-size: 11px;
+    overflow-wrap: anywhere;
   }
   .cinema-play {
     padding: 11px 16px;
     font-size: 12.5px;
     text-align: center;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .cinema-note {
     font-size: 11.5px;
   }
   .post-item {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     padding: 18px 16px;
   }
@@ -3758,7 +3888,7 @@ html.egg-glitch main {
 
   /* Article Reading on Mobile */
   .article-wrap {
-    padding: 20px 14px 36px;
+    padding: 20px 14px calc(126px + env(safe-area-inset-bottom, 0px));
   }
   .article-card h1 {
     font-size: 26px;
@@ -3791,8 +3921,20 @@ html.egg-glitch main {
     padding: 16px;
     gap: 12px;
   }
+  .gb-mood-row {
+    gap: 6px;
+  }
+  .gb-mood-btn {
+    min-height: 34px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
   .gb-card {
     padding: 16px;
+  }
+  .gb-card-foot {
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .gb-msg {
     font-size: 15px;
@@ -3831,10 +3973,23 @@ html.egg-glitch main {
   }
   .about-drawer {
     width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
     border-left: none;
   }
   .drawer-header {
-    padding: 14px 16px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+  }
+  .drawer-profile > div {
+    min-width: 0;
+  }
+  #btn-close-drawer,
+  .drawer-header .icon-btn {
+    min-width: 40px;
+    min-height: 38px;
+    padding: 0 12px;
+    flex-shrink: 0;
   }
   .ai-tabs {
     padding: 10px 12px;
@@ -3842,6 +3997,8 @@ html.egg-glitch main {
   }
   .ai-tab {
     padding: 8px 8px;
+    min-width: 0;
+    min-height: 44px;
   }
   .ai-tab-name {
     font-size: 12.5px;
@@ -3851,6 +4008,8 @@ html.egg-glitch main {
   }
   .drawer-body {
     padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   .ai-one-liner {
     font-size: 15px;
@@ -3946,13 +4105,23 @@ html.egg-glitch main {
   .statusbar {
     height: auto;
     min-height: 34px;
-    padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
-    font-size: 12px;
+    padding: 4px calc(10px + env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+    font-size: 11.5px;
     gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .statusbar::-webkit-scrollbar {
+    display: none;
+  }
+  .sb-group {
+    gap: 4px;
+    flex-shrink: 0;
   }
   .sb-item {
-    font-size: 12px;
-    padding: 2px 6px;
+    font-size: 11.5px;
+    padding: 3px 6px;
   }
   .sb-pill {
     display: none;
@@ -3960,14 +4129,79 @@ html.egg-glitch main {
 
   /* Modals, Toast & Immersive Exit */
   .modal-backdrop {
-    padding: 18px 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 10px calc(14px + env(safe-area-inset-bottom, 0px));
   }
   .modal-box {
-    max-height: 84dvh;
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .palette-input-wrap {
+    flex-shrink: 0;
+    padding: 12px 14px;
+  }
+  .palette-input-wrap > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .palette-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .palette-item {
+    min-height: 44px;
+  }
+  .modal-box .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  #diag-modal [data-close-modal],
+  [data-close-modal],
+  [data-close-egg] {
+    min-width: 40px;
+    min-height: 38px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
   .diag-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .egg-bsod {
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .egg-bsod-inner {
+    padding: 22px 16px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .egg-bsod-face {
+    font-size: 46px;
+  }
+  .egg-bsod-code {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .egg-sleep-banner {
+    top: calc(96px + env(safe-area-inset-top, 0px));
+    font-size: 12px;
+    padding: 9px 14px;
+  }
+  .egg-shark-quote {
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
   }
   .toast {
     left: 12px;
@@ -3977,7 +4211,7 @@ html.egg-glitch main {
     font-size: 13px;
   }
   .immersive-exit {
-    top: 12px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
     left: 12px;
     right: 12px;
     justify-content: space-between;
@@ -5156,10 +5390,13 @@ html.shadow-active body {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   #btn-crt {
     display: none;
   }
+}
+
+@media (max-width: 480px) {
   .shadow-gate-actions {
     flex-direction: column;
     gap: 10px;
@@ -5189,6 +5426,76 @@ html.shadow-active body {
   .sh-pager-btn.is-next {
     align-items: flex-start;
     text-align: left;
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding: 0 10px;
+  }
+  .topbar-inner {
+    padding: 6px calc(10px + env(safe-area-inset-right, 0px)) 0 calc(10px + env(safe-area-inset-left, 0px));
+    column-gap: 5px;
+    row-gap: 4px;
+  }
+  .topbar-left {
+    gap: 5px;
+  }
+  .brand {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .gb-top-pill {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .topbar-actions .icon-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  #btn-mode {
+    max-width: 94px;
+  }
+  .nav-tabs {
+    margin: 0 -10px;
+    padding: 0 6px;
+  }
+  .topbar .nav-tabs .nav-tab {
+    padding: 0 9px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  .hero-card,
+  .article-card {
+    padding: 16px 13px;
+  }
+  .telemetry-strip {
+    gap: 8px;
+  }
+  .tele-card {
+    padding: 10px 9px;
+    min-height: 74px;
+  }
+  .tele-label {
+    font-size: 10px;
+  }
+  #ny-countdown {
+    font-size: 11px;
+  }
+  .statusbar {
+    padding: 4px calc(8px + env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+  }
+  .sb-item {
+    font-size: 11px;
+    padding: 2px 5px;
   }
 }
 

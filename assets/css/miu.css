@@ -1,12 +1,13 @@
 /* ==========================================================================
-   CXESTY ON TOP — Miu-3250 All-In-One Integration Stylesheet (v24)
+   CXESTY ON TOP — Miu-3250 All-In-One Integration Stylesheet (v25)
    - Bottom-left living pixel companion (#miu-dock) opposite bottom-right .vinyl-dock
-   - Pop-out SECTOR 3-250 Webcore Archive Terminal Modal (#miu-modal)
+   - Pop-out SECTOR 3-250 Webcore Archive Terminal Modal (#miu-modal / mobile bottom sheet)
    - Reusable embedded terminal (.miu-term-box: hero / modal / page)
    - Homepage Hero CH-01/CH-250 channel switcher & #miu-showcase portal banner
    - Dedicated /miu/ Specimen Pod, Dossier Tabs, Gallery & Dark-Scoped Lightbox
    - Non-blocking 4TH WALL BREACH chromatic scanline HUD (#miu-breach-hud)
    - Full Catppuccin Macchiato (dark) + Catppuccin Latte (light) contrast
+   - Full mobile & touch adaptation (360px–430px, iOS/Android PWA safe areas)
    - Zero external CDNs/fonts · Zero nested @media
    ========================================================================== */
 
@@ -35,6 +36,24 @@ html[data-mode="latte"] {
 .miu-pixel-art {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+html.miu-overlay-open,
+html.miu-overlay-open body {
+  overflow: hidden;
+}
+
+.miu-dock button,
+.miu-modal button,
+.miu-lightbox button,
+.miu-pod button,
+.miu-term-box button,
+.miu-tab-btn,
+.miu-filter-btn,
+.term-ch-tab,
+.miu-breach-close {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -721,6 +740,8 @@ html.immersive-wallpaper .miu-dock:hover {
   width: 100%;
   height: 54px;
   display: block;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
 .miu-term-box[data-variant="hero"] .miu-term-osc {
@@ -859,6 +880,18 @@ html.immersive-wallpaper .miu-dock:hover {
   background: rgba(10, 11, 18, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  overscroll-behavior: contain;
+}
+
+@keyframes miu-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .miu-modal.open {
@@ -1545,6 +1578,7 @@ html.immersive-wallpaper .miu-dock:hover {
   background: rgba(8, 9, 16, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  overscroll-behavior: contain;
   --text: #cad3f5;
   --subtext0: #a5adcb;
   --subtext1: #b8c0e0;
@@ -1684,7 +1718,16 @@ html[data-mode="latte"] .miu-pet-pill:hover {
 
 html[data-mode="latte"] .miu-tab-btn.active,
 html[data-mode="latte"] .miu-filter-btn.active {
+  background: linear-gradient(135deg, #c4128d, #8839ef);
+  border-color: transparent;
   color: #ffffff;
+}
+
+html[data-mode="latte"] .miu-tab-btn,
+html[data-mode="latte"] .miu-filter-btn {
+  background: #e6e9ef;
+  border-color: rgba(76, 79, 105, 0.22);
+  color: #4c4f69;
 }
 
 html[data-mode="latte"] .miu-term-btn.active,
@@ -1694,6 +1737,66 @@ html[data-mode="latte"] .miu-tab-btn:not(.active):hover,
 html[data-mode="latte"] .miu-filter-btn:not(.active):hover {
   border-color: #8839ef;
   color: #8839ef;
+}
+
+html[data-mode="latte"] .miu-term-chip {
+  background: #eff1f5;
+  border-color: rgba(76, 79, 105, 0.22);
+  color: #4c4f69;
+}
+
+html[data-mode="latte"] .miu-term-chip:hover {
+  border-color: #c4128d;
+  color: #c4128d;
+  background: rgba(196, 18, 141, 0.1);
+}
+
+html[data-mode="latte"] .miu-term-run,
+html[data-mode="latte"] .miu-breach-close {
+  background: rgba(196, 18, 141, 0.12);
+  border-color: rgba(196, 18, 141, 0.48);
+  color: #c4128d;
+}
+
+html[data-mode="latte"] .miu-term-run:hover,
+html[data-mode="latte"] .miu-breach-close:hover {
+  background: #c4128d;
+  color: #ffffff;
+}
+
+html[data-mode="latte"] .miu-modal-close {
+  border-color: rgba(210, 15, 57, 0.45);
+  background: rgba(210, 15, 57, 0.08);
+  color: #d20f39;
+}
+
+html[data-mode="latte"] .miu-modal-close:hover {
+  background: #d20f39;
+  color: #ffffff;
+}
+
+html[data-mode="latte"] .miu-dock-pill-btn {
+  color: #4c4f69;
+  border-color: rgba(136, 57, 239, 0.28);
+}
+
+html[data-mode="latte"] .miu-dock-bubble {
+  background: rgba(239, 241, 245, 0.98);
+  border-color: rgba(136, 57, 239, 0.34);
+  color: #4c4f69;
+}
+
+html[data-mode="latte"] .miu-lb-close,
+html[data-mode="latte"] .miu-lb-nav {
+  background: rgba(30, 32, 48, 0.92);
+  border-color: rgba(245, 194, 231, 0.42);
+  color: #cad3f5;
+}
+
+html[data-mode="latte"] .miu-lb-close:hover,
+html[data-mode="latte"] .miu-lb-nav:hover {
+  background: #f5c2e7;
+  color: #181926;
 }
 
 html[data-mode="latte"] .miu-term-title,
@@ -1744,6 +1847,12 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
   }
 }
 
+@media (max-width: 1240px) {
+  .miu-breach-pill {
+    top: calc(114px + env(safe-area-inset-top, 0px));
+  }
+}
+
 @media (max-width: 1020px) {
   .miu-stage-grid {
     grid-template-columns: 1fr;
@@ -1753,14 +1862,108 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
   }
   .miu-gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 }
 
 @media (max-width: 780px) {
+  .miu-stage-grid > *,
+  .miu-pod,
+  .miu-term-host,
+  .miu-dossier-card,
+  .miu-info-box,
+  .miu-band-card,
+  .miu-quote-item,
+  .miu-art-card,
+  .miu-showcase,
+  .miu-showcase-body {
+    min-width: 0;
+  }
   .miu-showcase {
     grid-template-columns: 1fr;
     gap: 16px;
     padding: 18px;
+  }
+  .miu-cabin-jumps {
+    width: 100%;
+    gap: 8px;
+  }
+  .miu-cabin-jumps .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 38px;
+  }
+  .miu-pod {
+    padding: 16px;
+    gap: 10px;
+  }
+  .miu-pod-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .miu-pet-pill {
+    min-height: 36px;
+    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .miu-pod-stage {
+    min-height: 178px;
+    padding: 12px 10px 8px;
+  }
+  .miu-pod-sprite {
+    width: 128px;
+    max-height: 176px;
+    object-fit: contain;
+  }
+  .miu-pod-bands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .miu-pod-bands .miu-band-btn {
+    min-height: 38px;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .miu-pod-ctrl-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .miu-dossier-head,
+  .miu-gallery-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .miu-dossier-tabs,
+  .miu-filter-bar,
+  .miu-gallery-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    max-width: 100%;
+    padding-bottom: 4px;
+  }
+  .miu-dossier-tabs::-webkit-scrollbar,
+  .miu-filter-bar::-webkit-scrollbar,
+  .miu-gallery-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .miu-tab-btn,
+  .miu-filter-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 38px;
+    padding: 7px 14px;
+    display: inline-flex;
+    align-items: center;
   }
   .miu-dossier-grid,
   .miu-dossier-grid-3,
@@ -1770,78 +1973,549 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
   .miu-quote-wide {
     grid-column: span 1;
   }
+  .miu-kv dd,
+  .miu-info-box p,
+  .miu-band-card p,
+  .miu-quote-item p,
+  .miu-tape-title {
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (max-width: 680px) {
   .article-wrap.miu-cabin-wrap {
-    padding: 24px 14px 44px;
+    padding: 20px 14px calc(126px + env(safe-area-inset-bottom, 0px));
   }
   .miu-gallery-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
   .miu-dossier-card {
     padding: 16px;
+  }
+  .miu-info-box,
+  .miu-band-card,
+  .miu-quote-item {
+    padding: 14px 15px;
+  }
+  .miu-band-card .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
   }
   .miu-kv > div {
     grid-template-columns: 1fr;
     gap: 2px;
   }
+  .miu-tape-bar {
+    padding: 12px 13px;
+    gap: 10px;
+  }
+  .miu-tape-title {
+    font-size: 13.5px;
+  }
+  .miu-tape-cmds {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .miu-tape-cmds::-webkit-scrollbar {
+    display: none;
+  }
+  .miu-tape-cmds .btn {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  /* Hero Dual-Channel CH-01 / CH-250 Tab Bar */
+  .term-ch-tabs {
+    padding: 6px 8px 0;
+    gap: 6px;
+  }
+  .term-ch-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Homepage #miu-showcase Mobile Layout */
+  .miu-showcase {
+    gap: 14px;
+    padding: 16px;
+  }
+  .miu-showcase-media {
+    justify-content: center;
+    align-items: flex-end;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--miu-panel-inner);
+    border: 1px solid var(--border-subtle);
+  }
+  .miu-showcase-sprite {
+    width: 80px;
+  }
+  .miu-showcase-art {
+    width: 78px;
+    height: 104px;
+  }
+  .miu-showcase-top {
+    gap: 6px;
+  }
+  .miu-showcase-title {
+    font-size: 18px;
+  }
+  .miu-showcase-desc {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .miu-showcase-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .miu-showcase-actions .btn {
+    width: 100%;
+    min-height: 40px;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .miu-showcase-actions .btn-primary {
+    grid-column: 1 / -1;
+  }
+
+  /* Bottom-Left #miu-dock & Bottom-Right .vinyl-dock Zero-Collision Layout */
   .miu-dock {
     left: 10px;
     right: auto;
-    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(50vw - 16px);
   }
   .miu-dock:not(.force-expand) .miu-dock-expanded {
     display: none;
   }
   .miu-dock:not(.force-expand) .miu-dock-pill {
     display: inline-flex;
+    max-width: 100%;
+    padding: 4px 6px 4px 4px;
+    gap: 4px;
+    min-height: 38px;
+  }
+  .miu-dock-pill-avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .miu-dock-pill-label {
+    font-size: 11px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .miu-dock-pill-btn {
+    padding: 3px 6px;
+    min-height: 28px;
+    flex-shrink: 0;
+  }
+  .miu-dock.force-expand {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    z-index: 69;
+  }
+  .miu-dock.force-expand .miu-dock-expanded {
+    width: auto;
+    max-width: 100%;
+    pointer-events: none;
+  }
+  .miu-dock.force-expand .miu-dock-stage,
+  .miu-dock.force-expand .miu-dock-bar {
+    pointer-events: auto;
+  }
+  .miu-dock.force-expand .miu-dock-bar {
+    max-width: 100%;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .miu-dock.force-expand .miu-dock-btn {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 11.5px;
   }
   .miu-dock-bubble {
-    max-width: 210px;
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6px);
+    margin-bottom: 0;
+    width: max-content;
+    max-width: calc(100vw - 28px);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .vinyl-dock {
     left: auto;
     right: 10px;
     align-items: flex-end;
-    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  }
+  .vinyl-dock:not(.expanded) {
+    max-width: calc(50vw - 16px);
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini {
+    max-width: 100%;
   }
   .vinyl-dock.expanded {
     left: 10px;
     right: 10px;
+    max-width: calc(100vw - 20px);
   }
   .toast {
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(98px + env(safe-area-inset-bottom, 0px));
   }
   .claude-buddy {
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(98px + env(safe-area-inset-bottom, 0px));
   }
+
+  /* Native Bottom-Sheet #miu-modal */
   .miu-modal {
-    padding: 10px;
+    padding: 0;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  .miu-modal-box {
+    width: 100%;
+    max-width: 100%;
+    height: 90vh;
+    height: 90dvh;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin-top: auto;
+    border-radius: 18px 18px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: miu-sheet-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .miu-modal-bar {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .miu-modal-title-wrap {
+    min-width: 0;
+    gap: 6px;
+  }
+  .miu-modal-title {
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .miu-modal-flag {
+    font-size: 9.5px;
+    padding: 2px 5px;
+  }
+  .miu-modal-close {
+    min-height: 40px;
+    min-width: 44px;
+    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Mobile Reusable Terminal Ergonomics (Hero / Modal / Page) */
+  .miu-term-box {
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .miu-term-box[data-variant="modal"] {
+    padding: 10px 12px 12px;
+  }
+  .miu-term-box[data-variant="page"] {
+    min-height: 0;
+  }
+  .miu-term-head {
+    gap: 8px;
+    padding-bottom: 6px;
+  }
+  .miu-term-head-actions {
+    width: 100%;
+    gap: 6px;
+  }
+  .miu-term-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .miu-term-bands {
+    gap: 5px;
+  }
+  .miu-term-bands .miu-band-btn {
+    min-height: 34px;
+    padding: 5px 3px;
+    font-size: 10.5px;
+  }
+  .miu-term-osc-wrap {
+    padding: 5px 8px;
+    max-height: 84px;
+  }
+  .miu-term-osc-meta {
+    font-size: 9.5px;
+    gap: 6px;
+    margin-bottom: 3px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .miu-term-osc-meta > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .miu-term-osc-clock {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .miu-term-osc {
+    height: 48px;
+  }
+  .miu-term-box[data-variant="hero"] .miu-term-osc {
+    height: 42px;
+  }
+  .miu-term-box[data-variant="modal"] .miu-term-log {
+    flex: 1 1 auto;
+    min-height: 110px;
+    max-height: none;
+  }
+  .miu-term-box[data-variant="page"] .miu-term-log {
+    min-height: 165px;
+    max-height: 240px;
+  }
+  .miu-term-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .miu-term-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .miu-term-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+  .miu-term-form {
+    padding: 5px 6px 5px 10px;
+    min-height: 44px;
   }
   .miu-term-prompt {
     display: none;
   }
+  .miu-term-input {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .miu-term-run {
+    min-height: 34px;
+    padding: 5px 12px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* 4TH WALL BREACH HUD Safe-Area & Clear Positioning */
+  .miu-breach-frame {
+    inset: calc(4px + env(safe-area-inset-top, 0px)) 4px calc(4px + env(safe-area-inset-bottom, 0px)) 4px;
+  }
   .miu-breach-pill {
-    top: calc(104px + env(safe-area-inset-top, 0px));
+    top: calc(108px + env(safe-area-inset-top, 0px));
     bottom: auto;
     right: 10px;
     left: 10px;
+    max-width: calc(100vw - 20px);
     justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px 6px 12px;
+    font-size: 11px;
   }
-  .miu-lb-img {
-    max-width: 100%;
-    max-height: 60vh;
+  .miu-breach-tag {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .miu-breach-xy {
+    flex-shrink: 0;
+  }
+  .miu-breach-close {
+    min-height: 30px;
+    padding: 4px 10px;
+    flex-shrink: 0;
+  }
+
+  /* Touch-Friendly Dark-Scoped Lightbox */
+  .miu-lightbox {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  }
+  .miu-lb-dialog {
+    height: 100%;
+    max-height: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .miu-lb-close {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .miu-lb-stage {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    justify-items: center;
+  }
+  .miu-lb-img {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: 100%;
+    max-height: 58vh;
+    max-height: 58dvh;
+    width: auto;
+    height: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  .miu-lb-nav {
+    grid-row: 2;
+    min-width: 44px;
+    min-height: 44px;
+    width: 100%;
+    max-width: 160px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .miu-lb-nav[data-lb-dir="-1"] {
+    grid-column: 1;
+    justify-self: end;
+  }
+  .miu-lb-nav[data-lb-dir="1"] {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .miu-lb-meta {
+    padding: 9px 12px;
+  }
+  .miu-lb-title {
+    font-size: 13px;
+  }
+  .miu-lb-cap {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px) {
+  .miu-pod-stage {
+    min-height: 152px;
+  }
+  .miu-pod-sprite {
+    width: 112px;
+    max-height: 154px;
+  }
+  .miu-showcase-sprite {
+    width: 72px;
+  }
+  .miu-showcase-art {
+    width: 70px;
+    height: 94px;
+  }
+  .miu-art-meta {
+    padding: 11px 13px 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .term-ch-tabs {
+    padding: 5px 6px 0;
+    gap: 4px;
+  }
+  .term-ch-tab {
+    padding: 6px 5px;
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+  .miu-showcase-title {
+    font-size: 17px;
+  }
+  .miu-showcase-actions .btn {
+    font-size: 12px;
+    padding: 9px 8px;
+  }
+  .miu-dock:not(.force-expand) .miu-dock-pill {
+    padding: 4px 5px 4px 4px;
+    gap: 3px;
+  }
+  .miu-dock-pill-avatar {
+    width: 26px;
+    height: 26px;
+  }
+  .miu-dock-pill-label {
+    font-size: 10.5px;
+  }
+  .miu-dock-pill-btn {
+    padding: 2px 5px;
+    font-size: 10px;
+  }
+  .miu-modal-flag {
+    display: none;
+  }
+  .miu-breach-tag,
+  .miu-breach-xy {
+    font-size: 10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .miu-dock-sprite,
   .miu-pod-sprite,
-  .miu-spark {
+  .miu-spark,
+  .miu-modal-box {
     animation: none;
   }
 }

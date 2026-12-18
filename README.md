@@ -11,7 +11,7 @@
 
 <p>
   <a href="https://ttdssb.github.io/cxesty/"><img src="https://img.shields.io/badge/Live-ttdssb.github.io%2Fcxesty-f5c2e7?style=for-the-badge&logo=githubpages&logoColor=181926&labelColor=24273a" alt="Live Site"/></a>
-  <img src="https://img.shields.io/badge/Release-v24_Miu_3250-eed49f?style=for-the-badge&labelColor=24273a" alt="Release v24 Miu-3250"/>
+  <img src="https://img.shields.io/badge/Release-v25_Mobile_%26_Touch-eed49f?style=for-the-badge&labelColor=24273a" alt="Release v25 Mobile & Touch"/>
   <a href="https://ttdssb.github.io/cxesty/?lang=en"><img src="https://img.shields.io/badge/Mode-中文_%2F_English-c6a0f6?style=for-the-badge&labelColor=24273a" alt="Bilingual"/></a>
   <img src="https://img.shields.io/badge/Stack-Pure_HTML_%2F_CSS_%2F_JS-8aadf4?style=for-the-badge&labelColor=24273a" alt="Pure Vanilla"/>
   <img src="https://img.shields.io/badge/External_CDN-0_Blocked_Deps-8bd5ca?style=for-the-badge&labelColor=24273a" alt="Zero CDN"/>
@@ -45,7 +45,7 @@
 | **🎨 4 档配色 & 🌐 全站无损双语** | 支持 **Catppuccin Macchiato** / **Latte 樱花白昼**（`data-mode="latte"`）/ **Orbital CRT** / **小鞠知花彩蛋壁纸** 4 档即时切换；顶栏 `🌐 EN` / `🌐 中文`、终端 `lang` 或 URL `?lang=en` 零重载秒切，覆盖全部 11 页（含 `/miu/` 舱室）、4 篇随笔、轨道碎片、3 AI 侧写、留言板、彩蛋雷达、实验舱、未寻终端与暗室菜单。 |
 | **📡 轨道留言板 & `ABOUT ME` 三重视角** | 左上角胶囊直达留言板（GitHub Issues 实时驱动 + 本地缓存兜底 + 免登录便签）；右侧悬浮签滑出 Neon / Claude / DeepSeek 三重视角侧写。 |
 | **🥚 7 彩蛋 · 登舱纪念卡 & 🌑 深夜 B-Side** | 底栏常驻 `🥚 X/7` 彩蛋雷达（谜语 → 明示攻略 / 一键试玩），内置 Canvas 本地生成的 **`ORBITAL PASS` 可下载 PNG 登舱纪念卡**（支持自定义代号，集齐 7/7 自动升级金色 `GOLD MASTER` 认证并直通 Latte 白昼主题）；全站还藏着独立暗室菜单 **CH-00（03:00 AM）**。 |
-| **📱 可安装 PWA · 移动端 & ⌨️ 键盘无障碍** | 内置 `manifest.webmanifest` 与 512×512 Maskable 图标，支持桌面端与 iOS 添加到主屏幕作为独立 App 运行；全断点安全区适配、横向渐隐导航栏、触控防误放大，并支持 `Tab` 跳正文、`:focus-visible` 焦点环与浮层 `inert` 隔离。 |
+| **📱 全栈移动端触控适配（`v25`）· PWA & ⌨️ 键盘无障碍** | 内置 `manifest.webmanifest` 与 512×512 Maskable 图标，支持桌面端与 iOS 独立 App；**`v25` 全面适配 360px–430px 手机、刘海安全区（`safe-area-inset`）与微信内置浏览器**：底部黑胶与未寻挂件双向互斥防撞（`cxesty:dock-open`）、原生底抽屉弹层、16px 防 iOS 误放大输入、像素画板/8-Bit 太空琴/示波器与画廊灯箱全手势触控、自适应粒子屏保与边界约束 WebOS，并保留 `Tab` 跳正文、`:focus-visible` 与浮层 `inert` 隔离。 |
 
 ---
 
@@ -102,7 +102,7 @@ help         查看完整命令列表
 1. **零境外阻塞依赖**：无 Google Fonts、无 jsDelivr / unpkg / cdnjs、无第三方追踪脚本；字体采用本地优先 `JetBrainsMono NF` + 原生 CJK 字体栈，零白屏闪烁。
 2. **极限资源瘦身 & 0-KB 合成音效**：全套太空舱分层壁纸与头像均为轻量自托管 WebP；黑胶主音频为 96k AAC `+faststart` 懒加载（未点击播放时零流量），第 2 轨 *Orbital Drift* 与 3 通道环境白噪音均由 Web Audio API 0-KB 实时合成；B 站放映室 `BV1H1N76PEPv` 点击按需挂载 iframe。
 3. **静态化实时数据（零前端 API 限流）**：通过 `.github/workflows/sync-github-stats.yml` 每日定时拉取 GitHub 仓库与近一年贡献热力图并写入 `assets/data/github-stats.json`，前端仅请求同源静态 JSON。
-4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v24`），图片采用 Stale-While-Revalidate，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
+4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v25`），图片采用 Stale-While-Revalidate，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
 5. **100% 纯相对路径**：内置 `_headers`、`vercel.json`、`netlify.toml` 与 `.nojekyll`，无需改代码即可直接迁移到独立域名或国内边缘节点。
 
 ---
@@ -122,7 +122,7 @@ cxesty/
 ├── 404.html                    # 独立信号丢失 404 页
 ├── manifest.webmanifest        # PWA 应用清单（standalone 独立窗口 + 512px Maskable 图标）
 ├── icon-512.png                # 512×512 PWA 主图标
-├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v24）
+├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v25）
 ├── index.xml / sitemap.xml     # RSS 订阅源与站点地图
 ├── favicon.{png,ico,svg}       # 全尺寸浏览器与移动端图标（+ apple-touch-icon.png）
 └── assets/
@@ -135,7 +135,7 @@ cxesty/
     │   ├── github-stats.json   # GitHub Actions 每日同步的贡献日历与仓库数据
     │   ├── now.json            # 首页 NOW 近况卡片双语数据源
     │   └── memos.json          # /posts/ 轨道碎片微时间轴双语数据源
-    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=24）：
+    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=25）：
     │   ├── i18n.js             #   1. 集中式无损中/英双语引擎（含 /miu/ 舱室与首页双频道）
     │   ├── space-cabin.js      #   2. 7 层像素太空舱壁纸 + 窗外未寻联动 + 自定义放飞精灵层
     │   ├── about-drawer.js     #   3. 右侧滑出 ABOUT ME 抽屉
@@ -170,10 +170,10 @@ python -m http.server 8080
 ### 日常维护：文章、碎片与缓存更新
 1. **新增文章**：复制任意现有文章目录到 `posts/<your-slug>/index.html` 修改 `<div class="prose">` 内容，并同步补充入口到 `posts/index.html`、`index.html`（`#posts`）、`index.xml` 和 `sitemap.xml`；
 2. **更新近况 / 碎片 / 数据**：直接编辑 `assets/data/now.json` 与 `assets/data/memos.json` 即可实时更新首页 `NOW` 卡与 `/posts/` 轨道碎片；GitHub 贡献热力图每日由 Actions 自动同步，也可在仓库 Actions 页手动触发 `Sync Live GitHub Stats`；
-3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=24`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
+3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=25`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
 
 ---
 
 <div align="center">
-  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v24 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
+  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v25 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
 </div>

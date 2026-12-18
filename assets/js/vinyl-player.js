@@ -633,7 +633,16 @@
   function setExpanded(next) {
     const target = typeof next === "boolean" ? next : !dock.classList.contains("expanded");
     dock.classList.toggle("expanded", target);
+    if (target && window.innerWidth <= 680) {
+      window.dispatchEvent(new CustomEvent("cxesty:dock-open", { detail: { source: "vinyl" } }));
+    }
   }
+
+  window.addEventListener("cxesty:dock-open", (e) => {
+    if (e.detail && e.detail.source === "miu" && window.innerWidth <= 680 && dock.classList.contains("expanded")) {
+      setExpanded(false);
+    }
+  });
 
   function applyMidnightAmbientPreset() {
     const anyOn = ambLevels.crackle > 0 || ambLevels.hum > 0 || ambLevels.rain > 0;
@@ -648,13 +657,34 @@
   /* ------------------------------------------------------------------------
      Fullscreen Radial Spectrum & Particle Visualizer Screensaver
      ------------------------------------------------------------------------ */
+  const vizHudEl = vizOverlay.querySelector(".viz-hud");
+  let vizStageTop = 24;
+  let vizStageBottom = 0;
+
+  function measureVizStage() {
+    const h = vizCanvas ? vizCanvas.height : window.innerHeight;
+    const isNarrow = window.innerWidth <= 680;
+    vizStageTop = isNarrow ? 28 : 24;
+    let bottomLimit = h - (isNarrow ? 196 : 132);
+    if (vizHudEl) {
+      const rect = vizHudEl.getBoundingClientRect();
+      if (rect.height > 0 && rect.top > vizStageTop + 120) {
+        bottomLimit = rect.top - (isNarrow ? 18 : 22);
+      }
+    }
+    vizStageBottom = Math.max(vizStageTop + 140, bottomLimit);
+  }
+
   function resizeViz() {
     if (!vizCanvas) return;
     vizCanvas.width = window.innerWidth;
     vizCanvas.height = window.innerHeight;
+    measureVizStage();
+    const minDim = Math.min(vizCanvas.width, vizCanvas.height);
+    const starMin = Math.max(54, minDim * 0.22);
     vizStars = Array.from({ length: 72 }, () => ({
       a: Math.random() * Math.PI * 2,
-      r: 80 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.55,
+      r: starMin + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.55,
       s: 1 + Math.random() * 2.2,
       sp: 0.2 + Math.random() * 0.55,
       c: Math.random() < 0.4 ? "#f5c2e7" : Math.random() < 0.7 ? "#c6a0f6" : "#8bd5ca",
@@ -670,8 +700,11 @@
     if (document.hidden) return;
     const w = vizCanvas.width;
     const h = vizCanvas.height;
+    const isNarrow = w <= 680;
+    const minDim = Math.min(w, h);
+    const availH = Math.max(140, (vizStageBottom || h - (isNarrow ? 196 : 132)) - vizStageTop);
     const cx = w / 2;
-    const cy = h / 2 - 22;
+    const cy = vizStageTop + availH * 0.5;
     const playing = isAnyPlaying();
 
     vizCtx.fillStyle = "rgba(11, 12, 20, 0.34)";
@@ -696,32 +729,40 @@
       bass = playing ? 0.25 : 0.06;
     }
 
+    // Radial Sakura/Mauve/Teal Spectrum (clamped cleanly so bars never overlap title or controls)
+    const maxOuterR = Math.min(w * 0.46, availH * 0.47);
+    const targetDiscR = isNarrow ? minDim * 0.21 : minDim * 0.19;
+    const discR = Math.max(40, Math.min(targetDiscR, maxOuterR * 0.55));
+    const gapBase = isNarrow ? 10 : 14;
+    const bassLift = isNarrow ? 7 : 10;
+    const baseR = discR + gapBase + bass * bassLift;
+    const maxBarBudget = Math.max(16, maxOuterR - (discR + gapBase + bassLift));
+    const barMin = isNarrow ? 6 : 10;
+    const barSpan = Math.max(8, Math.min(minDim * (isNarrow ? 0.14 : 0.16), maxBarBudget - barMin));
+
     // Orbiting starlight dust
     for (const st of vizStars) {
       st.r += st.sp * (0.4 + bass * 2.8);
       st.a += 0.0012;
       const maxR = Math.hypot(w, h) * 0.6;
-      if (st.r > maxR) st.r = 95 + Math.random() * 40;
+      if (st.r > maxR) st.r = discR + 14 + Math.random() * 34;
       const sx = cx + Math.cos(st.a) * st.r;
       const sy = cy + Math.sin(st.a) * st.r;
       vizCtx.fillStyle = st.c;
-      vizCtx.globalAlpha = Math.min(0.85, (st.r - 80) / 240);
+      vizCtx.globalAlpha = Math.min(0.85, Math.max(0, (st.r - discR) / 210));
       vizCtx.fillRect(Math.round(sx), Math.round(sy), st.s, st.s);
     }
     vizCtx.globalAlpha = 1;
 
-    // Radial Sakura/Mauve/Teal Spectrum
-    const discR = Math.min(w, h) * 0.19;
-    const baseR = discR + 14 + bass * 10;
     for (let i = 0; i < bars; i++) {
       const ang = (i / bars) * Math.PI * 2 - Math.PI / 2;
-      const len = 10 + vals[i] * Math.min(w, h) * 0.16;
+      const len = barMin + vals[i] * barSpan;
       const x1 = cx + Math.cos(ang) * baseR;
       const y1 = cy + Math.sin(ang) * baseR;
       const x2 = cx + Math.cos(ang) * (baseR + len);
       const y2 = cy + Math.sin(ang) * (baseR + len);
       vizCtx.strokeStyle = i % 3 === 0 ? "#f5c2e7" : i % 3 === 1 ? "#c6a0f6" : "#8bd5ca";
-      vizCtx.lineWidth = 3;
+      vizCtx.lineWidth = isNarrow ? 2.5 : 3;
       vizCtx.lineCap = "round";
       vizCtx.beginPath();
       vizCtx.moveTo(x1, y1);
@@ -769,8 +810,11 @@
     vizOverlay.removeAttribute("aria-hidden");
     vizOverlay.classList.add("open");
     document.documentElement.classList.add("viz-open");
-    resizeViz();
     syncUi();
+    resizeViz();
+    requestAnimationFrame(() => {
+      if (vizOpen) measureVizStage();
+    });
     if (!vizRaf) vizRaf = requestAnimationFrame(drawViz);
   }
 
@@ -789,6 +833,9 @@
 
   window.addEventListener("resize", () => {
     if (vizOpen) resizeViz();
+  });
+  window.addEventListener("orientationchange", () => {
+    if (vizOpen) setTimeout(resizeViz, 120);
   });
 
   // Wire controls
@@ -840,6 +887,8 @@
 
   let seeking = false;
   elSeek.addEventListener("pointerdown", () => (seeking = true));
+  elSeek.addEventListener("pointerup", () => (seeking = false));
+  elSeek.addEventListener("pointercancel", () => (seeking = false));
   elSeek.addEventListener("input", () => {
     if (Number.isFinite(audio.duration)) {
       elCur.textContent = fmtTime((Number(elSeek.value) / 1000) * audio.duration);
@@ -879,7 +928,10 @@
   audio.addEventListener("play", syncUi);
   audio.addEventListener("pause", syncUi);
   audio.addEventListener("ended", syncUi);
-  window.addEventListener("cxesty:lang-change", syncUi);
+  window.addEventListener("cxesty:lang-change", () => {
+    syncUi();
+    if (vizOpen) requestAnimationFrame(measureVizStage);
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

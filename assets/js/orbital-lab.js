@@ -63,9 +63,7 @@
     return labAudio;
   }
 
-  function playTone(freq, opts = {}) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
+  function scheduleTone(ctx, freq, opts) {
     const now = ctx.currentTime + (opts.delay || 0);
     const dur = opts.dur || 0.42;
     const type = opts.type || "triangle";
@@ -89,9 +87,20 @@
     window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 0.55 } }));
   }
 
-  function playStaticBurst(durSec = 0.32) {
+  function playTone(freq, opts = {}) {
     const ctx = ensureAudio();
     if (!ctx) return;
+    if (ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => scheduleTone(ctx, freq, opts))
+        .catch(() => {});
+      return;
+    }
+    scheduleTone(ctx, freq, opts);
+  }
+
+  function startStaticBurst(ctx, durSec) {
     const len = Math.floor(ctx.sampleRate * durSec);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -108,6 +117,19 @@
     src.connect(bp);
     bp.connect(ctx.destination);
     src.start();
+  }
+
+  function playStaticBurst(durSec = 0.32) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => startStaticBurst(ctx, durSec))
+        .catch(() => {});
+      return;
+    }
+    startStaticBurst(ctx, durSec);
   }
 
   /* ========================================================================
@@ -223,9 +245,35 @@
   };
 
   let paintGrid = PRESETS.cat();
+  let paintHistory = [];
   let paintColor = "#f5c2e7";
   let paintTool = "brush"; // "brush" | "eraser"
   let isPainting = false;
+
+  function cloneGrid(g) {
+    return g.map((r) => r.slice());
+  }
+
+  function syncUndoBtn() {
+    const btn = overlay && overlay.querySelector("[data-paint-undo]");
+    if (btn) btn.disabled = paintHistory.length === 0;
+  }
+
+  function pushPaintHistory() {
+    paintHistory.push(cloneGrid(paintGrid));
+    if (paintHistory.length > 25) paintHistory.shift();
+    syncUndoBtn();
+  }
+
+  function syncPaintPaletteUi() {
+    if (!overlay) return;
+    overlay.querySelectorAll("[data-paint-color]").forEach((btn) => {
+      const hex = btn.getAttribute("data-paint-color");
+      btn.classList.toggle("active", paintTool === "brush" && paintColor === hex);
+    });
+    const er = overlay.querySelector("[data-paint-tool='eraser']");
+    if (er) er.classList.toggle("active", paintTool === "eraser");
+  }
 
   function renderPaintHtml() {
     const count = window.CxestySpace && window.CxestySpace.getCustomSprites ? window.CxestySpace.getCustomSprites().length : 0;
@@ -238,7 +286,7 @@
       <div class="lab-paint-layout">
         <div class="lab-paint-stage">
           <canvas id="lab-paint-canvas" width="288" height="288" aria-label="16x16 Pixel Sprite Canvas"></canvas>
-          <div class="lab-paint-tip">${t("左键 / 手指拖动绘制 · 右键擦除", "Drag to paint · Right-click to erase")}</div>
+          <div class="lab-paint-tip">${t("点击或手指拖动绘制 · 右键 / 橡皮擦擦除", "Tap or drag to paint · Eraser / right-click to erase")}</div>
         </div>
         <div class="lab-paint-panel">
           <div class="lab-subhead">${t("CATPPUCCIN 调色盘", "CATPPUCCIN PALETTE")}</div>
@@ -252,6 +300,7 @@
             <button type="button" class="lab-mini-btn" data-paint-preset="cat">🐱 ${t("像素猫", "Cat")}</button>
             <button type="button" class="lab-mini-btn" data-paint-preset="ghost">👻 ${t("小幽灵", "Ghost")}</button>
             <button type="button" class="lab-mini-btn" data-paint-preset="ufo">🛸 ${t("飞碟", "UFO")}</button>
+            <button type="button" class="lab-mini-btn" data-paint-undo${paintHistory.length === 0 ? " disabled" : ""}>↩ ${t("撤回", "Undo")}</button>
             <button type="button" class="lab-mini-btn" data-paint-clear>${t("清空画布", "Clear")}</button>
           </div>
 
@@ -303,37 +352,102 @@
     }
   }
 
-  function paintCellAtEvent(e, forceErase) {
-    const c = document.getElementById("lab-paint-canvas");
-    if (!c) return;
+  function getPaintCell(c, clientX, clientY) {
     const rect = c.getBoundingClientRect();
-    const x = Math.floor(((e.clientX - rect.left) / rect.width) * 16);
-    const y = Math.floor(((e.clientY - rect.top) / rect.height) * 16);
-    if (x < 0 || x >= 16 || y < 0 || y >= 16) return;
-    paintGrid[y][x] = forceErase || paintTool === "eraser" ? "" : paintColor;
-    redrawPaintCanvas();
+    if (!rect.width || !rect.height) return null;
+    const x = Math.floor(((clientX - rect.left) / rect.width) * 16);
+    const y = Math.floor(((clientY - rect.top) / rect.height) * 16);
+    if (x < 0 || x >= 16 || y < 0 || y >= 16) return null;
+    return { x, y };
+  }
+
+  function paintLineCells(x0, y0, x1, y1, val) {
+    let changed = false;
+    let dx = Math.abs(x1 - x0);
+    let dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1;
+    const sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    let cx = x0;
+    let cy = y0;
+    while (true) {
+      if (cx >= 0 && cx < 16 && cy >= 0 && cy < 16 && paintGrid[cy][cx] !== val) {
+        paintGrid[cy][cx] = val;
+        changed = true;
+      }
+      if (cx === x1 && cy === y1) break;
+      const e2 = err * 2;
+      if (e2 > -dy) {
+        err -= dy;
+        cx += sx;
+      }
+      if (e2 < dx) {
+        err += dx;
+        cy += sy;
+      }
+    }
+    if (changed) redrawPaintCanvas();
   }
 
   function bindPaintCanvas() {
     const c = document.getElementById("lab-paint-canvas");
     if (!c) return;
     redrawPaintCanvas();
+    syncUndoBtn();
+    let activePointerId = null;
+    let lastX = -1;
+    let lastY = -1;
+    let strokeErase = false;
+
     c.addEventListener("contextmenu", (e) => e.preventDefault());
+    c.addEventListener(
+      "touchmove",
+      (e) => {
+        if (isPainting) e.preventDefault();
+      },
+      { passive: false }
+    );
     c.addEventListener("pointerdown", (e) => {
+      if (activePointerId !== null && activePointerId !== e.pointerId) return;
+      const cell = getPaintCell(c, e.clientX, e.clientY);
+      if (!cell) return;
       e.preventDefault();
+      pushPaintHistory();
       isPainting = true;
-      c.setPointerCapture && c.setPointerCapture(e.pointerId);
-      paintCellAtEvent(e, e.button === 2);
+      activePointerId = e.pointerId;
+      strokeErase = e.button === 2 || paintTool === "eraser";
+      try {
+        c.setPointerCapture && c.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      const val = strokeErase ? "" : paintColor;
+      paintLineCells(cell.x, cell.y, cell.x, cell.y, val);
+      lastX = cell.x;
+      lastY = cell.y;
     });
     c.addEventListener("pointermove", (e) => {
-      if (!isPainting) return;
-      paintCellAtEvent(e, e.buttons === 2);
+      if (!isPainting || e.pointerId !== activePointerId) return;
+      e.preventDefault();
+      const cell = getPaintCell(c, e.clientX, e.clientY);
+      if (!cell) return;
+      const val = strokeErase || e.buttons === 2 ? "" : paintColor;
+      if (lastX < 0 || lastY < 0) {
+        paintLineCells(cell.x, cell.y, cell.x, cell.y, val);
+      } else if (cell.x !== lastX || cell.y !== lastY) {
+        paintLineCells(lastX, lastY, cell.x, cell.y, val);
+      }
+      lastX = cell.x;
+      lastY = cell.y;
     });
-    const endPaint = () => {
+    const endPaint = (e) => {
+      if (e && e.type === "pointerup" && activePointerId !== null && e.pointerId !== activePointerId) return;
       isPainting = false;
+      activePointerId = null;
+      lastX = -1;
+      lastY = -1;
     };
     c.addEventListener("pointerup", endPaint);
     c.addEventListener("pointercancel", endPaint);
+    c.addEventListener("lostpointercapture", endPaint);
   }
 
   /* ========================================================================
@@ -605,7 +719,7 @@
     return `
       <div class="lab-debate-wrap">
         <div class="lab-subhead">${t("选一个辩题 · 看三个 AI 互相挑错", "PICK A TOPIC · WATCH 3 AIS CROSS-EXAMINE EACH OTHER")}</div>
-        <div class="lab-chip-row">${topicsBar}</div>
+        <div class="lab-chip-row lab-debate-topics">${topicsBar}</div>
 
         <div class="lab-debate-feed" id="lab-debate-feed">
           ${cardsHtml}
@@ -980,17 +1094,17 @@
       {
         id: "note",
         title: "🗒️ sticky.md",
-        x: isMob ? 14 : 44,
-        y: isMob ? 74 : 88,
-        w: isMob ? "min(92vw, 340px)" : "300px",
+        x: isMob ? 10 : 44,
+        y: isMob ? 98 : 88,
+        w: isMob ? "calc(100vw - 20px)" : "300px",
         body: `<textarea id="wm-sticky-input" class="wm-sticky" rows="6" placeholder="${t("随手记点什么...", "Jot down anything...")}">${escapeHtml(savedNote)}</textarea>`,
       },
       {
         id: "hud",
         title: "⏳ cosmos.hud",
-        x: isMob ? 18 : 374,
-        y: isMob ? 112 : 108,
-        w: isMob ? "min(92vw, 330px)" : "276px",
+        x: isMob ? 10 : 374,
+        y: isMob ? 106 : 108,
+        w: isMob ? "calc(100vw - 20px)" : "276px",
         minimized: isMob,
         body: `
           <div class="wm-hud-grid">
@@ -1003,9 +1117,9 @@
       {
         id: "keys",
         title: "🎹 mini-synth",
-        x: isMob ? 18 : 680,
-        y: isMob ? 148 : 96,
-        w: isMob ? "min(92vw, 330px)" : "270px",
+        x: isMob ? 10 : 680,
+        y: isMob ? 114 : 96,
+        w: isMob ? "calc(100vw - 20px)" : "270px",
         minimized: isMob,
         body: `
           <div class="wm-synth-row">
@@ -1019,9 +1133,9 @@
       {
         id: "ctrl",
         title: "🐱 kitty-os",
-        x: isMob ? 18 : 374,
-        y: isMob ? 184 : 280,
-        w: isMob ? "min(92vw, 330px)" : "290px",
+        x: isMob ? 10 : 374,
+        y: isMob ? 122 : 280,
+        w: isMob ? "calc(100vw - 20px)" : "290px",
         minimized: isMob,
         body: `
           <div class="wm-ctrl-grid">
@@ -1082,6 +1196,39 @@
     showToast(t("已退出 WebOS，回到标准空间站视图", "Exited WebOS mode"));
   }
 
+  function getWmTopMin(isMob) {
+    const topbar = document.querySelector(".topbar");
+    const tbBottom = topbar ? Math.ceil(topbar.getBoundingClientRect().bottom) : 0;
+    return Math.max(isMob ? 92 : 58, tbBottom + 8);
+  }
+
+  function clampWmWindow(wEl) {
+    if (!wEl || wEl.classList.contains("is-min")) return;
+    const r = wEl.getBoundingClientRect();
+    const isMob = window.innerWidth <= 680;
+    const dockEl = wmLayer && wmLayer.querySelector(".lab-wm-dock");
+    const dockTop = dockEl && dockEl.offsetHeight > 0 ? dockEl.getBoundingClientRect().top : window.innerHeight - 96;
+    const topMin = getWmTopMin(isMob);
+    const maxY = isMob
+      ? Math.max(topMin, dockTop - r.height - 10)
+      : Math.max(topMin, window.innerHeight - 120);
+    const curTop = Number.isFinite(parseFloat(wEl.style.top)) ? parseFloat(wEl.style.top) : r.top;
+    const ny = Math.max(topMin, Math.min(maxY, curTop));
+    wEl.style.top = `${Math.round(ny)}px`;
+    if (isMob) {
+      wEl.style.left = "10px";
+    } else {
+      const maxX = Math.max(8, window.innerWidth - Math.min(r.width || 280, window.innerWidth - 16) - 8);
+      const curLeft = Number.isFinite(parseFloat(wEl.style.left)) ? parseFloat(wEl.style.left) : r.left;
+      wEl.style.left = `${Math.round(Math.max(8, Math.min(maxX, curLeft)))}px`;
+    }
+  }
+
+  function clampAllWmWindows() {
+    if (!wmActive || !wmLayer) return;
+    wmLayer.querySelectorAll(".lab-wm-win").forEach((wEl) => clampWmWindow(wEl));
+  }
+
   function bindWmInteractions() {
     if (!wmLayer) return;
     const noteEl = document.getElementById("wm-sticky-input");
@@ -1093,6 +1240,8 @@
       });
     }
 
+    clampAllWmWindows();
+
     let dragging = null;
     wmLayer.onpointerdown = (e) => {
       const win = e.target && e.target.closest && e.target.closest(".lab-wm-win");
@@ -1100,28 +1249,51 @@
         wmZ += 1;
         win.style.zIndex = String(wmZ);
       }
+      const noteBtn = e.target && e.target.closest && e.target.closest("[data-wm-note]");
+      if (noteBtn) {
+        e.preventDefault();
+        const idx = parseInt(noteBtn.getAttribute("data-wm-note"), 10);
+        triggerSynthNote(idx, noteBtn);
+        return;
+      }
       const bar = e.target && e.target.closest && e.target.closest("[data-wm-drag]");
       if (bar && !e.target.closest("button")) {
         const wEl = bar.closest(".lab-wm-win");
         if (!wEl) return;
         e.preventDefault();
         const r = wEl.getBoundingClientRect();
-        dragging = { el: wEl, dx: e.clientX - r.left, dy: e.clientY - r.top };
-        bar.setPointerCapture && bar.setPointerCapture(e.pointerId);
+        dragging = { el: wEl, pointerId: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+        try {
+          bar.setPointerCapture && bar.setPointerCapture(e.pointerId);
+        } catch (_) {}
       }
     };
     wmLayer.onpointermove = (e) => {
-      if (!dragging) return;
-      const maxX = Math.max(10, window.innerWidth - 100);
-      const maxY = Math.max(60, window.innerHeight - 130);
-      const nx = Math.max(8, Math.min(maxX, e.clientX - dragging.dx));
-      const ny = Math.max(54, Math.min(maxY, e.clientY - dragging.dy));
-      dragging.el.style.left = `${Math.round(nx)}px`;
+      if (!dragging || e.pointerId !== dragging.pointerId) return;
+      e.preventDefault();
+      const r = dragging.el.getBoundingClientRect();
+      const isMob = window.innerWidth <= 680;
+      const dockEl = wmLayer.querySelector(".lab-wm-dock");
+      const dockTop = dockEl && dockEl.offsetHeight > 0 ? dockEl.getBoundingClientRect().top : window.innerHeight - 96;
+      const topMin = getWmTopMin(isMob);
+      const maxY = isMob
+        ? Math.max(topMin, dockTop - r.height - 10)
+        : Math.max(topMin, window.innerHeight - 120);
+      const ny = Math.max(topMin, Math.min(maxY, e.clientY - dragging.dy));
+      if (isMob) {
+        dragging.el.style.left = "10px";
+      } else {
+        const maxX = Math.max(8, window.innerWidth - Math.min(r.width || 280, window.innerWidth - 16) - 8);
+        const nx = Math.max(8, Math.min(maxX, e.clientX - dragging.dx));
+        dragging.el.style.left = `${Math.round(nx)}px`;
+      }
       dragging.el.style.top = `${Math.round(ny)}px`;
     };
-    wmLayer.onpointerup = () => {
+    const endWmDrag = () => {
       dragging = null;
     };
+    wmLayer.onpointerup = endWmDrag;
+    wmLayer.onpointercancel = endWmDrag;
 
     wmLayer.onclick = (e) => {
       const el = e.target;
@@ -1150,14 +1322,17 @@
           if (willShow) {
             wmZ += 1;
             w.style.zIndex = String(wmZ);
+            clampWmWindow(w);
           }
         }
         return;
       }
       const noteBtn = el.closest("[data-wm-note]");
       if (noteBtn) {
-        const idx = parseInt(noteBtn.getAttribute("data-wm-note"), 10);
-        triggerSynthNote(idx, noteBtn);
+        if (e.detail === 0) {
+          const idx = parseInt(noteBtn.getAttribute("data-wm-note"), 10);
+          triggerSynthNote(idx, noteBtn);
+        }
         return;
       }
       const actBtn = el.closest("[data-wm-act]");
@@ -1173,6 +1348,8 @@
       }
     };
   }
+
+  window.addEventListener("resize", clampAllWmWindows);
 
   /* ========================================================================
      MAIN ORBITAL LAB OVERLAY SHELL (Full inert / focus a11y + Bilingual)
@@ -1314,24 +1491,34 @@
     if (sw) {
       paintColor = sw.getAttribute("data-paint-color");
       paintTool = "brush";
-      renderActiveToy();
+      syncPaintPaletteUi();
       return;
     }
     if (el.closest("[data-paint-tool='eraser']")) {
       paintTool = paintTool === "eraser" ? "brush" : "eraser";
-      renderActiveToy();
+      syncPaintPaletteUi();
       return;
     }
     const preset = el.closest("[data-paint-preset]");
     if (preset) {
       const k = preset.getAttribute("data-paint-preset");
       if (PRESETS[k]) {
+        pushPaintHistory();
         paintGrid = PRESETS[k]();
         redrawPaintCanvas();
       }
       return;
     }
+    if (el.closest("[data-paint-undo]")) {
+      if (paintHistory.length > 0) {
+        paintGrid = paintHistory.pop();
+        redrawPaintCanvas();
+        syncUndoBtn();
+      }
+      return;
+    }
     if (el.closest("[data-paint-clear]")) {
+      pushPaintHistory();
       paintGrid = makeEmptyGrid();
       redrawPaintCanvas();
       return;
@@ -1368,6 +1555,14 @@
     }
 
     // Toy #2: Synth actions
+    const synthKey = el.closest("[data-synth-idx]");
+    if (synthKey) {
+      if (e.detail === 0) {
+        const idx = parseInt(synthKey.getAttribute("data-synth-idx"), 10);
+        triggerSynthNote(idx, synthKey);
+      }
+      return;
+    }
     const waveBtn = el.closest("[data-synth-wave]");
     if (waveBtn) {
       synthWave = waveBtn.getAttribute("data-synth-wave");

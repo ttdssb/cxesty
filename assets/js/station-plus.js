@@ -157,6 +157,16 @@
           </div>
         </div>
       `;
+
+      if (window.innerWidth <= 768) {
+        const hmScroll = hmSlot.querySelector(".hm-scroll");
+        if (hmScroll) {
+          hmScroll.scrollLeft = hmScroll.scrollWidth;
+          requestAnimationFrame(() => {
+            hmScroll.scrollLeft = hmScroll.scrollWidth;
+          });
+        }
+      }
     }
 
     if (nowSlot) {
@@ -236,6 +246,14 @@
         </div>
       </div>
     `;
+
+    if (window.innerWidth <= 680 && activeMemoTag !== "all") {
+      const tagsBar = slot.querySelector(".memos-tags");
+      const activeBtn = slot.querySelector(".memo-tag-btn.active");
+      if (tagsBar && activeBtn) {
+        tagsBar.scrollLeft = Math.max(0, activeBtn.offsetLeft - tagsBar.offsetLeft - 12);
+      }
+    }
   }
 
   document.addEventListener("click", (e) => {

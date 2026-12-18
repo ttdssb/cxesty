@@ -1,11 +1,11 @@
 /* ==========================================================================
-   CXESTY ON TOP — Miu-3250 Unified All-In-One Companion Engine (v24)
-   - Global persistent bottom-left pixel companion (#miu-dock)
-   - Pop-out SECTOR 3-250 Webcore Archive Terminal Modal (#miu-modal)
+   CXESTY ON TOP — Miu-3250 Unified All-In-One Companion Engine (v25)
+   - Global persistent bottom-left pixel companion (#miu-dock) + mobile dock mutual exclusion
+   - Pop-out SECTOR 3-250 Webcore Archive Terminal Modal (#miu-modal / mobile bottom sheet)
    - Reusable embedded terminal component (hero CH-250 / modal / /miu/ page)
-   - Live HiDPI dual-channel oscilloscope (pauses when hidden/disconnected)
+   - Live HiDPI dual-channel oscilloscope (pauses when hidden/disconnected, touch-responsive)
    - Non-blocking 4TH WALL BREACH chromatic HUD (#miu-breach-hud)
-   - /miu/ Dossier tabs, Gallery filter & dark-scoped Lightbox (#miu-lightbox)
+   - /miu/ Dossier tabs, Gallery filter & dark-scoped Lightbox (#miu-lightbox + touch swipe)
    - 100% PJAX-safe, Bilingual 中 / EN, zero external CDNs, inert a11y
    ========================================================================== */
 (function () {
@@ -99,7 +99,7 @@
       freq: 0.095,
       chaos: 0.24,
       dark: "#f5c2e7",
-      light: "#ea76cb",
+      light: "#9e197a",
       lineZh: "……喂，屏幕外面那个。光标一直在我附近晃，是被我看见了吗？喵。",
       lineEn: "…Hey, viewer behind the glass. Your cursor is hovering near the cat. Meow.",
     },
@@ -413,6 +413,46 @@
     lbCapEl = lbEl.querySelector("[data-lb-cap]");
     lbCounterEl = lbEl.querySelector("[data-lb-counter]");
     lbCloseBtn = lbEl.querySelector("[data-close-miu-lb]");
+
+    if (lbEl && !lbEl.dataset.swipeBound) {
+      lbEl.dataset.swipeBound = "1";
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchActive = false;
+      lbEl.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!state.lbOpen || !e.touches || e.touches.length !== 1) {
+            touchActive = false;
+            return;
+          }
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          touchActive = true;
+        },
+        { passive: true }
+      );
+      lbEl.addEventListener(
+        "touchend",
+        (e) => {
+          if (!state.lbOpen || !touchActive || !e.changedTouches || !e.changedTouches.length) return;
+          touchActive = false;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            stepLightbox(dx < 0 ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
+      lbEl.addEventListener(
+        "touchcancel",
+        () => {
+          touchActive = false;
+        },
+        { passive: true }
+      );
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -829,6 +869,19 @@
     hostEl.appendChild(box);
 
     const canvas = box.querySelector(".miu-term-osc");
+    const onOscPointer = (e) => {
+      modulateOscFromPoint(e.clientX, e.clientY, canvas.getBoundingClientRect());
+    };
+    const onOscTouch = (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const pt = e.touches[0];
+      modulateOscFromPoint(pt.clientX, pt.clientY, canvas.getBoundingClientRect());
+    };
+    canvas.addEventListener("pointerdown", onOscPointer, { passive: true });
+    canvas.addEventListener("pointermove", onOscPointer, { passive: true });
+    canvas.addEventListener("touchstart", onOscTouch, { passive: true });
+    canvas.addEventListener("touchmove", onOscTouch, { passive: true });
+
     const term = {
       hostEl,
       variant,
@@ -911,17 +964,30 @@
   /* ------------------------------------------------------------------------
      7. Modal, Hero Channel Switcher & Lightbox Controls
      ------------------------------------------------------------------------ */
+  function syncOverlayLock() {
+    document.documentElement.classList.toggle("miu-overlay-open", Boolean(state.modalOpen || state.lbOpen));
+  }
+
   function openModal(autoCmd) {
     ensureGlobalChrome();
+    if (window.innerWidth <= 680 && dockEl) {
+      dockEl.classList.remove("force-expand");
+      if (dockBubbleEl) dockBubbleEl.classList.remove("is-visible");
+    }
     const term = mountTerminal(modalSlotEl, "modal");
     state.prevFocus = document.activeElement;
     state.modalOpen = true;
     modalEl.inert = false;
     modalEl.setAttribute("aria-hidden", "false");
     modalEl.classList.add("open");
+    syncOverlayLock();
     if (autoCmd && term) runTerminalCmd(term, autoCmd);
     setTimeout(() => {
-      if (term && term.inputEl) term.inputEl.focus();
+      if (window.innerWidth > 680 && term && term.inputEl) {
+        term.inputEl.focus();
+      } else if (modalCloseBtn) {
+        modalCloseBtn.focus({ preventScroll: true });
+      }
     }, 50);
   }
 
@@ -931,6 +997,7 @@
     modalEl.classList.remove("open");
     modalEl.setAttribute("aria-hidden", "true");
     modalEl.inert = true;
+    syncOverlayLock();
     if (state.prevFocus && typeof state.prevFocus.focus === "function") {
       try {
         state.prevFocus.focus();
@@ -966,10 +1033,10 @@
         const win = paneMiu.closest(".terminal-window");
         if (win) win.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      if (term && term.inputEl) {
+      if (window.innerWidth > 680 && term && term.inputEl) {
         setTimeout(() => term.inputEl.focus({ preventScroll: true }), 80);
       }
-    } else {
+    } else if (window.innerWidth > 680) {
       const cxInput = document.getElementById("term-input");
       if (cxInput) cxInput.focus({ preventScroll: true });
     }
@@ -1005,7 +1072,8 @@
     lbEl.inert = false;
     lbEl.setAttribute("aria-hidden", "false");
     lbEl.classList.add("open");
-    if (lbCloseBtn) lbCloseBtn.focus();
+    syncOverlayLock();
+    if (lbCloseBtn) lbCloseBtn.focus({ preventScroll: true });
   }
 
   function closeLightbox() {
@@ -1014,6 +1082,7 @@
     lbEl.classList.remove("open");
     lbEl.setAttribute("aria-hidden", "true");
     lbEl.inert = true;
+    syncOverlayLock();
     if (state.lbPrevFocus && typeof state.lbPrevFocus.focus === "function") {
       try {
         state.lbPrevFocus.focus();
@@ -1139,24 +1208,43 @@
     }
   }
 
+  function modulateOscFromPoint(clientX, clientY, rect) {
+    const dx = clientX - state.lastX;
+    const dy = clientY - state.lastY;
+    state.lastX = clientX;
+    state.lastY = clientY;
+    state.clientX = Math.round(clientX);
+    state.clientY = Math.round(clientY);
+    if (rect && rect.width > 0 && rect.height > 0) {
+      state.px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      state.py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    } else {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      state.px = Math.max(0, Math.min(1, clientX / w));
+      state.py = Math.max(0, Math.min(1, clientY / h));
+    }
+    const spd = Math.min(1.25, Math.hypot(dx, dy) / 32);
+    state.energy = Math.max(state.energy, 0.28 + spd * 0.85);
+    if (state.breach && breachXyEl) {
+      breachXyEl.textContent = `[${state.clientX},${state.clientY}]`;
+    }
+  }
+
   document.addEventListener(
     "pointermove",
     (e) => {
-      const w = Math.max(1, window.innerWidth);
-      const h = Math.max(1, window.innerHeight);
-      const dx = e.clientX - state.lastX;
-      const dy = e.clientY - state.lastY;
-      state.lastX = e.clientX;
-      state.lastY = e.clientY;
-      state.clientX = Math.round(e.clientX);
-      state.clientY = Math.round(e.clientY);
-      state.px = Math.max(0, Math.min(1, e.clientX / w));
-      state.py = Math.max(0, Math.min(1, e.clientY / h));
-      const spd = Math.min(1.2, Math.hypot(dx, dy) / 36);
-      state.energy = Math.max(state.energy, 0.24 + spd * 0.85);
-      if (state.breach && breachXyEl) {
-        breachXyEl.textContent = `[${state.clientX},${state.clientY}]`;
-      }
+      modulateOscFromPoint(e.clientX, e.clientY, null);
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!state.breach || !e.touches || !e.touches.length) return;
+      const pt = e.touches[0];
+      modulateOscFromPoint(pt.clientX, pt.clientY, null);
     },
     { passive: true }
   );
@@ -1222,7 +1310,11 @@
 
       if (el.closest("[data-miu-dock-expand]")) {
         if (window.innerWidth <= 680 || isMiuRoute()) {
-          dockEl.classList.toggle("force-expand");
+          const willExpand = !dockEl.classList.contains("force-expand");
+          dockEl.classList.toggle("force-expand", willExpand);
+          if (willExpand && window.innerWidth <= 680) {
+            window.dispatchEvent(new CustomEvent("cxesty:dock-open", { detail: { source: "miu" } }));
+          }
         } else {
           state.collapsed = false;
           dockEl.classList.remove("is-collapsed");
@@ -1380,6 +1472,14 @@
 
     window.addEventListener("cxesty:lang-change", syncI18n);
 
+    // Cross-module mutual exclusion with bottom-right Vinyl Dock on mobile
+    window.addEventListener("cxesty:dock-open", (e) => {
+      if (e.detail && e.detail.source === "vinyl" && window.innerWidth <= 680 && dockEl) {
+        dockEl.classList.remove("force-expand");
+        if (dockBubbleEl) dockBubbleEl.classList.remove("is-visible");
+      }
+    });
+
     if (typeof MutationObserver === "function") {
       new MutationObserver(() => setBand(state.band, false)).observe(document.documentElement, {
         attributes: true,
@@ -1439,6 +1539,7 @@
     syncPetCounts();
     syncI18n();
     updateOscClocks();
+    syncOverlayLock();
   }
 
   window.CxestyMiu = {
