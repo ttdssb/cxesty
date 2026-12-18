@@ -443,13 +443,340 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Interactive Catppuccin Shell Terminal (Re-bindable on PJAX)
+     7. Interactive Catppuccin Shell Terminal & Mini VFS (Re-bindable on PJAX)
      ------------------------------------------------------------------------ */
   const cmdHistory = [];
   let histPos = -1;
 
+  const VFS_HOME = "/home/cxesty";
+  const VFS_KEY = "cxesty_vfs";
+  let vfsCwd = VFS_HOME;
+
+  function isValidVfsName(name) {
+    return (
+      typeof name === "string" &&
+      name.length > 0 &&
+      name.length <= 64 &&
+      name !== "." &&
+      name !== ".." &&
+      name !== "__proto__" &&
+      name !== "constructor" &&
+      name !== "prototype" &&
+      !/[\/\\\0\r\n]/.test(name)
+    );
+  }
+
+  function vfsDir(entries) {
+    const o = Object.create(null);
+    Object.keys(entries).forEach((k) => {
+      o[k] = entries[k];
+    });
+    return o;
+  }
+
+  function createDefaultVfs() {
+    return vfsDir({
+      "about.md":
+        "# CXESTY ON TOP · About Me\n" +
+        "Hi! I'm TTDSSB / Cxesty — INTP · NOPLAN · Catppuccin Macchiato.\n" +
+        "Building lightweight 100% offline tools (C / STM32 / Python / Kotlin / Web).\n\n" +
+        "Tip: `cat about.md` opens the 3-AI-Lens About Drawer (Neon · Claude · DeepSeek).",
+      projects: vfsDir({
+        "perflite.txt":
+          "PerfLite · Catppuccin Macchiato (ttdssb/catppuccin-perf-monitor)\n" +
+          "Stack : Python · Win11 · Win32 PDH + NVML · Native DWM\n" +
+          "Notes : 6 switchable desktop telemetry UIs incl. Kitty Dynamic Island.\n" +
+          "Repo  : https://github.com/ttdssb/catppuccin-perf-monitor",
+        "galaxy-portal.txt":
+          "Galaxy Portal · Edge Panel (ttdssb/galaxy-portal)\n" +
+          "Stack : Kotlin · Android 11+ · Samsung One UI · ML Kit OCR\n" +
+          "Notes : Rootless Mi Portal recreation with Big Bang text split & Edge Panel trigger.\n" +
+          "Repo  : https://github.com/ttdssb/galaxy-portal",
+        "light-translate.txt":
+          "LightTranslate · Desktop & Android (ttdssb/light-translate)\n" +
+          "Stack : Python (PySide6 + Argos NMT + RapidOCR) / Kotlin (HY-MT 1.8B + Opus ONNX)\n" +
+          "Notes : 100% offline-first, zero-GMS translation suite with CN mirror support.\n" +
+          "Repo  : https://github.com/ttdssb/light-translate",
+        "dotfiles.txt":
+          "Win11 Catppuccin Dotfiles (ttdssb/dotfiles)\n" +
+          "Stack : PowerShell · Windows Terminal · VS Code · JetBrainsMono NF\n" +
+          "Notes : Custom ASCII cat omfetch, Sakura Pink (#F5C2E7) highlights, Space Cabin vibe.\n" +
+          "Repo  : https://github.com/ttdssb/dotfiles",
+      }),
+      essays: vfsDir({
+        "beyond.txt":
+          "[2026-06-12] 超越、退化与语言的重力：谈异化与理想主义\n" +
+          "Beyond, Regression & the Gravity of Language\n\n" +
+          "\"And it is precisely this alienation — this gravity — that pulls a\n" +
+          "castle-in-the-sky fantasy down to earth into a tangible work.\"\n" +
+          "Route : /posts/beyond-and-alienation/",
+        "anchor.txt":
+          "[2026-05-28] 第一缕阳光与锚点\n" +
+          "The First Ray of Sunlight & Anchors\n\n" +
+          "\"Our feelings are never direct reactions to things themselves,\n" +
+          "but reactions to relationships. Most distress comes from a shifted anchor.\"\n" +
+          "Route : /posts/first-ray-and-anchor/",
+        "conformity.txt":
+          "[2026] 学校教育、从众与“我是谁”\n" +
+          "Schooling, Conformity & \"Who Is You?\"\n\n" +
+          "\"Hold onto the map and you feel safe; let go, and in that blank space:\n" +
+          "who is you?\"\n" +
+          "Route : /posts/school-and-conformity/",
+        "meow.txt":
+          "[2026-07-25] My First Post\n\n" +
+          "喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵\n" +
+          "— The very first feline test signal from CX-ORBITAL.\n" +
+          "Route : /posts/my-first-post/",
+      }),
+      secrets: vfsDir({
+        "transmission.log":
+          "[SECTOR 3-250 // INTERCEPTED TELEMETRY LOG]\n" +
+          "> FREQ 1420.4 MHz · SIGNAL LOCKED · STATUS: PLAYFUL\n\n" +
+          "[01] `arcade` — Dodge 404 glitched fire in 60fps pixel space. Score >= 500 or\n" +
+          "                shatter the Glitch Core Boss to stamp ★ ARCADE ACE on ORBITAL PASS.\n" +
+          "[02] `globe`  — Spin the 3D real-time UTC day/night globe & orbiting project sats.\n" +
+          "[03] `seq`    — Program a 16-step chiptune beat, export real .wav, or share #beat=\n" +
+          "[04] `graph`  — Unfold the station's interactive Knowledge Constellation Graph.\n" +
+          "[05] `03:00`  — Triple-click the bottom-right UTC+8 clock (or flip to CH-00 B-Side)\n" +
+          "                when the night shift gets quiet...\n\n" +
+          "// END OF TRANSMISSION //",
+      }),
+    });
+  }
+
+  function sanitizeVfsNode(node, depth) {
+    if (depth > 8) return null;
+    if (typeof node === "string") return node.slice(0, 4096);
+    if (!node || typeof node !== "object" || Array.isArray(node)) return null;
+    const out = Object.create(null);
+    const keys = Object.keys(node);
+    for (let i = 0; i < keys.length && i < 64; i++) {
+      const k = keys[i];
+      if (!isValidVfsName(k)) continue;
+      const clean = sanitizeVfsNode(node[k], depth + 1);
+      if (clean !== null) out[k] = clean;
+    }
+    return out;
+  }
+
+  function loadVfs() {
+    try {
+      const raw = localStorage.getItem(VFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const clean = sanitizeVfsNode(parsed, 0);
+        if (clean && typeof clean === "object") {
+          const def = createDefaultVfs();
+          ["projects", "essays", "secrets"].forEach((d) => {
+            if (!clean[d] || typeof clean[d] !== "object") clean[d] = def[d];
+          });
+          return clean;
+        }
+      }
+    } catch (_) {}
+    return createDefaultVfs();
+  }
+
+  const vfsHome = loadVfs();
+
+  function saveVfs() {
+    try {
+      localStorage.setItem(VFS_KEY, JSON.stringify(vfsHome));
+    } catch (_) {}
+  }
+
+  function stripQuotes(str) {
+    const s = String(str || "").trim();
+    if (s.length >= 2 && ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'")))) {
+      return s.slice(1, -1);
+    }
+    return s;
+  }
+
+  function resolveVfsPath(rawPath, baseCwd) {
+    let p = stripQuotes(rawPath);
+    const base = baseCwd || vfsCwd;
+    if (!p) return base;
+    if (p === "~") return VFS_HOME;
+    if (p.startsWith("~/")) p = VFS_HOME + p.slice(1);
+    else if (!p.startsWith("/")) p = (base === "/" ? "" : base) + "/" + p;
+    const stack = [];
+    p.split("/").forEach((seg) => {
+      if (!seg || seg === ".") return;
+      if (seg === "..") stack.pop();
+      else stack.push(seg);
+    });
+    return "/" + stack.join("/");
+  }
+
+  function vfsDisplayPath(absPath) {
+    const p = absPath || vfsCwd;
+    if (p === VFS_HOME) return "~";
+    if (p.startsWith(VFS_HOME + "/")) return "~" + p.slice(VFS_HOME.length);
+    return p;
+  }
+
+  function getVfsNode(absPath) {
+    if (absPath === "/") {
+      return { type: "dir", node: vfsDir({ home: vfsDir({ cxesty: vfsHome }) }), readOnly: true };
+    }
+    if (absPath === "/home") {
+      return { type: "dir", node: vfsDir({ cxesty: vfsHome }), readOnly: true };
+    }
+    if (absPath === VFS_HOME) {
+      return { type: "dir", node: vfsHome, readOnly: false };
+    }
+    if (!absPath.startsWith(VFS_HOME + "/")) return null;
+    const segs = absPath.slice(VFS_HOME.length + 1).split("/");
+    let cur = vfsHome;
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i];
+      if (!cur || typeof cur !== "object" || !Object.prototype.hasOwnProperty.call(cur, seg)) return null;
+      cur = cur[seg];
+    }
+    if (typeof cur === "string") return { type: "file", content: cur, readOnly: false };
+    return { type: "dir", node: cur, readOnly: false };
+  }
+
+  function getVfsParent(absPath) {
+    if (!absPath.startsWith(VFS_HOME + "/")) return { error: "readonly" };
+    const segs = absPath.slice(VFS_HOME.length + 1).split("/");
+    const fileName = segs.pop();
+    if (!isValidVfsName(fileName)) return { error: "invalid" };
+    let cur = vfsHome;
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i];
+      if (!cur || typeof cur !== "object" || !Object.prototype.hasOwnProperty.call(cur, seg)) {
+        return { error: "noparent" };
+      }
+      cur = cur[seg];
+      if (typeof cur === "string") return { error: "notdir" };
+    }
+    return { parentDir: cur, fileName };
+  }
+
+  function countVfsFiles(dir) {
+    let total = 0;
+    Object.keys(dir).forEach((k) => {
+      if (typeof dir[k] === "string") total += 1;
+      else if (dir[k] && typeof dir[k] === "object") total += countVfsFiles(dir[k]);
+    });
+    return total;
+  }
+
+  function sortVfsEntries(dir, isHomeDir) {
+    const homeDirOrder = ["projects", "essays", "secrets"];
+    return Object.keys(dir).sort((a, b) => {
+      const aIsDir = typeof dir[a] !== "string";
+      const bIsDir = typeof dir[b] !== "string";
+      if (aIsDir !== bIsDir) return aIsDir ? -1 : 1;
+      if (isHomeDir && aIsDir) {
+        const ai = homeDirOrder.indexOf(a);
+        const bi = homeDirOrder.indexOf(b);
+        if (ai !== -1 || bi !== -1) return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+      }
+      if (isHomeDir && !aIsDir) {
+        if (a === "about.md") return -1;
+        if (b === "about.md") return 1;
+      }
+      return a.localeCompare(b);
+    });
+  }
+
+  function renderVfsTree(absPath) {
+    const entry = getVfsNode(absPath);
+    if (!entry) return null;
+    if (entry.type === "file") {
+      return `<span class="term-val">${escapeHtml(vfsDisplayPath(absPath))}</span>`;
+    }
+    let dirCount = 0;
+    let fileCount = 0;
+    const lines = [`<span class="term-key">${escapeHtml(vfsDisplayPath(absPath))}</span>`];
+    function walk(dirObj, prefix, isHomeDir) {
+      const keys = sortVfsEntries(dirObj, isHomeDir);
+      keys.forEach((k, idx) => {
+        const isLast = idx === keys.length - 1;
+        const branch = isLast ? "└── " : "├── ";
+        const nextPrefix = prefix + (isLast ? "    " : "│   ");
+        if (typeof dirObj[k] === "string") {
+          fileCount += 1;
+          lines.push(`<span class="term-muted">${escapeHtml(prefix + branch)}</span><span class="term-val">${escapeHtml(k)}</span>`);
+        } else {
+          dirCount += 1;
+          lines.push(`<span class="term-muted">${escapeHtml(prefix + branch)}</span><span class="term-cmd">${escapeHtml(k)}/</span>`);
+          walk(dirObj[k], nextPrefix, false);
+        }
+      });
+    }
+    walk(entry.node, "", absPath === VFS_HOME);
+    lines.push(`\n<span class="term-muted">${dirCount} ${t("个目录", dirCount === 1 ? "directory" : "directories")}, ${fileCount} ${t("个文件", fileCount === 1 ? "file" : "files")}</span>`);
+    return lines.join("\n");
+  }
+
+  function parseEchoCommand(rawCmd) {
+    const body = rawCmd.replace(/^echo\b/i, "").trim();
+    let inQuote = null;
+    let redirIdx = -1;
+    let isAppend = false;
+    for (let i = 0; i < body.length; i++) {
+      const ch = body[i];
+      if (inQuote) {
+        if (ch === inQuote && body[i - 1] !== "\\") inQuote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        inQuote = ch;
+        continue;
+      }
+      if (ch === ">") {
+        if (body[i + 1] === ">") {
+          redirIdx = i;
+          isAppend = true;
+          i += 1;
+        } else {
+          redirIdx = i;
+          isAppend = false;
+        }
+      }
+    }
+    if (redirIdx === -1) {
+      return { text: stripQuotes(body), target: null, append: false };
+    }
+    const left = body.slice(0, redirIdx).trim();
+    const right = body.slice(redirIdx + (isAppend ? 2 : 1)).trim();
+    if (!right) {
+      return { text: stripQuotes(body), target: null, append: false };
+    }
+    return { text: stripQuotes(left), target: stripQuotes(right), append: isAppend };
+  }
+
+  function parseCmdArgs(rawCmd, binName) {
+    const rest = rawCmd.slice(binName.length).trim();
+    const out = [];
+    let cur = "";
+    let quote = null;
+    for (let i = 0; i < rest.length; i++) {
+      const ch = rest[i];
+      if (quote) {
+        if (ch === quote) quote = null;
+        else cur += ch;
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (/\s/.test(ch)) {
+        if (cur) {
+          out.push(cur);
+          cur = "";
+        }
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    return String(str == null ? "" : str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
   function appendTermHtml(html) {
@@ -511,7 +838,7 @@
     histPos = -1;
 
     appendTermHtml(
-      `<span class="term-prompt-top">╭ 🐱 <span class="term-user">Cxesty@CXESTYLAPTOP</span> · <span class="term-path">~/cxesty</span> · <span class="term-branch">⎇ master</span></span>\n<span class="term-arrow">╰❯</span> <span class="term-cmd">${escapeHtml(cmd)}</span>`
+      `<span class="term-prompt-top">╭ 🐱 <span class="term-user">Cxesty@CXESTYLAPTOP</span> · <span class="term-path">${escapeHtml(vfsDisplayPath())}</span> · <span class="term-branch">⎇ master</span></span>\n<span class="term-arrow">╰❯</span> <span class="term-cmd">${escapeHtml(cmd)}</span>`
     );
 
     const lower = cmd.toLowerCase();
@@ -525,8 +852,13 @@
         isEn()
           ? `<span class="term-key">Available commands:</span>\n` +
             `  <span class="term-cmd">omfetch</span>      System card & Catppuccin palette\n` +
-            `  <span class="term-cmd">projects</span>     List open-source repositories (ls)\n` +
+            `  <span class="term-cmd">projects</span>     List open-source repositories\n` +
+            `  <span class="term-cmd">pwd / cd / ls</span> Browse mini VFS (cat / tree / touch / echo > / rm)\n` +
             `  <span class="term-cmd">cat about.md</span> Open About Me sidebar (3 AI lenses)\n` +
+            `  <span class="term-cmd" style="color:var(--pink)">arcade</span>       Play ORBITAL BREACH 60fps pixel arcade (game) 🕹️\n` +
+            `  <span class="term-cmd" style="color:var(--mauve)">seq</span>          16-step chiptune sequencer & .wav export (beat/daw) 🎛️\n` +
+            `  <span class="term-cmd" style="color:var(--blue)">graph</span>        Interactive Knowledge Constellation Graph (map) 🌌\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">globe</span>        3D real-time day/night Orbital Globe (earth) 🛰️\n` +
             `  <span class="term-cmd">meteor</span>       Launch a pixel meteor shower ✦\n` +
             `  <span class="term-cmd">meow</span>         Meow broadcast + floating hearts\n` +
             `  <span class="term-cmd">ping</span>         Check latency & zero-CDN optimization\n` +
@@ -550,8 +882,13 @@
             `  <span class="term-cmd">clear</span>        Clear terminal`
           : `<span class="term-key">可用命令:</span>\n` +
             `  <span class="term-cmd">omfetch</span>      显示系统名片与 Catppuccin 色板\n` +
-            `  <span class="term-cmd">projects</span>     列出我的开源项目 (ls)\n` +
+            `  <span class="term-cmd">projects</span>     列出我的开源项目卡片\n` +
+            `  <span class="term-cmd">pwd / cd / ls</span> 迷你虚拟文件系统 (cat / tree / touch / echo > / rm)\n` +
             `  <span class="term-cmd">cat about.md</span> 展开侧边栏 About Me（AI 三重视角）\n` +
+            `  <span class="term-cmd" style="color:var(--pink)">arcade</span>       启动《ORBITAL BREACH》像素弹幕街机 (game) 🕹️\n` +
+            `  <span class="term-cmd" style="color:var(--mauve)">seq</span>          打开 16 步像素编曲机并导出 .wav (beat/daw) 🎛️\n` +
+            `  <span class="term-cmd" style="color:var(--blue)">graph</span>        展开全站交互知识星图 (map) 🌌\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">globe</span>        打开 3D 实时昼夜轨道地球仪 (earth) 🛰️\n` +
             `  <span class="term-cmd">meteor</span>       发射一波像素流星雨 ✦\n` +
             `  <span class="term-cmd">meow</span>         喵喵喵喵喵 + 召唤爱心\n` +
             `  <span class="term-cmd">ping</span>         查看当前节点延迟与国内连接优化状态\n` +
@@ -587,7 +924,7 @@
       );
     } else if (bin === "omfetch" || bin === "neofetch" || bin === "screenfetch") {
       appendTermHtml(renderOmfetchHtml());
-    } else if (bin === "ls" || bin === "projects") {
+    } else if (bin === "projects") {
       appendTermHtml(
         `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">catppuccin-perf-monitor/</span>  ${t("Win11 6模式桌面性能监视器 (Python)", "Win11 6-Mode Telemetry Monitor (Python)")}\n` +
         `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">galaxy-portal/</span>            ${t("三星 One UI 全屏传送门 (Kotlin)", "Samsung One UI Portal (Kotlin)")}\n` +
@@ -596,6 +933,150 @@
         `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">dotfiles/</span>                 ${t("Win11 Catppuccin Macchiato 配置", "Win11 Catppuccin Macchiato Rice")}\n` +
         `<span class="term-muted">${t("输入 Ctrl+K 可快速跳转到任意项目。", "Press Ctrl+K to jump to any project.")}</span>`
       );
+    } else if (bin === "pwd") {
+      appendTermHtml(`<span class="term-val">${escapeHtml(vfsCwd)}</span>`);
+    } else if (bin === "cd") {
+      const args = parseCmdArgs(cmd, bin);
+      const targetArg = args[0] || "~";
+      const resolved = resolveVfsPath(targetArg, vfsCwd);
+      const entry = getVfsNode(resolved);
+      if (!entry) {
+        appendTermHtml(`<span class="term-err">cd: ${t("没有那个文件或目录", "no such file or directory")}: ${escapeHtml(targetArg)}</span>`);
+      } else if (entry.type !== "dir") {
+        appendTermHtml(`<span class="term-err">cd: ${t("不是目录", "not a directory")}: ${escapeHtml(targetArg)}</span>`);
+      } else {
+        vfsCwd = resolved;
+        appendTermHtml(`<span class="term-ok">📂 ${escapeHtml(vfsDisplayPath())}</span> <span class="term-muted">(${escapeHtml(vfsCwd)})</span>`);
+      }
+    } else if (bin === "ls") {
+      const args = parseCmdArgs(cmd, bin);
+      const longMode = args.some((a) => /^-[a-z]*l[a-z]*$/i.test(a));
+      const pathArg = args.find((a) => !a.startsWith("-")) || "";
+      const resolved = pathArg ? resolveVfsPath(pathArg, vfsCwd) : vfsCwd;
+      const entry = getVfsNode(resolved);
+      if (!entry) {
+        appendTermHtml(`<span class="term-err">ls: ${t("无法访问", "cannot access")} '${escapeHtml(pathArg)}': No such file or directory</span>`);
+      } else if (entry.type === "file") {
+        const name = resolved.split("/").pop();
+        appendTermHtml(
+          longMode
+            ? `<span class="term-muted">-rw-r--r--</span>  <span class="term-val">${String(entry.content.length).padStart(5, " ")}</span>  <span class="term-val">${escapeHtml(name)}</span>`
+            : `<span class="term-val">${escapeHtml(name)}</span>`
+        );
+      } else {
+        const keys = sortVfsEntries(entry.node, resolved === VFS_HOME);
+        if (keys.length === 0) {
+          appendTermHtml(`<span class="term-muted">${t("(空目录)", "(empty directory)")}</span>`);
+        } else if (longMode) {
+          const rows = keys.map((k) => {
+            const v = entry.node[k];
+            if (typeof v === "string") {
+              return `<span class="term-muted">-rw-r--r--</span>  <span class="term-val">${String(v.length).padStart(5, " ")}</span>  <span class="term-val">${escapeHtml(k)}</span>`;
+            }
+            return `<span class="term-ok">drwxr-xr-x</span>  <span class="term-muted">  dir</span>  <span class="term-cmd">${escapeHtml(k)}/</span>`;
+          });
+          appendTermHtml(rows.join("\n"));
+        } else {
+          const items = keys.map((k) =>
+            typeof entry.node[k] === "string"
+              ? `<span class="term-val">${escapeHtml(k)}</span>`
+              : `<span class="term-cmd">${escapeHtml(k)}/</span>`
+          );
+          const hint =
+            resolved === VFS_HOME
+              ? `\n<span class="term-muted">${t("提示: 试试 cat secrets/transmission.log · tree · projects", "Tip: try cat secrets/transmission.log · tree · projects")}</span>`
+              : "";
+          appendTermHtml(items.join("  ") + hint);
+        }
+      }
+    } else if (bin === "tree") {
+      const args = parseCmdArgs(cmd, bin);
+      const targetArg = args[0] || "";
+      const resolved = targetArg ? resolveVfsPath(targetArg, vfsCwd) : vfsCwd;
+      const html = renderVfsTree(resolved);
+      if (!html) {
+        appendTermHtml(`<span class="term-err">tree: '${escapeHtml(targetArg)}': No such file or directory</span>`);
+      } else {
+        appendTermHtml(html);
+      }
+    } else if (bin === "touch") {
+      const args = parseCmdArgs(cmd, bin);
+      const targetArg = args[0];
+      if (!targetArg) {
+        appendTermHtml(`<span class="term-err">touch: ${t("缺少文件名参数 (用法: touch note.txt)", "missing file operand (usage: touch note.txt)")}</span>`);
+      } else {
+        const resolved = resolveVfsPath(targetArg, vfsCwd);
+        const parentRes = getVfsParent(resolved);
+        if (parentRes.error === "readonly") {
+          appendTermHtml(`<span class="term-err">touch: ${t("权限不足（仅 ~ 目录内可写）", "permission denied (read-only outside ~)")}</span>`);
+        } else if (parentRes.error) {
+          appendTermHtml(`<span class="term-err">touch: ${t("无法创建", "cannot touch")} '${escapeHtml(targetArg)}': ${t("路径无效或父目录不存在", "invalid path or missing directory")}</span>`);
+        } else {
+          const { parentDir, fileName } = parentRes;
+          if (Object.prototype.hasOwnProperty.call(parentDir, fileName) && typeof parentDir[fileName] !== "string") {
+            appendTermHtml(`<span class="term-err">touch: '${escapeHtml(targetArg)}': Is a directory</span>`);
+          } else if (!Object.prototype.hasOwnProperty.call(parentDir, fileName) && countVfsFiles(vfsHome) >= 80) {
+            appendTermHtml(`<span class="term-err">touch: ${t("虚拟磁盘文件数已达上限 (80)", "virtual disk file limit reached (80)")}</span>`);
+          } else {
+            if (!Object.prototype.hasOwnProperty.call(parentDir, fileName)) parentDir[fileName] = "";
+            saveVfs();
+            appendTermHtml(`<span class="term-ok">✦ ${t("已创建/更新", "touched")}: ${escapeHtml(vfsDisplayPath(resolved))}</span>`);
+          }
+        }
+      }
+    } else if (bin === "echo") {
+      const parsed = parseEchoCommand(cmd);
+      if (!parsed.target) {
+        appendTermHtml(`<span class="term-val">${escapeHtml(parsed.text)}</span>`);
+      } else {
+        const resolved = resolveVfsPath(parsed.target, vfsCwd);
+        const parentRes = getVfsParent(resolved);
+        if (parentRes.error === "readonly") {
+          appendTermHtml(`<span class="term-err">echo: ${t("权限不足（仅 ~ 目录内可写）", "permission denied (read-only outside ~)")}</span>`);
+        } else if (parentRes.error) {
+          appendTermHtml(`<span class="term-err">echo: ${t("无法写入", "cannot write")} '${escapeHtml(parsed.target)}': ${t("路径无效或父目录不存在", "invalid path or missing directory")}</span>`);
+        } else {
+          const { parentDir, fileName } = parentRes;
+          if (Object.prototype.hasOwnProperty.call(parentDir, fileName) && typeof parentDir[fileName] !== "string") {
+            appendTermHtml(`<span class="term-err">echo: '${escapeHtml(parsed.target)}': Is a directory</span>`);
+          } else if (!Object.prototype.hasOwnProperty.call(parentDir, fileName) && countVfsFiles(vfsHome) >= 80) {
+            appendTermHtml(`<span class="term-err">echo: ${t("虚拟磁盘文件数已达上限 (80)", "virtual disk file limit reached (80)")}</span>`);
+          } else {
+            const prev = typeof parentDir[fileName] === "string" ? parentDir[fileName] : "";
+            const next = parsed.append && prev ? `${prev}\n${parsed.text}` : parsed.text;
+            parentDir[fileName] = next.slice(0, 4096);
+            saveVfs();
+            appendTermHtml(
+              `<span class="term-ok">✦ ${parsed.append ? t("已追加到", "appended to") : t("已写入", "wrote")} ${escapeHtml(vfsDisplayPath(resolved))}</span> <span class="term-muted">(${parentDir[fileName].length} B)</span>`
+            );
+          }
+        }
+      }
+    } else if (bin === "rm") {
+      const args = parseCmdArgs(cmd, bin).filter((a) => !a.startsWith("-"));
+      const targetArg = args[0];
+      if (!targetArg) {
+        appendTermHtml(`<span class="term-err">rm: ${t("缺少文件名参数 (用法: rm note.txt)", "missing operand (usage: rm note.txt)")}</span>`);
+      } else {
+        const resolved = resolveVfsPath(targetArg, vfsCwd);
+        const parentRes = getVfsParent(resolved);
+        if (parentRes.error === "readonly") {
+          appendTermHtml(`<span class="term-err">rm: ${t("权限不足（仅 ~ 目录内可删除文件）", "permission denied (read-only outside ~)")}</span>`);
+        } else if (parentRes.error) {
+          appendTermHtml(`<span class="term-err">rm: ${t("无法删除", "cannot remove")} '${escapeHtml(targetArg)}': No such file or directory</span>`);
+        } else {
+          const { parentDir, fileName } = parentRes;
+          if (!Object.prototype.hasOwnProperty.call(parentDir, fileName)) {
+            appendTermHtml(`<span class="term-err">rm: ${t("无法删除", "cannot remove")} '${escapeHtml(targetArg)}': No such file or directory</span>`);
+          } else if (typeof parentDir[fileName] !== "string") {
+            appendTermHtml(`<span class="term-err">rm: ${t("无法删除", "cannot remove")} '${escapeHtml(targetArg)}': Is a directory</span>`);
+          } else {
+            delete parentDir[fileName];
+            saveVfs();
+            appendTermHtml(`<span class="term-ok">🗑 ${t("已删除", "removed")}: ${escapeHtml(vfsDisplayPath(resolved))}</span>`);
+          }
+        }
+      }
     } else if (lower === "cat about.md" || bin === "about" || bin === "whoami" || bin === "ai") {
       appendTermHtml(
         `<span class="term-val">${t("你好！我是 TTDSSB / Cxesty。", "Hi! I'm TTDSSB / Cxesty.")}</span>\n` +
@@ -603,6 +1084,58 @@
         `<span class="term-key">GitHub:</span> <a href="https://github.com/ttdssb" target="_blank" rel="noopener">https://github.com/ttdssb</a>`
       );
       if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
+    } else if (bin === "cat" && parts.length > 1) {
+      const args = parseCmdArgs(cmd, bin);
+      const targetArg = args[0] || "";
+      const resolved = resolveVfsPath(targetArg, vfsCwd);
+      if (resolved === VFS_HOME + "/about.md") {
+        const aboutEntry = getVfsNode(resolved);
+        const body = aboutEntry && aboutEntry.type === "file" ? `<span class="term-val">${escapeHtml(aboutEntry.content)}</span>\n` : "";
+        appendTermHtml(
+          body +
+          `<span class="term-muted">${t("已为你展开侧边栏 About Me（Neon · Claude · DeepSeek 三重视角）。", "Opened About Me sidebar (3 AI lenses: Neon · Claude · DeepSeek).")}</span>`
+        );
+        if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
+      } else {
+        const entry = getVfsNode(resolved);
+        if (!entry) {
+          appendTermHtml(`<span class="term-err">cat: ${escapeHtml(targetArg)}: No such file or directory</span>`);
+        } else if (entry.type !== "file") {
+          appendTermHtml(`<span class="term-err">cat: ${escapeHtml(targetArg)}: Is a directory</span>`);
+        } else if (!entry.content) {
+          appendTermHtml(`<span class="term-muted">${t("(空文件)", "(empty file)")}</span>`);
+        } else {
+          appendTermHtml(`<span class="term-val">${escapeHtml(entry.content)}</span>`);
+        }
+      }
+    } else if (bin === "arcade" || bin === "game") {
+      if (window.CxestyArcade && window.CxestyArcade.openArcade) {
+        window.CxestyArcade.openArcade();
+        appendTermHtml(`<span class="term-cmd">${t("🕹️ 正在启动《ORBITAL BREACH // 轨道弹幕像素街机》...", "🕹️ Launching ORBITAL BREACH pixel arcade...")}</span>`);
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("街机引擎尚未就绪。", "Arcade engine is not ready yet.")}</span>`);
+      }
+    } else if (bin === "globe" || bin === "earth") {
+      if (window.CxestyArcade && window.CxestyArcade.openGlobe) {
+        window.CxestyArcade.openGlobe();
+        appendTermHtml(`<span class="term-ok">${t("🛰️ 已展开 3D 实时昼夜轨道地球仪（实时 UTC 晨昏线）。", "🛰️ Opened 3D Real-Time Day/Night Orbital Globe.")}</span>`);
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("轨道地球仪模块尚未就绪。", "Orbital Globe module is not ready yet.")}</span>`);
+      }
+    } else if (bin === "seq" || bin === "beat" || bin === "daw") {
+      if (window.CxestyPro && window.CxestyPro.openSequencer) {
+        window.CxestyPro.openSequencer();
+        appendTermHtml(`<span class="term-cmd">${t("🎛️ 16 步像素编曲机已开机（支持导出 .wav 与分享码）！", "🎛️ 16-Step Chiptune Sequencer online (.wav export & share code)!")}</span>`);
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("编曲机模块尚未就绪。", "Sequencer module is not ready yet.")}</span>`);
+      }
+    } else if (bin === "graph" || bin === "map") {
+      if (window.CxestyPro && window.CxestyPro.openGraph) {
+        window.CxestyPro.openGraph();
+        appendTermHtml(`<span class="term-ok">${t("🌌 正在展开全站交互知识星图（可拖拽节点与 PJAX 跃迁）...", "🌌 Opening interactive Knowledge Constellation Graph...")}</span>`);
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("知识星图模块尚未就绪。", "Knowledge Graph module is not ready yet.")}</span>`);
+      }
     } else if (bin === "claude" || bin === "xiaoclaude" || lower === "小claude" || bin === "nya") {
       summonClaudeBuddy();
     } else if (bin === "miu" || bin === "weixun" || bin === "3250" || lower === "未寻") {
@@ -1188,7 +1721,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "cat about.md", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -1219,7 +1752,32 @@
           }
         } else if (e.key === "Tab") {
           e.preventDefault();
-          const prefix = termInput.value.trim().toLowerCase();
+          const trimmedStart = termInput.value.replace(/^\s+/, "");
+          const spaceIdx = trimmedStart.indexOf(" ");
+          if (spaceIdx > 0) {
+            const verb = trimmedStart.slice(0, spaceIdx).toLowerCase();
+            const argPart = trimmedStart.slice(spaceIdx + 1);
+            if (["cd", "ls", "cat", "rm", "tree", "touch"].includes(verb)) {
+              const slashIdx = argPart.lastIndexOf("/");
+              const dirPrefix = slashIdx >= 0 ? argPart.slice(0, slashIdx + 1) : "";
+              const basePrefix = slashIdx >= 0 ? argPart.slice(slashIdx + 1) : argPart;
+              const lookupDir = getVfsNode(resolveVfsPath(dirPrefix || ".", vfsCwd));
+              if (lookupDir && lookupDir.type === "dir") {
+                const names = sortVfsEntries(lookupDir.node, false).filter(
+                  (n) =>
+                    n.toLowerCase().startsWith(basePrefix.toLowerCase()) &&
+                    (verb !== "cd" || typeof lookupDir.node[n] !== "string")
+                );
+                if (names.length > 0) {
+                  const picked = names[0];
+                  const suffix = typeof lookupDir.node[picked] === "string" ? "" : "/";
+                  termInput.value = `${verb} ${dirPrefix}${picked}${suffix}`;
+                  return;
+                }
+              }
+            }
+          }
+          const prefix = trimmedStart.toLowerCase();
           const match = KNOWN.find((c) => c.startsWith(prefix));
           if (match) termInput.value = match;
         }
@@ -1252,6 +1810,9 @@
     }
     if (window.CxestyMiu && window.CxestyMiu.syncPage) {
       window.CxestyMiu.syncPage();
+    }
+    if (window.CxestyPro && window.CxestyPro.syncPage) {
+      window.CxestyPro.syncPage();
     }
   }
 
@@ -1474,6 +2035,10 @@
 
   function getPaletteItems() {
     return [
+      { label: t("🕹️ 轨道弹幕像素街机 · ORBITAL BREACH (Arcade)", "🕹️ ORBITAL BREACH · Pixel Bullet-Hell Arcade"), tag: "arcade", keywords: ["arcade", "game", "breach", "街机", "弹幕"], run: () => window.CxestyArcade && window.CxestyArcade.openArcade() },
+      { label: t("🎛️ 16 步像素编曲机 · Chiptune Sequencer (.wav)", "🎛️ 16-Step Chiptune Sequencer (.wav Export)"), tag: "seq", keywords: ["seq", "beat", "daw", "chiptune", "wav", "编曲", "节奏"], run: () => window.CxestyPro && window.CxestyPro.openSequencer() },
+      { label: t("🌌 交互知识星图 · Knowledge Constellation Graph", "🌌 Knowledge Constellation Graph"), tag: "graph", keywords: ["graph", "map", "constellation", "星图", "知识"], run: () => window.CxestyPro && window.CxestyPro.openGraph() },
+      { label: t("🛰️ 3D 实时昼夜轨道地球仪 · Orbital Globe", "🛰️ 3D Real-Time Day/Night Orbital Globe"), tag: "globe", keywords: ["globe", "earth", "3d", "地球", "昼夜"], run: () => window.CxestyArcade && window.CxestyArcade.openGlobe() },
       { label: t("切换语言 · Switch to English (中 / EN)", "Switch Language · 切换回中文 (EN / 中)"), tag: "lang", run: () => window.CxestyI18n && window.CxestyI18n.toggle() },
       { label: t("返回首页 · Orbital Station", "Home · Orbital Station"), tag: "nav", run: () => softNavigate(rel("")) },
       { label: t("浏览开源项目 · Projects", "Browse Projects"), tag: "section", run: () => softNavigate(rel("#projects")) },
@@ -1528,26 +2093,77 @@
 
   let palSelected = 0;
   let palFiltered = getPaletteItems();
+  let palSearchSeq = 0;
+
+  function sanitizeSnippetHtml(raw) {
+    const str = String(raw || "");
+    const OPEN = "\u0000HL_OPEN\u0000";
+    const CLOSE = "\u0000HL_CLOSE\u0000";
+    return str
+      .replace(/<mark\s+class="palette-hl">/gi, OPEN)
+      .replace(/<\/mark>/gi, CLOSE)
+      .replace(/[<>]/g, (ch) => (ch === "<" ? "&lt;" : "&gt;"))
+      .split(OPEN)
+      .join('<mark class="palette-hl">')
+      .split(CLOSE)
+      .join("</mark>");
+  }
 
   function renderPalette() {
     if (!paletteList) return;
     paletteList.innerHTML = "";
+    let addedSearchSep = false;
     palFiltered.forEach((item, idx) => {
+      if (item.isSearch && !addedSearchSep) {
+        addedSearchSep = true;
+        const sep = document.createElement("li");
+        sep.className = "palette-section-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = t("🔎 全文搜索结果", "🔎 FULL-TEXT MATCHES");
+        paletteList.appendChild(sep);
+      }
       const li = document.createElement("li");
-      li.className = "palette-item" + (idx === palSelected ? " selected" : "");
-      li.innerHTML = `<span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.tag)}</small>`;
+      li.className =
+        "palette-item" +
+        (item.isSearch ? " is-search" : "") +
+        (idx === palSelected ? " selected" : "");
+      if (item.isSearch) {
+        const snippetHtml = item.snippetHtml
+          ? `<div class="palette-snippet">${sanitizeSnippetHtml(item.snippetHtml)}</div>`
+          : "";
+        li.innerHTML =
+          `<div class="palette-item-main"><span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.tag)}</small></div>` +
+          snippetHtml;
+      } else {
+        li.innerHTML = `<span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.tag)}</small>`;
+      }
       li.addEventListener("click", () => {
         closePalette();
         item.run();
       });
       paletteList.appendChild(li);
+      if (idx === palSelected && li.scrollIntoView) {
+        li.scrollIntoView({ block: "nearest" });
+      }
     });
+    if (palFiltered.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "palette-section-sep";
+      empty.textContent = t("未找到匹配命令或全文内容", "No matching commands or full-text results");
+      paletteList.appendChild(empty);
+    }
   }
 
   function openPalette() {
     if (!paletteModal) return;
+    palSearchSeq += 1;
     paletteModal.classList.add("open");
     palSelected = 0;
+    if (window.CxestyPro && window.CxestyPro.search) {
+      try {
+        Promise.resolve(window.CxestyPro.search("")).catch(() => {});
+      } catch (_) {}
+    }
     if (paletteInput) {
       paletteInput.value = "";
       palFiltered = getPaletteItems();
@@ -1557,6 +2173,7 @@
   }
 
   function closePalette() {
+    palSearchSeq += 1;
     if (paletteModal) paletteModal.classList.remove("open");
   }
 
@@ -1570,16 +2187,47 @@
 
   if (paletteInput) {
     paletteInput.addEventListener("input", () => {
-      const q = paletteInput.value.trim().toLowerCase();
-      palFiltered = getPaletteItems().filter(
-        (it) => it.label.toLowerCase().includes(q) || it.tag.toLowerCase().includes(q)
+      const rawQ = paletteInput.value.trim();
+      const q = rawQ.toLowerCase();
+      const cmdHits = getPaletteItems().filter(
+        (it) =>
+          it.label.toLowerCase().includes(q) ||
+          it.tag.toLowerCase().includes(q) ||
+          (Array.isArray(it.keywords) && it.keywords.some((kw) => kw.includes(q)))
       );
       const hidden = getHiddenPaletteItem();
       if (q && hidden.keywords.some((kw) => kw.includes(q) || q.includes(kw))) {
-        palFiltered.unshift(hidden);
+        cmdHits.unshift(hidden);
       }
+      palFiltered = cmdHits;
       palSelected = 0;
       renderPalette();
+
+      const seq = ++palSearchSeq;
+      if (rawQ.length >= 2 && window.CxestyPro && typeof window.CxestyPro.search === "function") {
+        Promise.resolve()
+          .then(() => window.CxestyPro.search(rawQ))
+          .then((hits) => {
+            if (seq !== palSearchSeq) return;
+            if (!paletteModal || !paletteModal.classList.contains("open")) return;
+            if (!Array.isArray(hits) || hits.length === 0) return;
+            const searchItems = hits.slice(0, 6).map((item) => ({
+              isSearch: true,
+              label: item.title || item.titleZh || item.titleEn || item.url || "",
+              snippetHtml: item.snippetHtml || "",
+              tag: item.tag || item.type || "text",
+              run: () => {
+                const u = item.url || "";
+                if (/^https?:\/\//i.test(u)) window.open(u, "_blank", "noopener");
+                else softNavigate(rel(u), true);
+              },
+            }));
+            palFiltered = cmdHits.concat(searchItems);
+            if (palSelected >= palFiltered.length) palSelected = 0;
+            renderPalette();
+          })
+          .catch(() => {});
+      }
     });
     paletteInput.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") {
@@ -1605,6 +2253,7 @@
       if (paletteModal && paletteModal.classList.contains("open")) closePalette();
       else openPalette();
     } else if (e.key === "Escape") {
+      if (document.querySelector(".pro-overlay.open")) return;
       closePalette();
       closeDiag();
       if (document.documentElement.classList.contains("immersive-wallpaper")) {
@@ -1624,8 +2273,12 @@
     refreshTelemetry();
     if (document.getElementById("gb-wall")) renderGuestbookWall(getCachedGhMessages());
     if (paletteModal && paletteModal.classList.contains("open")) {
-      palFiltered = getPaletteItems();
-      renderPalette();
+      if (paletteInput && paletteInput.value.trim()) {
+        paletteInput.dispatchEvent(new Event("input"));
+      } else {
+        palFiltered = getPaletteItems();
+        renderPalette();
+      }
     }
   });
 

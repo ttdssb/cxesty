@@ -1,0 +1,182 @@
+[
+  {
+    "id": "post-my-first-post",
+    "type": "post",
+    "titleZh": "My First Post · 第一条喵星广播",
+    "titleEn": "My First Post · First Feline Signal",
+    "url": "posts/my-first-post/",
+    "tags": ["#meow", "post", "broadcast", "喵"],
+    "text": "2026-07-25 My First Post 喵喵喵喵喵 轨道空间站的第一条喵星测试广播信号。点击发射喵星爱心与像素流星。The very first feline test broadcast from CXESTY ON TOP Orbital Station."
+  },
+  {
+    "id": "post-beyond-and-alienation",
+    "type": "post",
+    "titleZh": "超越、退化与语言的重力：谈异化与理想主义",
+    "titleEn": "Beyond, Regression & the Gravity of Language: On Alienation and Idealism",
+    "url": "posts/beyond-and-alienation/",
+    "tags": ["#思考", "#异化", "#毕业季", "philosophy", "idealism"],
+    "text": "2026-06-12 人在社会中不可避免地遭到异化，理想主义者分化出两种形式：一是 beyond 超越，在建制中扩大自由、像甘地非暴力不合作般反抗规训实现自我；二是 back and depression，向未分化婴儿状态的全能感退化与抑郁。从实在界进入象征界，人类无法像三体人用脑电波交流，学会语言后感觉坍缩为苹果等符号既是创伤也是必经之路。正是语言的重力与异化，让空中阁楼般的幻想落地为脚踏实地的作品与马拉松。毕业快乐。Alienation, idealism, transcendence, regression, Symbolic vs Real, gravity of language grounding castles in the sky."
+  },
+  {
+    "id": "post-first-ray-and-anchor",
+    "type": "post",
+    "titleZh": "第一缕阳光与锚点",
+    "titleEn": "The First Ray of Sunlight & Anchors",
+    "url": "posts/first-ray-and-anchor/",
+    "tags": ["#随笔", "#思考", "#锚点", "philosophy", "anchors"],
+    "text": "2026-05-28 清晨的第一缕阳光在冬季觉得温暖，在夏季感觉燥热。明明什么都没变，只是环境改变就让想法改变。我们的感受从来不是对事物本身的直接反应，而是对关系的反应。幸福感很大程度上源于对比，经过漫长寒夜曙光是希望，夏夜后同样光芒成为侵扰。世间很多烦恼并非事情本身有多糟，而是锚点发生了变化。让我难受的究竟是这个事情，还是所处的环境？First ray of morning sunlight, winter warmth vs summer heat, feelings react to relationships and contrast, shifting anchor points."
+  },
+  {
+    "id": "post-school-and-conformity",
+    "type": "post",
+    "titleZh": "学校教育、从众与“我是谁”",
+    "titleEn": "Schooling, Conformity & \"Who Is You?\"",
+    "url": "posts/school-and-conformity/",
+    "tags": ["#随笔", "#反思", "#教育", "conformity", "identity"],
+    "text": "2026 早期随笔。讨论长期服从性教育与内化焦虑、抑郁、社恐等心理负担；学校除了知识外反复强化的课程是从众与集体表演。作文沦为套模板、好词好句与强行升华而非真实情感交流，阅读理解强求唯一标准答案。握住旧价值观会带来人生地图与安全感，抛弃固有路径后会重新面对核心追问：who is you? 审视单一标尺、倾听不同声音同样重要。Exam-driven schooling, obedience, conformity, standardized essays and reading comprehension, standard answers, life map, questioning who is you."
+  },
+  {
+    "id": "proj-perflite",
+    "type": "project",
+    "titleZh": "PerfLite · Catppuccin Macchiato 桌面性能监视器",
+    "titleEn": "PerfLite · Catppuccin Macchiato Telemetry Monitor",
+    "url": "#projects",
+    "tags": ["Python", "Win11", "Catppuccin", "NVML", "PDH"],
+    "text": "ttdssb/catppuccin-perf-monitor 轻量级 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换：Macchiato 全能侧栏、太空站像素 CRT、VS Code 樱花粉抽屉、霓虹环形仪表舱、战术角标 HUD、可摸头冒爱心的萌猫灵动岛 Kitty Dynamic Island。零管理员权限直读 P/E 混合架构、双显卡 NVML、Win32 PDH、磁盘 IOPS 与电池状态，支持 DWM 原生圆角拖动。Lightweight Win11 telemetry monitor with 6 UI modes."
+  },
+  {
+    "id": "proj-galaxy-portal",
+    "type": "project",
+    "titleZh": "星门 · Galaxy Portal (三星 One UI 传送门)",
+    "titleEn": "Galaxy Portal · Samsung One UI Edge Panel",
+    "url": "#projects",
+    "tags": ["Kotlin", "Android", "One UI", "OCR", "Offline"],
+    "text": "ttdssb/galaxy-portal 专为三星 One UI 打造的小米传送门复刻版（免 Root，Android 11+）。融合无障碍视图树 Accessibility 与纯离线 ML Kit OCR，支持 Big Bang 炸词分词、提图识图与零悬浮窗三星侧屏面板 Edge Panel 触发。Rootless Samsung One UI text tokenization, image extraction, and offline OCR utility."
+  },
+  {
+    "id": "proj-light-translate-android",
+    "type": "project",
+    "titleZh": "轻译 Android 版 · LightTranslate Android",
+    "titleEn": "LightTranslate Android · On-Device Edge AI Translator",
+    "url": "#projects",
+    "tags": ["Kotlin", "Edge AI", "ONNX", "HY-MT", "Offline"],
+    "text": "ttdssb/light-translate-android 100% 脱离谷歌服务（零 GMS）的纯本地离线翻译 App：支持腾讯混元 HY-MT1.5-1.8B 端侧大模型与 Opus-MT ONNX Runtime 极速双引擎，直译 33+ 语种，支持系统划词翻译，默认走 hf-mirror 国内镜像源按需下载。100% GMS-free offline Android translator powered by HY-MT 1.8B LLM and Opus-MT ONNX."
+  },
+  {
+    "id": "proj-light-translate-desktop",
+    "type": "project",
+    "titleZh": "轻译桌面版 · LightTranslate Desktop",
+    "titleEn": "LightTranslate Desktop · Offline Windows Translator",
+    "url": "#projects",
+    "tags": ["Python", "PySide6", "Qt6", "Ollama", "RapidOCR"],
+    "text": "ttdssb/light-translate 主打轻与快的 Windows 100% 断网可用离线桌面翻译软件：Argos 30ms 极速离线 NMT 引擎 + 本地 Ollama Qwen 大模型双切换，支持零剪贴板干扰划词翻译与 RapidOCR 截屏原位译图。PySide6 Qt6 minimal Windows offline translator with clipboard-safe selection and screenshot OCR."
+  },
+  {
+    "id": "proj-dotfiles",
+    "type": "project",
+    "titleZh": "Win11 Catppuccin Dotfiles 终端与桌面配置",
+    "titleEn": "Win11 Catppuccin Macchiato Dotfiles & Rice",
+    "url": "#projects",
+    "tags": ["PowerShell", "Catppuccin", "omfetch", "VS Code", "Rice"],
+    "text": "ttdssb/dotfiles 一套完整的 Windows 11 Catppuccin Macchiato 终端与编辑器美化配置：含自写 ASCII 小猫 omfetch、渐变 PowerShell Prompt、JetBrainsMono NF 连字字体、亚克力 Windows Terminal、Space Cabin 像素太空舱壁纸与 VS Code 樱花粉 #F5C2E7 深度配色。Complete Win11 Catppuccin rice with PowerMode and vscode-pets."
+  },
+  {
+    "id": "memo-05",
+    "type": "memo",
+    "titleZh": "轨道碎片 #05 · 像素画板接入太空舱窗外",
+    "titleEn": "Orbital Memo #05 · 16x16 Pixel Painter & Space Window",
+    "url": "posts/#memos-wall-slot",
+    "tags": ["#station", "memo", "pixel"],
+    "text": "2026-12-14 把 16x16 像素画板直接接进了太空舱窗外图层，顺手把网站图标也换成了故障艺术封面。半夜折腾完看自己画的小猫飘过星窗，挺解压的。Wired the 16x16 pixel painter straight into the space cabin outer window layer and swapped in the glitch artwork favicon."
+  },
+  {
+    "id": "memo-04",
+    "type": "memo",
+    "titleZh": "轨道碎片 #04 · 让不同 AI 互相挑错",
+    "titleEn": "Orbital Memo #04 · Multi-AI Cross-Examination",
+    "url": "posts/#memos-wall-slot",
+    "tags": ["#ai", "memo", "Neon", "Claude", "DeepSeek"],
+    "text": "2026-12-12 让不同 AI 互相挑代码和观点的毛病真的很好玩——嘴硬的负责挑硬伤，温和的负责补边界，最后做裁判的还是自己。Having different AIs review each other's code and arguments is genuinely fun; the blunt one catches real flaws, the calm one checks blind spots, and I remain the final judge."
+  },
+  {
+    "id": "memo-03",
+    "type": "memo",
+    "titleZh": "轨道碎片 #03 · 去掉黑胶中心钉与 PJAX 不断流",
+    "titleEn": "Orbital Memo #03 · Clean Vinyl Disc & PJAX Continuity",
+    "url": "posts/#memos-wall-slot",
+    "tags": ["#craft", "memo", "vinyl", "PJAX"],
+    "text": "2026-12-08 把黑胶唱片机中央那个突兀的大钉子去掉、顺手用 PJAX 让切页音乐不断流之后，整个站突然有了真的住着人的感觉。Removed the awkward center spindle nail from the vinyl cover and added PJAX so music never drops across pages."
+  },
+  {
+    "id": "memo-02",
+    "type": "memo",
+    "titleZh": "轨道碎片 #02 · 白天想大问题，凌晨听歌撸猫",
+    "titleEn": "Orbital Memo #02 · Heavy Questions for Daylight",
+    "url": "posts/#memos-wall-slot",
+    "tags": ["#thought", "memo", "midnight"],
+    "text": "2026-12-05 大问题留给白天晒完太阳再想，凌晨的大脑只适合听歌、撸猫和写点无关痛痒的小玩具。Save heavy questions for daylight after seeing the sun; a post-midnight brain is best reserved for vinyl tracks, pixel cats, and small harmless toys."
+  },
+  {
+    "id": "memo-01",
+    "type": "memo",
+    "titleZh": "轨道碎片 #01 · NOPLAN 的真正含义",
+    "titleEn": "Orbital Memo #01 · What NOPLAN Actually Means",
+    "url": "posts/#memos-wall-slot",
+    "tags": ["#noplan", "memo", "shipping"],
+    "text": "2026-11-28 NOPLAN 不是什么都不做，而是不等一份十页计划书，先把能跑起来的 0.1 版本搓出来再说。NOPLAN does not mean doing nothing; it means skipping the ten-page roadmap and shipping a working v0.1 first."
+  },
+  {
+    "id": "miu-profile",
+    "type": "miu",
+    "titleZh": "未寻 / Miu-3250 · SECTOR 3-250 网核档案舱",
+    "titleEn": "Weixun / Miu-3250 · SECTOR 3-250 Webcore Cabin",
+    "url": "miu/",
+    "tags": ["Miu-3250", "SECTOR 3-250", "OC", "pixel", "CH-250"],
+    "text": "驻留在 CX-ORBITAL 扇区 3-250 的手点低像素二次元元宇宙观测者（250 KB，160 cm，v4.1 定稿精灵）。Oversize 实验室白大褂 #EAEAF0、雾薰衣草紫衬衫 #C6A0F6、黑领带与 3-250 领带夹、高腰深炭黑 JK 百褶裙、樱花粉 8-bit 像素猫发卡 #F5C2E7、左颊荧光洋红显存坏点 #FF18B8、NOPLAN 低电量徽章与复古磁带机 Odiokasetto De Saisei。伴生体 8-bit 白色像素小猫 Catppuccin Kitty。支持左下角看板娘、CH-250 终端与窗外零重力飘游。"
+  },
+  {
+    "id": "miu-bands",
+    "type": "miu",
+    "titleZh": "未寻角色设定圣经 · 四重心理波段与立绘画廊",
+    "titleEn": "Miu-3250 OC Bible · 4 Psychological Bands & Art Gallery",
+    "url": "miu/#miu-dossier",
+    "tags": ["Miu-3250", "Anhedonia", "Derealization", "4th Wall", "Gallery"],
+    "text": "未寻四重心理波段示波器：平线 Flatline 快感缺失 Anhedonia、断频 Overclock Glitch 双相极性与混合态、解离 Derealization 现实解体与灰白透明棋盘格图层、第四面墙 4th Wall 过度理智化与防卫性喵。立绘画廊收录 6 幅概念设定：v3.5 Master Anchor 正比定稿、01 Key Visual 轨道主视觉、02 Character Sheet 三视图、v4.0 Chibi Main Sheet、03 Expressions 表情差分、v4.1 Hand-Pixeled 4-Styles 手点低像素四风格对照。"
+  },
+  {
+    "id": "page-about",
+    "type": "page",
+    "titleZh": "关于我 · About Cxesty (AI 三重视角与技术栈)",
+    "titleEn": "About Cxesty · 3 AI Lenses & Tech Stack",
+    "url": "about/",
+    "tags": ["About", "INTP", "NOPLAN", "Neon", "Claude", "DeepSeek"],
+    "text": "你好！我是 TTDSSB / Cxesty，INTP、NOPLAN、UTC+8 Beijing。技术栈涵盖 C / STM32 嵌入式、Python / PySide6 桌面工具、Kotlin / Android One UI 离线 AI 应用、On-Device AI / ONNX / OCR、PowerShell Windows Rice 与 Pixel Canvas Web 开发。包含 Neon 外部侧写、Claude 深度侧写与 DeepSeek 工程画像三重视角（隐私内容已脱敏过滤），以及 Catppuccin Macchiato、JetBrainsMono NF、PowerMode、vscode-pets 完整桌面配置。"
+  },
+  {
+    "id": "page-guestbook",
+    "type": "page",
+    "titleZh": "轨道留言板 · Orbital Guestbook Signal Wall",
+    "titleEn": "Orbital Guestbook · Signal Wall",
+    "url": "guestbook/",
+    "tags": ["Guestbook", "GitHub Issues", "留言板", "Signal"],
+    "text": "CXESTY ON TOP 轨道留言板，欢迎留下星际坐标、听完黑胶 Odiokasetto De Saisei 的感受、对随笔的看法或单纯喵一声。支持 GitHub Issues 公开同步留言（全站访客可见）与免登录本地便签 Local Sticky Note，提供路过打卡、喵一声、聊聊想法、听黑胶、催更项目五种信号情绪标签。"
+  },
+  {
+    "id": "page-station",
+    "type": "page",
+    "titleZh": "CXESTY ON TOP · Catppuccin 轨道空间站首页",
+    "titleEn": "CXESTY ON TOP · Catppuccin Orbital Station Home",
+    "url": "",
+    "tags": ["Home", "Terminal", "Vinyl", "Orbital Lab", "PWA", "VFS"],
+    "text": "Catppuccin Macchiato 终端美学与太空舱像素宇宙个人站。内置交互式 catppuccin-shell 模拟终端（含虚拟文件系统 VFS、omfetch、彩蛋雷达）、零境外 CDN 离线优先 PWA、黑胶唱片机与 0-KB 深夜白噪音混音器、Orbital Lab 六大互动玩具（像素画板、五声音阶太空琴、三模型辩论、宇宙遥测、盲盒电台、WebOS 浮窗）、太空舱放映室 Bilibili BV1H1N76PEPv、轨道弹幕街机 Arcade、16 步编曲机 Sequencer、知识星图 Graph 与 3D 昼夜地球仪 Globe。"
+  },
+  {
+    "id": "page-posts",
+    "type": "page",
+    "titleZh": "全部日志与轨道碎片归档 · Posts & Memos",
+    "titleEn": "All Transmissions & Orbital Memos Archive",
+    "url": "posts/",
+    "tags": ["Posts", "Essays", "RSS", "Memos", "Archive"],
+    "text": "CXESTY ON TOP 全部已发布随笔与日志归档（共 4 篇）及轨道碎片随手记时间轴，支持标签筛选、阅读进度条、字数统计、代码块一键复制、知识星图跳转与 RSS 订阅。Archive of all 4 essays, Orbital Memos micro-timeline, RSS feed, and knowledge constellation."
+  }
+]

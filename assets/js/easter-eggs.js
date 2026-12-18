@@ -393,6 +393,49 @@
     g.font = "600 14px Consolas, monospace";
     g.fillText("VERIFIED BY CXESTY", W - 265, 282);
 
+    // Gold pixel medal badge (★ ARCADE ACE) cleanly below VERIFIED BY CXESTY, clear of barcode & serial
+    const ace =
+      (window.CxestyArcade && window.CxestyArcade.isArcadeAce && window.CxestyArcade.isArcadeAce()) ||
+      (() => {
+        try {
+          return localStorage.getItem("cxesty_arcade_ace") === "1";
+        } catch (_) {
+          return false;
+        }
+      })();
+    if (ace) {
+      const mx = W - 266;
+      const my = 314;
+      const mw = 210;
+      const mh = 54;
+      const best =
+        (window.CxestyArcade && window.CxestyArcade.getBestScore && window.CxestyArcade.getBestScore()) || 0;
+      g.save();
+      g.fillStyle = "rgba(238, 212, 159, 0.14)";
+      g.fillRect(mx, my, mw, mh);
+      g.strokeStyle = "#eed49f";
+      g.lineWidth = 2;
+      g.strokeRect(mx, my, mw, mh);
+      g.strokeStyle = "rgba(238, 212, 159, 0.35)";
+      g.lineWidth = 1;
+      g.strokeRect(mx + 4, my + 4, mw - 8, mh - 8);
+      // Crisp 4px pixel corner accents
+      g.fillStyle = "#f5a97f";
+      g.fillRect(mx - 2, my - 2, 6, 6);
+      g.fillRect(mx + mw - 4, my - 2, 6, 6);
+      g.fillRect(mx - 2, my + mh - 4, 6, 6);
+      g.fillRect(mx + mw - 4, my + mh - 4, 6, 6);
+      // Medal text
+      g.textAlign = "center";
+      g.fillStyle = "#eed49f";
+      g.font = "800 17px Consolas, monospace";
+      g.fillText("★ ARCADE ACE", mx + mw / 2, my + 26);
+      g.fillStyle = "#f5a97f";
+      g.font = "700 11px Consolas, monospace";
+      g.fillText(best > 0 ? `ORBITAL BREACH · ${best}` : "ORBITAL BREACH MEDAL", mx + mw / 2, my + 44);
+      g.restore();
+    }
+
     // Egg progress dots (7 slots)
     g.fillStyle = "#a5adcb";
     g.font = "600 14px Consolas, monospace";
@@ -974,6 +1017,13 @@
     glitch: triggerGlitchBurst,
     trophies: openTrophyModal,
   };
+
+  window.addEventListener("cxesty:arcade-ace", () => {
+    if (trophyModal && trophyModal.classList.contains("open")) {
+      const inp = document.getElementById("egg-pass-name");
+      drawOrbitalPass((inp && inp.value) || getSavedPassName());
+    }
+  });
 
   window.addEventListener("cxesty:lang-change", () => {
     ensureEggBadge();

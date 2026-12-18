@@ -147,7 +147,7 @@
 
     // Command palette modal input
     const palInput = document.getElementById("palette-input");
-    if (palInput) setAttr(palInput, "placeholder", "Search pages, themes, eggs, or commands...");
+    if (palInput) setAttr(palInput, "placeholder", "Search pages, full text, themes, or commands...");
 
     // Diagnostics modal
     const diagModal = document.getElementById("diag-modal");
@@ -423,7 +423,8 @@
   function applyPostsArchive() {
     setText(document.querySelector("main .section-title"), "All Transmissions");
     setText(document.querySelector("main .section-sub"), "4 published posts · sorted newest first");
-    setText(document.querySelector("main .section-head .btn"), "Subscribe RSS");
+    setText(document.querySelector("main .section-head [data-open-graph]"), "🌌 Knowledge Graph");
+    setText(document.querySelector("main .section-head a.btn"), "Subscribe RSS");
     translatePostCards(document.querySelector("main"));
   }
 
