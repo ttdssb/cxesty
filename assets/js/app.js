@@ -1879,6 +1879,9 @@
     if (window.CxestyMiu && window.CxestyMiu.syncPage) {
       window.CxestyMiu.syncPage();
     }
+    if (window.CxestyMiuV5 && window.CxestyMiuV5.sync) {
+      window.CxestyMiuV5.sync();
+    }
     if (window.CxestyPro && window.CxestyPro.syncPage) {
       window.CxestyPro.syncPage();
     }

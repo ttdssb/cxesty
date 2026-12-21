@@ -1,0 +1,43 @@
+/* ==========================================================================
+   CXESTY ON TOP — Miu-3250 v5 Non-Invasive Upgrade Stylesheet (v30)
+   Pairs with miu-v5-upgrade.js (extends existing assets/css/miu.css)
+   - Zero-jitter 4-state aligned pixel sprite transitions
+   - Controlled RGB chromatic glitch flash on glitch/breach triggers
+   ========================================================================== */
+
+@keyframes miuV5RgbBurst {
+  0% {
+    transform: translate(0, 0);
+    filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.46));
+  }
+  25% {
+    transform: translate(-2.5px, 1px);
+    filter: drop-shadow(3px 0 #ff18b8) drop-shadow(-3px 0 #00f0ff);
+  }
+  55% {
+    transform: translate(2.5px, -1px) skewX(1.5deg);
+    filter: drop-shadow(-3px 0 #ff18b8) drop-shadow(3px 0 #00f0ff);
+  }
+  100% {
+    transform: translate(0, 0);
+    filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.46));
+  }
+}
+
+.miu-v5-glitch-pop {
+  animation: miuV5RgbBurst 0.32s steps(2, end) !important;
+}
+
+.miu-dock-sprite,
+.miu-showcase-sprite,
+#miu-pod-sprite,
+#miu-pod .miu-pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miu-v5-glitch-pop {
+    animation: none !important;
+  }
+}

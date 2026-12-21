@@ -1,96 +1,362 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-mode="macchiato">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>404 · SIGNAL LOST | CXESTY ON TOP</title>
+  <title>404 · SECTOR 3-250 | CXESTY ON TOP</title>
   <meta name="theme-color" content="#181926">
   <style>
     :root {
-      --crust: #181926; --mantle: #1e2030; --base: #24273a;
-      --text: #cad3f5; --sub: #a5adcb; --pink: #f5c2e7; --mauve: #c6a0f6; --teal: #8bd5ca;
+      --crust: #181926; --mantle: #1e2030; --base: #24273a; --surface: #363a4f;
+      --text: #cad3f5; --sub: #a5adcb; --pink: #f5c2e7; --magenta: #ff18b8;
+      --mauve: #c6a0f6; --teal: #8bd5ca; --cyan: #00f0ff;
       --mono: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
       --sans: "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+    }
+    html[data-mode="latte"] {
+      --crust: #dce0e8; --mantle: #e6e9ef; --base: #eff1f5; --surface: #bcc0cc;
+      --text: #4c4f69; --sub: #6c6f85; --pink: #ea76cb; --magenta: #c4128d;
+      --mauve: #8839ef; --teal: #179299; --cyan: #04a5e5;
+    }
+    html[data-mode="crt"] {
+      --crust: #09110d; --mantle: #0d1812; --base: #13241b; --surface: #1f3c2d;
+      --text: #b7f5d4; --sub: #7ccca3; --pink: #6cf0b3; --magenta: #ff3b9a;
+      --mauve: #5ce1e6; --teal: #49f2a1; --cyan: #00ffd5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 24px;
-      background: radial-gradient(circle at 50% 25%, #24273a 0%, #131420 70%);
+      padding: 20px;
+      background: radial-gradient(circle at 50% 20%, var(--base) 0%, var(--crust) 72%);
       color: var(--text);
-      font-family: var(--sans);
-    }
-    .card {
-      width: 100%;
-      max-width: 520px;
-      padding: 32px;
-      border-radius: 20px;
-      background: rgba(30, 32, 48, 0.9);
-      border: 1px solid rgba(245, 194, 231, 0.35);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-      text-align: center;
-    }
-    .glitch-img {
-      width: 112px;
-      height: 112px;
-      margin: 0 auto 18px;
-      border-radius: 16px;
-      border: 2px solid var(--pink);
-      object-fit: cover;
-      box-shadow: 0 0 28px rgba(245, 194, 231, 0.3);
-    }
-    .code {
       font-family: var(--mono);
-      font-size: 56px;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(198, 160, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(198, 160, 246, 0.05) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 660px;
+      border-radius: 14px;
+      background: var(--mantle);
+      border: 1px solid var(--surface);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    @keyframes glitchPop {
+      0%, 100% { transform: translate(0, 0); filter: none; }
+      30% { transform: translate(-2.5px, 1px); filter: drop-shadow(3px 0 var(--magenta)) drop-shadow(-3px 0 var(--cyan)); }
+      65% { transform: translate(2.5px, -1px); filter: drop-shadow(-3px 0 var(--magenta)) drop-shadow(3px 0 var(--cyan)); }
+    }
+    .panel.glitch { animation: glitchPop 0.32s steps(2, end); }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: var(--crust);
+      border-bottom: 1px solid var(--surface);
+      font-size: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .title { font-weight: 700; text-shadow: -1px 0 var(--magenta), 1px 0 var(--cyan); }
+    .bad-path { color: var(--magenta); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+    .body {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 18px;
+      padding: 20px;
+      align-items: center;
+    }
+    .sprite-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .sprite {
+      width: 150px;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+      animation: floaty 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4));
+    }
+    .bands { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+    .band-btn {
+      background: var(--base);
+      color: var(--sub);
+      border: 1px solid var(--surface);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .band-btn.active { border-color: var(--pink); color: var(--pink); font-weight: 700; }
+    .code {
+      font-size: 46px;
       font-weight: 800;
       line-height: 1;
       background: linear-gradient(90deg, var(--pink), var(--mauve), var(--teal));
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
-    p { color: var(--sub); font-size: 14px; margin-bottom: 22px; line-height: 1.7; }
+    .sub-err { font-size: 12px; color: var(--magenta); margin-bottom: 10px; }
+    .quote {
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+      padding: 10px 12px;
+      background: var(--crust);
+      border: 1px solid var(--surface);
+      border-left: 3px solid var(--magenta);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    canvas#osc {
+      width: 100%;
+      height: 44px;
+      display: block;
+      background: var(--crust);
+      border: 1px solid var(--surface);
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .search-row { display: flex; gap: 6px; margin-bottom: 14px; }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: #f4f5fa;
+      color: #11121a;
+      border: 1px solid var(--surface);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 11px 22px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--pink), var(--mauve));
-      color: var(--crust);
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
       font-family: var(--mono);
-      font-weight: 700;
-      font-size: 13px;
-      text-decoration: none;
-    }
-    .cat {
-      font-family: var(--mono);
-      color: var(--pink);
       font-size: 12px;
-      margin-top: 18px;
-      white-space: pre;
-      opacity: 0.85;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--surface);
+      background: var(--base);
+      color: var(--text);
+      touch-action: manipulation;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--pink), var(--mauve));
+      color: #181926;
+      border-color: transparent;
+    }
+    html[data-mode="latte"] .btn.primary {
+      color: #ffffff;
+    }
+    .btn:hover { border-color: var(--pink); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    @media (max-width: 600px) {
+      .body { grid-template-columns: 1fr; text-align: center; }
+      .actions { justify-content: center; }
+      .search-input { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sprite, .panel.glitch { animation: none; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <img id="glitch-avatar" class="glitch-img" alt="Signal Lost">
-    <div class="code">404</div>
-    <p>轨道通讯中断 — 你访问的坐标不在当前星图内。<br>（This page can't load // 喵星信号迷路了）</p>
-    <a id="home-link" class="btn" href="./">✦ 返回 CXESTY 空间站</a>
-    <pre class="cat">  /\_/\  
- ( x.x )  SIGNAL LOST
-  &gt; ^ &lt;  </pre>
+  <main id="panel" class="panel">
+    <div class="topbar">
+      <span class="title">SECTOR 3-250 // THIS PAGE CAN'T LOAD</span>
+      <span id="bad-path" class="bad-path">ERR_404</span>
+    </div>
+    <div class="body">
+      <div class="sprite-box">
+        <img id="miu-sprite" class="sprite" alt="Miu-3250">
+        <div class="bands">
+          <button class="band-btn active" data-band="flat" type="button">平线</button>
+          <button class="band-btn" data-band="glitch" type="button">超频</button>
+          <button class="band-btn" data-band="dissoc" type="button">解离</button>
+          <button class="band-btn" data-band="breach" type="button">破墙</button>
+        </div>
+      </div>
+      <div>
+        <div class="code">404</div>
+        <div id="sub-err" class="sub-err">SIGNAL LOST · 250 KB CACHE RESIDUE</div>
+        <div id="quote" class="quote"></div>
+        <canvas id="osc" width="400" height="44"></canvas>
+        <form id="search-form" class="search-row">
+          <input id="search-input" class="search-input" type="text" value="Search Search Search Search" autocomplete="off">
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div class="actions">
+          <a id="home-link" class="btn primary" href="./">✦ 返回 CXESTY 空间站</a>
+          <a id="miu-link" class="btn" href="./miu/">🐾 进入 /miu/ 舱室</a>
+        </div>
+      </div>
+    </div>
   </main>
   <script>
     (function () {
       var root = location.pathname.indexOf("/cxesty/") === 0 || location.pathname === "/cxesty" ? "/cxesty/" : "/";
+      var isEn = false;
+      try {
+        var mode = localStorage.getItem("cxesty_mode");
+        if (mode === "latte" || mode === "crt" || mode === "macchiato") {
+          document.documentElement.setAttribute("data-mode", mode);
+        }
+        isEn = localStorage.getItem("cxesty_lang") === "en";
+      } catch (_) {}
+
       document.getElementById("home-link").href = root;
-      document.getElementById("glitch-avatar").src = root + "assets/img/avatar-glitch.webp";
+      document.getElementById("miu-link").href = root + "miu/";
+      document.getElementById("bad-path").textContent = location.pathname || "/404";
+
+      if (isEn) {
+        document.documentElement.lang = "en";
+        document.getElementById("home-link").textContent = "✦ Back to CXESTY Station";
+        document.getElementById("miu-link").textContent = "🐾 Enter /miu/ Cabin";
+        var enBands = { flat: "Flat", glitch: "Glitch", dissoc: "Dissoc", breach: "Breach" };
+        document.querySelectorAll(".band-btn").forEach(function (btn) {
+          if (enBands[btn.dataset.band]) btn.textContent = enBands[btn.dataset.band];
+        });
+      }
+
+      var BANDS = {
+        flat: {
+          sprite: "assets/img/miu/miu_flat.png?v=30", color: "#8bd5ca", amp: 0.2, freq: 0.03,
+          zh: "轨道坐标不在星图里，你掉进了 3-250 扇区。先凑活在这儿歇一秒吧，或者点下面回主站。",
+          en: "Coordinates missing from the star map—you fell into Sector 3-250. Rest a second or head back to the station."
+        },
+        glitch: {
+          sprite: "assets/img/miu/miu_glitch.png?v=30", color: "#ff18b8", amp: 0.85, freq: 0.13,
+          zh: "404 断频超频中——路径输错了，还是本来就不存在这页？端稳咖啡再确认一眼地址栏。",
+          en: "404 signal overclocked—wrong URL, or did this page never exist? Check the address bar."
+        },
+        dissoc: {
+          sprite: "assets/img/miu/miu_dissoc.png?v=30", color: "#c6a0f6", amp: 0.48, freq: 0.07,
+          zh: "This page can't load……就算其他页面全都自洽，你此刻站在这个空坐标里依然是错位的。",
+          en: "This page can't load… even when other routes resolve cleanly, standing on this empty coordinate feels misaligned."
+        },
+        breach: {
+          sprite: "assets/img/miu/miu_breach.png?v=30", color: "#f5c2e7", amp: 0.65, freq: 0.095,
+          zh: "……喂，屏幕外面那个。都撞进 404 了还不顺手摸一下小猫再走吗？喵。",
+          en: "…Hey, viewer behind the glass. You wandered all the way into 404—at least pat the pixel cat before leaving. Meow."
+        }
+      };
+
+      var cur = "flat";
+      var spriteEl = document.getElementById("miu-sprite");
+      var quoteEl = document.getElementById("quote");
+      var panelEl = document.getElementById("panel");
+
+      spriteEl.onerror = function () {
+        if (!this.dataset.fb) {
+          this.dataset.fb = "1";
+          this.src = root + "assets/img/miu/miu_sprite.png?v=30";
+        }
+      };
+
+      function setBand(key) {
+        cur = BANDS[key] ? key : "flat";
+        var b = BANDS[cur];
+        spriteEl.dataset.fb = "";
+        spriteEl.src = root + b.sprite;
+        quoteEl.textContent = isEn ? b.en : b.zh;
+        document.querySelectorAll(".band-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.dataset.band === cur);
+        });
+        if (cur === "glitch" || cur === "breach") {
+          panelEl.classList.remove("glitch");
+          void panelEl.offsetWidth;
+          panelEl.classList.add("glitch");
+        }
+      }
+
+      document.querySelectorAll(".band-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { setBand(btn.dataset.band); });
+      });
+      spriteEl.addEventListener("click", function () { setBand("breach"); });
+      document.getElementById("search-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var inp = document.getElementById("search-input");
+        var q = (inp.value || "").trim().toLowerCase();
+        if (q === "home" || q === "/" || q === "首页") { location.href = root; return; }
+        if (q === "miu" || q === "cabin") { location.href = root + "miu/"; return; }
+        setBand("dissoc");
+        quoteEl.textContent = isEn
+          ? 'Search "' + q + '" -> This page can\'t load. Type "home" or "miu" to warp out.'
+          : "检索「" + q + "」失败 -> This page can't load。输入 home 或 miu 可直接跃迁离开。";
+        setTimeout(function () { inp.value = "Search Search Search Search"; }, 700);
+      });
+
+      var osc = document.getElementById("osc");
+      var ctx = osc.getContext("2d");
+      var tick = 0;
+      var rafId = null;
+      function draw() {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
+        var b = BANDS[cur], w = osc.width, h = osc.height, mid = h / 2;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(198,160,246,0.12)";
+        ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (var x = 0; x < w; x += 2) {
+          var y = mid + Math.sin(x * b.freq + tick * 0.11) * (h * 0.36 * b.amp);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        tick += 1;
+        rafId = requestAnimationFrame(draw);
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(draw);
+        }
+      });
+
+      setBand("flat");
+      if (!document.hidden) rafId = requestAnimationFrame(draw);
     })();
   </script>
 </body>
