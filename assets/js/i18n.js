@@ -346,11 +346,27 @@
       setText(cinSec.querySelector(".section-title"), "Orbital Cinema");
       setText(
         cinSec.querySelector(".section-sub"),
-        "Preserves the homepage Bilibili stream upgraded to click-to-load lazy mounting for zero initial blocking."
+        "Multi-channel Bilibili stream deck upgraded to click-to-load lazy mounting for zero initial blocking."
       );
-      setText(cinSec.querySelector(".section-head .btn"), "Open on Bilibili ↗");
-      const playSpans = cinSec.querySelectorAll("#btn-play-bili span");
-      if (playSpans[1]) setText(playSpans[1], "Load Bilibili HD Stream · BV1H1N76PEPv");
+      setText(cinSec.querySelector("#cinema-ext-link") || cinSec.querySelector(".section-head .btn"), "Open on Bilibili ↗");
+      const chList = cinSec.querySelector(".cinema-channels");
+      if (chList) setAttr(chList, "aria-label", "Orbital Cinema signal channels");
+      const chBtns = cinSec.querySelectorAll(".cinema-ch-btn[data-cinema-bvid]");
+      chBtns.forEach((btn) => {
+        const nameEl = btn.querySelector(".cinema-ch-name");
+        const enTitle = btn.dataset.cinemaTitleEn || btn.dataset.cinemaTitle || "";
+        if (nameEl && enTitle) setText(nameEl, enTitle);
+      });
+      const activeBtn = cinSec.querySelector(".cinema-ch-btn.active") || chBtns[0];
+      const playText = cinSec.querySelector("#cinema-play-text");
+      if (playText && activeBtn) {
+        const zhTitle = activeBtn.dataset.cinemaTitle || activeBtn.dataset.cinemaBvid || "";
+        const enTitle = activeBtn.dataset.cinemaTitleEn || zhTitle;
+        playText.textContent =
+          currentLang === "en"
+            ? "Load Bilibili HD Stream · " + enTitle
+            : "接入 B 站高清信号 · " + zhTitle;
+      }
       setText(
         cinSec.querySelector(".cinema-note"),
         "Direct Bilibili CDN stream. Player iframe mounts only on click to keep first paint blazing fast."

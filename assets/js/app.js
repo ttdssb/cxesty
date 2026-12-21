@@ -1319,6 +1319,69 @@
 
   window.addEventListener("load", () => setTimeout(refreshTelemetry, 120));
 
+  function mountCinemaIframe(bvid) {
+    const stage = document.getElementById("cinema-stage");
+    if (!stage) return false;
+    const cleanBv = String(bvid || "BV1dGUWzAE63").trim();
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(cleanBv)}&page=1&high_quality=1&danmaku=0&as_wide=0&autoplay=1`;
+    iframe.allowFullscreen = true;
+    iframe.setAttribute("allow", "autoplay; fullscreen");
+    iframe.setAttribute("scrolling", "no");
+    iframe.setAttribute("frameborder", "0");
+    iframe.title = `Bilibili Video ${cleanBv}`;
+    stage.innerHTML = "";
+    stage.appendChild(iframe);
+    return true;
+  }
+
+  function selectCinemaChannel(bvid, silent) {
+    const cinSec = document.getElementById("cinema");
+    if (!cinSec) return;
+    const btns = Array.from(cinSec.querySelectorAll(".cinema-ch-btn[data-cinema-bvid]"));
+    const targetBtn = btns.find((b) => b.dataset.cinemaBvid === bvid) || btns[0];
+    if (!targetBtn) return;
+    const wasActive = targetBtn.classList.contains("active");
+    const cleanBv = targetBtn.dataset.cinemaBvid || "BV1dGUWzAE63";
+    const ch = targetBtn.dataset.cinemaCh || "";
+    const titleZh = targetBtn.dataset.cinemaTitle || cleanBv;
+    const titleEn = targetBtn.dataset.cinemaTitleEn || titleZh;
+
+    btns.forEach((b) => {
+      const isAct = b === targetBtn;
+      b.classList.toggle("active", isAct);
+      b.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+
+    const bvidEl = document.getElementById("cinema-bvid");
+    if (bvidEl) bvidEl.textContent = cleanBv;
+    const extLink = document.getElementById("cinema-ext-link");
+    if (extLink) extLink.href = `https://www.bilibili.com/video/${encodeURIComponent(cleanBv)}/`;
+    const playBtn = document.getElementById("btn-play-bili");
+    if (playBtn) playBtn.dataset.bvid = cleanBv;
+    const playText = document.getElementById("cinema-play-text");
+    if (playText) {
+      playText.textContent = t(
+        `接入 B 站高清信号 · ${titleZh}`,
+        `Load Bilibili HD Stream · ${titleEn}`
+      );
+    }
+
+    const stage = document.getElementById("cinema-stage");
+    const hasIframe = Boolean(stage && stage.querySelector("iframe"));
+    if (hasIframe && !wasActive) {
+      mountCinemaIframe(cleanBv);
+      if (!silent) {
+        showToast(
+          t(
+            `已切台至 ${ch} · ${titleZh}`,
+            `Switched to ${ch} · ${titleEn}`
+          )
+        );
+      }
+    }
+  }
+
   /* ------------------------------------------------------------------------
      9. Delegated Page Widget Click / Key Handlers (Work seamlessly across PJAX)
      ------------------------------------------------------------------------ */
@@ -1350,19 +1413,15 @@
       }
       return;
     }
+    const chBtn = tEl.closest(".cinema-ch-btn[data-cinema-bvid]");
+    if (chBtn) {
+      selectCinemaChannel(chBtn.dataset.cinemaBvid, false);
+      return;
+    }
     const biliBtn = tEl.closest("#btn-play-bili");
     if (biliBtn) {
-      const stage = document.getElementById("cinema-stage");
-      if (stage) {
-        const bvid = biliBtn.dataset.bvid || "BV1H1N76PEPv";
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=1&high_quality=1&danmaku=0&as_wide=0&autoplay=1`;
-        iframe.allowFullscreen = true;
-        iframe.setAttribute("scrolling", "no");
-        iframe.setAttribute("frameborder", "0");
-        iframe.title = `Bilibili Video ${bvid}`;
-        stage.innerHTML = "";
-        stage.appendChild(iframe);
+      const bvid = biliBtn.dataset.bvid || "BV1dGUWzAE63";
+      if (mountCinemaIframe(bvid)) {
         showToast(t("正在连接 Bilibili 高清信号源...", "Connecting to Bilibili HD stream..."));
       }
       return;
@@ -2042,7 +2101,8 @@
       { label: t("切换语言 · Switch to English (中 / EN)", "Switch Language · 切换回中文 (EN / 中)"), tag: "lang", run: () => window.CxestyI18n && window.CxestyI18n.toggle() },
       { label: t("返回首页 · Orbital Station", "Home · Orbital Station"), tag: "nav", run: () => softNavigate(rel("")) },
       { label: t("浏览开源项目 · Projects", "Browse Projects"), tag: "section", run: () => softNavigate(rel("#projects")) },
-      { label: t("打开放映厅 · Bilibili BV1H1N76PEPv", "Orbital Cinema · Bilibili BV1H1N76PEPv"), tag: "section", run: () => softNavigate(rel("#cinema")) },
+      { label: t("🎬 放映厅 CH-02 · jackzebra - 就是这种感觉 (DIY MV)", "🎬 Cinema CH-02 · jackzebra - That's The Feeling (DIY MV)"), tag: "cinema", keywords: ["cinema", "bilibili", "jackzebra", "mv", "ch-02", "BV1dGUWzAE63", "放映", "翻唱"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => selectCinemaChannel("BV1dGUWzAE63", false)) },
+      { label: t("🎬 放映厅 CH-01 · 空间站经典信号 (BV1H1N76PEPv)", "🎬 Cinema CH-01 · Station Classic Stream (BV1H1N76PEPv)"), tag: "cinema", keywords: ["cinema", "bilibili", "ch-01", "BV1H1N76PEPv", "放映"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => selectCinemaChannel("BV1H1N76PEPv", false)) },
       { label: t("轨道留言板 · Guestbook (写留言/打卡)", "Orbital Guestbook · Leave a Note"), tag: "page", run: () => softNavigate(rel("guestbook/")) },
       { label: t("🐾 专属舱室 · 未寻 / Miu-3250 (/miu/)", "🐾 Miu-3250 Dedicated Cabin (/miu/)"), tag: "miu", run: () => softNavigate(rel("miu/")) },
       { label: t("📡 弹出 SECTOR 3-250 网核档案终端", "📡 Open SECTOR 3-250 Webcore Terminal"), tag: "miu", run: () => window.CxestyMiu && window.CxestyMiu.openModal() },
@@ -2193,7 +2253,7 @@
         (it) =>
           it.label.toLowerCase().includes(q) ||
           it.tag.toLowerCase().includes(q) ||
-          (Array.isArray(it.keywords) && it.keywords.some((kw) => kw.includes(q)))
+          (Array.isArray(it.keywords) && it.keywords.some((kw) => kw.toLowerCase().includes(q)))
       );
       const hidden = getHiddenPaletteItem();
       if (q && hidden.keywords.some((kw) => kw.includes(q) || q.includes(kw))) {

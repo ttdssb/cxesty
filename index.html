@@ -16,9 +16,9 @@
   <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=26">
-  <link rel="icon" href="./favicon.ico?v=26" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=26">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=27">
+  <link rel="icon" href="./favicon.ico?v=27" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=27">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,11 +26,11 @@
   <link rel="preload" as="image" href="./assets/img/space-poster.webp" type="image/webp">
 
   <style>html{background:#131420;color:#cad3f5}body{background:transparent}</style>
-  <link rel="stylesheet" href="./assets/css/main.css?v=26">
-  <link rel="stylesheet" href="./assets/css/lab.css?v=26">
-  <link rel="stylesheet" href="./assets/css/plus.css?v=26">
-  <link rel="stylesheet" href="./assets/css/miu.css?v=26">
-  <link rel="stylesheet" href="./assets/css/pro.css?v=26">
+  <link rel="stylesheet" href="./assets/css/main.css?v=27">
+  <link rel="stylesheet" href="./assets/css/lab.css?v=27">
+  <link rel="stylesheet" href="./assets/css/plus.css?v=27">
+  <link rel="stylesheet" href="./assets/css/miu.css?v=27">
+  <link rel="stylesheet" href="./assets/css/pro.css?v=27">
 </head>
 <body data-base=".">
   <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
@@ -414,27 +414,31 @@
       </div>
     </section>
 
-    <!-- Orbital Cinema: Click-to-load Bilibili Player (preserves BV1H1N76PEPv) -->
+    <!-- Orbital Cinema: Multi-Channel Click-to-load Bilibili Player (CH-02 BV1dGUWzAE63 & CH-01 BV1H1N76PEPv) -->
     <section id="cinema" class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">ORBITAL CINEMA · CH-01</div>
+            <div class="section-kicker">ORBITAL CINEMA · CH-01 / CH-02</div>
             <h2 class="section-title">太空舱放映室</h2>
-            <p class="section-sub">保留首页专属 B 站视频信号源，升级为「点击按需加载」模式，彻底消除首屏阻塞。</p>
+            <p class="section-sub">收录多频道 B 站视频信号源，升级为「点击按需加载」模式，切台零首屏阻塞。</p>
           </div>
-          <a class="btn btn-ghost" href="https://www.bilibili.com/video/BV1H1N76PEPv" target="_blank" rel="noopener">在 Bilibili 打开 ↗</a>
+          <a id="cinema-ext-link" class="btn btn-ghost" href="https://www.bilibili.com/video/BV1dGUWzAE63/" target="_blank" rel="noopener">在 Bilibili 打开 ↗</a>
         </div>
 
         <div class="cinema-frame">
           <div class="cinema-bar">
-            <span>● REC · BILIBILI STREAM // <strong style="color:var(--pink)">BV1H1N76PEPv</strong></span>
+            <span id="cinema-rec-label">● REC · BILIBILI STREAM // <strong id="cinema-bvid" style="color:var(--pink)">BV1dGUWzAE63</strong></span>
             <span>LAZY-MOUNT · ZERO INITIAL BLOCKING</span>
+          </div>
+          <div class="cinema-channels" role="tablist" aria-label="放映室信号频道">
+            <button type="button" class="cinema-ch-btn active" role="tab" aria-selected="true" data-cinema-bvid="BV1dGUWzAE63" data-cinema-ch="CH-02" data-cinema-title="【jackzebra - 就是这种感觉】单人翻唱 DIY MV" data-cinema-title-en="[jackzebra - That's The Feeling] Solo Cover DIY MV"><span class="cinema-ch-tag">CH-02 · NEW</span><span class="cinema-ch-name">【jackzebra - 就是这种感觉】单人翻唱 DIY MV</span></button>
+            <button type="button" class="cinema-ch-btn" role="tab" aria-selected="false" data-cinema-bvid="BV1H1N76PEPv" data-cinema-ch="CH-01" data-cinema-title="空间站经典信号 · BV1H1N76PEPv" data-cinema-title-en="Station Classic Stream · BV1H1N76PEPv"><span class="cinema-ch-tag">CH-01</span><span class="cinema-ch-name">空间站经典信号 · BV1H1N76PEPv</span></button>
           </div>
           <div id="cinema-stage" class="cinema-stage">
             <div class="cinema-facade">
-              <button id="btn-play-bili" class="cinema-play" type="button" data-bvid="BV1H1N76PEPv">
-                <span>▶</span><span>接入 B 站高清信号 · BV1H1N76PEPv</span>
+              <button id="btn-play-bili" class="cinema-play" type="button" data-bvid="BV1dGUWzAE63">
+                <span>▶</span><span id="cinema-play-text">接入 B 站高清信号 · 【jackzebra - 就是这种感觉】单人翻唱 DIY MV</span>
               </button>
               <p class="cinema-note">
                 国内直连 Bilibili CDN，点击后才加载播放器 iframe，首屏打开速度直接拉满。
@@ -606,17 +610,17 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/i18n.js?v=26" defer></script>
-  <script src="./assets/js/space-cabin.js?v=26" defer></script>
-  <script src="./assets/js/about-drawer.js?v=26" defer></script>
-  <script src="./assets/js/vinyl-player.js?v=26" defer></script>
-  <script src="./assets/js/easter-eggs.js?v=26" defer></script>
-  <script src="./assets/js/shadow-menu.js?v=26" defer></script>
-  <script src="./assets/js/orbital-lab.js?v=26" defer></script>
-  <script src="./assets/js/station-plus.js?v=26" defer></script>
-  <script src="./assets/js/miu-companion.js?v=26" defer></script>
-  <script src="./assets/js/orbital-arcade.js?v=26" defer></script>
-  <script src="./assets/js/orbital-pro.js?v=26" defer></script>
-  <script src="./assets/js/app.js?v=26" defer></script>
+  <script src="./assets/js/i18n.js?v=27" defer></script>
+  <script src="./assets/js/space-cabin.js?v=27" defer></script>
+  <script src="./assets/js/about-drawer.js?v=27" defer></script>
+  <script src="./assets/js/vinyl-player.js?v=27" defer></script>
+  <script src="./assets/js/easter-eggs.js?v=27" defer></script>
+  <script src="./assets/js/shadow-menu.js?v=27" defer></script>
+  <script src="./assets/js/orbital-lab.js?v=27" defer></script>
+  <script src="./assets/js/station-plus.js?v=27" defer></script>
+  <script src="./assets/js/miu-companion.js?v=27" defer></script>
+  <script src="./assets/js/orbital-arcade.js?v=27" defer></script>
+  <script src="./assets/js/orbital-pro.js?v=27" defer></script>
+  <script src="./assets/js/app.js?v=27" defer></script>
 </body>
 </html>
