@@ -2054,14 +2054,14 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
 
   /* Homepage #miu-showcase Mobile Layout */
   .miu-showcase {
-    gap: 14px;
-    padding: 16px;
+    gap: 12px;
+    padding: 14px;
   }
   .miu-showcase-media {
     justify-content: center;
     align-items: flex-end;
     gap: 14px;
-    padding: 10px 12px;
+    padding: 8px 10px;
     border-radius: 12px;
     background: var(--miu-panel-inner);
     border: 1px solid var(--border-subtle);
@@ -2102,7 +2102,19 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
     grid-column: 1 / -1;
   }
 
-  /* Bottom-Left #miu-dock & Bottom-Right .vinyl-dock Zero-Collision Layout */
+  /* /miu/ Specimen Pod & 3x2 Swatch Grid on Mobile */
+  .miu-pod-stage {
+    min-height: 152px;
+  }
+  .miu-pod-sprite {
+    width: 112px;
+    max-height: 146px;
+  }
+  .miu-palette-wrap .palette-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Bottom-Left #miu-dock & Bottom-Right .vinyl-dock Zero-Collision Equalized 42px Pills */
   .miu-dock {
     left: 10px;
     right: auto;
@@ -2114,14 +2126,16 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
   }
   .miu-dock:not(.force-expand) .miu-dock-pill {
     display: inline-flex;
+    align-items: center;
     max-width: 100%;
-    padding: 4px 6px 4px 4px;
+    height: 42px;
+    min-height: 42px;
+    padding: 4px 8px 4px 5px;
     gap: 4px;
-    min-height: 38px;
   }
   .miu-dock-pill-avatar {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
   .miu-dock-pill-label {
     font-size: 11px;
@@ -2182,6 +2196,23 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
   }
   .vinyl-dock:not(.expanded) .vinyl-mini {
     max-width: 100%;
+    height: 42px;
+    min-height: 42px;
+    padding: 4px 6px 4px 5px;
+    gap: 5px;
+    align-items: center;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini-disc {
+    width: 32px;
+    height: 32px;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini-disc img {
+    width: 20px;
+    height: 20px;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini-btn {
+    width: 28px;
+    height: 28px;
   }
   .vinyl-dock.expanded {
     left: 10px;
@@ -2452,11 +2483,11 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
 
 @media (max-width: 480px) {
   .miu-pod-stage {
-    min-height: 152px;
+    min-height: 146px;
   }
   .miu-pod-sprite {
-    width: 112px;
-    max-height: 154px;
+    width: 108px;
+    max-height: 142px;
   }
   .miu-showcase-sprite {
     width: 72px;
@@ -2487,11 +2518,38 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
     font-size: 12px;
     padding: 9px 8px;
   }
+  .miu-pod-stage {
+    min-height: 138px;
+  }
+  .miu-pod-sprite {
+    width: 102px;
+    max-height: 134px;
+  }
   .miu-dock:not(.force-expand) .miu-dock-pill {
-    padding: 4px 5px 4px 4px;
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 6px 4px 4px;
     gap: 3px;
   }
   .miu-dock-pill-avatar {
+    width: 26px;
+    height: 26px;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini {
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 5px 4px 4px;
+    gap: 4px;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini-disc {
+    width: 30px;
+    height: 30px;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini-disc img {
+    width: 18px;
+    height: 18px;
+  }
+  .vinyl-dock:not(.expanded) .vinyl-mini-btn {
     width: 26px;
     height: 26px;
   }
