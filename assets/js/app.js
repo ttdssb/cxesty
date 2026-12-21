@@ -867,6 +867,7 @@
             `  <span class="term-cmd">latte</span>        Switch to Catppuccin Latte daylight theme ☀\n` +
             `  <span class="term-cmd">komari</span>       Toggle Komari secret wallpaper\n` +
             `  <span class="term-cmd">vinyl</span>        Expand & play vinyl (Odiokasetto De Saisei)\n` +
+            `  <span class="term-cmd">playlist</span>     Open 23-track NetEase Cloud Crate (ncm / crate) ☁️\n` +
             `  <span class="term-cmd">viz</span>          Fullscreen vinyl spectrum screensaver ✨\n` +
             `  <span class="term-cmd">ambient</span>      Toggle midnight cabin white-noise mixer 🌧️\n` +
             `  <span class="term-cmd">memos</span>        Open Orbital Memos micro-timeline\n` +
@@ -897,6 +898,7 @@
             `  <span class="term-cmd">latte</span>        切换 Catppuccin Latte 樱花白昼主题 ☀\n` +
             `  <span class="term-cmd">komari</span>       开关小鞠彩蛋背景模式\n` +
             `  <span class="term-cmd">vinyl</span>        展开并播放黑胶唱片机 (Odiokasetto De Saisei)\n` +
+            `  <span class="term-cmd">playlist</span>     打开网易云 23 首精选唱片架 (ncm / crate) ☁️\n` +
             `  <span class="term-cmd">viz</span>          开启黑胶全屏粒子光谱屏保 ✨\n` +
             `  <span class="term-cmd">ambient</span>      一键开关深夜黑胶白噪音混音 🌧️\n` +
             `  <span class="term-cmd">memos</span>        前往轨道碎片随手记时间轴\n` +
@@ -1205,6 +1207,13 @@
         window.CxestyVinyl.play();
       }
       appendTermHtml(`<span class="term-cmd">${t("♫ 唱臂落针：", "♫ Needle dropped: ")}Odiokasetto De Saisei — Rory in early 20s (Setari No Miu)</span>`);
+    } else if (bin === "playlist" || bin === "netease" || bin === "ncm" || bin === "crate") {
+      if (window.CxestyVinyl && window.CxestyVinyl.openCrate) {
+        window.CxestyVinyl.openCrate();
+        appendTermHtml(`<span class="term-ok">${t("☁️ 已展开黑胶网易云唱片架（站长精选 23 首，保留 Odiokasetto De Saisei 默认本地第 1 轨）！", "☁️ Opened NetEase Cloud 23-track crate inside Black Vinyl (Odiokasetto De Saisei remains default #1)!")}</span>`);
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("黑胶唱片机模块尚未就绪。", "Vinyl player module is not ready yet.")}</span>`);
+      }
     } else if (bin === "pause" || bin === "stop") {
       if (window.CxestyVinyl) window.CxestyVinyl.pause();
       appendTermHtml(`<span class="term-muted">${t("❚❚ 唱臂已抬起，黑胶暂停。", "❚❚ Tonearm lifted, vinyl paused.")}</span>`);
@@ -1780,7 +1789,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -2117,6 +2126,7 @@
       { label: t("侧边栏 About Me · DeepSeek 视角", "About Me Drawer · DeepSeek Lens"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("deepseek") },
       { label: t("关于我与桌面配置 · About & Setup", "About & Desktop Setup"), tag: "page", run: () => softNavigate(rel("about/")) },
       { label: t("黑胶唱片机 · 播放/暂停 Odiokasetto De Saisei", "Vinyl Player · Play/Pause Odiokasetto De Saisei"), tag: "music", run: () => { if (window.CxestyVinyl) { window.CxestyVinyl.expand(true); window.CxestyVinyl.toggle(); } } },
+      { label: t("☁️ 网易云唱片架 · 站长精选 23 首 (含默认黑胶切换)", "☁️ NetEase Cloud Crate · 23 Curated Tracks (+ Default Vinyl)"), tag: "music", keywords: ["netease", "ncm", "playlist", "crate", "music", "rory", "jackzebra", "breakcore", "歌单", "网易云"], run: () => window.CxestyVinyl && window.CxestyVinyl.openCrate() },
       { label: t("✨ 黑胶全屏粒子光谱屏保 (Screensaver)", "✨ Fullscreen Vinyl Spectrum Screensaver"), tag: "music", run: () => window.CxestyVinyl && window.CxestyVinyl.openScreensaver() },
       { label: t("🌧️ 开关深夜白噪音混音 (底噪 / 舱室 / 细雨)", "🌧️ Toggle Midnight Ambient White Noise"), tag: "music", run: () => window.CxestyVinyl && window.CxestyVinyl.toggleAmbientPreset() },
       { label: t("📝 轨道碎片随手记 · Orbital Memos", "📝 Orbital Memos Micro-Timeline"), tag: "page", run: () => softNavigate(rel("posts/")) },

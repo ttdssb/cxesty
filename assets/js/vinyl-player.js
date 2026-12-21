@@ -1,6 +1,7 @@
 /* ==========================================================================
-   CXESTY ON TOP — Black Vinyl Turntable Player (v23)
-   - Multi-Track Vinyl Rack (Audio files + built-in 0-KB Generative Space Lo-Fi)
+   CXESTY ON TOP — Black Vinyl Turntable Player (v28)
+   - Multi-Track Vinyl Rack (Default #1 Odiokasetto De Saisei + 0-KB Gen Lo-Fi)
+   - 23-Track NetEase Cloud Music Crate (100% Lazy-Mount, Mutual Audio Exclusion)
    - 3-Channel 0-KB Web Audio Ambient Mixer (Vinyl Crackle / Cabin Hum / Rain)
    - Fullscreen Black Vinyl Radial Particle Spectrum Screensaver
    - Clean full-cover vinyl disc (no center nail!), articulated SVG tonearm
@@ -344,6 +345,7 @@
           <button id="vinyl-play-main" class="vinyl-play-main" type="button">▶ 落针播放</button>
           <button id="vinyl-next" class="vinyl-icon-toggle" type="button" title="下一张唱片">›</button>
           <button id="vinyl-amb-toggle" class="vinyl-icon-toggle" type="button" title="0 KB 环境白噪音混音器">🌧️</button>
+          <button id="vinyl-ncm-toggle" class="vinyl-icon-toggle vinyl-ncm-toggle" type="button" title="网易云歌单 23 首">☁️ 歌单 23</button>
           <button id="vinyl-loop" class="vinyl-icon-toggle active" type="button" title="单曲循环">↻</button>
         </div>
         <div class="vinyl-vol-wrap">
@@ -370,6 +372,29 @@
           <span id="amb-lbl-rain">星际敲窗雨声</span>
           <input type="range" min="0" max="100" value="0" data-amb-ch="rain">
         </label>
+      </div>
+
+      <!-- 23-Track NetEase Cloud Music Crate (100% Lazy-Mount, Zero Initial Iframe) -->
+      <div class="vinyl-ncm" id="vinyl-ncm-box" hidden>
+        <div class="vinyl-ncm-tabs" role="tablist">
+          <button type="button" class="vinyl-ncm-tab active" data-ncm-view="tracks" role="tab" aria-selected="true">🎵 选曲点播 (23)</button>
+          <button type="button" class="vinyl-ncm-tab" data-ncm-view="playlist" role="tab" aria-selected="false">📻 完整官方歌单</button>
+        </div>
+        <div class="vinyl-ncm-bar">
+          <div class="vinyl-ncm-bar-left">
+            <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-prev" title="上一首">⏮</button>
+            <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-rand" title="随机点播">🎲 随机</button>
+            <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-next" title="下一首">⏭</button>
+            <a class="vinyl-ncm-act" id="vinyl-ncm-ext" href="https://music.163.com/playlist?id=18755942988" target="_blank" rel="noopener">↗ 网易云</a>
+          </div>
+          <button type="button" class="vinyl-ncm-act vinyl-ncm-back" id="vinyl-ncm-back" hidden>⏹ 切回默认黑胶</button>
+        </div>
+        <div class="vinyl-ncm-now" id="vinyl-ncm-now" hidden>
+          <span class="vinyl-ncm-now-text" id="vinyl-ncm-now-text"></span>
+          <a class="vinyl-ncm-now-link" id="vinyl-ncm-now-link" href="https://music.163.com/playlist?id=18755942988" target="_blank" rel="noopener">↗ 原链</a>
+        </div>
+        <div class="vinyl-ncm-embed" id="vinyl-ncm-embed" hidden></div>
+        <div class="vinyl-ncm-list" id="vinyl-ncm-list" role="listbox" aria-label="网易云唱片架"></div>
       </div>
     </div>
 
@@ -417,6 +442,7 @@
   `;
   document.body.appendChild(vizOverlay);
 
+  const elDeck = document.getElementById("vinyl-deck");
   const elRecord = document.getElementById("vinyl-record");
   const elCoverImg = document.getElementById("vinyl-cover-img");
   const elMiniCover = document.getElementById("vinyl-mini-cover");
@@ -442,8 +468,316 @@
   const elAmbToggle = document.getElementById("vinyl-amb-toggle");
   const elAmbBox = document.getElementById("vinyl-ambient");
   const elAmbPreset = document.getElementById("vinyl-amb-preset");
+  const elNcmToggle = document.getElementById("vinyl-ncm-toggle");
+  const elNcmBox = document.getElementById("vinyl-ncm-box");
+  const elNcmList = document.getElementById("vinyl-ncm-list");
+  const elNcmEmbed = document.getElementById("vinyl-ncm-embed");
+  const elNcmNow = document.getElementById("vinyl-ncm-now");
+  const elNcmNowText = document.getElementById("vinyl-ncm-now-text");
+  const elNcmNowLink = document.getElementById("vinyl-ncm-now-link");
+  const elNcmPrev = document.getElementById("vinyl-ncm-prev");
+  const elNcmRand = document.getElementById("vinyl-ncm-rand");
+  const elNcmNext = document.getElementById("vinyl-ncm-next");
+  const elNcmExt = document.getElementById("vinyl-ncm-ext");
+  const elNcmBack = document.getElementById("vinyl-ncm-back");
   const elVizBtn = document.getElementById("vinyl-viz-btn");
   const eqBars = Array.from(document.querySelectorAll("#vinyl-eq span"));
+
+  /* ------------------------------------------------------------------------
+     NetEase Cloud Music 23-Track Crate State (100% Lazy-Mount)
+     ------------------------------------------------------------------------ */
+  const NCM_PLAYLIST_ID = "18755942988";
+  const NCM_PLAYLIST_URL = `https://music.163.com/playlist?id=${NCM_PLAYLIST_ID}`;
+  let ncmData = null;
+  let ncmFetchPromise = null;
+  let ncmView = "tracks"; // "tracks" | "playlist"
+  let ncmActiveMode = "none"; // "none" | "track" | "playlist"
+  let ncmActiveIdx = -1;
+  let ncmActiveTrack = null;
+
+  function loadPlaylistData() {
+    if (ncmData) return Promise.resolve(ncmData);
+    if (ncmFetchPromise) return ncmFetchPromise;
+    if (elNcmList && !elNcmList.childElementCount) {
+      elNcmList.textContent = t("正在读取 23 首唱片清单...", "Loading 23-track crate...");
+    }
+    ncmFetchPromise = fetch(rel("assets/data/playlist.json"))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        ncmData = data && Array.isArray(data.tracks) ? data : { id: NCM_PLAYLIST_ID, name: "网站歌单", url: NCM_PLAYLIST_URL, tracks: [] };
+        renderNcmList();
+        return ncmData;
+      })
+      .catch(() => {
+        ncmFetchPromise = null;
+        if (elNcmList) {
+          elNcmList.textContent = t("歌单索引读取失败，可直接点击「↗ 网易云」打开。", "Failed to load crate JSON. Use ↗ NetEase.");
+        }
+        return null;
+      });
+    return ncmFetchPromise;
+  }
+
+  function renderNcmList() {
+    if (!elNcmList) return;
+    elNcmList.innerHTML = "";
+    const frag = document.createDocumentFragment();
+
+    // Pinned Row #00: Default Local Black Vinyl (Odiokasetto De Saisei)
+    const pinBtn = document.createElement("button");
+    pinBtn.type = "button";
+    pinBtn.className = "vinyl-ncm-item is-pinned" + (ncmActiveMode === "none" && trackIdx === 0 ? " active" : "");
+    pinBtn.setAttribute("role", "option");
+    pinBtn.setAttribute("data-ncm-pin", "local");
+    pinBtn.setAttribute("aria-selected", ncmActiveMode === "none" && trackIdx === 0 ? "true" : "false");
+
+    const pinIdx = document.createElement("span");
+    pinIdx.className = "vinyl-ncm-idx";
+    pinIdx.textContent = "★ 00";
+
+    const pinMeta = document.createElement("span");
+    pinMeta.className = "vinyl-ncm-meta";
+    const pinTitle = document.createElement("span");
+    pinTitle.className = "vinyl-ncm-title";
+    const pinTitleTxt = document.createElement("span");
+    pinTitleTxt.className = "vinyl-ncm-title-text";
+    pinTitleTxt.textContent = TRACKS[0].title;
+    pinTitle.appendChild(pinTitleTxt);
+    const pinSub = document.createElement("span");
+    pinSub.className = "vinyl-ncm-artist";
+    pinSub.textContent = t("默认本地黑胶 · 无损旋转+光谱", "Default Local Vinyl · Lossless + Spectrum");
+    pinMeta.appendChild(pinTitle);
+    pinMeta.appendChild(pinSub);
+
+    const pinDur = document.createElement("span");
+    pinDur.className = "vinyl-ncm-dur";
+    pinDur.textContent = TRACKS[0].durLabel;
+
+    pinBtn.appendChild(pinIdx);
+    pinBtn.appendChild(pinMeta);
+    pinBtn.appendChild(pinDur);
+    frag.appendChild(pinBtn);
+
+    const tracks = (ncmData && Array.isArray(ncmData.tracks) ? ncmData.tracks : []);
+    tracks.forEach((tr, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isAct = ncmActiveMode === "track" && ncmActiveIdx === i;
+      btn.className = "vinyl-ncm-item" + (isAct ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("data-ncm-idx", String(i));
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+
+      const idxEl = document.createElement("span");
+      idxEl.className = "vinyl-ncm-idx";
+      idxEl.textContent = String(i + 1).padStart(2, "0");
+
+      const metaEl = document.createElement("span");
+      metaEl.className = "vinyl-ncm-meta";
+      const titleRow = document.createElement("span");
+      titleRow.className = "vinyl-ncm-title";
+      const titleTxt = document.createElement("span");
+      titleTxt.className = "vinyl-ncm-title-text";
+      titleTxt.textContent = tr.title || "";
+      titleRow.appendChild(titleTxt);
+      if (tr.vip) {
+        const vip = document.createElement("span");
+        vip.className = "vinyl-ncm-vip";
+        vip.textContent = "VIP 30s";
+        titleRow.appendChild(vip);
+      }
+      const artEl = document.createElement("span");
+      artEl.className = "vinyl-ncm-artist";
+      artEl.textContent = tr.artist || "";
+      metaEl.appendChild(titleRow);
+      metaEl.appendChild(artEl);
+
+      const durEl = document.createElement("span");
+      durEl.className = "vinyl-ncm-dur";
+      durEl.textContent = tr.dur || "";
+
+      btn.appendChild(idxEl);
+      btn.appendChild(metaEl);
+      btn.appendChild(durEl);
+      frag.appendChild(btn);
+    });
+
+    elNcmList.appendChild(frag);
+  }
+
+  function syncNcmUi() {
+    const count = ncmData && Array.isArray(ncmData.tracks) && ncmData.tracks.length ? ncmData.tracks.length : 23;
+    dock.classList.toggle("has-ncm-active", ncmActiveMode !== "none");
+    if (elNcmToggle) {
+      elNcmToggle.textContent = t(`☁️ 歌单 ${count}`, `☁️ Crate ${count}`);
+      elNcmToggle.title = t(`网易云歌单 ${count} 首（点击展开/收起）`, `NetEase Cloud Crate (${count} tracks)`);
+      const isHighlight = Boolean((elNcmBox && !elNcmBox.hidden) || ncmActiveMode !== "none");
+      elNcmToggle.classList.toggle("active", isHighlight);
+    }
+    if (elNcmBox) {
+      const tabTracks = elNcmBox.querySelector('[data-ncm-view="tracks"]');
+      const tabPlaylist = elNcmBox.querySelector('[data-ncm-view="playlist"]');
+      if (tabTracks) {
+        tabTracks.textContent = t(`🎵 选曲点播 (${count})`, `🎵 Tracks (${count})`);
+        const act = ncmView === "tracks";
+        tabTracks.classList.toggle("active", act);
+        tabTracks.setAttribute("aria-selected", act ? "true" : "false");
+      }
+      if (tabPlaylist) {
+        tabPlaylist.textContent = t("📻 完整官方歌单", "📻 Full Playlist");
+        const act = ncmView === "playlist";
+        tabPlaylist.classList.toggle("active", act);
+        tabPlaylist.setAttribute("aria-selected", act ? "true" : "false");
+      }
+    }
+    if (elNcmPrev) elNcmPrev.title = t("上一首（网易云歌单）", "Previous NetEase Track");
+    if (elNcmNext) elNcmNext.title = t("下一首（网易云歌单）", "Next NetEase Track");
+    if (elNcmRand) {
+      elNcmRand.textContent = t("🎲 随机", "🎲 Shuffle");
+      elNcmRand.title = t("随机点播一首网易云歌单曲目", "Play Random Crate Track");
+    }
+    if (elNcmExt) elNcmExt.textContent = t("↗ 网易云", "↗ NetEase");
+    if (elNcmBack) {
+      elNcmBack.textContent = t("⏹ 切回默认黑胶", "⏹ Back to Vinyl");
+      elNcmBack.hidden = ncmActiveMode === "none";
+    }
+    if (elNcmList) {
+      elNcmList.setAttribute("aria-label", t("网易云唱片架", "NetEase Cloud Music Crate"));
+      elNcmList.hidden = ncmView !== "tracks";
+    }
+    if (elNcmNow && elNcmNowText && elNcmNowLink) {
+      if (ncmActiveMode === "track" && ncmActiveTrack) {
+        elNcmNow.hidden = false;
+        elNcmNowText.textContent = `☁️ ${ncmActiveTrack.title} — ${ncmActiveTrack.artist}`;
+        elNcmNowLink.href = `https://music.163.com/#/song?id=${encodeURIComponent(ncmActiveTrack.id)}`;
+        elNcmNowLink.textContent = t("↗ 原链", "↗ Open");
+      } else if (ncmActiveMode === "playlist") {
+        elNcmNow.hidden = false;
+        elNcmNowText.textContent = t(`📻 网站歌单 · ${count} 首完整官方播放器`, `📻 Official Playlist · ${count} tracks`);
+        elNcmNowLink.href = (ncmData && ncmData.url) || NCM_PLAYLIST_URL;
+        elNcmNowLink.textContent = t("↗ 原链", "↗ Open");
+      } else {
+        elNcmNow.hidden = true;
+      }
+    }
+    if (ncmData) renderNcmList();
+  }
+
+  function clearNeteasePlayback(skipSync) {
+    const hadNcm = ncmActiveMode !== "none" || (elNcmEmbed && elNcmEmbed.childElementCount > 0);
+    ncmActiveMode = "none";
+    ncmActiveIdx = -1;
+    ncmActiveTrack = null;
+    if (elNcmEmbed) {
+      elNcmEmbed.innerHTML = "";
+      elNcmEmbed.hidden = true;
+    }
+    if (elNcmNow) elNcmNow.hidden = true;
+    if (elNcmBack) elNcmBack.hidden = true;
+    if (!skipSync && hadNcm) {
+      syncUi();
+    } else if (!skipSync) {
+      syncNcmUi();
+    }
+  }
+
+  function mountNeteaseIframe(src, heightPx, title) {
+    if (!elNcmEmbed) return;
+    elNcmEmbed.innerHTML = "";
+    const iframe = document.createElement("iframe");
+    iframe.src = src;
+    iframe.width = "100%";
+    iframe.height = String(heightPx);
+    iframe.setAttribute("frameborder", "0");
+    iframe.setAttribute("border", "0");
+    iframe.setAttribute("marginwidth", "0");
+    iframe.setAttribute("marginheight", "0");
+    iframe.setAttribute("allow", "autoplay");
+    iframe.setAttribute("referrerpolicy", "no-referrer");
+    iframe.title = title;
+    elNcmEmbed.appendChild(iframe);
+    elNcmEmbed.hidden = false;
+  }
+
+  function playNeteaseTrack(index) {
+    loadPlaylistData().then((data) => {
+      const tracks = data && Array.isArray(data.tracks) ? data.tracks : [];
+      if (!tracks.length) return;
+      const idx = ((index % tracks.length) + tracks.length) % tracks.length;
+      const tr = tracks[idx];
+      // Mutual audio exclusion: stop local vinyl audio & generative Lo-Fi
+      audio.pause();
+      stopGenerativeTrack();
+
+      ncmView = "tracks";
+      ncmActiveMode = "track";
+      ncmActiveIdx = idx;
+      ncmActiveTrack = tr;
+
+      mountNeteaseIframe(
+        `https://music.163.com/outchain/player?type=2&id=${encodeURIComponent(tr.id)}&auto=1&height=66`,
+        86,
+        `NetEase Cloud Music - ${tr.title}`
+      );
+      syncUi();
+      if (elNcmList) {
+        const activeBtn = elNcmList.querySelector(`[data-ncm-idx="${idx}"]`);
+        if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+          activeBtn.scrollIntoView({ block: "nearest" });
+        }
+      }
+    });
+  }
+
+  function openNeteaseFullPlaylist() {
+    // Mutual audio exclusion: stop local vinyl audio & generative Lo-Fi
+    audio.pause();
+    stopGenerativeTrack();
+
+    ncmView = "playlist";
+    ncmActiveMode = "playlist";
+    ncmActiveIdx = -1;
+    ncmActiveTrack = null;
+
+    const pid = (ncmData && ncmData.id) || NCM_PLAYLIST_ID;
+    mountNeteaseIframe(
+      `https://music.163.com/outchain/player?type=0&id=${encodeURIComponent(pid)}&auto=0&height=240`,
+      260,
+      "NetEase Cloud Music Playlist"
+    );
+    syncUi();
+  }
+
+  function switchNcmView(view) {
+    if (view === "playlist") {
+      openNeteaseFullPlaylist();
+      return;
+    }
+    ncmView = "tracks";
+    if (ncmActiveMode === "playlist") {
+      clearNeteasePlayback(true);
+    }
+    loadPlaylistData();
+    syncUi();
+  }
+
+  function openCrate() {
+    setExpanded(true);
+    if (elNcmBox) {
+      elNcmBox.hidden = false;
+      elNcmBox.inert = false;
+      loadPlaylistData();
+      syncNcmUi();
+      requestAnimationFrame(() => {
+        if (elNcmBox && typeof elNcmBox.scrollIntoView === "function") {
+          elNcmBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
+  }
 
   const vizCanvas = document.getElementById("viz-canvas");
   const vizCtx = vizCanvas ? vizCanvas.getContext("2d") : null;
@@ -549,7 +883,11 @@
       ? tr.kind === "generative"
         ? t("实时合成中 · ∞", "Synthesizing · ∞")
         : t("正在播放 · 33⅓ RPM", "Spinning · 33⅓ RPM")
-      : `${tr.artist} · ${t("点击落针", "Click to play")}`;
+      : ncmActiveMode === "track" && ncmActiveTrack
+        ? `☁️ ${ncmActiveTrack.title}`
+        : ncmActiveMode === "playlist"
+          ? t("☁️ 网易云完整歌单 · 23 首", "☁️ NetEase Playlist · 23 tracks")
+          : `${tr.artist} · ${t("点击落针", "Click to play")}`;
     elCollapse.textContent = t("收起 ▾", "Hide ▾");
     elCollapse.title = t("收起唱片机", "Collapse Turntable");
     if (elVizBtn) {
@@ -589,11 +927,14 @@
     if (vAmb) vAmb.textContent = t("🌧️ 深夜底噪", "🌧️ Ambient");
     if (vClose) vClose.textContent = t("✕ 退出 [Esc]", "✕ Exit [Esc]");
 
+    syncNcmUi();
+
     if (playing && !eqRaf) eqRaf = requestAnimationFrame(tickEq);
   }
 
   function switchTrack(delta) {
     const wasPlaying = isAnyPlaying();
+    clearNeteasePlayback(true);
     audio.pause();
     stopGenerativeTrack();
     trackIdx = (trackIdx + delta + TRACKS.length) % TRACKS.length;
@@ -610,6 +951,7 @@
         stopGenerativeTrack();
         syncUi();
       } else {
+        clearNeteasePlayback(true);
         startGenerativeTrack();
       }
       return;
@@ -617,6 +959,7 @@
     stopGenerativeTrack();
     ensureAudioSrc();
     if (audio.paused) {
+      clearNeteasePlayback(true);
       connectMediaAnalyser();
       audio
         .play()
@@ -633,6 +976,7 @@
   function setExpanded(next) {
     const target = typeof next === "boolean" ? next : !dock.classList.contains("expanded");
     dock.classList.toggle("expanded", target);
+    if (elDeck) elDeck.inert = !target;
     if (target && window.innerWidth <= 680) {
       window.dispatchEvent(new CustomEvent("cxesty:dock-open", { detail: { source: "vinyl" } }));
     }
@@ -865,6 +1209,80 @@
   }
   if (elAmbPreset) elAmbPreset.addEventListener("click", applyMidnightAmbientPreset);
 
+  if (elNcmToggle && elNcmBox) {
+    elNcmToggle.addEventListener("click", () => {
+      elNcmBox.hidden = !elNcmBox.hidden;
+      elNcmBox.inert = elNcmBox.hidden;
+      if (!elNcmBox.hidden) loadPlaylistData();
+      syncNcmUi();
+    });
+    elNcmBox.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      const tabBtn = target.closest("[data-ncm-view]");
+      if (tabBtn) {
+        switchNcmView(tabBtn.getAttribute("data-ncm-view"));
+        return;
+      }
+      const pinBtn = target.closest('[data-ncm-pin="local"]');
+      if (pinBtn) {
+        if (ncmActiveMode === "none" && trackIdx === 0 && !audio.paused) return;
+        clearNeteasePlayback(true);
+        audio.pause();
+        stopGenerativeTrack();
+        trackIdx = 0;
+        syncTrackMeta();
+        togglePlay();
+        return;
+      }
+      const itemBtn = target.closest("[data-ncm-idx]");
+      if (itemBtn) {
+        const idx = parseInt(itemBtn.getAttribute("data-ncm-idx"), 10);
+        if (!Number.isNaN(idx)) playNeteaseTrack(idx);
+      }
+    });
+  }
+  if (elNcmPrev) {
+    elNcmPrev.addEventListener("click", () => {
+      loadPlaylistData().then((data) => {
+        const len = data && data.tracks ? data.tracks.length : 0;
+        if (!len) return;
+        const nextIdx = ncmActiveIdx >= 0 ? (ncmActiveIdx - 1 + len) % len : len - 1;
+        playNeteaseTrack(nextIdx);
+      });
+    });
+  }
+  if (elNcmNext) {
+    elNcmNext.addEventListener("click", () => {
+      loadPlaylistData().then((data) => {
+        const len = data && data.tracks ? data.tracks.length : 0;
+        if (!len) return;
+        const nextIdx = ncmActiveIdx >= 0 ? (ncmActiveIdx + 1) % len : 0;
+        playNeteaseTrack(nextIdx);
+      });
+    });
+  }
+  if (elNcmRand) {
+    elNcmRand.addEventListener("click", () => {
+      loadPlaylistData().then((data) => {
+        const len = data && data.tracks ? data.tracks.length : 0;
+        if (!len) return;
+        let pick = Math.floor(Math.random() * len);
+        if (len > 1 && pick === ncmActiveIdx) pick = (pick + 1 + Math.floor(Math.random() * (len - 1))) % len;
+        playNeteaseTrack(pick);
+      });
+    });
+  }
+  if (elNcmBack) {
+    elNcmBack.addEventListener("click", () => {
+      clearNeteasePlayback(true);
+      ncmView = "tracks";
+      trackIdx = 0;
+      syncTrackMeta();
+      syncUi();
+    });
+  }
+
   elLoop.addEventListener("click", () => {
     audio.loop = !audio.loop;
     elLoop.classList.toggle("active", audio.loop);
@@ -946,6 +1364,8 @@
     }
   });
 
+  if (elDeck) elDeck.inert = !dock.classList.contains("expanded");
+  if (elNcmBox) elNcmBox.inert = elNcmBox.hidden;
   syncTrackMeta();
   syncUi();
 
@@ -955,11 +1375,13 @@
       if (!isAnyPlaying()) togglePlay();
     },
     pause: () => {
+      if (ncmActiveMode !== "none") clearNeteasePlayback();
       if (isAnyPlaying()) togglePlay();
     },
     next: () => switchTrack(1),
     prev: () => switchTrack(-1),
     expand: (v) => setExpanded(v),
+    openCrate,
     openScreensaver,
     closeScreensaver,
     toggleAmbientPreset: applyMidnightAmbientPreset,

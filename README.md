@@ -11,7 +11,7 @@
 
 <p>
   <a href="https://ttdssb.github.io/cxesty/"><img src="https://img.shields.io/badge/Live-ttdssb.github.io%2Fcxesty-f5c2e7?style=for-the-badge&logo=githubpages&logoColor=181926&labelColor=24273a" alt="Live Site"/></a>
-  <img src="https://img.shields.io/badge/Release-v26_Orbital_Power--Up-eed49f?style=for-the-badge&labelColor=24273a" alt="Release v26 Orbital Power-Up"/>
+  <img src="https://img.shields.io/badge/Release-v28_Vinyl_Crate_%26_Cinema-eed49f?style=for-the-badge&labelColor=24273a" alt="Release v28 Vinyl Crate & Cinema"/>
   <a href="https://ttdssb.github.io/cxesty/?lang=en"><img src="https://img.shields.io/badge/Mode-中文_%2F_English-c6a0f6?style=for-the-badge&labelColor=24273a" alt="Bilingual"/></a>
   <img src="https://img.shields.io/badge/Stack-Pure_HTML_%2F_CSS_%2F_JS-8aadf4?style=for-the-badge&labelColor=24273a" alt="Pure Vanilla"/>
   <img src="https://img.shields.io/badge/External_CDN-0_Blocked_Deps-8bd5ca?style=for-the-badge&labelColor=24273a" alt="Zero CDN"/>
@@ -41,7 +41,7 @@
 | **🛰️ 3D 实时昼夜地球仪 & Mini VFS 终端（`v26`）** | 纯 3D 透视投影点阵地球仪，按实时 UTC 太阳高度绘制真实昼夜晨昏线、夜间城市灯光、北京地面站、双轨卫星与 5 个可点击开源项目星标（惯性拖拽/缩放）；首页 `CH-01` 终端同步升级为 `localStorage` 持久化虚拟文件系统，支持 `pwd`/`cd`/`ls`/`cat`/`touch`/`echo >`/`rm`/`tree`。 |
 | **🌌 7 层像素太空舱实时壁纸** | 1024×576 像素锁定渲染（`imageSmoothingEnabled = false`），含 Bayer 4×4 宇宙极光、星座连线、双层视差、被舱框精准遮罩的双通道 CRT 示波器、CCTV 扫光、**窗外未寻零重力漂浮/趴窗联动**与点击空白星空发射像素流星，支持真全屏沉浸观赏。 |
 | **🐾 未寻 / Miu-3250 全生态联动（`v24`）** | 集结全站左下角常驻像素陪护挂件（摸头计次 / 波段同步 / 气泡台词）、独立专属舱室 `/miu/`（透明标本舱 + 角色档案 + 6 幅轻量化设定集画廊与灯箱）、首页 Hero 双频道终端（`CH-01 // Cxesty` ↔ `CH-250 // Miu-3250`）与弹层 `SECTOR 3-250` 网核终端（实时双通道示波器 + 0-KB 磁带底噪）、太空舱窗外实景联动及一键开关的非阻塞 **4TH WALL BREACH** 第四面墙故障 HUD。 |
-| **💿 多轨黑胶 · 环境混音 · 粒子屏保** | 支持双轨切换（母带优化音频 *Odiokasetto De Saisei* + 0-KB 实时合成 *Orbital Drift* 太空 Lo-Fi），配干净无中心钉满幅封面、仿真唱臂、**3 通道 0-KB Web Audio 环境白噪音混音器**（黑胶炒豆底噪 / 太空舱低频引擎 / 星际敲窗雨声 + 一键深夜预设）与 **64 柱全屏环绕粒子光谱屏保**。全站 PJAX 软切换，**切页、换语言、开暗室时音乐与壁纸全程零中断**。 |
+| **💿 多轨黑胶 · 23 首网易云唱片架（`v28`）· 粒子屏保** | 保留 *Odiokasetto De Saisei* 为默认本地第 1 轨 + 0-KB 实时合成 *Orbital Drift*，并集成**按需懒加载的 23 首网易云音乐唱片架**（单曲点播 / 随机切歌 / 完整官方歌单与本地黑胶自动互斥不串音，首屏零 iframe 挂载）；配干净无中心钉满幅封面、仿真唱臂、3 通道 0-KB 环境白噪音与 64 柱全屏粒子光谱屏保，全站 PJAX 切换全程零中断。 |
 | **📊 近况与开源脉搏（`#pulse`）** | 通过 GitHub Actions 每日定时自动同步至静态 JSON（零前端 API 限流），驱动首页 Catppuccin 配色**开源代码提交热力图**、站长 **`NOW` 近况卡片**（电量条 / 状态 / 正在折腾 / 单曲循环）以及开源项目卡片实时 `★ Stars` 徽标。 |
 | **📝 轨道碎片（Memos）& 阅读增强** | `/posts/` 内置可按标签筛选的 **Orbital Memos 随手记微时间轴**；随笔正文页支持顶栏樱花粉阅读进度条、中英文字数与阅读时长估算、代码块一键复制按钮，以及长文自动折叠目录（Auto-TOC）。 |
 | **🧪 空间站实验舱（Orbital Lab · 6 大玩具）** | `🎨 16×16 像素画板`（画完直接发射进太空舱窗外图层飘浮）、`🎹 五声音阶 8-Bit 太空琴`、`🤖 Neon × Claude × DeepSeek 三模型互呛剧场`、`⏳ 宇宙尺度遥测仪`、`📻 深空信号盲盒调频机`、`🖥️ Catppuccin WebOS 自由拖拽桌面模式`。 |
@@ -67,6 +67,7 @@ graph        打开力导向交互知识星图（别名 map）
 globe        打开 3D 实时昼夜轨道地球仪（别名 earth）
 pwd / cd / tree  浏览首页终端持久化 Mini VFS 虚拟目录（亦支持 ls / cat / touch / echo > / rm）
 vinyl        展开黑胶唱片机并落针播放（pause 暂停）
+playlist     展开黑胶内嵌 23 首网易云精选唱片架（别名 netease / ncm / crate）
 viz          启动黑胶全屏 64 柱粒子光谱屏保（别名 screensaver）
 ambient      一键开关 3 通道深夜环境白噪音混音（别名 rain）
 latte        切换 Catppuccin Latte 樱花白昼主题（theme 循环 4 档配色）
@@ -109,9 +110,9 @@ help         查看完整命令列表
 ## ⚡ 国内直连与性能设计
 
 1. **零境外阻塞依赖**：无 Google Fonts、无 jsDelivr / unpkg / cdnjs、无第三方追踪脚本；字体采用本地优先 `JetBrainsMono NF` + 原生 CJK 字体栈，零白屏闪烁。
-2. **极限资源瘦身 & 0-KB 合成音效**：全套太空舱分层壁纸与头像均为轻量自托管 WebP；黑胶主音频为 96k AAC `+faststart` 懒加载（未点击播放时零流量），第 2 轨 *Orbital Drift* 与 3 通道环境白噪音均由 Web Audio API 0-KB 实时合成；B 站放映室 `BV1H1N76PEPv` 点击按需挂载 iframe。
+2. **极限资源瘦身 & 0-KB 合成音效**：全套太空舱分层壁纸与头像均为轻量自托管 WebP；黑胶主音频为 96k AAC `+faststart` 懒加载（未点击播放时零流量），第 2 轨 *Orbital Drift* 与 3 通道环境白噪音均由 Web Audio API 0-KB 实时合成；23 首网易云唱片架与 B 站双频道放映室（`BV1dGUWzAE63` / `BV1H1N76PEPv`）均点击按需挂载 iframe。
 3. **静态化实时数据（零前端 API 限流）**：通过 `.github/workflows/sync-github-stats.yml` 每日定时拉取 GitHub 仓库与近一年贡献热力图并写入 `assets/data/github-stats.json`，前端仅请求同源静态 JSON。
-4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v26`），图片与静态索引采用 Stale-While-Revalidate，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
+4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v28`），图片与静态索引采用 Stale-While-Revalidate，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
 5. **100% 纯相对路径**：内置 `_headers`、`vercel.json`、`netlify.toml` 与 `.nojekyll`，无需改代码即可直接迁移到独立域名或国内边缘节点。
 
 ---
@@ -131,7 +132,7 @@ cxesty/
 ├── 404.html                    # 独立信号丢失 404 页
 ├── manifest.webmanifest        # PWA 应用清单（standalone 独立窗口 + 512px Maskable 图标）
 ├── icon-512.png                # 512×512 PWA 主图标
-├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v26）
+├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v28）
 ├── index.xml / sitemap.xml     # RSS 订阅源与站点地图
 ├── favicon.{png,ico,svg}       # 全尺寸浏览器与移动端图标（+ apple-touch-icon.png）
 └── assets/
@@ -145,12 +146,13 @@ cxesty/
     │   ├── github-stats.json   # GitHub Actions 每日同步的贡献日历与仓库数据
     │   ├── now.json            # 首页 NOW 近况卡片双语数据源
     │   ├── memos.json          # /posts/ 轨道碎片微时间轴双语数据源
+    │   ├── playlist.json       # 黑胶唱片机内嵌 23 首网易云精选唱片架数据源
     │   └── search-index.json   # Ctrl+K 静态全文检索索引（随笔 · 项目 · 碎片 · 未寻 · 页面）
-    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=26）：
+    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=28）：
     │   ├── i18n.js             #   1. 集中式无损中/英双语引擎（含 /miu/ 舱室与首页双频道）
     │   ├── space-cabin.js      #   2. 7 层像素太空舱壁纸 + 窗外未寻联动 + 自定义放飞精灵层
     │   ├── about-drawer.js     #   3. 右侧滑出 ABOUT ME 抽屉
-    │   ├── vinyl-player.js     #   4. 多轨黑胶唱片机 + 3 通道环境混音 + 全屏粒子光谱屏保
+    │   ├── vinyl-player.js     #   4. 多轨黑胶唱片机 + 23 首网易云唱片架 + 3 通道环境混音 + 全屏粒子光谱屏保
     │   ├── easter-eggs.js      #   5. 7 个隐藏彩蛋 + 彩蛋雷达 + ORBITAL PASS PNG 纪念卡（含 Arcade Ace 勋章）
     │   ├── shadow-menu.js      #   6. CH-00 独立暗室隐藏菜单
     │   ├── orbital-lab.js      #   7. Orbital Lab 6 大互动玩具 + WebOS 模式
@@ -183,10 +185,10 @@ python -m http.server 8080
 ### 日常维护：文章、碎片与缓存更新
 1. **新增文章**：复制任意现有文章目录到 `posts/<your-slug>/index.html` 修改 `<div class="prose">` 内容，并同步补充入口到 `posts/index.html`、`index.html`（`#posts`）、`index.xml` 和 `sitemap.xml`；
 2. **更新近况 / 碎片 / 数据**：直接编辑 `assets/data/now.json` 与 `assets/data/memos.json` 即可实时更新首页 `NOW` 卡与 `/posts/` 轨道碎片；GitHub 贡献热力图每日由 Actions 自动同步，也可在仓库 Actions 页手动触发 `Sync Live GitHub Stats`；
-3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=26`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
+3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=28`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
 
 ---
 
 <div align="center">
-  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v26 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
+  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v28 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
 </div>
