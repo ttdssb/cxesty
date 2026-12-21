@@ -1,11 +1,15 @@
 /* ==========================================================================
-   CXESTY ON TOP — Black Vinyl Turntable Player (v29)
-   - Multi-Track Vinyl Rack (Default #1 Odiokasetto De Saisei + 0-KB Gen Lo-Fi)
-   - 23-Track NetEase Cloud Music Crate (100% Lazy-Mount, Full Cover/Mini Sync)
+   CXESTY ON TOP — Black Vinyl Turntable Player (v31)
+   - Unified 25-Track Queue:
+       0      : Odiokasetto De Saisei (Default #1 Local Audio, 0 ext reqs)
+       1..23  : 23 Curated NetEase Cloud Music Tracks (assets/data/playlist.json)
+       24     : Orbital Drift (0-KB Built-in Generative Space Lo-Fi)
+   - Decoupled Track Selection & Play/Pause: Pausing any track (incl. NetEase)
+     stops playback cleanly while preserving title, artist, cover & position!
    - 3-Channel 0-KB Web Audio Ambient Mixer (Vinyl Crackle / Cabin Hum / Rain)
    - Fullscreen Black Vinyl Radial Particle Spectrum Screensaver
    - Clean full-cover vinyl disc (no center nail!), articulated SVG tonearm
-   - Lazy audio load (preload="none"), PJAX-safe, Bilingual 中 / EN, full inert a11y
+   - Lazy audio/iframe load, PJAX-safe, Bilingual 中 / EN, full inert a11y
    ========================================================================== */
 (function () {
   "use strict";
@@ -16,33 +20,45 @@
   const rel = (p) => new URL(p || "", siteRoot).href;
   const t = (zh, en) => (window.CxestyI18n && window.CxestyI18n.isEn() ? en : zh);
 
-  // Drop additional .m4a/.mp3 files into assets/audio/ and append to TRACKS anytime!
-  const TRACKS = [
-    {
-      id: "odiokasetto",
-      kind: "audio",
-      title: "Odiokasetto De Saisei",
-      artist: "Rory in early 20s",
-      album: "Setari No Miu",
-      composer: "Shizuma Lietova",
-      src: rel("assets/audio/odiokasetto.m4a"),
-      cover: rel("assets/img/avatar-glitch.webp"),
-      durLabel: "02:13",
-    },
-    {
-      id: "orbital-drift",
-      kind: "generative",
-      title: "Orbital Drift (03:00 Lo-Fi)",
-      artist: "Space Cabin Synth",
-      album: "0-KB Generative Tape",
-      composer: "Web Audio API",
-      cover: rel("assets/img/space-poster.webp"),
-      durLabel: "∞ LIVE",
-    },
-  ];
+  const LOCAL_DEFAULT = {
+    id: "odiokasetto",
+    kind: "audio",
+    title: "Odiokasetto De Saisei",
+    artist: "Rory in early 20s",
+    album: "Setari No Miu",
+    composer: "Shizuma Lietova",
+    src: rel("assets/audio/odiokasetto.m4a"),
+    cover: rel("assets/img/avatar-glitch.webp"),
+    durLabel: "02:13",
+  };
 
-  let trackIdx = 0;
-  const curTrack = () => TRACKS[trackIdx];
+  const LOCAL_LOFI = {
+    id: "orbital-drift",
+    kind: "generative",
+    title: "Orbital Drift (03:00 Lo-Fi)",
+    artist: "Space Cabin Synth",
+    album: "0-KB Generative Tape",
+    composer: "Web Audio API",
+    cover: rel("assets/img/space-poster.webp"),
+    durLabel: "∞ LIVE",
+  };
+
+  const NCM_PLAYLIST_ID = "18755942988";
+  const NCM_PLAYLIST_URL = `https://music.163.com/playlist?id=${NCM_PLAYLIST_ID}`;
+
+  // Unified Queue: grows to 25 tracks once local precached playlist.json loads
+  let queue = [LOCAL_DEFAULT, LOCAL_LOFI];
+  let queueSettled = false;
+  let ncmData = null;
+  let ncmFetchPromise = null;
+
+  // Decoupled state: selected track index vs playing state
+  let curIdx = 0;
+  let ncmView = "tracks"; // "tracks" | "playlist"
+  let fullPlaylistMode = false;
+  let ncmPlaying = false;
+
+  const curTrack = () => queue[curIdx] || queue[0];
 
   const audio = new Audio();
   audio.preload = "none";
@@ -84,14 +100,12 @@
   let freqData = null;
   let mediaSrcConnected = false;
 
-  // Ambient Mixer Nodes
   let crackleGain = null;
   let humGain = null;
   let rainGain = null;
   let ambientReady = false;
   const ambLevels = { crackle: 0, hum: 0, rain: 0 };
 
-  // Generative Track #2 State
   let genPlaying = false;
   let genTimer = null;
   let genStep = 0;
@@ -126,7 +140,7 @@
     if (!ctx || ambientReady) return;
     ambientReady = true;
 
-    // 1. Vinyl Crackle (2s looping procedural micro-pop buffer)
+    // 1. Vinyl Crackle
     const cLen = ctx.sampleRate * 2;
     const cBuf = ctx.createBuffer(1, cLen, ctx.sampleRate);
     const cData = cBuf.getChannelData(0);
@@ -148,7 +162,7 @@
     crackleGain.connect(analyser);
     cSrc.start();
 
-    // 2. Space Cabin Low Engine Hum (warm filtered dual-harmonic drone)
+    // 2. Space Cabin Low Engine Hum
     const humOsc1 = ctx.createOscillator();
     const humOsc2 = ctx.createOscillator();
     humOsc1.type = "sine";
@@ -167,7 +181,7 @@
     humOsc1.start();
     humOsc2.start();
 
-    // 3. Space Rain (3s looping pink-filtered soft rain noise)
+    // 3. Space Rain
     const rLen = ctx.sampleRate * 3;
     const rBuf = ctx.createBuffer(1, rLen, ctx.sampleRate);
     const rData = rBuf.getChannelData(0);
@@ -212,10 +226,10 @@
     if (!ctx) return;
     genPlaying = true;
     const CHORDS = [
-      [220.0, 261.63, 329.63, 392.0], // Am7
-      [174.61, 220.0, 261.63, 329.63], // Fmaj7
-      [196.0, 246.94, 293.66, 392.0], // G6
-      [164.81, 246.94, 293.66, 392.0], // Em7
+      [220.0, 261.63, 329.63, 392.0],
+      [174.61, 220.0, 261.63, 329.63],
+      [196.0, 246.94, 293.66, 392.0],
+      [164.81, 246.94, 293.66, 392.0],
     ];
     const MELODY = [523.25, 587.33, 659.25, 783.99, 880.0];
 
@@ -247,7 +261,6 @@
         osc.start(now);
         osc.stop(now + 2.8);
       });
-      // Soft space bell pluck
       const bellFreq = MELODY[(genStep * 3 + Math.floor(Math.random() * 2)) % MELODY.length];
       const bOsc = audioCtx.createOscillator();
       const bGain = audioCtx.createGain();
@@ -277,8 +290,19 @@
     genTimer = null;
   }
 
+  function isLocalPlaying() {
+    if (fullPlaylistMode) return false;
+    const tr = curTrack();
+    if (tr.kind === "generative") return genPlaying;
+    if (tr.kind === "audio") return !audio.paused;
+    return false;
+  }
+
   function isAnyPlaying() {
-    return curTrack().kind === "generative" ? genPlaying : !audio.paused;
+    if (fullPlaylistMode) return ncmPlaying;
+    const tr = curTrack();
+    if (tr.kind === "netease") return ncmPlaying;
+    return isLocalPlaying();
   }
 
   /* ------------------------------------------------------------------------
@@ -293,7 +317,7 @@
   dock.innerHTML = `
     <div class="vinyl-deck" id="vinyl-deck">
       <div class="vinyl-deck-top">
-        <strong><i class="vinyl-led"></i>VINYL DECK · 33⅓ RPM</strong>
+        <strong><i class="vinyl-led"></i>VINYL · <span id="vinyl-pos">01 / 25</span></strong>
         <div class="vinyl-top-acts">
           <button type="button" class="vinyl-icon-toggle" id="vinyl-viz-btn" title="全屏粒子屏保">✨ 屏保</button>
           <button type="button" class="vinyl-icon-toggle" id="vinyl-collapse" title="收起唱片机">收起 ▾</button>
@@ -304,7 +328,7 @@
         <div class="vinyl-platter-glow" aria-hidden="true"></div>
         <div class="vinyl-record" id="vinyl-record" title="点击黑胶播放 / 暂停">
           <div class="vinyl-label">
-            <img id="vinyl-cover-img" src="${TRACKS[0].cover}" alt="${TRACKS[0].album}" width="132" height="132" loading="lazy">
+            <img id="vinyl-cover-img" src="${LOCAL_DEFAULT.cover}" alt="${LOCAL_DEFAULT.album}" width="132" height="132" loading="lazy">
           </div>
         </div>
 
@@ -322,8 +346,8 @@
 
       <div class="vinyl-info-row">
         <div style="min-width:0;">
-          <div class="vinyl-track-name" id="vinyl-track-name">${TRACKS[0].title}</div>
-          <div class="vinyl-track-sub" id="vinyl-track-sub">${TRACKS[0].artist} · ${TRACKS[0].album}</div>
+          <div class="vinyl-track-name" id="vinyl-track-name">${LOCAL_DEFAULT.title}</div>
+          <div class="vinyl-track-sub" id="vinyl-track-sub">${LOCAL_DEFAULT.artist} · ${LOCAL_DEFAULT.album}</div>
         </div>
         <div class="vinyl-eq" id="vinyl-eq" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -334,24 +358,33 @@
         <input id="vinyl-seek" class="vinyl-seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
         <div class="vinyl-times">
           <span id="vinyl-cur">00:00</span>
-          <span id="vinyl-composer" style="color:var(--overlay0)">作曲: ${TRACKS[0].composer}</span>
-          <span id="vinyl-dur">${TRACKS[0].durLabel}</span>
+          <span id="vinyl-composer" style="color:var(--overlay0)">作曲: ${LOCAL_DEFAULT.composer}</span>
+          <span id="vinyl-dur">${LOCAL_DEFAULT.durLabel}</span>
         </div>
       </div>
 
       <div class="vinyl-controls">
         <div class="vinyl-ctrl-left">
           <button id="vinyl-prev" class="vinyl-icon-toggle" type="button" title="上一张唱片">‹</button>
-          <button id="vinyl-play-main" class="vinyl-play-main" type="button">▶ 落针播放</button>
+          <button id="vinyl-play-main" class="vinyl-play-main" type="button">▶ 落针</button>
           <button id="vinyl-next" class="vinyl-icon-toggle" type="button" title="下一张唱片">›</button>
           <button id="vinyl-amb-toggle" class="vinyl-icon-toggle" type="button" title="0 KB 环境白噪音混音器">🌧️</button>
-          <button id="vinyl-ncm-toggle" class="vinyl-icon-toggle vinyl-ncm-toggle" type="button" title="网易云歌单 23 首">☁️ 歌单 23</button>
+          <button id="vinyl-ncm-toggle" class="vinyl-icon-toggle vinyl-ncm-toggle" type="button" title="全部 25 首唱片架">☁️ 歌单 25</button>
           <button id="vinyl-loop" class="vinyl-icon-toggle active" type="button" title="单曲循环">↻</button>
         </div>
         <div class="vinyl-vol-wrap">
           <button id="vinyl-mute" class="vinyl-icon-toggle" type="button" title="静音">🔊</button>
           <input id="vinyl-vol" class="vinyl-vol" type="range" min="0" max="100" value="${Math.round(savedVol * 100)}" aria-label="音量">
         </div>
+      </div>
+
+      <!-- Always-Accessible Inline NetEase Player Slot (Visible When Playing/Selected, 0 Initial Iframe) -->
+      <div class="vinyl-ncm-player" id="vinyl-ncm-player" hidden>
+        <div class="vinyl-ncm-now" id="vinyl-ncm-now" hidden>
+          <span class="vinyl-ncm-now-text" id="vinyl-ncm-now-text"></span>
+          <a class="vinyl-ncm-now-link" id="vinyl-ncm-now-link" href="${NCM_PLAYLIST_URL}" target="_blank" rel="noopener">↗ 原链</a>
+        </div>
+        <div class="vinyl-ncm-embed" id="vinyl-ncm-embed" hidden></div>
       </div>
 
       <!-- 3-Channel 0-KB Web Audio Ambient Mixer -->
@@ -374,10 +407,10 @@
         </label>
       </div>
 
-      <!-- 23-Track NetEase Cloud Music Crate (100% Lazy-Mount, Zero Initial Iframe) -->
+      <!-- Unified 25-Track Crate Drawer (Local + 23 NetEase + Lo-Fi) -->
       <div class="vinyl-ncm" id="vinyl-ncm-box" hidden>
         <div class="vinyl-ncm-tabs" role="tablist">
-          <button type="button" class="vinyl-ncm-tab active" data-ncm-view="tracks" role="tab" aria-selected="true">🎵 选曲点播 (23)</button>
+          <button type="button" class="vinyl-ncm-tab active" data-ncm-view="tracks" role="tab" aria-selected="true">🎵 全部唱片 (25)</button>
           <button type="button" class="vinyl-ncm-tab" data-ncm-view="playlist" role="tab" aria-selected="false">📻 完整官方歌单</button>
         </div>
         <div class="vinyl-ncm-bar">
@@ -385,28 +418,24 @@
             <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-prev" title="上一首">⏮</button>
             <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-rand" title="随机点播">🎲 随机</button>
             <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-next" title="下一首">⏭</button>
-            <a class="vinyl-ncm-act" id="vinyl-ncm-ext" href="https://music.163.com/playlist?id=18755942988" target="_blank" rel="noopener">↗ 网易云</a>
+            <a class="vinyl-ncm-act" id="vinyl-ncm-ext" href="${NCM_PLAYLIST_URL}" target="_blank" rel="noopener">↗ 网易云</a>
           </div>
-          <button type="button" class="vinyl-ncm-act vinyl-ncm-back" id="vinyl-ncm-back" hidden>⏹ 切回默认黑胶</button>
+          <button type="button" class="vinyl-ncm-act vinyl-ncm-back" id="vinyl-ncm-back" hidden>↩ 默认第1首</button>
         </div>
-        <div class="vinyl-ncm-now" id="vinyl-ncm-now" hidden>
-          <span class="vinyl-ncm-now-text" id="vinyl-ncm-now-text"></span>
-          <a class="vinyl-ncm-now-link" id="vinyl-ncm-now-link" href="https://music.163.com/playlist?id=18755942988" target="_blank" rel="noopener">↗ 原链</a>
-        </div>
-        <div class="vinyl-ncm-embed" id="vinyl-ncm-embed" hidden></div>
-        <div class="vinyl-ncm-list" id="vinyl-ncm-list" role="listbox" aria-label="网易云唱片架"></div>
+        <div class="vinyl-ncm-list" id="vinyl-ncm-list" role="listbox" aria-label="空间站唱片架"></div>
       </div>
     </div>
 
     <div class="vinyl-mini">
       <div class="vinyl-mini-disc" id="vinyl-mini-disc" title="展开黑胶唱片机">
-        <img id="vinyl-mini-cover" src="${TRACKS[0].cover}" alt="${TRACKS[0].album}" width="20" height="20" loading="lazy">
+        <img id="vinyl-mini-cover" src="${LOCAL_DEFAULT.cover}" alt="${LOCAL_DEFAULT.album}" width="20" height="20" loading="lazy">
       </div>
       <div class="vinyl-mini-meta" id="vinyl-mini-meta" title="展开黑胶唱片机">
-        <span class="vinyl-mini-title" id="vinyl-mini-title">${TRACKS[0].title}</span>
-        <span class="vinyl-mini-artist" id="vinyl-mini-status">${TRACKS[0].artist} · 点击落针</span>
+        <span class="vinyl-mini-title" id="vinyl-mini-title">${LOCAL_DEFAULT.title}</span>
+        <span class="vinyl-mini-artist" id="vinyl-mini-status">${LOCAL_DEFAULT.artist} · 点击落针</span>
       </div>
       <button id="vinyl-mini-play" class="vinyl-mini-btn" type="button" title="播放 / 暂停">▶</button>
+      <button id="vinyl-mini-next" class="vinyl-mini-btn vinyl-mini-next" type="button" title="下一首">⏭</button>
       <button id="vinyl-expand" class="vinyl-expand-btn" type="button" title="展开 / 收起黑胶唱片机">▲</button>
     </div>
   `;
@@ -428,8 +457,8 @@
     <div class="viz-hud">
       <div class="viz-meta">
         <div class="viz-kicker">ORBITAL SCREENSAVER · 33⅓ RPM</div>
-        <div class="viz-title" id="viz-title">${TRACKS[0].title}</div>
-        <div class="viz-sub" id="viz-sub">${TRACKS[0].artist} · ${TRACKS[0].album}</div>
+        <div class="viz-title" id="viz-title">${LOCAL_DEFAULT.title}</div>
+        <div class="viz-sub" id="viz-sub">${LOCAL_DEFAULT.artist} · ${LOCAL_DEFAULT.album}</div>
       </div>
       <div class="viz-controls">
         <button type="button" class="icon-btn" id="viz-prev">‹</button>
@@ -443,6 +472,7 @@
   document.body.appendChild(vizOverlay);
 
   const elDeck = document.getElementById("vinyl-deck");
+  const elPos = document.getElementById("vinyl-pos");
   const elRecord = document.getElementById("vinyl-record");
   const elCoverImg = document.getElementById("vinyl-cover-img");
   const elMiniCover = document.getElementById("vinyl-mini-cover");
@@ -452,6 +482,7 @@
   const elMiniDisc = document.getElementById("vinyl-mini-disc");
   const elMiniMeta = document.getElementById("vinyl-mini-meta");
   const elMiniPlay = document.getElementById("vinyl-mini-play");
+  const elMiniNext = document.getElementById("vinyl-mini-next");
   const elMiniStatus = document.getElementById("vinyl-mini-status");
   const elExpand = document.getElementById("vinyl-expand");
   const elCollapse = document.getElementById("vinyl-collapse");
@@ -471,6 +502,7 @@
   const elNcmToggle = document.getElementById("vinyl-ncm-toggle");
   const elNcmBox = document.getElementById("vinyl-ncm-box");
   const elNcmList = document.getElementById("vinyl-ncm-list");
+  const elNcmPlayer = document.getElementById("vinyl-ncm-player");
   const elNcmEmbed = document.getElementById("vinyl-ncm-embed");
   const elNcmNow = document.getElementById("vinyl-ncm-now");
   const elNcmNowText = document.getElementById("vinyl-ncm-now-text");
@@ -483,206 +515,72 @@
   const elVizBtn = document.getElementById("vinyl-viz-btn");
   const eqBars = Array.from(document.querySelectorAll("#vinyl-eq span"));
 
-  /* ------------------------------------------------------------------------
-     NetEase Cloud Music 23-Track Crate State (100% Lazy-Mount)
-     ------------------------------------------------------------------------ */
-  const NCM_PLAYLIST_ID = "18755942988";
-  const NCM_PLAYLIST_URL = `https://music.163.com/playlist?id=${NCM_PLAYLIST_ID}`;
-  let ncmData = null;
-  let ncmFetchPromise = null;
-  let ncmView = "tracks"; // "tracks" | "playlist"
-  let ncmActiveMode = "none"; // "none" | "track" | "playlist"
-  let ncmActiveIdx = -1;
-  let ncmActiveTrack = null;
+  const vizCanvas = document.getElementById("viz-canvas");
+  const vizCtx = vizCanvas ? vizCanvas.getContext("2d") : null;
+  let vizOpen = false;
+  let vizRaf = null;
+  let vizRot = 0;
+  let vizStars = [];
+  let vizCoverImgObj = new Image();
+  let lastAppliedCover = "";
 
+  /* ------------------------------------------------------------------------
+     Silent Local Preload of playlist.json -> Unified 25-Track Queue
+     (Same-origin 4 KB precached JSON; ZERO external network calls on load!)
+     ------------------------------------------------------------------------ */
   function loadPlaylistData() {
     if (ncmData) return Promise.resolve(ncmData);
     if (ncmFetchPromise) return ncmFetchPromise;
-    if (elNcmList && !elNcmList.childElementCount) {
-      elNcmList.textContent = t("正在读取 23 首唱片清单...", "Loading 23-track crate...");
-    }
     ncmFetchPromise = fetch(rel("assets/data/playlist.json"))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
       .then((data) => {
-        ncmData = data && Array.isArray(data.tracks) ? data : { id: NCM_PLAYLIST_ID, name: "网站歌单", url: NCM_PLAYLIST_URL, tracks: [] };
+        const list = data && Array.isArray(data.tracks) ? data.tracks : [];
+        ncmData = {
+          id: (data && data.id) || NCM_PLAYLIST_ID,
+          name: (data && data.name) || "网站歌单",
+          url: (data && data.url) || NCM_PLAYLIST_URL,
+          playlistCover: (data && data.playlistCover) || LOCAL_DEFAULT.cover,
+          tracks: list,
+        };
+        const prevId = curTrack().id;
+        const ncmItems = list.map((tr) => ({
+          id: String(tr.id),
+          kind: "netease",
+          title: tr.title || "",
+          artist: tr.artist || "",
+          album: ncmData.name,
+          composer: tr.artist || "",
+          cover: tr.cover || LOCAL_DEFAULT.cover,
+          durLabel: tr.dur || "∞",
+          vip: Boolean(tr.vip),
+          url: `https://music.163.com/#/song?id=${encodeURIComponent(tr.id)}`,
+        }));
+        queue = [LOCAL_DEFAULT, ...ncmItems, LOCAL_LOFI];
+        const found = queue.findIndex((item) => item.id === prevId);
+        curIdx = found >= 0 ? found : 0;
+        queueSettled = true;
         renderNcmList();
-        if (ncmActiveMode === "playlist") syncTrackMeta();
+        syncTrackMeta();
+        syncUi();
         return ncmData;
       })
       .catch(() => {
+        queueSettled = true;
         ncmFetchPromise = null;
-        if (elNcmList) {
-          elNcmList.textContent = t("歌单索引读取失败，可直接点击「↗ 网易云」打开。", "Failed to load crate JSON. Use ↗ NetEase.");
-        }
+        renderNcmList();
+        syncUi();
         return null;
       });
     return ncmFetchPromise;
   }
 
-  function renderNcmList() {
-    if (!elNcmList) return;
-    elNcmList.innerHTML = "";
-    const frag = document.createDocumentFragment();
-
-    // Pinned Row #00: Default Local Black Vinyl (Odiokasetto De Saisei)
-    const pinBtn = document.createElement("button");
-    pinBtn.type = "button";
-    pinBtn.className = "vinyl-ncm-item is-pinned" + (ncmActiveMode === "none" && trackIdx === 0 ? " active" : "");
-    pinBtn.setAttribute("role", "option");
-    pinBtn.setAttribute("data-ncm-pin", "local");
-    pinBtn.setAttribute("aria-selected", ncmActiveMode === "none" && trackIdx === 0 ? "true" : "false");
-
-    const pinIdx = document.createElement("span");
-    pinIdx.className = "vinyl-ncm-idx";
-    pinIdx.textContent = "★ 00";
-
-    const pinMeta = document.createElement("span");
-    pinMeta.className = "vinyl-ncm-meta";
-    const pinTitle = document.createElement("span");
-    pinTitle.className = "vinyl-ncm-title";
-    const pinTitleTxt = document.createElement("span");
-    pinTitleTxt.className = "vinyl-ncm-title-text";
-    pinTitleTxt.textContent = TRACKS[0].title;
-    pinTitle.appendChild(pinTitleTxt);
-    const pinSub = document.createElement("span");
-    pinSub.className = "vinyl-ncm-artist";
-    pinSub.textContent = t("默认本地黑胶 · 无损旋转+光谱", "Default Local Vinyl · Lossless + Spectrum");
-    pinMeta.appendChild(pinTitle);
-    pinMeta.appendChild(pinSub);
-
-    const pinDur = document.createElement("span");
-    pinDur.className = "vinyl-ncm-dur";
-    pinDur.textContent = TRACKS[0].durLabel;
-
-    pinBtn.appendChild(pinIdx);
-    pinBtn.appendChild(pinMeta);
-    pinBtn.appendChild(pinDur);
-    frag.appendChild(pinBtn);
-
-    const tracks = (ncmData && Array.isArray(ncmData.tracks) ? ncmData.tracks : []);
-    tracks.forEach((tr, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const isAct = ncmActiveMode === "track" && ncmActiveIdx === i;
-      btn.className = "vinyl-ncm-item" + (isAct ? " active" : "");
-      btn.setAttribute("role", "option");
-      btn.setAttribute("data-ncm-idx", String(i));
-      btn.setAttribute("aria-selected", isAct ? "true" : "false");
-
-      const idxEl = document.createElement("span");
-      idxEl.className = "vinyl-ncm-idx";
-      idxEl.textContent = String(i + 1).padStart(2, "0");
-
-      const metaEl = document.createElement("span");
-      metaEl.className = "vinyl-ncm-meta";
-      const titleRow = document.createElement("span");
-      titleRow.className = "vinyl-ncm-title";
-      const titleTxt = document.createElement("span");
-      titleTxt.className = "vinyl-ncm-title-text";
-      titleTxt.textContent = tr.title || "";
-      titleRow.appendChild(titleTxt);
-      if (tr.vip) {
-        const vip = document.createElement("span");
-        vip.className = "vinyl-ncm-vip";
-        vip.textContent = "VIP 30s";
-        titleRow.appendChild(vip);
-      }
-      const artEl = document.createElement("span");
-      artEl.className = "vinyl-ncm-artist";
-      artEl.textContent = tr.artist || "";
-      metaEl.appendChild(titleRow);
-      metaEl.appendChild(artEl);
-
-      const durEl = document.createElement("span");
-      durEl.className = "vinyl-ncm-dur";
-      durEl.textContent = tr.dur || "";
-
-      btn.appendChild(idxEl);
-      btn.appendChild(metaEl);
-      btn.appendChild(durEl);
-      frag.appendChild(btn);
-    });
-
-    elNcmList.appendChild(frag);
-  }
-
-  function syncNcmUi() {
-    const count = ncmData && Array.isArray(ncmData.tracks) && ncmData.tracks.length ? ncmData.tracks.length : 23;
-    dock.classList.toggle("has-ncm-active", ncmActiveMode !== "none");
-    if (elNcmToggle) {
-      elNcmToggle.textContent = t(`☁️ 歌单 ${count}`, `☁️ Crate ${count}`);
-      elNcmToggle.title = t(`网易云歌单 ${count} 首（点击展开/收起）`, `NetEase Cloud Crate (${count} tracks)`);
-      const isHighlight = Boolean((elNcmBox && !elNcmBox.hidden) || ncmActiveMode !== "none");
-      elNcmToggle.classList.toggle("active", isHighlight);
-    }
-    if (elNcmBox) {
-      const tabTracks = elNcmBox.querySelector('[data-ncm-view="tracks"]');
-      const tabPlaylist = elNcmBox.querySelector('[data-ncm-view="playlist"]');
-      if (tabTracks) {
-        tabTracks.textContent = t(`🎵 选曲点播 (${count})`, `🎵 Tracks (${count})`);
-        const act = ncmView === "tracks";
-        tabTracks.classList.toggle("active", act);
-        tabTracks.setAttribute("aria-selected", act ? "true" : "false");
-      }
-      if (tabPlaylist) {
-        tabPlaylist.textContent = t("📻 完整官方歌单", "📻 Full Playlist");
-        const act = ncmView === "playlist";
-        tabPlaylist.classList.toggle("active", act);
-        tabPlaylist.setAttribute("aria-selected", act ? "true" : "false");
-      }
-    }
-    if (elNcmPrev) elNcmPrev.title = t("上一首（网易云歌单）", "Previous NetEase Track");
-    if (elNcmNext) elNcmNext.title = t("下一首（网易云歌单）", "Next NetEase Track");
-    if (elNcmRand) {
-      elNcmRand.textContent = t("🎲 随机", "🎲 Shuffle");
-      elNcmRand.title = t("随机点播一首网易云歌单曲目", "Play Random Crate Track");
-    }
-    if (elNcmExt) elNcmExt.textContent = t("↗ 网易云", "↗ NetEase");
-    if (elNcmBack) {
-      elNcmBack.textContent = t("⏹ 切回默认黑胶", "⏹ Back to Vinyl");
-      elNcmBack.hidden = ncmActiveMode === "none";
-    }
-    if (elNcmList) {
-      elNcmList.setAttribute("aria-label", t("网易云唱片架", "NetEase Cloud Music Crate"));
-      elNcmList.hidden = ncmView !== "tracks";
-    }
-    if (elNcmNow && elNcmNowText && elNcmNowLink) {
-      if (ncmActiveMode === "track" && ncmActiveTrack) {
-        elNcmNow.hidden = false;
-        elNcmNowText.textContent = `☁️ ${ncmActiveTrack.title} — ${ncmActiveTrack.artist}`;
-        elNcmNowLink.href = `https://music.163.com/#/song?id=${encodeURIComponent(ncmActiveTrack.id)}`;
-        elNcmNowLink.textContent = t("↗ 原链", "↗ Open");
-      } else if (ncmActiveMode === "playlist") {
-        elNcmNow.hidden = false;
-        elNcmNowText.textContent = t(`📻 网站歌单 · ${count} 首完整官方播放器`, `📻 Official Playlist · ${count} tracks`);
-        elNcmNowLink.href = (ncmData && ncmData.url) || NCM_PLAYLIST_URL;
-        elNcmNowLink.textContent = t("↗ 原链", "↗ Open");
-      } else {
-        elNcmNow.hidden = true;
-      }
-    }
-    if (ncmData) renderNcmList();
-  }
-
-  function clearNeteasePlayback(skipSync) {
-    const hadNcm = ncmActiveMode !== "none" || (elNcmEmbed && elNcmEmbed.childElementCount > 0);
-    ncmActiveMode = "none";
-    ncmActiveIdx = -1;
-    ncmActiveTrack = null;
+  function unmountNeteaseIframe() {
     if (elNcmEmbed) {
       elNcmEmbed.innerHTML = "";
       elNcmEmbed.hidden = true;
-    }
-    if (elNcmNow) elNcmNow.hidden = true;
-    if (elNcmBack) elNcmBack.hidden = true;
-    if (!skipSync && hadNcm) {
-      syncTrackMeta();
-      syncUi();
-    } else if (!skipSync) {
-      syncNcmUi();
     }
   }
 
@@ -704,97 +602,79 @@
     elNcmEmbed.hidden = false;
   }
 
-  function playNeteaseTrack(index) {
-    loadPlaylistData().then((data) => {
-      const tracks = data && Array.isArray(data.tracks) ? data.tracks : [];
-      if (!tracks.length) return;
-      const idx = ((index % tracks.length) + tracks.length) % tracks.length;
-      const tr = tracks[idx];
-      // Mutual audio exclusion: stop local vinyl audio & generative Lo-Fi
-      audio.pause();
-      stopGenerativeTrack();
+  function renderNcmList() {
+    if (!elNcmList) return;
+    const prevScroll = elNcmList.scrollTop;
+    elNcmList.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    const total = queue.length;
 
-      ncmView = "tracks";
-      ncmActiveMode = "track";
-      ncmActiveIdx = idx;
-      ncmActiveTrack = tr;
+    queue.forEach((tr, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isAct = !fullPlaylistMode && curIdx === i;
+      const isPinned = i === 0;
+      const isLofi = tr.kind === "generative";
+      btn.className =
+        "vinyl-ncm-item" +
+        (isPinned ? " is-pinned" : "") +
+        (isLofi ? " is-lofi" : "") +
+        (isAct ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("data-queue-idx", String(i));
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
 
-      mountNeteaseIframe(
-        `https://music.163.com/outchain/player?type=2&id=${encodeURIComponent(tr.id)}&auto=1&height=66`,
-        86,
-        `NetEase Cloud Music - ${tr.title}`
-      );
-      syncTrackMeta();
-      syncUi();
-      if (elNcmList) {
-        const activeBtn = elNcmList.querySelector(`[data-ncm-idx="${idx}"]`);
-        if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
-          activeBtn.scrollIntoView({ block: "nearest" });
-        }
+      const idxEl = document.createElement("span");
+      idxEl.className = "vinyl-ncm-idx";
+      idxEl.textContent = isPinned
+        ? "★ 01"
+        : isLofi
+          ? `✦ ${String(total).padStart(2, "0")}`
+          : String(i + 1).padStart(2, "0");
+
+      const metaEl = document.createElement("span");
+      metaEl.className = "vinyl-ncm-meta";
+
+      const titleRow = document.createElement("span");
+      titleRow.className = "vinyl-ncm-title";
+      const titleTxt = document.createElement("span");
+      titleTxt.className = "vinyl-ncm-title-text";
+      titleTxt.textContent = tr.title || "";
+      titleRow.appendChild(titleTxt);
+      if (tr.vip) {
+        const vip = document.createElement("span");
+        vip.className = "vinyl-ncm-vip";
+        vip.textContent = "VIP 30s";
+        titleRow.appendChild(vip);
       }
+
+      const artEl = document.createElement("span");
+      artEl.className = "vinyl-ncm-artist";
+      artEl.textContent = isPinned
+        ? t("默认本地黑胶 · 无损旋转+光谱", "Default Local Vinyl · Lossless + Spectrum")
+        : isLofi
+          ? t("0-KB 内置实时合成太空 Lo-Fi", "0-KB Built-in Generative Space Lo-Fi")
+          : tr.artist || "";
+
+      metaEl.appendChild(titleRow);
+      metaEl.appendChild(artEl);
+
+      const durEl = document.createElement("span");
+      durEl.className = "vinyl-ncm-dur";
+      durEl.textContent = tr.durLabel || "";
+
+      btn.appendChild(idxEl);
+      btn.appendChild(metaEl);
+      btn.appendChild(durEl);
+      frag.appendChild(btn);
     });
+
+    elNcmList.appendChild(frag);
+    elNcmList.scrollTop = prevScroll;
   }
-
-  function openNeteaseFullPlaylist() {
-    // Mutual audio exclusion: stop local vinyl audio & generative Lo-Fi
-    audio.pause();
-    stopGenerativeTrack();
-
-    ncmView = "playlist";
-    ncmActiveMode = "playlist";
-    ncmActiveIdx = -1;
-    ncmActiveTrack = null;
-
-    const pid = (ncmData && ncmData.id) || NCM_PLAYLIST_ID;
-    mountNeteaseIframe(
-      `https://music.163.com/outchain/player?type=0&id=${encodeURIComponent(pid)}&auto=0&height=240`,
-      260,
-      "NetEase Cloud Music Playlist"
-    );
-    syncTrackMeta();
-    syncUi();
-  }
-
-  function switchNcmView(view) {
-    if (view === "playlist") {
-      openNeteaseFullPlaylist();
-      return;
-    }
-    ncmView = "tracks";
-    if (ncmActiveMode === "playlist") {
-      clearNeteasePlayback(true);
-    }
-    loadPlaylistData();
-    syncTrackMeta();
-    syncUi();
-  }
-
-  function openCrate() {
-    setExpanded(true);
-    if (elNcmBox) {
-      elNcmBox.hidden = false;
-      elNcmBox.inert = false;
-      loadPlaylistData();
-      syncNcmUi();
-      requestAnimationFrame(() => {
-        if (elNcmBox && typeof elNcmBox.scrollIntoView === "function") {
-          elNcmBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-      });
-    }
-  }
-
-  const vizCanvas = document.getElementById("viz-canvas");
-  const vizCtx = vizCanvas ? vizCanvas.getContext("2d") : null;
-  let vizOpen = false;
-  let vizRaf = null;
-  let vizRot = 0;
-  let vizStars = [];
-  let vizCoverImgObj = new Image();
-  let lastAppliedCover = "";
 
   function applyCoverImages(coverUrl, altText, fallbackUrl) {
-    const fallback = fallbackUrl || TRACKS[0].cover;
+    const fallback = fallbackUrl || LOCAL_DEFAULT.cover;
     const target = coverUrl || fallback;
     if (elCoverImg) {
       elCoverImg.referrerPolicy = "no-referrer";
@@ -831,6 +711,15 @@
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
+  function fmtPos() {
+    const total = queueSettled ? queue.length : 25;
+    if (fullPlaylistMode) {
+      const ncmCount = ncmData && ncmData.tracks ? ncmData.tracks.length : 23;
+      return `${ncmCount} TRK`;
+    }
+    return `${String(curIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  }
+
   function updateAmbientBadge() {
     const active = ambLevels.crackle > 0 || ambLevels.hum > 0 || ambLevels.rain > 0;
     if (elAmbToggle) elAmbToggle.classList.toggle("active", active);
@@ -842,9 +731,9 @@
   let pulseThrottle = 0;
 
   function tickEq(now) {
-    const localPlaying = isAnyPlaying();
-    const visualPlaying = localPlaying || ncmActiveMode !== "none";
-    if (!visualPlaying) {
+    const playing = isAnyPlaying();
+    const localPlaying = isLocalPlaying();
+    if (!playing) {
       eqRaf = null;
       eqBars.forEach((b) => (b.style.height = "4px"));
       return;
@@ -876,31 +765,16 @@
     const tr = curTrack();
     const vt = document.getElementById("viz-title");
     const vs = document.getElementById("viz-sub");
+    if (elPos) elPos.textContent = fmtPos();
 
-    if (ncmActiveMode === "track" && ncmActiveTrack) {
-      const nt = ncmActiveTrack;
-      const subText = `☁️ ${nt.artist} · ${t("网易云", "NetEase")}`;
-      applyCoverImages(nt.cover || TRACKS[0].cover, nt.title, TRACKS[0].cover);
-      if (elTrackName) elTrackName.textContent = nt.title;
-      if (elTrackSub) elTrackSub.textContent = subText;
-      if (elMiniTitle) elMiniTitle.textContent = nt.title;
-      if (elDur) elDur.textContent = nt.dur || "∞";
-      if (elSeek) {
-        elSeek.disabled = true;
-        elSeek.value = "0";
-      }
-      if (elCur) elCur.textContent = "CLOUD";
-      if (vt) vt.textContent = nt.title;
-      if (vs) vs.textContent = subText;
-      return;
-    }
-
-    if (ncmActiveMode === "playlist") {
-      const count = ncmData && Array.isArray(ncmData.tracks) && ncmData.tracks.length ? ncmData.tracks.length : 23;
+    if (fullPlaylistMode) {
+      const count = ncmData && ncmData.tracks && ncmData.tracks.length ? ncmData.tracks.length : 23;
       const titleText = t(`网站歌单 (${count})`, `Station Playlist (${count})`);
-      const subText = t("☁️ 网易云完整歌单", "☁️ NetEase Full Playlist");
-      const plCover = (ncmData && ncmData.playlistCover) || TRACKS[0].cover;
-      applyCoverImages(plCover, titleText, TRACKS[0].cover);
+      const subText = ncmPlaying
+        ? t("☁️ 网易云完整歌单", "☁️ NetEase Full Playlist")
+        : t("☁️ 网易云完整歌单 · 已暂停", "☁️ NetEase Full Playlist · Paused");
+      const plCover = (ncmData && ncmData.playlistCover) || LOCAL_DEFAULT.cover;
+      applyCoverImages(plCover, titleText, LOCAL_DEFAULT.cover);
       if (elTrackName) elTrackName.textContent = titleText;
       if (elTrackSub) elTrackSub.textContent = subText;
       if (elMiniTitle) elMiniTitle.textContent = titleText;
@@ -909,13 +783,32 @@
         elSeek.disabled = true;
         elSeek.value = "0";
       }
-      if (elCur) elCur.textContent = "CLOUD";
+      if (elCur) elCur.textContent = "NETEASE";
       if (vt) vt.textContent = titleText;
       if (vs) vs.textContent = subText;
       return;
     }
 
-    applyCoverImages(tr.cover, tr.album, TRACKS[0].cover);
+    if (tr.kind === "netease") {
+      const subText = ncmPlaying
+        ? `☁️ ${tr.artist} · ${t("网易云", "NetEase")}`
+        : `☁️ ${tr.artist} · ${t("已暂停", "Paused")}`;
+      applyCoverImages(tr.cover || LOCAL_DEFAULT.cover, tr.title, LOCAL_DEFAULT.cover);
+      if (elTrackName) elTrackName.textContent = tr.title;
+      if (elTrackSub) elTrackSub.textContent = subText;
+      if (elMiniTitle) elMiniTitle.textContent = tr.title;
+      if (elDur) elDur.textContent = tr.durLabel || "∞";
+      if (elSeek) {
+        elSeek.disabled = true;
+        elSeek.value = "0";
+      }
+      if (elCur) elCur.textContent = "NETEASE";
+      if (vt) vt.textContent = tr.title;
+      if (vs) vs.textContent = subText;
+      return;
+    }
+
+    applyCoverImages(tr.cover, tr.album, LOCAL_DEFAULT.cover);
     if (elTrackName) elTrackName.textContent = tr.title;
     if (elTrackSub) elTrackSub.textContent = `${tr.artist} · ${tr.album}`;
     if (elMiniTitle) elMiniTitle.textContent = tr.title;
@@ -942,34 +835,109 @@
     if (vs) vs.textContent = `${tr.artist} · ${tr.album}`;
   }
 
+  function syncNcmUi() {
+    const tr = curTrack();
+    const total = queueSettled ? queue.length : 25;
+    const ncmCount = ncmData && ncmData.tracks && ncmData.tracks.length ? ncmData.tracks.length : 23;
+    const isNcmContext = fullPlaylistMode || tr.kind === "netease";
+
+    // Retain off-screen deck only when NetEase iframe is actively mounted & playing
+    dock.classList.toggle("has-ncm-active", ncmPlaying);
+
+    if (elNcmToggle) {
+      elNcmToggle.textContent = t(`☁️ 歌单 ${total}`, `☁️ Crate ${total}`);
+      elNcmToggle.title = t(`空间站全部 ${total} 首唱片架`, `Station ${total}-Track Crate`);
+      const isHighlight = Boolean((elNcmBox && !elNcmBox.hidden) || isNcmContext);
+      elNcmToggle.classList.toggle("active", isHighlight);
+    }
+    if (elNcmBox) {
+      const tabTracks = elNcmBox.querySelector('[data-ncm-view="tracks"]');
+      const tabPlaylist = elNcmBox.querySelector('[data-ncm-view="playlist"]');
+      if (tabTracks) {
+        tabTracks.textContent = t(`🎵 全部唱片 (${total})`, `🎵 All Tracks (${total})`);
+        const act = ncmView === "tracks";
+        tabTracks.classList.toggle("active", act);
+        tabTracks.setAttribute("aria-selected", act ? "true" : "false");
+      }
+      if (tabPlaylist) {
+        tabPlaylist.textContent = t("📻 完整官方歌单", "📻 Full Playlist");
+        const act = ncmView === "playlist";
+        tabPlaylist.classList.toggle("active", act);
+        tabPlaylist.setAttribute("aria-selected", act ? "true" : "false");
+      }
+    }
+    if (elNcmPrev) elNcmPrev.title = t("上一首", "Previous Track");
+    if (elNcmNext) elNcmNext.title = t("下一首", "Next Track");
+    if (elNcmRand) {
+      elNcmRand.textContent = t("🎲 随机", "🎲 Shuffle");
+      elNcmRand.title = t("随机点播一首唱片", "Shuffle Play");
+    }
+    if (elNcmExt) elNcmExt.textContent = t("↗ 网易云", "↗ NetEase");
+    if (elNcmBack) {
+      elNcmBack.textContent = t("↩ 默认第1首", "↩ Track #1");
+      elNcmBack.hidden = !fullPlaylistMode && curIdx === 0;
+    }
+    if (elNcmList) {
+      elNcmList.setAttribute("aria-label", t("空间站唱片架", "Station 25-Track Crate"));
+      elNcmList.hidden = ncmView !== "tracks";
+    }
+
+    // Inline NetEase Player Slot (directly inside .vinyl-deck, independent of #vinyl-ncm-box!)
+    if (elNcmPlayer && elNcmNow && elNcmNowText && elNcmNowLink) {
+      if (fullPlaylistMode) {
+        elNcmPlayer.hidden = false;
+        elNcmNow.hidden = false;
+        elNcmNowText.textContent = ncmPlaying
+          ? t(`📻 网站歌单 · ${ncmCount} 首官方播放器`, `📻 Official Playlist · ${ncmCount} tracks`)
+          : t(`📻 网站歌单 · 已暂停（点 ▶ 继续）`, `📻 Official Playlist · Paused (▶ to resume)`);
+        elNcmNowLink.href = (ncmData && ncmData.url) || NCM_PLAYLIST_URL;
+        elNcmNowLink.textContent = t("↗ 原链", "↗ Open");
+      } else if (tr.kind === "netease") {
+        elNcmPlayer.hidden = false;
+        elNcmNow.hidden = false;
+        elNcmNowText.textContent = ncmPlaying
+          ? `☁️ ${fmtPos()} · ${tr.title}`
+          : t(`☁️ ${tr.title} · 已暂停（点 ▶ 继续）`, `☁️ ${tr.title} · Paused (▶ to resume)`);
+        elNcmNowLink.href = tr.url || NCM_PLAYLIST_URL;
+        elNcmNowLink.textContent = t("↗ 原链", "↗ Open");
+      } else {
+        elNcmPlayer.hidden = true;
+        elNcmNow.hidden = true;
+      }
+    }
+
+    renderNcmList();
+  }
+
   function syncUi() {
     const tr = curTrack();
     const playing = isAnyPlaying();
-    const ncmActive = ncmActiveMode !== "none";
-    const visualPlaying = playing || ncmActive;
-    dock.classList.toggle("is-playing", visualPlaying);
+    dock.classList.toggle("is-playing", playing);
     dock.setAttribute("aria-label", t("黑胶唱片机播放器", "Black Vinyl Turntable Player"));
 
-    if (ncmActive) {
-      const stopLabel = t("停止网易云播放", "Stop NetEase");
-      elMiniPlay.textContent = "⏹";
-      elMiniPlay.title = stopLabel;
-      elMiniPlay.setAttribute("aria-label", stopLabel);
-      elPlayMain.textContent = t("⏹ 停止网易云", "⏹ Stop NetEase");
-      elPlayMain.title = stopLabel;
-      elPlayMain.setAttribute("aria-label", stopLabel);
-      elMiniStatus.textContent =
-        ncmActiveMode === "track" && ncmActiveTrack
-          ? `☁️ ${ncmActiveTrack.artist} · ${t("网易云", "NetEase")}`
-          : t("☁️ 网易云完整歌单", "☁️ NetEase Full Playlist");
+    const playLabel = t("播放 / 暂停", "Play / Pause");
+    elMiniPlay.textContent = playing ? "❚❚" : "▶";
+    elMiniPlay.title = playLabel;
+    elMiniPlay.setAttribute("aria-label", playLabel);
+    if (elMiniNext) {
+      const nextLabel = t("下一首", "Next Track");
+      elMiniNext.title = nextLabel;
+      elMiniNext.setAttribute("aria-label", nextLabel);
+    }
+
+    elPlayMain.textContent = playing ? t("❚❚ 暂停", "❚❚ Pause") : t("▶ 落针", "▶ Play");
+    elPlayMain.title = playLabel;
+    elPlayMain.setAttribute("aria-label", playLabel);
+
+    if (fullPlaylistMode) {
+      elMiniStatus.textContent = ncmPlaying
+        ? t("☁️ 网易云完整歌单", "☁️ NetEase Full Playlist")
+        : t("☁️ 网易云完整歌单 · 已暂停", "☁️ NetEase Full Playlist · Paused");
+    } else if (tr.kind === "netease") {
+      elMiniStatus.textContent = ncmPlaying
+        ? `☁️ ${tr.artist} · ${t("网易云", "NetEase")}`
+        : `☁️ ${tr.artist} · ${t("已暂停", "Paused")}`;
     } else {
-      const playLabel = t("播放 / 暂停", "Play / Pause");
-      elMiniPlay.textContent = playing ? "❚❚" : "▶";
-      elMiniPlay.title = playLabel;
-      elMiniPlay.setAttribute("aria-label", playLabel);
-      elPlayMain.textContent = playing ? t("❚❚ 暂停", "❚❚ Pause") : t("▶ 落针", "▶ Play");
-      elPlayMain.title = playLabel;
-      elPlayMain.setAttribute("aria-label", playLabel);
       elMiniStatus.textContent = playing
         ? tr.kind === "generative"
           ? t("实时合成中 · ∞", "Synthesizing · ∞")
@@ -983,11 +951,7 @@
       elVizBtn.textContent = t("✨ 屏保", "✨ Viz");
       elVizBtn.title = t("全屏粒子屏保", "Fullscreen Particle Screensaver");
     }
-    if (elRecord) {
-      elRecord.title = ncmActive
-        ? t("点击停止网易云播放", "Click Vinyl to Stop NetEase")
-        : t("点击黑胶播放 / 暂停", "Click Vinyl to Play / Pause");
-    }
+    if (elRecord) elRecord.title = t("点击黑胶播放 / 暂停", "Click Vinyl to Play / Pause");
     if (elPrev) elPrev.title = t("上一张唱片", "Previous Track");
     if (elNext) elNext.title = t("下一张唱片", "Next Track");
     if (elAmbToggle) elAmbToggle.title = t("0 KB 环境白噪音混音器", "0-KB Ambient Noise Mixer");
@@ -999,11 +963,15 @@
     if (elSeek) elSeek.setAttribute("aria-label", t("播放进度", "Playback Progress"));
     if (elVol) elVol.setAttribute("aria-label", t("音量", "Volume"));
     if (elComposer) {
-      elComposer.textContent = ncmActive
-        ? ncmActiveMode === "playlist"
+      elComposer.textContent = fullPlaylistMode
+        ? ncmPlaying
           ? t("网易云完整官方歌单", "NetEase Full Playlist")
-          : t("网易云外链 · 正在播", "NetEase Stream · Active")
-        : `${t("作曲:", "By:")} ${tr.composer}`;
+          : t("网易云完整歌单 · 已暂停", "NetEase Playlist · Paused")
+        : tr.kind === "netease"
+          ? ncmPlaying
+            ? t("网易云外链 · 正在播", "NetEase Stream · Active")
+            : t("网易云外链 · 已暂停", "NetEase Stream · Paused")
+          : `${t("作曲:", "By:")} ${tr.composer}`;
     }
     const ambTitle = document.getElementById("vinyl-amb-title");
     if (ambTitle) ambTitle.textContent = t("🌧️ 太空舱环境音 · 0 KB 实时合成", "🌧️ Space Ambient · 0-KB Live Synth");
@@ -1022,63 +990,175 @@
     const vClose = document.getElementById("viz-close");
     if (vPrev) vPrev.title = t("上一张唱片", "Previous Track");
     if (vNext) vNext.title = t("下一张唱片", "Next Track");
-    if (vPlay) {
-      vPlay.textContent = ncmActive
-        ? t("⏹ 停止网易云", "⏹ Stop NetEase")
-        : playing
-          ? t("❚❚ 暂停", "❚❚ Pause")
-          : t("▶ 播放", "▶ Play");
-    }
+    if (vPlay) vPlay.textContent = playing ? t("❚❚ 暂停", "❚❚ Pause") : t("▶ 播放", "▶ Play");
     if (vAmb) vAmb.textContent = t("🌧️ 深夜底噪", "🌧️ Ambient");
     if (vClose) vClose.textContent = t("✕ 退出 [Esc]", "✕ Exit [Esc]");
 
     syncNcmUi();
 
-    if (visualPlaying && !eqRaf) eqRaf = requestAnimationFrame(tickEq);
+    if (playing && !eqRaf) eqRaf = requestAnimationFrame(tickEq);
   }
 
-  function switchTrack(delta) {
-    const wasPlaying = isAnyPlaying();
-    clearNeteasePlayback(true);
-    audio.pause();
+  /* ------------------------------------------------------------------------
+     Unified Playback & Queue Navigation Controls (0..24 + Full Playlist)
+     ------------------------------------------------------------------------ */
+  function startCurrentTrack() {
+    if (fullPlaylistMode) {
+      audio.pause();
+      stopGenerativeTrack();
+      const pid = (ncmData && ncmData.id) || NCM_PLAYLIST_ID;
+      mountNeteaseIframe(
+        `https://music.163.com/outchain/player?type=0&id=${encodeURIComponent(pid)}&auto=0&height=240`,
+        260,
+        "NetEase Cloud Music Playlist"
+      );
+      ncmPlaying = true;
+      syncTrackMeta();
+      syncUi();
+      return;
+    }
+
+    const tr = curTrack();
+    if (tr.kind === "netease") {
+      audio.pause();
+      stopGenerativeTrack();
+      mountNeteaseIframe(
+        `https://music.163.com/outchain/player?type=2&id=${encodeURIComponent(tr.id)}&auto=1&height=66`,
+        86,
+        `NetEase Cloud Music - ${tr.title}`
+      );
+      ncmPlaying = true;
+      syncTrackMeta();
+      syncUi();
+      return;
+    }
+
+    unmountNeteaseIframe();
+    ncmPlaying = false;
+
+    if (tr.kind === "generative") {
+      audio.pause();
+      startGenerativeTrack();
+      syncTrackMeta();
+      syncUi();
+      return;
+    }
+
     stopGenerativeTrack();
-    trackIdx = (trackIdx + delta + TRACKS.length) % TRACKS.length;
+    ensureAudioSrc();
+    connectMediaAnalyser();
     syncTrackMeta();
-    if (wasPlaying) togglePlay();
-    else syncUi();
+    syncUi();
+    audio
+      .play()
+      .then(() => {
+        syncTrackMeta();
+        syncUi();
+      })
+      .catch(() => {
+        syncTrackMeta();
+        syncUi();
+        elMiniStatus.textContent = t("加载音频失败 · 请重试", "Audio failed · Retry");
+      });
+  }
+
+  function pauseCurrentTrack() {
+    if (fullPlaylistMode || curTrack().kind === "netease") {
+      unmountNeteaseIframe();
+      ncmPlaying = false;
+      syncTrackMeta();
+      syncUi();
+      return;
+    }
+    if (curTrack().kind === "generative") {
+      stopGenerativeTrack();
+      syncTrackMeta();
+      syncUi();
+      return;
+    }
+    audio.pause();
+    syncTrackMeta();
+    syncUi();
   }
 
   function togglePlay() {
-    if (ncmActiveMode !== "none") {
-      clearNeteasePlayback();
-      return;
-    }
-    const tr = curTrack();
-    if (tr.kind === "generative") {
-      audio.pause();
-      if (genPlaying) {
-        stopGenerativeTrack();
-        syncUi();
-      } else {
-        clearNeteasePlayback(true);
-        startGenerativeTrack();
-      }
-      return;
-    }
-    stopGenerativeTrack();
-    ensureAudioSrc();
-    if (audio.paused) {
-      clearNeteasePlayback(true);
-      connectMediaAnalyser();
-      audio
-        .play()
-        .then(() => syncUi())
-        .catch(() => {
-          elMiniStatus.textContent = t("加载音频失败 · 请重试", "Audio failed · Retry");
-        });
+    if (isAnyPlaying()) {
+      pauseCurrentTrack();
     } else {
-      audio.pause();
+      startCurrentTrack();
+    }
+  }
+
+  function selectTrack(index, autoPlay) {
+    fullPlaylistMode = false;
+    ncmView = "tracks";
+    audio.pause();
+    stopGenerativeTrack();
+    unmountNeteaseIframe();
+    ncmPlaying = false;
+
+    const total = queue.length;
+    curIdx = ((index % total) + total) % total;
+    syncTrackMeta();
+
+    if (autoPlay) {
+      startCurrentTrack();
+    } else {
       syncUi();
+    }
+
+    if (elNcmList && !elNcmList.hidden) {
+      const activeBtn = elNcmList.querySelector(`[data-queue-idx="${curIdx}"]`);
+      if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+        activeBtn.scrollIntoView({ block: "nearest" });
+      }
+    }
+  }
+
+  function switchTrack(delta) {
+    if (!queueSettled) {
+      loadPlaylistData().then(() => switchTrack(delta));
+      return;
+    }
+    selectTrack(curIdx + delta, true);
+  }
+
+  function openNeteaseFullPlaylist() {
+    audio.pause();
+    stopGenerativeTrack();
+    ncmView = "playlist";
+    fullPlaylistMode = true;
+    startCurrentTrack();
+  }
+
+  function switchNcmView(view) {
+    if (view === "playlist") {
+      openNeteaseFullPlaylist();
+      return;
+    }
+    ncmView = "tracks";
+    if (fullPlaylistMode) {
+      fullPlaylistMode = false;
+      unmountNeteaseIframe();
+      ncmPlaying = false;
+    }
+    loadPlaylistData();
+    syncTrackMeta();
+    syncUi();
+  }
+
+  function openCrate() {
+    setExpanded(true);
+    if (elNcmBox) {
+      elNcmBox.hidden = false;
+      elNcmBox.inert = false;
+      loadPlaylistData();
+      syncNcmUi();
+      requestAnimationFrame(() => {
+        if (elNcmBox && typeof elNcmBox.scrollIntoView === "function") {
+          elNcmBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
     }
   }
 
@@ -1159,7 +1239,7 @@
     const cx = w / 2;
     const cy = vizStageTop + availH * 0.5;
     const playing = isAnyPlaying();
-    const visualPlaying = playing || ncmActiveMode !== "none";
+    const localPlaying = isLocalPlaying();
 
     vizCtx.fillStyle = "rgba(11, 12, 20, 0.34)";
     vizCtx.fillRect(0, 0, w, h);
@@ -1167,7 +1247,7 @@
     let bass = 0;
     const bars = 64;
     const vals = new Array(bars).fill(0);
-    if (analyser && freqData && playing) {
+    if (analyser && freqData && localPlaying) {
       analyser.getByteFrequencyData(freqData);
       for (let i = 0; i < bars; i++) {
         const v = (freqData[i % freqData.length] || 0) / 255;
@@ -1178,12 +1258,11 @@
     } else {
       const tm = now / 900;
       for (let i = 0; i < bars; i++) {
-        vals[i] = visualPlaying ? 0.16 + 0.14 * Math.sin(tm * 3 + i * 0.35) : 0.06 + 0.04 * Math.sin(tm + i * 0.25);
+        vals[i] = playing ? 0.16 + 0.14 * Math.sin(tm * 3 + i * 0.35) : 0.06 + 0.04 * Math.sin(tm + i * 0.25);
       }
-      bass = visualPlaying ? 0.25 : 0.06;
+      bass = playing ? 0.25 : 0.06;
     }
 
-    // Radial Sakura/Mauve/Teal Spectrum (clamped cleanly so bars never overlap title or controls)
     const maxOuterR = Math.min(w * 0.46, availH * 0.47);
     const targetDiscR = isNarrow ? minDim * 0.21 : minDim * 0.19;
     const discR = Math.max(40, Math.min(targetDiscR, maxOuterR * 0.55));
@@ -1194,7 +1273,6 @@
     const barMin = isNarrow ? 6 : 10;
     const barSpan = Math.max(8, Math.min(minDim * (isNarrow ? 0.14 : 0.16), maxBarBudget - barMin));
 
-    // Orbiting starlight dust
     for (const st of vizStars) {
       st.r += st.sp * (0.4 + bass * 2.8);
       st.a += 0.0012;
@@ -1224,8 +1302,7 @@
       vizCtx.stroke();
     }
 
-    // Center Grooved Spinning Vinyl Disc + Full Cover Artwork
-    if (visualPlaying) vizRot += 0.012;
+    if (playing) vizRot += 0.012;
     vizCtx.save();
     vizCtx.translate(cx, cy);
     vizCtx.rotate(vizRot);
@@ -1238,7 +1315,6 @@
     vizCtx.strokeStyle = "rgba(245, 194, 231, 0.4)";
     vizCtx.stroke();
 
-    // Subtle vinyl grooves
     vizCtx.strokeStyle = "rgba(255, 255, 255, 0.06)";
     vizCtx.lineWidth = 1;
     for (let gr = discR * 0.68; gr < discR - 5; gr += 5) {
@@ -1264,6 +1340,7 @@
     vizOverlay.removeAttribute("aria-hidden");
     vizOverlay.classList.add("open");
     document.documentElement.classList.add("viz-open");
+    syncTrackMeta();
     syncUi();
     resizeViz();
     requestAnimationFrame(() => {
@@ -1297,6 +1374,12 @@
     e.stopPropagation();
     togglePlay();
   });
+  if (elMiniNext) {
+    elMiniNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      switchTrack(1);
+    });
+  }
   elPlayMain.addEventListener("click", togglePlay);
   elRecord.addEventListener("click", togglePlay);
   if (elPrev) elPrev.addEventListener("click", () => switchTrack(-1));
@@ -1334,62 +1417,35 @@
         switchNcmView(tabBtn.getAttribute("data-ncm-view"));
         return;
       }
-      const pinBtn = target.closest('[data-ncm-pin="local"]');
-      if (pinBtn) {
-        if (ncmActiveMode === "none" && trackIdx === 0 && !audio.paused) return;
-        clearNeteasePlayback(true);
-        audio.pause();
-        stopGenerativeTrack();
-        trackIdx = 0;
-        syncTrackMeta();
-        togglePlay();
-        return;
-      }
-      const itemBtn = target.closest("[data-ncm-idx]");
+      const itemBtn = target.closest("[data-queue-idx]");
       if (itemBtn) {
-        const idx = parseInt(itemBtn.getAttribute("data-ncm-idx"), 10);
-        if (!Number.isNaN(idx)) playNeteaseTrack(idx);
+        const idx = parseInt(itemBtn.getAttribute("data-queue-idx"), 10);
+        if (Number.isNaN(idx)) return;
+        if (!fullPlaylistMode && curIdx === idx && isAnyPlaying()) return;
+        selectTrack(idx, true);
       }
     });
   }
-  if (elNcmPrev) {
-    elNcmPrev.addEventListener("click", () => {
-      loadPlaylistData().then((data) => {
-        const len = data && data.tracks ? data.tracks.length : 0;
-        if (!len) return;
-        const nextIdx = ncmActiveIdx >= 0 ? (ncmActiveIdx - 1 + len) % len : len - 1;
-        playNeteaseTrack(nextIdx);
-      });
-    });
-  }
-  if (elNcmNext) {
-    elNcmNext.addEventListener("click", () => {
-      loadPlaylistData().then((data) => {
-        const len = data && data.tracks ? data.tracks.length : 0;
-        if (!len) return;
-        const nextIdx = ncmActiveIdx >= 0 ? (ncmActiveIdx + 1) % len : 0;
-        playNeteaseTrack(nextIdx);
-      });
-    });
-  }
+  if (elNcmPrev) elNcmPrev.addEventListener("click", () => switchTrack(-1));
+  if (elNcmNext) elNcmNext.addEventListener("click", () => switchTrack(1));
   if (elNcmRand) {
     elNcmRand.addEventListener("click", () => {
-      loadPlaylistData().then((data) => {
-        const len = data && data.tracks ? data.tracks.length : 0;
+      const runRand = () => {
+        const len = queue.length;
         if (!len) return;
         let pick = Math.floor(Math.random() * len);
-        if (len > 1 && pick === ncmActiveIdx) pick = (pick + 1 + Math.floor(Math.random() * (len - 1))) % len;
-        playNeteaseTrack(pick);
-      });
+        if (len > 1 && !fullPlaylistMode && pick === curIdx) {
+          pick = (pick + 1 + Math.floor(Math.random() * (len - 1))) % len;
+        }
+        selectTrack(pick, true);
+      };
+      if (!queueSettled) loadPlaylistData().then(runRand);
+      else runRand();
     });
   }
   if (elNcmBack) {
     elNcmBack.addEventListener("click", () => {
-      clearNeteasePlayback(true);
-      ncmView = "tracks";
-      trackIdx = 0;
-      syncTrackMeta();
-      syncUi();
+      selectTrack(0, isAnyPlaying());
     });
   }
 
@@ -1418,13 +1474,13 @@
   elSeek.addEventListener("pointerup", () => (seeking = false));
   elSeek.addEventListener("pointercancel", () => (seeking = false));
   elSeek.addEventListener("input", () => {
-    if (Number.isFinite(audio.duration)) {
+    if (!fullPlaylistMode && curTrack().kind === "audio" && Number.isFinite(audio.duration)) {
       elCur.textContent = fmtTime((Number(elSeek.value) / 1000) * audio.duration);
     }
   });
   elSeek.addEventListener("change", () => {
     seeking = false;
-    if (Number.isFinite(audio.duration)) {
+    if (!fullPlaylistMode && curTrack().kind === "audio" && Number.isFinite(audio.duration)) {
       audio.currentTime = (Number(elSeek.value) / 1000) * audio.duration;
     }
   });
@@ -1441,11 +1497,11 @@
   });
 
   audio.addEventListener("loadedmetadata", () => {
-    if (curTrack().kind === "audio") elDur.textContent = fmtTime(audio.duration);
+    if (!fullPlaylistMode && curTrack().kind === "audio") elDur.textContent = fmtTime(audio.duration);
   });
 
   audio.addEventListener("timeupdate", () => {
-    if (curTrack().kind !== "audio" || seeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    if (fullPlaylistMode || curTrack().kind !== "audio" || seeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
     elCur.textContent = fmtTime(audio.currentTime);
     elSeek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
     try {
@@ -1479,22 +1535,20 @@
   if (elNcmBox) elNcmBox.inert = elNcmBox.hidden;
   syncTrackMeta();
   syncUi();
+  // Silently preload same-origin 4 KB playlist.json so Next/Prev immediately cycles all 25 tracks!
+  loadPlaylistData();
 
   window.CxestyVinyl = {
     toggle: togglePlay,
     play: () => {
-      if (ncmActiveMode !== "none") {
-        clearNeteasePlayback(true);
-        syncTrackMeta();
-      }
       if (!isAnyPlaying()) togglePlay();
     },
     pause: () => {
-      if (ncmActiveMode !== "none") clearNeteasePlayback();
-      if (isAnyPlaying()) togglePlay();
+      if (isAnyPlaying()) pauseCurrentTrack();
     },
     next: () => switchTrack(1),
     prev: () => switchTrack(-1),
+    select: (idx, autoPlay) => selectTrack(idx, autoPlay !== false),
     expand: (v) => setExpanded(v),
     openCrate,
     openScreensaver,
