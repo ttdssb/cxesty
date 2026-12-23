@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v33)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v35)
    - Always dark BIOS-scoped even when html[data-mode="latte"] is active
    - Anti-FOUC boot-pending guard (cleared immediately by bootloader.js or
      1500ms inline safety timeout in index.html)
@@ -163,6 +163,51 @@ html[data-mode="latte"] #cxesty-boot {
 .boot-post-line strong {
   color: var(--boot-green);
   font-weight: 700;
+}
+
+/* Live Background Cache Warmup Telemetry Strip (v35) */
+.boot-cache-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: rgba(13, 14, 23, 0.84);
+  border: 1px solid rgba(139, 213, 202, 0.28);
+  font-size: 11px;
+  color: var(--boot-teal);
+}
+
+.boot-cache-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.boot-cache-bar {
+  flex: 0 0 116px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(91, 96, 120, 0.36);
+  overflow: hidden;
+}
+
+.boot-cache-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--boot-teal), var(--boot-green));
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.16s ease-out;
+}
+
+.boot-cache-fill.is-done {
+  background: var(--boot-green);
+  box-shadow: 0 0 8px rgba(166, 218, 149, 0.55);
 }
 
 .boot-grub-banner {
@@ -539,6 +584,21 @@ html[data-mode="latte"] #cxesty-boot {
     font-size: 10px;
     gap: 3px 10px;
   }
+  .boot-cache-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+  }
+  .boot-cache-text {
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .boot-cache-bar {
+    flex: none;
+    width: 100%;
+  }
   .boot-grub-banner {
     font-size: 11.5px;
   }
@@ -620,7 +680,8 @@ html[data-mode="latte"] #cxesty-boot {
 
 @media (prefers-reduced-motion: reduce) {
   #cxesty-boot,
-  .boot-progress-fill {
+  .boot-progress-fill,
+  .boot-cache-fill {
     transition: none;
   }
   .boot-log-line {

@@ -300,7 +300,7 @@
           <div class="miu-dock-stage" data-miu-pat role="button" tabindex="0">
             <div class="miu-dock-aura" aria-hidden="true"></div>
             <div class="miu-dock-fx" aria-hidden="true"></div>
-            <img class="miu-pixel-art miu-dock-sprite" src="${rel("assets/img/miu/miu_sprite.png?v=34")}" alt="Miu-3250" width="92" height="128" loading="lazy">
+            <img class="miu-pixel-art miu-dock-sprite" src="${rel("assets/img/miu/miu_sprite.png?v=35")}" alt="Miu-3250" width="92" height="128" loading="lazy">
           </div>
           <div class="miu-dock-bar">
             <button type="button" class="miu-dock-btn is-pat" data-miu-pat>♥<span data-miu-pet-count>${state.pets}</span></button>
@@ -310,7 +310,7 @@
         </div>
         <div class="miu-dock-pill">
           <button type="button" class="miu-dock-pill-avatar" data-miu-pat>
-            <img class="miu-pixel-art" src="${rel("assets/img/miu/miu_avatar.png?v=34")}" alt="Miu" width="30" height="30" loading="lazy">
+            <img class="miu-pixel-art" src="${rel("assets/img/miu/miu_avatar.png?v=35")}" alt="Miu" width="30" height="30" loading="lazy">
           </button>
           <button type="button" class="miu-dock-pill-label" data-miu-dock-expand>🐾 Miu ♥<span data-miu-pet-count>${state.pets}</span></button>
           <button type="button" class="miu-dock-pill-btn" data-open-miu-modal aria-label="Open 3-250 Terminal">📡</button>
@@ -832,7 +832,7 @@
     box.innerHTML = `
       <div class="miu-term-head">
         <div class="miu-term-id">
-          <img class="miu-pixel-art miu-term-avatar" src="${rel("assets/img/miu/miu_avatar.png?v=34")}" alt="Miu-3250" width="34" height="34" data-miu-pat>
+          <img class="miu-pixel-art miu-term-avatar" src="${rel("assets/img/miu/miu_avatar.png?v=35")}" alt="Miu-3250" width="34" height="34" data-miu-pat>
           <div>
             <div class="miu-term-title">SECTOR 3-250 // 未寻 MIU</div>
             <div class="miu-term-sub">This page can't load · 250 KB</div>

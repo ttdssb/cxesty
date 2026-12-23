@@ -1,11 +1,12 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v34)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v35)
    - Auto-shows ONLY on fresh session at homepage root (or ?boot=1)
    - Never blocks shared subpage deep links (/posts/..., /miu/, etc.)
+   - Real non-blocking Tier 1 (13 core images/JSON) + Tier 2 per-OS speculative
+     background cache preloader with live UEFI telemetry bar & deduplication
    - 6 real bootable OS entries + live kernel-params inspector (`e`)
    - 15-second auto-boot countdown (pauses on any keyboard/click/touch action)
-   - Readable ~2.3s Linux systemd [ OK ] boot log splash (click/Esc to skip,
-     instant skip under prefers-reduced-motion)
+   - Readable ~2.3s Linux systemd [ OK ] boot log with live cache/SW metrics
    - Dynamic statusbar ⏻ reboot button across all 11 pages
    - Pure LF, zero external CDNs, bilingual 中/EN, full inert a11y
    ========================================================================== */
@@ -23,6 +24,7 @@
   const t = (zh, en) => (isEn() ? en : zh);
   const prefersReduced = () =>
     Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const nowMs = () => (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now());
 
   const KEY_SEEN = "cxesty_boot_seen";
   const KEY_SKIP = "cxesty_boot_skip";
@@ -50,6 +52,22 @@
     if (elSkipChk) elSkipChk.checked = Boolean(skip);
   }
 
+  function isSaveData() {
+    try {
+      return Boolean(navigator.connection && navigator.connection.saveData);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function detectSwActive() {
+    try {
+      return Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function isHomepageRoot() {
     const cleanPath = location.pathname.replace(/index\.html$/, "");
     const rootPath = new URL("./", siteRoot).pathname.replace(/index\.html$/, "");
@@ -73,6 +91,229 @@
   }
 
   /* ------------------------------------------------------------------------
+     Real Non-Blocking Background Asset & SW Cache Preloader (Same-Origin Only)
+     ------------------------------------------------------------------------ */
+  const CORE_IMAGES = [
+    "assets/img/space-poster.webp",
+    "assets/img/avatar-glitch.webp",
+    "assets/img/perflite-cat.webp",
+    "assets/img/miu/miu_flat.png?v=35",
+    "assets/img/miu/miu_glitch.png?v=35",
+    "assets/img/miu/miu_dissoc.png?v=35",
+    "assets/img/miu/miu_breach.png?v=35",
+    "assets/img/miu/miu_avatar.png?v=35",
+  ];
+
+  const CORE_DATA = [
+    "assets/data/github-stats.json",
+    "assets/data/now.json",
+    "assets/data/playlist.json",
+    "assets/data/search-index.json",
+    "assets/data/memos.json",
+  ];
+
+  const OS_PREFETCH_MAP = {
+    miu: [
+      { kind: "fetch", path: "miu/index.html" },
+      { kind: "img", path: "assets/img/miu/v3_5_master_anchor.webp" },
+      { kind: "img", path: "assets/img/miu/01_key_visual.webp" },
+    ],
+    macchiato: [
+      { kind: "fetch", path: "posts/index.html" },
+      { kind: "fetch", path: "about/index.html" },
+    ],
+    latte: [
+      { kind: "fetch", path: "posts/index.html" },
+      { kind: "fetch", path: "about/index.html" },
+    ],
+    crt: [
+      { kind: "fetch", path: "posts/index.html" },
+      { kind: "fetch", path: "about/index.html" },
+    ],
+    webos: [
+      { kind: "fetch", path: "posts/index.html" },
+      { kind: "fetch", path: "about/index.html" },
+    ],
+    recovery: [],
+  };
+
+  const PRELOAD_TIMEOUT_MS = 4500;
+  const warmedUrls = new Set();
+  const preloadState = {
+    started: false,
+    done: false,
+    loaded: 0,
+    total: CORE_IMAGES.length + CORE_DATA.length,
+    startedAt: 0,
+    elapsedMs: 0,
+    wasCachedOnOpen: false,
+    swActive: detectSwActive(),
+    saveData: isSaveData(),
+  };
+
+  function getPreloadStats() {
+    preloadState.swActive = detectSwActive() || preloadState.swActive;
+    preloadState.saveData = isSaveData();
+    return {
+      loaded: preloadState.loaded,
+      total: preloadState.total,
+      done: preloadState.done,
+      elapsedMs: preloadState.wasCachedOnOpen ? 0 : preloadState.elapsedMs,
+      swActive: preloadState.swActive,
+      saveData: preloadState.saveData,
+    };
+  }
+
+  function warmImage(url, onSettled) {
+    let settled = false;
+    let tm = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (tm) clearTimeout(tm);
+      if (onSettled) onSettled();
+    };
+    try {
+      if (typeof Image !== "function") {
+        finish();
+        return;
+      }
+      tm = setTimeout(finish, PRELOAD_TIMEOUT_MS);
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        if (typeof img.decode === "function") {
+          img.decode().catch(() => {}).then(finish);
+        } else {
+          finish();
+        }
+      };
+      img.onerror = finish;
+      img.src = url;
+    } catch (_) {
+      finish();
+    }
+  }
+
+  function warmFetch(url, onSettled) {
+    let settled = false;
+    let tm = null;
+    let ctrl = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (tm) clearTimeout(tm);
+      if (onSettled) onSettled();
+    };
+    try {
+      if (typeof fetch !== "function") {
+        finish();
+        return;
+      }
+      if (typeof AbortController === "function") ctrl = new AbortController();
+      tm = setTimeout(() => {
+        try {
+          if (ctrl) ctrl.abort();
+        } catch (_) {}
+        finish();
+      }, PRELOAD_TIMEOUT_MS);
+      const opts = { credentials: "same-origin" };
+      if (ctrl) opts.signal = ctrl.signal;
+      fetch(url, opts)
+        .then((res) => (res && res.ok ? res.text() : ""))
+        .catch(() => "")
+        .then(finish);
+    } catch (_) {
+      finish();
+    }
+  }
+
+  function startCorePreload() {
+    preloadState.swActive = detectSwActive() || preloadState.swActive;
+    preloadState.saveData = isSaveData();
+    if (preloadState.done) {
+      preloadState.wasCachedOnOpen = true;
+      renderCacheTelemetry();
+      return;
+    }
+    if (preloadState.started) {
+      renderCacheTelemetry();
+      return;
+    }
+
+    preloadState.started = true;
+    preloadState.wasCachedOnOpen = false;
+    preloadState.startedAt = nowMs();
+    renderCacheTelemetry();
+
+    const onOneDone = () => {
+      preloadState.loaded = Math.min(preloadState.total, preloadState.loaded + 1);
+      preloadState.elapsedMs = Math.max(1, Math.round(nowMs() - preloadState.startedAt));
+      if (preloadState.loaded >= preloadState.total) {
+        preloadState.done = true;
+      }
+      renderCacheTelemetry();
+    };
+
+    CORE_IMAGES.forEach((p) => {
+      const url = rel(p);
+      if (warmedUrls.has(url)) {
+        onOneDone();
+        return;
+      }
+      warmedUrls.add(url);
+      warmImage(url, onOneDone);
+    });
+
+    CORE_DATA.forEach((p) => {
+      const url = rel(p);
+      if (warmedUrls.has(url)) {
+        onOneDone();
+        return;
+      }
+      warmedUrls.add(url);
+      warmFetch(url, onOneDone);
+    });
+
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready
+          .then((reg) => {
+            if (reg && reg.active) {
+              preloadState.swActive = true;
+              renderCacheTelemetry();
+            }
+          })
+          .catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function prefetchForOs(osId) {
+    if (isSaveData()) return;
+    const list = OS_PREFETCH_MAP[osId];
+    if (!Array.isArray(list) || !list.length) return;
+    list.forEach((item) => {
+      const url = rel(item.path);
+      if (warmedUrls.has(url)) return;
+      warmedUrls.add(url);
+      if (item.kind === "img") warmImage(url);
+      else warmFetch(url);
+    });
+  }
+
+  function fmtCacheLogLine(stats) {
+    if (stats.done) {
+      return `Warmed ${stats.loaded}/${stats.total} orbital assets & JSON caches (${stats.elapsedMs} ms).`;
+    }
+    return `Background cache active (${stats.loaded}/${stats.total} warmed · continuing async).`;
+  }
+
+  function fmtSwLogLine(stats) {
+    return `Service Worker cxesty-orbital-v35: ${stats.swActive ? "HIT (offline-ready)" : "REGISTERING"}.`;
+  }
+
+  /* ------------------------------------------------------------------------
      6 Real Bootable OS Entries
      ------------------------------------------------------------------------ */
   const OS_ENTRIES = [
@@ -87,12 +328,12 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=macchiato cabin=7layer vinyl=25 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v33.img",
+        "initrd  /boot/initramfs-cxesty-v35.img",
       logs: [
         { tag: "OK", text: "Mounting Catppuccin Macchiato 24-bit palette..." },
         { tag: "OK", text: "Initializing 7-layer Space Cabin 1024x576 pixel canvas..." },
-        { tag: "OK", text: "Starting Black Vinyl Turntable daemon (25 tracks queued)..." },
-        { tag: "OK", text: "Attaching Miu-3250 Sector 3-250 companion telemetry..." },
+        { tag: "OK", text: (s) => fmtCacheLogLine(s) },
+        { tag: "OK", text: (s) => fmtSwLogLine(s) },
         { tag: "OK", text: "Reached target Orbital Station Graphical Workspace." },
       ],
       boot: () => {
@@ -111,12 +352,12 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=latte contrast=high daylight=1 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v33.img",
+        "initrd  /boot/initramfs-cxesty-v35.img",
       logs: [
         { tag: "OK", text: "Loading Catppuccin Latte daylight color table (#EFF1F5)..." },
         { tag: "OK", text: "Calibrating high-contrast typography & sakura accents..." },
-        { tag: "OK", text: "Syncing Space Cabin daylight scrim & frosted glass panels..." },
-        { tag: "OK", text: "Verifying zero-CDN local offline cache (SW v33)..." },
+        { tag: "OK", text: (s) => fmtCacheLogLine(s) },
+        { tag: "OK", text: (s) => fmtSwLogLine(s) },
         { tag: "OK", text: "Reached target Catppuccin Latte Daylight Desktop." },
       ],
       boot: () => {
@@ -138,9 +379,15 @@
         "initrd  /boot/initramfs-weixun-v5.img",
       logs: [
         { tag: "OK", text: "Allocating 250 KB Sector 3-250 memory page..." },
-        { tag: "OK", text: "Loading v5 4-state pixel sprite sheet (349x531 aligned)..." },
+        {
+          tag: "OK",
+          text: (s) =>
+            s.saveData
+              ? "Data-Saver (ECO) active — skipped /miu/ speculative prefetch."
+              : "Pre-staged /miu/ cabin & v5 sprites (zero pop-in).",
+        },
         { tag: "WARN", text: "Fourth-wall integrity at 14% — viewer presence detected." },
-        { tag: "OK", text: "Starting dual-trace oscilloscope & 0-KB tape hum synth..." },
+        { tag: "OK", text: (s) => fmtCacheLogLine(s) },
         { tag: "OK", text: "Warping cleanly to /miu/ Specimen Cabin via PJAX." },
       ],
       boot: () => {
@@ -167,8 +414,8 @@
       logs: [
         { tag: "OK", text: "Starting Catppuccin Floating Window Compositor..." },
         { tag: "OK", text: "Mounting Orbital Lab workspace (6 interactive applets)..." },
-        { tag: "OK", text: "Binding pointer & touch drag constraints..." },
-        { tag: "OK", text: "Attaching desktop taskbar dock & window stack..." },
+        { tag: "OK", text: (s) => fmtCacheLogLine(s) },
+        { tag: "OK", text: (s) => fmtSwLogLine(s) },
         { tag: "OK", text: "Reached target CXESTY WebOS Graphical Session." },
       ],
       boot: () => {
@@ -191,10 +438,10 @@
         "initrd  /boot/initramfs-phosphor.img",
       logs: [
         { tag: "OK", text: "Warming phosphor CRT electron gun (60Hz scanlines)..." },
-        { tag: "OK", text: "Applying Orbital CRT high-visibility terminal palette..." },
         { tag: "OK", text: "Mounting persistent Mini VFS at /home/cxesty..." },
-        { tag: "OK", text: "Spawning interactive catppuccin-shell on tty1..." },
-        { tag: "OK", text: "Ready for command input." },
+        { tag: "OK", text: (s) => fmtCacheLogLine(s) },
+        { tag: "OK", text: (s) => fmtSwLogLine(s) },
+        { tag: "OK", text: "Spawning interactive catppuccin-shell on tty1." },
       ],
       boot: () => {
         window.dispatchEvent(new CustomEvent("cxesty:set-mode", { detail: { mode: "crt", silent: true } }));
@@ -233,8 +480,8 @@
       logs: [
         { tag: "OK", text: "Entering single-user recovery runlevel (03:00 AM)..." },
         { tag: "WARN", text: "Ambient telemetry dimmed — switching to B-Side tape..." },
-        { tag: "OK", text: "Unlocking hidden channel CH-00 archive door..." },
-        { tag: "OK", text: "Preserving Black Vinyl & Space Cabin background state..." },
+        { tag: "OK", text: (s) => fmtCacheLogLine(s) },
+        { tag: "OK", text: (s) => fmtSwLogLine(s) },
         { tag: "OK", text: "Mounted Recovery Chamber CH-00." },
       ],
       boot: () => {
@@ -293,6 +540,7 @@
   let countdownMs = COUNTDOWN_MS;
   let countdownPaused = false;
   let countdownTimer = null;
+  let hoverPrefetchTimer = null;
   let bootTimers = [];
   let pendingBootIdx = 0;
   let bootStartedAt = 0;
@@ -303,6 +551,8 @@
   let menuStageEl = null;
   let logStageEl = null;
   let menuFrameEl = null;
+  let cacheTextEl = null;
+  let cacheFillEl = null;
   let descTextEl = null;
   let paramsPreEl = null;
   let timerTextEl = null;
@@ -321,6 +571,8 @@
   function clearBootTimers() {
     clearInterval(countdownTimer);
     countdownTimer = null;
+    clearTimeout(hoverPrefetchTimer);
+    hoverPrefetchTimer = null;
     bootTimers.forEach((id) => clearTimeout(id));
     bootTimers = [];
   }
@@ -346,6 +598,43 @@
     document.documentElement.classList.remove("immersive-wallpaper");
   }
 
+  function renderCacheTelemetry() {
+    if (!cacheTextEl || !cacheFillEl) return;
+    const stats = getPreloadStats();
+    const frac = stats.total > 0 ? Math.min(1, stats.loaded / stats.total) : 1;
+    const swTag = stats.swActive ? "HIT" : "READY";
+    const eco = stats.saveData ? " · ECO" : "";
+
+    cacheFillEl.style.transform = `scaleX(${frac.toFixed(3)})`;
+    cacheFillEl.classList.toggle("is-done", stats.done);
+
+    if (stats.done && preloadState.wasCachedOnOpen) {
+      cacheTextEl.textContent = t(
+        `缓存命中: ${stats.loaded}/${stats.total} (CACHED · 0 ms) · SW: ${swTag}${eco}`,
+        `CACHE WARMED: ${stats.loaded}/${stats.total} (CACHED · 0 ms) · SW: ${swTag}${eco}`
+      );
+    } else if (stats.done) {
+      cacheTextEl.textContent = t(
+        `缓存就绪: ${stats.loaded}/${stats.total} (100% · ${stats.elapsedMs} ms) · SW: ${swTag}${eco}`,
+        `CACHE WARMED: ${stats.loaded}/${stats.total} (100% · ${stats.elapsedMs} ms) · SW: ${swTag}${eco}`
+      );
+    } else {
+      cacheTextEl.textContent = t(
+        `后台预热: ${stats.loaded}/${stats.total} · ${stats.elapsedMs} ms · SW: ${swTag}${eco}`,
+        `CACHE WARMUP: ${stats.loaded}/${stats.total} · ${stats.elapsedMs} ms · SW: ${swTag}${eco}`
+      );
+    }
+  }
+
+  function scheduleOsPrefetch(idx) {
+    clearTimeout(hoverPrefetchTimer);
+    const entry = OS_ENTRIES[idx];
+    if (!entry) return;
+    hoverPrefetchTimer = setTimeout(() => {
+      prefetchForOs(entry.id);
+    }, 180);
+  }
+
   function ensureOverlay() {
     if (overlay) return overlay;
     overlay = document.createElement("div");
@@ -359,13 +648,17 @@
     overlay.innerHTML = `
       <div class="boot-shell" id="boot-panel" tabindex="-1">
         <div class="boot-uefi-top">
-          <span class="boot-uefi-brand">CXESTYLAPTOP UEFI BIOS v3.30 · ORBITAL FIRMWARE</span>
+          <span class="boot-uefi-brand">CXESTYLAPTOP UEFI BIOS v3.50 · ORBITAL FIRMWARE</span>
           <span class="boot-uefi-tag">SECURE BOOT: CATPPUCCIN</span>
         </div>
         <div class="boot-post-line">
           <span>CPU: INTP-CORE @ 3.25GHz (NOPLAN)</span>
           <span>MEM: 250 KB SECTOR-3-250 <strong>OK</strong></span>
           <span>AUDIO: VINYL-25 <strong>READY</strong></span>
+        </div>
+        <div class="boot-cache-row" id="boot-cache-row" aria-live="polite">
+          <span class="boot-cache-text" id="boot-cache-text">CACHE WARMUP: 0/13</span>
+          <span class="boot-cache-bar" aria-hidden="true"><span class="boot-cache-fill" id="boot-cache-fill"></span></span>
         </div>
         <div class="boot-grub-banner">GNU GRUB  version 2.12-cxesty</div>
 
@@ -409,6 +702,8 @@
     menuStageEl = overlay.querySelector("#boot-menu-stage");
     logStageEl = overlay.querySelector("#boot-log-stage");
     menuFrameEl = overlay.querySelector("#boot-menu-frame");
+    cacheTextEl = overlay.querySelector("#boot-cache-text");
+    cacheFillEl = overlay.querySelector("#boot-cache-fill");
     descTextEl = overlay.querySelector("#boot-desc-text");
     paramsPreEl = overlay.querySelector("#boot-params-pre");
     timerTextEl = overlay.querySelector("#boot-timer-text");
@@ -462,6 +757,10 @@
         } else {
           selectIndex(idx);
         }
+      });
+
+      btn.addEventListener("pointerenter", () => {
+        if (phase === "menu") scheduleOsPrefetch(idx);
       });
 
       return btn;
@@ -559,11 +858,13 @@
     }
     if (elSkipChk) elSkipChk.checked = getSkipPref();
     renderCountdownUi();
+    renderCacheTelemetry();
   }
 
   function selectIndex(idx) {
     selectedIdx = ((idx % OS_ENTRIES.length) + OS_ENTRIES.length) % OS_ENTRIES.length;
     renderMenuUi();
+    scheduleOsPrefetch(selectedIdx);
   }
 
   function moveSelection(delta) {
@@ -640,6 +941,8 @@
     if (!openState || phase === "booting") return;
     pendingBootIdx = OS_ENTRIES[idx] ? idx : 0;
     clearBootTimers();
+    const entry = OS_ENTRIES[pendingBootIdx];
+    prefetchForOs(entry.id);
     if (fromUserGesture) playBiosBeep();
 
     // Instant boot if user prefers reduced motion
@@ -650,7 +953,6 @@
 
     phase = "booting";
     bootStartedAt = Date.now();
-    const entry = OS_ENTRIES[pendingBootIdx];
     if (menuStageEl) menuStageEl.hidden = true;
     if (logStageEl) logStageEl.hidden = false;
     if (logHeadEl) {
@@ -673,7 +975,7 @@
         tag.className = line.tag === "WARN" ? "boot-tag-warn" : "boot-tag-ok";
         tag.textContent = line.tag === "WARN" ? "[ WARN ]" : "[  OK  ]";
         const msg = document.createElement("span");
-        msg.textContent = line.text;
+        msg.textContent = typeof line.text === "function" ? line.text(getPreloadStats()) : line.text;
         row.appendChild(tag);
         row.appendChild(msg);
         logLinesEl.appendChild(row);
@@ -723,6 +1025,10 @@
       countdownPaused = true;
       countdownMs = COUNTDOWN_MS;
     }
+
+    // Kick off non-blocking Tier 1 core warmup & initial Tier 2 prefetch
+    startCorePreload();
+    scheduleOsPrefetch(selectedIdx);
     renderMenuUi();
 
     requestAnimationFrame(() => {
@@ -746,7 +1052,6 @@
     (e) => {
       if (!openState) return;
 
-      // Prevent Ctrl+K palette opening behind GRUB
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -831,6 +1136,7 @@
     isOpen: () => openState,
     getSkipPref,
     setSkipPref,
+    getPreloadStats,
   };
 
   function bootInit() {

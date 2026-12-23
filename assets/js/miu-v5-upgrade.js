@@ -3,7 +3,7 @@
    Layers cleanly on top of assets/js/miu-companion.js:
    1. Live 4-state aligned v5 pixel sprite swapping across #miu-dock,
       .miu-showcase-sprite, and /miu/ #miu-pod-sprite synced to data-band
-      (flat / glitch / dissoc / breach) with cache-busted ?v=34 URLs.
+      (flat / glitch / dissoc / breach) with cache-busted ?v=35 URLs.
    2. True Fourth-Wall Sensors (never opens #miu-breach-hud uninvited!):
       - Tab-away visibilitychange return quip (after >= 10s away)
       - Late-night (00:00–04:59) low-battery whisper once per session
@@ -27,12 +27,12 @@
   const t = (zh, en) => (isEn() ? en : zh);
 
   const SPRITE_MAP = {
-    flat: rel("assets/img/miu/miu_flat.png?v=34"),
-    glitch: rel("assets/img/miu/miu_glitch.png?v=34"),
-    dissoc: rel("assets/img/miu/miu_dissoc.png?v=34"),
-    breach: rel("assets/img/miu/miu_breach.png?v=34"),
+    flat: rel("assets/img/miu/miu_flat.png?v=35"),
+    glitch: rel("assets/img/miu/miu_glitch.png?v=35"),
+    dissoc: rel("assets/img/miu/miu_dissoc.png?v=35"),
+    breach: rel("assets/img/miu/miu_breach.png?v=35"),
   };
-  const FALLBACK_SPRITE = rel("assets/img/miu/miu_sprite.png?v=34");
+  const FALLBACK_SPRITE = rel("assets/img/miu/miu_sprite.png?v=35");
 
   // Preload all 4 aligned v5 state sprites smoothly
   Object.keys(SPRITE_MAP).forEach((k) => {

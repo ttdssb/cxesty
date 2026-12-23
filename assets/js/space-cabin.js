@@ -798,9 +798,9 @@
     img.decoding = "async";
     try {
       const root = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
-      img.src = new URL("assets/img/miu/miu_sprite.png?v=34", root).href;
+      img.src = new URL("assets/img/miu/miu_sprite.png?v=35", root).href;
     } catch (_) {
-      img.src = imgUrl("miu/miu_sprite.png?v=34");
+      img.src = imgUrl("miu/miu_sprite.png?v=35");
     }
     miuSpriteImg = img;
   }
