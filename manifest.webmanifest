@@ -10,17 +10,17 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./favicon.png?v=32",
+      "src": "./favicon.png?v=33",
       "sizes": "64x64",
       "type": "image/png"
     },
     {
-      "src": "./apple-touch-icon.png?v=32",
+      "src": "./apple-touch-icon.png?v=33",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png?v=32",
+      "src": "./icon-512.png?v=33",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

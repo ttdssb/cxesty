@@ -216,7 +216,11 @@
   });
 
   window.addEventListener("cxesty:set-mode", (e) => {
-    if (e.detail && e.detail.mode) applyMode(e.detail.mode);
+    if (e.detail && e.detail.mode) applyMode(e.detail.mode, Boolean(e.detail.silent));
+  });
+
+  window.addEventListener("cxesty:set-crt", (e) => {
+    if (e.detail) toggleCrt(Boolean(e.detail.on), Boolean(e.detail.silent));
   });
 
   try {
@@ -880,6 +884,7 @@
             `  <span class="term-cmd" style="color:var(--mauve)">breach</span>       Toggle 4th-Wall Breach Glitch HUD ⚡\n` +
             `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     Cycle Space Cabin Miu (drift / peek / off) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       Summon Little Claude, hehe-meow ✻\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">reboot</span>       Reboot into Catppuccin GRUB2 Multi-OS Bootloader (grub/bios) ⏻\n` +
             `  <span class="term-cmd">clear</span>        Clear terminal`
           : `<span class="term-key">可用命令:</span>\n` +
             `  <span class="term-cmd">omfetch</span>      显示系统名片与 Catppuccin 色板\n` +
@@ -911,6 +916,7 @@
             `  <span class="term-cmd" style="color:var(--mauve)">breach</span>       开关第四面墙故障波 (4TH WALL BREACH) ⚡\n` +
             `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     切换太空舱窗外未寻模式 (漂浮 / 贴窗 / 隐藏) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       召唤小 Claude · 嘻嘻喵 ✻\n` +
+            `  <span class="term-cmd" style="color:var(--teal)">reboot</span>       重启进入 Catppuccin GRUB2 多系统开机引导 (grub/bios) ⏻\n` +
             `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
     } else if (bin === "lang" || bin === "en" || bin === "zh" || bin === "english" || lower === "中文") {
@@ -1138,6 +1144,18 @@
       } else {
         appendTermHtml(`<span class="term-muted">${t("知识星图模块尚未就绪。", "Knowledge Graph module is not ready yet.")}</span>`);
       }
+    } else if (bin === "reboot" || bin === "grub" || bin === "bios" || bin === "boot") {
+      appendTermHtml(
+        `<span class="term-cmd">${t(
+          "Broadcast message from cxesty@CXESTYLAPTOP (tty1): 系统将在 0.3s 后重启至 GNU GRUB 2.12 引导菜单...",
+          "Broadcast message from cxesty@CXESTYLAPTOP (tty1): System is going down for reboot to GNU GRUB 2.12 NOW!"
+        )}</span>`
+      );
+      setTimeout(() => {
+        if (window.CxestyBoot && typeof window.CxestyBoot.reboot === "function") {
+          window.CxestyBoot.reboot();
+        }
+      }, 320);
     } else if (bin === "claude" || bin === "xiaoclaude" || lower === "小claude" || bin === "nya") {
       summonClaudeBuddy();
     } else if (bin === "miu" || bin === "weixun" || bin === "3250" || lower === "未寻") {
@@ -1789,7 +1807,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "reboot", "grub", "bios", "boot", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -2110,6 +2128,7 @@
       { label: t("🎛️ 16 步像素编曲机 · Chiptune Sequencer (.wav)", "🎛️ 16-Step Chiptune Sequencer (.wav Export)"), tag: "seq", keywords: ["seq", "beat", "daw", "chiptune", "wav", "编曲", "节奏"], run: () => window.CxestyPro && window.CxestyPro.openSequencer() },
       { label: t("🌌 交互知识星图 · Knowledge Constellation Graph", "🌌 Knowledge Constellation Graph"), tag: "graph", keywords: ["graph", "map", "constellation", "星图", "知识"], run: () => window.CxestyPro && window.CxestyPro.openGraph() },
       { label: t("🛰️ 3D 实时昼夜轨道地球仪 · Orbital Globe", "🛰️ 3D Real-Time Day/Night Orbital Globe"), tag: "globe", keywords: ["globe", "earth", "3d", "地球", "昼夜"], run: () => window.CxestyArcade && window.CxestyArcade.openGlobe() },
+      { label: t("🔌 重启进入 GRUB 开机引导 (Reboot / BIOS)", "🔌 Reboot into GRUB2 Multi-OS Bootloader (BIOS)"), tag: "boot", keywords: ["reboot", "grub", "bios", "boot", "os", "重启", "开机", "系统"], run: () => window.CxestyBoot && window.CxestyBoot.reboot() },
       { label: t("切换语言 · Switch to English (中 / EN)", "Switch Language · 切换回中文 (EN / 中)"), tag: "lang", run: () => window.CxestyI18n && window.CxestyI18n.toggle() },
       { label: t("返回首页 · Orbital Station", "Home · Orbital Station"), tag: "nav", run: () => softNavigate(rel("")) },
       { label: t("浏览开源项目 · Projects", "Browse Projects"), tag: "section", run: () => softNavigate(rel("#projects")) },
@@ -2322,11 +2341,12 @@
 
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (document.querySelector("#cxesty-boot.open")) return;
       e.preventDefault();
       if (paletteModal && paletteModal.classList.contains("open")) closePalette();
       else openPalette();
     } else if (e.key === "Escape") {
-      if (document.querySelector(".pro-overlay.open")) return;
+      if (document.querySelector(".pro-overlay.open, #cxesty-boot.open")) return;
       closePalette();
       closeDiag();
       if (document.documentElement.classList.contains("immersive-wallpaper")) {

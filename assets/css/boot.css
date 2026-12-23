@@ -1,0 +1,629 @@
+/* ==========================================================================
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v33)
+   - Always dark BIOS-scoped even when html[data-mode="latte"] is active
+   - Anti-FOUC boot-pending guard (cleared immediately by bootloader.js or
+     1500ms inline safety timeout in index.html)
+   - Top-level @media ONLY (0 nested @media), balanced braces, pure LF
+   ========================================================================== */
+
+html.boot-pending {
+  background: #11121c !important;
+}
+
+html.boot-pending body > *:not(#cxesty-boot) {
+  opacity: 0;
+}
+
+html.boot-open,
+html.boot-open body {
+  overflow: hidden;
+}
+
+/* Statusbar 1-click reboot icon (persists across all 11 pages) */
+#sb-reboot {
+  font-weight: 700;
+  padding: 2px 7px;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   Full-Screen UEFI / GRUB2 Overlay (Dark-Scoped Regardless of Site Theme)
+   ========================================================================== */
+#cxesty-boot,
+html[data-mode="latte"] #cxesty-boot {
+  --boot-bg: #11121c;
+  --boot-panel: #181926;
+  --boot-panel-inner: #131420;
+  --boot-border: rgba(183, 189, 248, 0.34);
+  --boot-border-bright: rgba(245, 194, 231, 0.62);
+  --boot-text: #cad3f5;
+  --boot-sub: #a5adcb;
+  --boot-muted: #6e738d;
+  --boot-pink: #f5c2e7;
+  --boot-mauve: #c6a0f6;
+  --boot-teal: #8bd5ca;
+  --boot-green: #a6da95;
+  --boot-yellow: #eed49f;
+  --boot-blue: #8aadf4;
+  --boot-crust: #11121c;
+
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  background:
+    radial-gradient(circle at 50% 18%, rgba(198, 160, 246, 0.14), transparent 58%),
+    var(--boot-bg);
+  color: var(--boot-text);
+  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, "Cascadia Mono", monospace;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+  overscroll-behavior: contain;
+}
+
+#cxesty-boot::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+#cxesty-boot.is-instant {
+  transition: none;
+}
+
+#cxesty-boot.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+#cxesty-boot.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#cxesty-boot button,
+#cxesty-boot label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.boot-shell {
+  position: relative;
+  z-index: 1;
+  width: min(820px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(24, 25, 38, 0.96);
+  border: 1px solid var(--boot-border);
+  border-radius: 10px;
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(245, 194, 231, 0.12) inset;
+  padding: 18px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  outline: none;
+}
+
+/* UEFI Firmware Header */
+.boot-uefi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(183, 189, 248, 0.24);
+}
+
+.boot-uefi-brand {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--boot-pink);
+  text-shadow: 0 0 12px rgba(245, 194, 231, 0.3);
+}
+
+.boot-uefi-tag {
+  font-size: 11px;
+  color: var(--boot-teal);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(139, 213, 202, 0.35);
+  background: rgba(139, 213, 202, 0.1);
+}
+
+.boot-post-line {
+  font-size: 11px;
+  color: var(--boot-sub);
+  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.boot-post-line strong {
+  color: var(--boot-green);
+  font-weight: 700;
+}
+
+.boot-grub-banner {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--boot-text);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+/* Classic Double-Bordered GRUB Menu Frame */
+.boot-menu-frame {
+  border: 3px double rgba(183, 189, 248, 0.52);
+  border-radius: 4px;
+  background: var(--boot-panel-inner);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.boot-entry {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--boot-text);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.boot-entry:hover {
+  background: rgba(198, 160, 246, 0.12);
+  border-color: rgba(198, 160, 246, 0.28);
+}
+
+.boot-entry:focus-visible {
+  outline: 2px solid var(--boot-pink);
+  outline-offset: 1px;
+}
+
+.boot-entry.is-dim {
+  color: var(--boot-muted);
+}
+
+.boot-entry.is-dim .boot-entry-badge {
+  color: var(--boot-muted);
+  border-color: rgba(110, 115, 141, 0.35);
+}
+
+.boot-entry.selected {
+  background: linear-gradient(90deg, var(--boot-pink), var(--boot-mauve));
+  color: var(--boot-crust);
+  font-weight: 800;
+  border-color: var(--boot-pink);
+  box-shadow: 0 4px 16px rgba(245, 194, 231, 0.26);
+}
+
+.boot-entry.selected .boot-entry-num,
+.boot-entry.selected .boot-entry-arrow {
+  color: var(--boot-crust);
+}
+
+.boot-entry.selected .boot-entry-badge {
+  background: rgba(17, 18, 28, 0.2);
+  border-color: rgba(17, 18, 28, 0.35);
+  color: var(--boot-crust);
+}
+
+.boot-entry-arrow {
+  font-weight: 800;
+  color: var(--boot-pink);
+  text-align: center;
+}
+
+.boot-entry-num {
+  color: var(--boot-muted);
+  font-size: 11.5px;
+}
+
+.boot-entry-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boot-entry-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(183, 189, 248, 0.28);
+  color: var(--boot-teal);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Live Description & Optional Kernel Params Inspector */
+.boot-desc-box {
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: rgba(17, 18, 28, 0.72);
+  border: 1px solid rgba(183, 189, 248, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boot-desc-text {
+  font-family: "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--boot-sub);
+}
+
+.boot-params-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #0d0e17;
+  border: 1px solid rgba(139, 213, 202, 0.28);
+  color: var(--boot-teal);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.boot-params-pre[hidden] {
+  display: none;
+}
+
+/* Primary Boot CTA + Countdown Bar */
+.boot-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.boot-timer-wrap {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.boot-timer-text {
+  font-size: 11.5px;
+  color: var(--boot-yellow);
+}
+
+.boot-timer-text.is-paused {
+  color: var(--boot-teal);
+}
+
+.boot-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(91, 96, 120, 0.35);
+  overflow: hidden;
+}
+
+.boot-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--boot-pink), var(--boot-mauve), var(--boot-teal));
+  transform-origin: left center;
+  transition: transform 0.1s linear;
+}
+
+.boot-go-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--boot-border-bright);
+  background: linear-gradient(135deg, var(--boot-pink), var(--boot-mauve));
+  color: var(--boot-crust);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 194, 231, 0.28);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  white-space: nowrap;
+}
+
+.boot-go-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(245, 194, 231, 0.42);
+}
+
+/* Bottom Keybind Hint & Controls Toolbar */
+.boot-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(183, 189, 248, 0.22);
+  font-size: 11px;
+  color: var(--boot-muted);
+}
+
+.boot-keys-hint {
+  line-height: 1.5;
+}
+
+.boot-keys-hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(54, 58, 79, 0.72);
+  border: 1px solid rgba(183, 189, 248, 0.24);
+  color: var(--boot-text);
+  font-family: inherit;
+  font-size: 10.5px;
+}
+
+.boot-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.boot-skip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--boot-sub);
+  cursor: pointer;
+  user-select: none;
+  font-size: 11.5px;
+}
+
+.boot-skip-label input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--boot-pink);
+  cursor: pointer;
+}
+
+.boot-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(183, 189, 248, 0.28);
+  background: rgba(36, 39, 58, 0.78);
+  color: var(--boot-text);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.boot-tool-btn:hover,
+.boot-tool-btn.active {
+  border-color: var(--boot-pink);
+  color: var(--boot-pink);
+}
+
+/* Phase 2: Fast systemd [ OK ] Boot Log Splash */
+.boot-log-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 220px;
+  padding: 14px 16px;
+  border: 3px double rgba(139, 213, 202, 0.45);
+  border-radius: 4px;
+  background: #0d0e17;
+  cursor: pointer;
+}
+
+.boot-log-stage[hidden],
+.boot-menu-stage[hidden] {
+  display: none;
+}
+
+.boot-log-head {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--boot-pink);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(183, 189, 248, 0.2);
+}
+
+.boot-log-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--boot-text);
+}
+
+.boot-log-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  animation: bootLineIn 0.12s ease-out;
+}
+
+@keyframes bootLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.boot-tag-ok {
+  flex-shrink: 0;
+  color: var(--boot-green);
+  font-weight: 800;
+}
+
+.boot-tag-warn {
+  flex-shrink: 0;
+  color: var(--boot-yellow);
+  font-weight: 800;
+}
+
+.boot-log-skip {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11px;
+  color: var(--boot-muted);
+  text-align: right;
+}
+
+/* ==========================================================================
+   Mobile Responsive Breakpoints (Top-Level ONLY, 0 Nested @media)
+   ========================================================================== */
+@media (max-width: 680px) {
+  #cxesty-boot,
+  html[data-mode="latte"] #cxesty-boot {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+  }
+  .boot-shell {
+    padding: 13px 13px 12px;
+    gap: 9px;
+  }
+  .boot-uefi-brand {
+    font-size: 11.5px;
+  }
+  .boot-post-line {
+    font-size: 10px;
+    gap: 3px 10px;
+  }
+  .boot-grub-banner {
+    font-size: 11.5px;
+  }
+  .boot-menu-frame {
+    padding: 5px;
+    gap: 4px;
+  }
+  .boot-entry {
+    grid-template-columns: 16px 22px minmax(0, 1fr);
+    min-height: 42px;
+    padding: 8px 8px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .boot-entry-title {
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .boot-entry-badge {
+    display: none;
+  }
+  .boot-desc-box {
+    padding: 8px 10px;
+  }
+  .boot-desc-text {
+    font-size: 12px;
+  }
+  .boot-action-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .boot-timer-wrap {
+    flex: none;
+  }
+  .boot-go-btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+  .boot-keys-hint {
+    display: none;
+  }
+  .boot-footer {
+    padding-top: 8px;
+    justify-content: space-between;
+  }
+  .boot-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .boot-tool-btn {
+    min-height: 34px;
+    padding: 5px 10px;
+  }
+  #sb-reboot {
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .boot-shell {
+    padding: 11px 10px 10px;
+    gap: 8px;
+  }
+  .boot-entry {
+    font-size: 11.5px;
+    padding: 7px 7px;
+  }
+  .boot-log-stage {
+    padding: 11px 12px;
+    min-height: 180px;
+  }
+  .boot-log-lines {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cxesty-boot,
+  .boot-progress-fill {
+    transition: none;
+  }
+  .boot-log-line {
+    animation: none;
+  }
+}
