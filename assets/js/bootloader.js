@@ -1,10 +1,10 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v33)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v34)
    - Auto-shows ONLY on fresh session at homepage root (or ?boot=1)
    - Never blocks shared subpage deep links (/posts/..., /miu/, etc.)
    - 6 real bootable OS entries + live kernel-params inspector (`e`)
-   - 5-second auto-boot countdown (pauses on any keyboard/click/touch action)
-   - Crisp ~0.65s Linux systemd [ OK ] boot log splash (click/Esc to skip,
+   - 15-second auto-boot countdown (pauses on any keyboard/click/touch action)
+   - Readable ~2.3s Linux systemd [ OK ] boot log splash (click/Esc to skip,
      instant skip under prefers-reduced-motion)
    - Dynamic statusbar ⏻ reboot button across all 11 pages
    - Pure LF, zero external CDNs, bilingual 中/EN, full inert a11y
@@ -280,15 +280,22 @@
   /* ------------------------------------------------------------------------
      State & DOM Construction
      ------------------------------------------------------------------------ */
+  const COUNTDOWN_SEC = 15;
+  const COUNTDOWN_MS = COUNTDOWN_SEC * 1000;
+  const LOG_LEAD_MS = 180;
+  const LOG_STEP_MS = 320;
+  const LOG_HOLD_MS = 840;
+
   let openState = false;
   let phase = "menu"; // "menu" | "booting"
   let selectedIdx = 0;
   let paramsVisible = false;
-  let countdownMs = 5000;
+  let countdownMs = COUNTDOWN_MS;
   let countdownPaused = false;
   let countdownTimer = null;
   let bootTimers = [];
   let pendingBootIdx = 0;
+  let bootStartedAt = 0;
   let prevFocus = null;
 
   let overlay = null;
@@ -446,8 +453,9 @@
       btn.appendChild(badge);
       menuFrameEl.appendChild(btn);
 
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
         if (phase !== "menu") return;
+        e.stopPropagation();
         pauseCountdown();
         if (selectedIdx === idx) {
           triggerBoot(idx, true);
@@ -459,8 +467,9 @@
       return btn;
     });
 
-    bootGoBtn.addEventListener("click", () => {
+    bootGoBtn.addEventListener("click", (e) => {
       if (phase !== "menu") return;
+      e.stopPropagation();
       pauseCountdown();
       triggerBoot(selectedIdx, true);
     });
@@ -484,8 +493,10 @@
       renderMenuUi();
     });
 
-    logStageEl.addEventListener("click", () => {
-      if (phase === "booting") finishBoot(pendingBootIdx);
+    overlay.addEventListener("click", () => {
+      if (phase === "booting" && Date.now() - bootStartedAt > 120) {
+        finishBoot(pendingBootIdx);
+      }
     });
 
     return overlay;
@@ -507,7 +518,7 @@
         `将在 ${sec}s 后自动启动高亮系统（任意操作暂停）`,
         `Auto-booting highlighted entry in ${sec}s (any input pauses)`
       );
-      const frac = Math.max(0, Math.min(1, countdownMs / 5000));
+      const frac = Math.max(0, Math.min(1, countdownMs / COUNTDOWN_MS));
       progressFillEl.style.transform = `scaleX(${frac.toFixed(3)})`;
     }
   }
@@ -575,7 +586,7 @@
   function startCountdown() {
     clearInterval(countdownTimer);
     countdownPaused = false;
-    countdownMs = 5000;
+    countdownMs = COUNTDOWN_MS;
     renderCountdownUi();
     countdownTimer = setInterval(() => {
       if (!openState || phase !== "menu" || countdownPaused) {
@@ -615,6 +626,7 @@
   }
 
   function finishBoot(idx) {
+    if (!openState) return;
     const entry = OS_ENTRIES[idx] || OS_ENTRIES[0];
     clearBootTimers();
     storageSet(sessionStorage, KEY_SEEN, "1");
@@ -637,6 +649,7 @@
     }
 
     phase = "booting";
+    bootStartedAt = Date.now();
     const entry = OS_ENTRIES[pendingBootIdx];
     if (menuStageEl) menuStageEl.hidden = true;
     if (logStageEl) logStageEl.hidden = false;
@@ -644,7 +657,10 @@
       logHeadEl.textContent = `Booting '${isEn() ? entry.titleEn : entry.titleZh}'...`;
     }
     if (logSkipEl) {
-      logSkipEl.textContent = t("点击或按 Esc 立即跳过", "Click or press Esc to skip");
+      logSkipEl.textContent = t(
+        "点击任意处或按 Esc / Enter 立即跳过",
+        "Click anywhere or press Esc / Enter to skip"
+      );
     }
     if (logLinesEl) logLinesEl.innerHTML = "";
 
@@ -661,13 +677,14 @@
         row.appendChild(tag);
         row.appendChild(msg);
         logLinesEl.appendChild(row);
-      }, i * 105);
+      }, LOG_LEAD_MS + i * LOG_STEP_MS);
       bootTimers.push(tid);
     });
 
+    const totalLogMs = LOG_LEAD_MS + Math.max(0, entry.logs.length - 1) * LOG_STEP_MS + LOG_HOLD_MS;
     const doneId = setTimeout(() => {
       if (openState && phase === "booting") finishBoot(pendingBootIdx);
-    }, entry.logs.length * 105 + 160);
+    }, totalLogMs);
     bootTimers.push(doneId);
   }
 
@@ -704,7 +721,7 @@
       startCountdown();
     } else {
       countdownPaused = true;
-      countdownMs = 5000;
+      countdownMs = COUNTDOWN_MS;
     }
     renderMenuUi();
 
