@@ -302,7 +302,7 @@
           inner = sec.blocks
             .map(
               (b) =>
-                `<div class="ai-block"><h4>${escapeHtml(b.heading)}</h4><p>${escapeHtml(b.body)}</p></div>`
+                `<div class="ai-block"><h3>${escapeHtml(b.heading)}</h3><p>${escapeHtml(b.body)}</p></div>`
             )
             .join("");
         } else if (sec.bullets) {
@@ -432,16 +432,23 @@
     drawer.removeAttribute("aria-hidden");
     backdrop.classList.add("open");
     drawer.classList.add("open");
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
     if (closeDrawerBtn) setTimeout(() => closeDrawerBtn.focus({ preventScroll: true }), 60);
     window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 0.7 } }));
   }
 
   function closeDrawer() {
+    if (!isOpen) return;
     isOpen = false;
     backdrop.classList.remove("open");
     drawer.classList.remove("open");
     drawer.inert = true;
     drawer.setAttribute("aria-hidden", "true");
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
     if (lastFocus && typeof lastFocus.focus === "function" && document.contains(lastFocus)) {
       lastFocus.focus({ preventScroll: true });
     }
@@ -467,10 +474,15 @@
     }
   });
 
+  const hasCoreEsc = Boolean(window.CxestyCore && typeof window.CxestyCore.registerEsc === "function");
+  if (hasCoreEsc) {
+    window.CxestyCore.registerEsc("about-drawer", 95, () => isOpen, closeDrawer);
+  }
+
   document.addEventListener("keydown", (e) => {
     if (!isOpen) return;
     if (e.key === "Escape") {
-      closeDrawer();
+      if (!hasCoreEsc) closeDrawer();
     } else if (!["INPUT", "TEXTAREA"].includes(document.activeElement && document.activeElement.tagName)) {
       if (e.key === "1") selectAi("neon");
       else if (e.key === "2") selectAi("claude");

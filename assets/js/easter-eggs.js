@@ -124,13 +124,27 @@
     window.__eggToastT = setTimeout(() => t.classList.remove("show"), 3200);
   }
 
-  // Synthesized 8-bit chiptune chime (zero audio files needed!)
+  // Synthesized 8-bit chiptune chime (zero audio files needed, auto-suspends cleanly!)
+  let eggAudioCtx = null;
+  let eggAudioGen = 0;
+
   function playChiptune(notes) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
     try {
-      const ctx = new AC();
+      const shared = Boolean(window.CxestyCore && typeof window.CxestyCore.getAudioCtx === "function");
+      let ctx = null;
+      if (shared) {
+        ctx = window.CxestyCore.getAudioCtx();
+      } else {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!eggAudioCtx) eggAudioCtx = new AC();
+        ctx = eggAudioCtx;
+      }
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
       const now = ctx.currentTime;
+      let maxEnd = 0;
       notes.forEach(([freq, delay, dur]) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -143,8 +157,18 @@
         gain.connect(ctx.destination);
         osc.start(now + delay);
         osc.stop(now + delay + dur + 0.02);
+        if (delay + dur > maxEnd) maxEnd = delay + dur;
       });
-      setTimeout(() => ctx.close().catch(() => {}), 1500);
+
+      const gen = ++eggAudioGen;
+      setTimeout(() => {
+        if (gen !== eggAudioGen) return;
+        if (shared && typeof window.CxestyCore.suspendAudio === "function") {
+          window.CxestyCore.suspendAudio();
+        } else if (eggAudioCtx && eggAudioCtx.state === "running") {
+          eggAudioCtx.suspend().catch(() => {});
+        }
+      }, Math.ceil((maxEnd + 0.14) * 1000));
     } catch (_) {}
   }
 
@@ -179,7 +203,7 @@
     if (isNew) {
       unlocked.add(id);
       saveUnlocked();
-      ensureEggBadge();
+      syncPage();
       const lang = isEn() ? "en" : "zh";
       if (unlocked.size === EGGS.length) {
         playChiptune([
@@ -212,6 +236,7 @@
 
   // Trophy & Clue Radar Modal (with Riddle -> Explicit Spoiler toggle + Hidden Channel whispers)
   let trophyModal = null;
+  let trophyPrevFocus = null;
   let revealSpoilers = false;
 
   function renderTrophyModal() {
@@ -515,13 +540,32 @@
     }
   }
 
+  function closeTrophyModal(skipFocus) {
+    if (!trophyModal || !trophyModal.classList.contains("open")) return;
+    trophyModal.classList.remove("open");
+    trophyModal.setAttribute("aria-hidden", "true");
+    trophyModal.inert = true;
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
+    if (!skipFocus && trophyPrevFocus && typeof trophyPrevFocus.focus === "function" && document.contains(trophyPrevFocus)) {
+      try {
+        trophyPrevFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    trophyPrevFocus = null;
+  }
+
   function openTrophyModal() {
     if (!trophyModal) {
       trophyModal = document.createElement("div");
+      trophyModal.id = "egg-radar-modal";
       trophyModal.className = "modal-backdrop";
       trophyModal.setAttribute("role", "dialog");
       trophyModal.setAttribute("aria-modal", "true");
       trophyModal.setAttribute("aria-label", "空间站彩蛋雷达与线索");
+      trophyModal.setAttribute("aria-hidden", "true");
+      trophyModal.inert = true;
       trophyModal.addEventListener("input", (e) => {
         if (e.target && e.target.id === "egg-pass-name") {
           const val = e.target.value;
@@ -534,7 +578,7 @@
       trophyModal.addEventListener("click", (e) => {
         const tEl = e.target;
         if (tEl === trophyModal || (tEl.closest && tEl.closest("[data-close-egg]"))) {
-          trophyModal.classList.remove("open");
+          closeTrophyModal();
           return;
         }
         if (tEl.closest && tEl.closest("[data-toggle-spoiler]")) {
@@ -544,7 +588,7 @@
           return;
         }
         if (tEl.closest && tEl.closest("[data-egg-latte]")) {
-          trophyModal.classList.remove("open");
+          closeTrophyModal();
           window.dispatchEvent(new CustomEvent("cxesty:set-mode", { detail: { mode: "latte" } }));
           return;
         }
@@ -565,7 +609,7 @@
         const tryBtn = tEl.closest && tEl.closest("[data-egg-try]");
         if (tryBtn) {
           const id = tryBtn.getAttribute("data-egg-try");
-          trophyModal.classList.remove("open");
+          closeTrophyModal(id === "bsod");
           if (id === "bsod") triggerBsod();
           else if (id === "petcat") spawnWalkingCat();
           else if (id === "overdrive") triggerOverdrive();
@@ -575,19 +619,43 @@
       });
       document.body.appendChild(trophyModal);
     }
+    trophyPrevFocus = document.activeElement;
     renderTrophyModal();
     drawOrbitalPass(getSavedPassName());
+    trophyModal.inert = false;
+    trophyModal.setAttribute("aria-hidden", "false");
     trophyModal.classList.add("open");
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
+    const closeBtn = trophyModal.querySelector("[data-close-egg]");
+    if (closeBtn) {
+      requestAnimationFrame(() => {
+        try {
+          closeBtn.focus({ preventScroll: true });
+        } catch (_) {}
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
      EGG #1: Catppuccin Fake BSOD (ScreenFetch Wallpaper Engine homage)
      ------------------------------------------------------------------------ */
+  let activeBsodDismiss = null;
+  function isBsodOpen() {
+    return Boolean(activeBsodDismiss && document.querySelector(".egg-bsod"));
+  }
+
   function triggerBsod() {
     if (document.querySelector(".egg-bsod")) return;
     unlockEgg("bsod");
+    const bsodPrevFocus = document.activeElement;
     const overlay = document.createElement("div");
     overlay.className = "egg-bsod";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Fake BSOD Easter Egg");
+    overlay.tabIndex = -1;
     let pct = 0;
     overlay.innerHTML = `
       <div class="egg-bsod-inner">
@@ -600,6 +668,9 @@
       </div>
     `;
     document.body.appendChild(overlay);
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
 
     const pctEl = overlay.querySelector("#bsod-pct");
     const timer = setInterval(() => {
@@ -612,14 +683,37 @@
       if (pct >= 100) clearInterval(timer);
     }, 260);
 
+    let dismissed = false;
     function dismiss() {
+      if (dismissed) return;
+      dismissed = true;
+      activeBsodDismiss = null;
       clearInterval(timer);
       overlay.remove();
-      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("keydown", onBsodKey);
+      if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+        window.CxestyCore.notifyOverlayChange();
+      }
+      if (bsodPrevFocus && typeof bsodPrevFocus.focus === "function" && document.contains(bsodPrevFocus)) {
+        try {
+          bsodPrevFocus.focus({ preventScroll: true });
+        } catch (_) {}
+      }
       if (window.CxestySpace) window.CxestySpace.spawnMeteorShower(4);
     }
+
+    function onBsodKey(e) {
+      if (e.key === "Escape" && window.CxestyCore && typeof window.CxestyCore.registerEsc === "function") {
+        return; // Handled at priority 200 in capture phase by CxestyCore
+      }
+      dismiss();
+    }
+
+    activeBsodDismiss = dismiss;
     overlay.addEventListener("click", dismiss);
-    setTimeout(() => document.addEventListener("keydown", dismiss), 150);
+    setTimeout(() => {
+      if (!dismissed) document.addEventListener("keydown", onBsodKey);
+    }, 150);
   }
 
   /* ------------------------------------------------------------------------
@@ -695,10 +789,13 @@
       }
     }
 
+    let catRaf = null;
     function step() {
-      if (!document.body.contains(petCatWrap)) return;
-      requestAnimationFrame(step);
-      if (document.hidden) return;
+      if (!document.body.contains(petCatWrap) || document.hidden) {
+        catRaf = null;
+        return;
+      }
+      catRaf = requestAnimationFrame(step);
       tick++;
       if (pauseTimer > 0) {
         pauseTimer--;
@@ -713,6 +810,20 @@
       petCatWrap.style.left = Math.round(x) + "px";
       drawCat(Math.floor(tick / 14) % 2 === 0 ? FRAME_A : FRAME_B, dir > 0);
     }
+
+    function startCatLoop() {
+      if (!catRaf && !document.hidden && petCatWrap && document.body.contains(petCatWrap)) {
+        catRaf = requestAnimationFrame(step);
+      }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && catRaf) {
+        cancelAnimationFrame(catRaf);
+        catRaf = null;
+      } else {
+        startCatLoop();
+      }
+    });
 
     const QUIPS = [
       "喵~ (vscode-pets 橘猫已就位)",
@@ -731,7 +842,7 @@
     });
 
     sayCat("喵！大橘溜进状态栏了 ♥");
-    requestAnimationFrame(step);
+    startCatLoop();
   }
 
   function sayCat(text) {
@@ -1028,16 +1139,30 @@
       if (el.textContent !== countStr) el.textContent = countStr;
     });
   }
-  decorateTags();
-  const obs = new MutationObserver(decorateTags);
-  obs.observe(document.body, { childList: true, subtree: true });
 
-  // Esc closes trophy modal
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && trophyModal && trophyModal.classList.contains("open")) {
-      trophyModal.classList.remove("open");
-    }
-  });
+  function syncPage() {
+    ensureEggBadge();
+    decorateTags();
+  }
+
+  // Register unified Escape handlers with CxestyCore (zero double-close!)
+  if (window.CxestyCore && typeof window.CxestyCore.registerEsc === "function") {
+    window.CxestyCore.registerEsc("bsod", 200, isBsodOpen, () => {
+      if (activeBsodDismiss) activeBsodDismiss();
+    });
+    window.CxestyCore.registerEsc(
+      "egg-radar",
+      112,
+      () => Boolean(trophyModal && trophyModal.classList.contains("open")),
+      () => closeTrophyModal()
+    );
+  } else {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && trophyModal && trophyModal.classList.contains("open")) {
+        closeTrophyModal();
+      }
+    });
+  }
 
   // DevTools Console Secret Greeting
   try {
@@ -1061,6 +1186,7 @@
     matrix: triggerMatrix,
     glitch: triggerGlitchBurst,
     trophies: openTrophyModal,
+    syncPage,
   };
 
   window.addEventListener("cxesty:arcade-ace", () => {
@@ -1078,12 +1204,18 @@
   });
 
   window.addEventListener("cxesty:lang-change", () => {
-    ensureEggBadge();
+    syncPage();
     if (trophyModal && trophyModal.classList.contains("open")) {
       renderTrophyModal();
       drawOrbitalPass(getSavedPassName());
     }
   });
 
-  ensureEggBadge();
+  window.addEventListener("cxesty:page-ready", syncPage);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncPage, { once: true });
+  } else {
+    syncPage();
+  }
 })();

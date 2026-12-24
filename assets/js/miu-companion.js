@@ -201,11 +201,12 @@
   const mountedTerminals = [];
 
   /* ------------------------------------------------------------------------
-     3. Shared 0-KB Web Audio Space Cabin Tape Hum
+     3. Shared 0-KB Web Audio Space Cabin Tape Hum (auto-suspends when OFF)
      ------------------------------------------------------------------------ */
   let audioCtx = null;
   let noiseSrc = null;
   let humGain = null;
+  let audioSuspendTimer = null;
 
   function syncAudioButtons() {
     const label = state.audioOn ? t("📼 磁带底噪: ON", "📼 Tape Hum: ON") : t("📼 磁带底噪", "📼 Tape Hum");
@@ -245,11 +246,20 @@
         noiseSrc.start();
       }
       state.audioOn = !state.audioOn;
-      if (state.audioOn && audioCtx.state === "suspended") {
-        audioCtx.resume();
+      clearTimeout(audioSuspendTimer);
+      if (state.audioOn) {
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        humGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.08);
+      } else {
+        humGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        audioSuspendTimer = setTimeout(() => {
+          if (!state.audioOn && audioCtx && audioCtx.state === "running") {
+            audioCtx.suspend().catch(() => {});
+          }
+        }, 260);
       }
-      const target = state.audioOn ? 0.12 : 0.0001;
-      humGain.gain.setTargetAtTime(Math.max(0.0001, target), audioCtx.currentTime, 0.08);
       syncAudioButtons();
       showToast(state.audioOn ? t("📼 已开启 0-KB 磁带太空舱底噪", "📼 0-KB Tape Cabin Hum ON") : t("📼 磁带底噪已关闭", "📼 Tape Cabin Hum OFF"));
     } catch (_) {
@@ -300,7 +310,7 @@
           <div class="miu-dock-stage" data-miu-pat role="button" tabindex="0">
             <div class="miu-dock-aura" aria-hidden="true"></div>
             <div class="miu-dock-fx" aria-hidden="true"></div>
-            <img class="miu-pixel-art miu-dock-sprite" src="${rel("assets/img/miu/miu_sprite.png?v=40")}" alt="Miu-3250" width="92" height="128" loading="lazy">
+            <img class="miu-pixel-art miu-dock-sprite" src="${rel("assets/img/miu/miu_sprite.png?v=41")}" alt="Miu-3250" width="92" height="128" loading="lazy">
           </div>
           <div class="miu-dock-bar">
             <button type="button" class="miu-dock-btn is-pat" data-miu-pat>♥<span data-miu-pet-count>${state.pets}</span></button>
@@ -310,7 +320,7 @@
         </div>
         <div class="miu-dock-pill">
           <button type="button" class="miu-dock-pill-avatar" data-miu-pat>
-            <img class="miu-pixel-art" src="${rel("assets/img/miu/miu_avatar.png?v=40")}" alt="Miu" width="30" height="30" loading="lazy">
+            <img class="miu-pixel-art" src="${rel("assets/img/miu/miu_avatar.png?v=41")}" alt="Miu" width="30" height="30" loading="lazy">
           </button>
           <button type="button" class="miu-dock-pill-label" data-miu-dock-expand>🐾 Miu ♥<span data-miu-pet-count>${state.pets}</span></button>
           <button type="button" class="miu-dock-pill-btn" data-open-miu-modal aria-label="Open 3-250 Terminal">📡</button>
@@ -559,6 +569,7 @@
     });
 
     state.energy = Math.min(1.3, state.energy + 0.42);
+    if (reducedMotion) renderVisibleOscStatic();
     if (announce) {
       const line = isEn() ? b.lineEn : b.lineZh;
       showDockBubble(line, 4400);
@@ -832,7 +843,7 @@
     box.innerHTML = `
       <div class="miu-term-head">
         <div class="miu-term-id">
-          <img class="miu-pixel-art miu-term-avatar" src="${rel("assets/img/miu/miu_avatar.png?v=40")}" alt="Miu-3250" width="34" height="34" data-miu-pat>
+          <img class="miu-pixel-art miu-term-avatar" src="${rel("assets/img/miu/miu_avatar.png?v=41")}" alt="Miu-3250" width="34" height="34" data-miu-pat>
           <div>
             <div class="miu-term-title">SECTOR 3-250 // 未寻 MIU</div>
             <div class="miu-term-sub">This page can't load · 250 KB</div>
@@ -898,7 +909,17 @@
       bandBtns: Array.from(box.querySelectorAll("[data-miu-band]")),
       history: [],
       histIdx: 0,
+      cw: 320,
+      ch: 54,
+      isIntersecting: typeof IntersectionObserver !== "function",
     };
+
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      term.cw = Math.max(200, Math.floor(rect.width));
+      term.ch = Math.max(40, Math.floor(rect.height));
+    }
+    observeOscCanvas(term);
 
     box.querySelector(".miu-term-form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -958,12 +979,46 @@
     updateTerminalI18n(term);
     setBand(state.band, false);
     updateOscClocks();
+    syncOscLoop();
     return term;
   }
 
   /* ------------------------------------------------------------------------
      7. Modal, Hero Channel Switcher & Lightbox Controls
      ------------------------------------------------------------------------ */
+  const GALLERY_EN = {
+    "v3_5_master_anchor.webp": {
+      title: "v3.5 Master Anchor · Official Full-Body Design",
+      cap: "Locks in her soft rounded face, sculpted triple-jagged M-shaped bangs, sakura-pink 8-bit pixel cat hairpin, magenta VRAM bad-pixel mark on the left cheek, and the oversized white lab coat × muted lavender shirt × loose black tie outfit anchor.",
+    },
+    "01_key_visual.webp": {
+      title: "01 Key Visual · SECTOR 3-250 Orbital Poster",
+      cap: "Deep-space Catppuccin Macchiato cabin lighting, torn alpha-checkerboard glitch edges, and companion framing with the 8-bit white pixel Catppuccin Kitty.",
+    },
+    "02_character_sheet.webp": {
+      title: "02 Character Sheet · Full Turnaround & Outfit Breakdown",
+      cap: "Complete front/side/back proportions: drop-shoulder lab coat with glitch-torn hem, NOPLAN & low-battery pins, translucent purple cassette player in the side pocket, and high-waisted charcoal JK pleated skirt.",
+    },
+    "v4_chibi_main_sheet.webp": {
+      title: "v4.0 Chibi Main Sheet · Multi-View Chibi Turnaround",
+      cap: "Compact multi-angle chibi turnaround designed as the station's lightweight visual anchor, preserving the triple-peak bangs, lab coat over lavender shirt & black tie, slouchy white socks, and B&W skate sneakers.",
+    },
+    "03_expressions_chibi.webp": {
+      title: "03 Expressions & Chibi · Emotion Variants & Sketches",
+      cap: "Micro-expression sheets spanning flatline deadpan eyes, overclocked razor focus, derealized blank stares, and the defensive 'meow', paired with playful pixel-kitty poses.",
+    },
+    "v4_handdrawn_pixel_4styles.webp": {
+      title: "v4.1 Hand-Pixeled 4-Styles · Low-Res Pixel Exploration",
+      cap: "Side-by-side study of four hand-pixeled brushwork, grid density, and shading approaches, culminating in the final v4.1 low-res pixel sprite used in the specimen pod and floating companion.",
+    },
+  };
+
+  function getGalleryEnEntry(src) {
+    if (!src) return null;
+    const base = String(src).split("?")[0].split("/").pop();
+    return (base && GALLERY_EN[base]) || null;
+  }
+
   function syncOverlayLock() {
     document.documentElement.classList.toggle("miu-overlay-open", Boolean(state.modalOpen || state.lbOpen));
   }
@@ -981,7 +1036,11 @@
     modalEl.setAttribute("aria-hidden", "false");
     modalEl.classList.add("open");
     syncOverlayLock();
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
     if (autoCmd && term) runTerminalCmd(term, autoCmd);
+    syncOscLoop();
     setTimeout(() => {
       if (window.innerWidth > 680 && term && term.inputEl) {
         term.inputEl.focus();
@@ -998,9 +1057,13 @@
     modalEl.setAttribute("aria-hidden", "true");
     modalEl.inert = true;
     syncOverlayLock();
-    if (state.prevFocus && typeof state.prevFocus.focus === "function") {
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
+    syncOscLoop();
+    if (state.prevFocus && typeof state.prevFocus.focus === "function" && document.contains(state.prevFocus)) {
       try {
-        state.prevFocus.focus();
+        state.prevFocus.focus({ preventScroll: true });
       } catch (_) {}
     }
     state.prevFocus = null;
@@ -1040,16 +1103,22 @@
       const cxInput = document.getElementById("term-input");
       if (cxInput) cxInput.focus({ preventScroll: true });
     }
+    syncOscLoop();
     return true;
   }
 
   function renderLightbox() {
     if (!lbEl || !state.lbItems.length) return;
     const item = state.lbItems[state.lbIdx];
+    const card = item.cardEl;
+    const liveTitle = card && card.dataset ? card.dataset.artTitle : "";
+    const liveCap = card && card.dataset ? card.dataset.artCap : "";
+    const title = isEn() ? item.titleEn || liveTitle || item.fallbackTitle : liveTitle || item.fallbackTitle;
+    const cap = isEn() ? item.capEn || liveCap || item.fallbackCap : liveCap || item.fallbackCap;
     lbImgEl.src = item.src;
-    lbImgEl.alt = item.title;
-    lbTitleEl.textContent = item.title;
-    lbCapEl.textContent = item.cap;
+    lbImgEl.alt = title;
+    lbTitleEl.textContent = title;
+    lbCapEl.textContent = cap;
     lbCounterEl.textContent = `${state.lbIdx + 1} / ${state.lbItems.length}`;
   }
 
@@ -1059,10 +1128,17 @@
     if (!cards.length) return;
     state.lbItems = cards.map((c) => {
       const img = c.querySelector("img");
+      const src = c.dataset.artSrc || (img ? img.src : "");
+      const enEntry = getGalleryEnEntry(src);
+      const fallbackTitle = c.dataset.artTitle || (img ? img.alt : "Artwork");
+      const fallbackCap = c.dataset.artCap || "";
       return {
-        src: c.dataset.artSrc || (img ? img.src : ""),
-        title: c.dataset.artTitle || (img ? img.alt : "Artwork"),
-        cap: c.dataset.artCap || "",
+        cardEl: c,
+        src,
+        fallbackTitle,
+        fallbackCap,
+        titleEn: (enEntry && enEntry.title) || "",
+        capEn: (enEntry && enEntry.cap) || "",
       };
     });
     state.lbIdx = Math.max(0, cards.indexOf(cardEl));
@@ -1073,6 +1149,10 @@
     lbEl.setAttribute("aria-hidden", "false");
     lbEl.classList.add("open");
     syncOverlayLock();
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
+    syncOscLoop();
     if (lbCloseBtn) lbCloseBtn.focus({ preventScroll: true });
   }
 
@@ -1083,9 +1163,13 @@
     lbEl.setAttribute("aria-hidden", "true");
     lbEl.inert = true;
     syncOverlayLock();
-    if (state.lbPrevFocus && typeof state.lbPrevFocus.focus === "function") {
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
+    syncOscLoop();
+    if (state.lbPrevFocus && typeof state.lbPrevFocus.focus === "function" && document.contains(state.lbPrevFocus)) {
       try {
-        state.lbPrevFocus.focus();
+        state.lbPrevFocus.focus({ preventScroll: true });
       } catch (_) {}
     }
     state.lbPrevFocus = null;
@@ -1098,26 +1182,117 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Live UTC+8 Clock & HiDPI Dual-Channel Oscilloscope Loop
+     8. Live UTC+8 Clock & On-Demand HiDPI Dual-Channel Oscilloscope
+        (IntersectionObserver + ResizeObserver — 0 idle rAF & 0 per-frame layout reads!)
      ------------------------------------------------------------------------ */
+  const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = reducedMotionMq.matches;
+  const canvasToTerm = new WeakMap();
+
+  const oscResizeObs =
+    typeof ResizeObserver === "function"
+      ? new ResizeObserver((entries) => {
+          for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            const term = canvasToTerm.get(entry.target);
+            if (!term) continue;
+            const cr = entry.contentRect;
+            if (cr && cr.width > 0 && cr.height > 0) {
+              term.cw = Math.max(200, Math.floor(cr.width));
+              term.ch = Math.max(40, Math.floor(cr.height));
+              if (reducedMotion && isTermVisible(term) && !isOscOccluded()) {
+                drawOsc(term);
+              }
+            }
+          }
+        })
+      : null;
+
+  const oscInterObs =
+    typeof IntersectionObserver === "function"
+      ? new IntersectionObserver(
+          (entries) => {
+            let changed = false;
+            for (let i = 0; i < entries.length; i++) {
+              const entry = entries[i];
+              const term = canvasToTerm.get(entry.target);
+              if (!term) continue;
+              const nextVis = Boolean(entry.isIntersecting);
+              if (term.isIntersecting !== nextVis) {
+                term.isIntersecting = nextVis;
+                changed = true;
+              }
+            }
+            if (changed) syncOscLoop();
+          },
+          { threshold: 0.01 }
+        )
+      : null;
+
+  function observeOscCanvas(term) {
+    if (!term || !term.canvas) return;
+    canvasToTerm.set(term.canvas, term);
+    if (oscResizeObs) oscResizeObs.observe(term.canvas);
+    if (oscInterObs) oscInterObs.observe(term.canvas);
+  }
+
+  function unobserveOscCanvas(term) {
+    if (!term || !term.canvas) return;
+    if (oscResizeObs) oscResizeObs.unobserve(term.canvas);
+    if (oscInterObs) oscInterObs.unobserve(term.canvas);
+  }
+
+  function pruneDisconnectedTerminals() {
+    for (let i = mountedTerminals.length - 1; i >= 0; i--) {
+      const term = mountedTerminals[i];
+      if (!term.hostEl.isConnected) {
+        unobserveOscCanvas(term);
+        mountedTerminals.splice(i, 1);
+      }
+    }
+  }
+
+  function isTermVisible(term) {
+    if (!term || !term.hostEl.isConnected) return false;
+    if (term.variant === "modal") return state.modalOpen;
+    if (term.variant === "hero") {
+      const pane = document.getElementById("hero-ch-miu");
+      if (!pane || pane.hidden) return false;
+    }
+    return term.isIntersecting;
+  }
+
+  function isOscOccluded() {
+    if (document.hidden) return true;
+    if (state.lbOpen) return true;
+    if (window.CxestyCore && typeof window.CxestyCore.isFullscreenOpaqueOpen === "function") {
+      if (window.CxestyCore.isFullscreenOpaqueOpen()) return true;
+    } else if (
+      document.querySelector(
+        ".egg-bsod, #cxesty-boot.open, #ny-egg-overlay.open, #vinyl-screensaver.open, #lab-overlay.open, #arcade-overlay.open, #pro-overlay.open, #shadow-overlay.open"
+      )
+    ) {
+      return true;
+    }
+    return false;
+  }
+
   function pad2(n) {
     return String(n).padStart(2, "0");
   }
 
+  let oscClockTimer = null;
   function updateOscClocks() {
+    pruneDisconnectedTerminals();
+    if (!mountedTerminals.length) return;
     const now = new Date();
     const bj = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
     const str = `${pad2(bj.getHours())}:${pad2(bj.getMinutes())}:${pad2(bj.getSeconds())} UTC+8`;
-    for (let i = mountedTerminals.length - 1; i >= 0; i--) {
+    for (let i = 0; i < mountedTerminals.length; i++) {
       const term = mountedTerminals[i];
-      if (!term.hostEl.isConnected) {
-        mountedTerminals.splice(i, 1);
-        continue;
-      }
       if (term.clockEl) term.clockEl.textContent = str;
     }
   }
-  setInterval(updateOscClocks, 1000);
 
   function drawOsc(term) {
     const canvas = term.canvas;
@@ -1125,8 +1300,8 @@
     if (!canvas || !ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.max(200, Math.floor(canvas.clientWidth || 320));
-    const ch = Math.max(40, Math.floor(canvas.clientHeight || 54));
+    const cw = term.cw || 320;
+    const ch = term.ch || 54;
     const tw = Math.floor(cw * dpr);
     const th = Math.floor(ch * dpr);
     if (canvas.width !== tw || canvas.height !== th) {
@@ -1191,21 +1366,89 @@
   }
 
   let rafId = 0;
+  function stopOscLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (oscClockTimer) {
+      clearInterval(oscClockTimer);
+      oscClockTimer = null;
+    }
+  }
+
+  function renderVisibleOscStatic() {
+    if (isOscOccluded()) return;
+    pruneDisconnectedTerminals();
+    for (let i = 0; i < mountedTerminals.length; i++) {
+      const term = mountedTerminals[i];
+      if (isTermVisible(term)) drawOsc(term);
+    }
+  }
+
   function oscLoop() {
-    rafId = requestAnimationFrame(oscLoop);
-    if (document.hidden) return;
+    if (reducedMotion || isOscOccluded()) {
+      rafId = 0;
+      return;
+    }
+    pruneDisconnectedTerminals();
+    let drewAny = false;
     state.tick += 1;
     state.energy = Math.max(0.18, state.energy * 0.96);
 
-    for (let i = mountedTerminals.length - 1; i >= 0; i--) {
+    for (let i = 0; i < mountedTerminals.length; i++) {
       const term = mountedTerminals[i];
-      if (!term.hostEl.isConnected) {
-        mountedTerminals.splice(i, 1);
-        continue;
-      }
-      if (term.canvas.offsetParent === null) continue;
+      if (!isTermVisible(term)) continue;
       drawOsc(term);
+      drewAny = true;
     }
+    if (drewAny) {
+      rafId = requestAnimationFrame(oscLoop);
+    } else {
+      rafId = 0;
+      if (oscClockTimer) {
+        clearInterval(oscClockTimer);
+        oscClockTimer = null;
+      }
+    }
+  }
+
+  function syncOscLoop() {
+    pruneDisconnectedTerminals();
+    if (isOscOccluded()) {
+      stopOscLoop();
+      return;
+    }
+    const anyVisible = mountedTerminals.some(isTermVisible);
+    if (!anyVisible) {
+      stopOscLoop();
+      return;
+    }
+    updateOscClocks();
+    if (!oscClockTimer) {
+      oscClockTimer = setInterval(updateOscClocks, 1000);
+    }
+    if (reducedMotion) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      renderVisibleOscStatic();
+      return;
+    }
+    if (!rafId) {
+      rafId = requestAnimationFrame(oscLoop);
+    }
+  }
+
+  function onReducedMotionChange(e) {
+    reducedMotion = Boolean(e.matches);
+    syncOscLoop();
+  }
+  if (typeof reducedMotionMq.addEventListener === "function") {
+    reducedMotionMq.addEventListener("change", onReducedMotionChange);
+  } else if (typeof reducedMotionMq.addListener === "function") {
+    reducedMotionMq.addListener(onReducedMotionChange);
   }
 
   function modulateOscFromPoint(clientX, clientY, rect) {
@@ -1231,9 +1474,15 @@
     }
   }
 
+  // Throttled >=50ms & idle-skipped when neither oscilloscope nor 4th-wall HUD is active
+  let lastPointerMoveTs = 0;
   document.addEventListener(
     "pointermove",
     (e) => {
+      if (!state.breach && !rafId) return;
+      const now = performance.now();
+      if (now - lastPointerMoveTs < 50) return;
+      lastPointerMoveTs = now;
       modulateOscFromPoint(e.clientX, e.clientY, null);
     },
     { passive: true }
@@ -1243,6 +1492,9 @@
     "touchmove",
     (e) => {
       if (!state.breach || !e.touches || !e.touches.length) return;
+      const now = performance.now();
+      if (now - lastPointerMoveTs < 50) return;
+      lastPointerMoveTs = now;
       const pt = e.touches[0];
       modulateOscFromPoint(pt.clientX, pt.clientY, null);
     },
@@ -1421,8 +1673,15 @@
       }
     });
 
+    const hasCoreEsc = Boolean(window.CxestyCore && typeof window.CxestyCore.registerEsc === "function");
+    if (hasCoreEsc) {
+      window.CxestyCore.registerEsc("lightbox", 145, () => state.lbOpen, closeLightbox);
+      window.CxestyCore.registerEsc("miu-modal", 115, () => state.modalOpen, closeModal);
+      window.CxestyCore.registerEsc("miu-breach", 88, () => state.breach, () => toggleBreach(false));
+    }
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !hasCoreEsc) {
         if (state.lbOpen) {
           e.stopImmediatePropagation();
           closeLightbox();
@@ -1471,6 +1730,9 @@
     });
 
     window.addEventListener("cxesty:lang-change", syncI18n);
+    window.addEventListener("cxesty:overlay-change", syncOscLoop);
+    window.addEventListener("cxesty:page-ready", syncPage);
+    document.addEventListener("visibilitychange", syncOscLoop);
 
     // Cross-module mutual exclusion with bottom-right Vinyl Dock on mobile
     window.addEventListener("cxesty:dock-open", (e) => {
@@ -1512,6 +1774,7 @@
     }
     setBand(state.band, false);
     mountedTerminals.forEach(updateTerminalI18n);
+    if (state.lbOpen) renderLightbox();
   }
 
   function syncPage() {
@@ -1540,6 +1803,7 @@
     syncI18n();
     updateOscClocks();
     syncOverlayLock();
+    syncOscLoop();
   }
 
   window.CxestyMiu = {
@@ -1556,9 +1820,5 @@
     document.addEventListener("DOMContentLoaded", syncPage, { once: true });
   } else {
     syncPage();
-  }
-
-  if (!rafId) {
-    rafId = requestAnimationFrame(oscLoop);
   }
 })();

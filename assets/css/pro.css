@@ -23,7 +23,7 @@ html.pro-open body {
 .pro-overlay {
   position: fixed;
   inset: 0;
-  z-index: 118;
+  z-index: var(--z-pro, 121);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -38,14 +38,14 @@ html.pro-open body {
   overscroll-behavior: contain;
 }
 
+#arcade-overlay {
+  z-index: var(--z-arcade, 122);
+}
+
 .pro-overlay.open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-}
-
-.toast {
-  z-index: 140;
 }
 
 .pro-overlay button,
@@ -893,13 +893,6 @@ html.pro-open body {
    5. Force-Directed Knowledge Constellation Graph (#graph-overlay, .graph-*)
    Shared contract classes for assets/js/orbital-pro.js
    ========================================================================== */
-.graph-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
 .graph-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1044,79 +1037,7 @@ html.pro-open body {
 }
 
 /* ==========================================================================
-   6. Ctrl+K Command Palette Full-Text Search Rows (app.js)
-   ========================================================================== */
-.palette-section-sep {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 6px 4px 4px;
-  padding: 8px 10px 4px;
-  border-top: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mauve);
-  pointer-events: none;
-  user-select: none;
-}
-
-.palette-item.is-search {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  padding: 10px 14px;
-}
-
-.palette-item-main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-}
-
-.palette-item-main > span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
-
-.palette-item-main small {
-  flex-shrink: 0;
-}
-
-.palette-snippet {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--subtext0);
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow-wrap: anywhere;
-}
-
-.palette-item.is-search:hover .palette-snippet,
-.palette-item.is-search.selected .palette-snippet {
-  color: var(--subtext1);
-}
-
-.palette-hl {
-  background: rgba(245, 194, 231, 0.24);
-  color: #f5c2e7;
-  font-weight: 700;
-  padding: 0 3px;
-  border-radius: 4px;
-}
-
-/* ==========================================================================
-   7. Catppuccin Latte Daylight Theme Overrides (html[data-mode="latte"])
+   6. Catppuccin Latte Daylight Theme Overrides (html[data-mode="latte"])
    Note: Arcade, Globe & Graph canvases intentionally stay crisp dark space!
    ========================================================================== */
 html[data-mode="latte"] .pro-overlay {
@@ -1216,11 +1137,11 @@ html[data-mode="latte"] .graph-legend {
 }
 
 html[data-mode="latte"] .arcade-hud-item strong {
-  color: #9e197a;
+  color: var(--pink-text, #b51f89);
 }
 
 html[data-mode="latte"] .arcade-hud-item:nth-child(2) strong {
-  color: #df8e1d;
+  color: var(--yellow-text, #8f5300);
 }
 
 html[data-mode="latte"] .arcade-hud-item:nth-child(3) strong {
@@ -1228,13 +1149,13 @@ html[data-mode="latte"] .arcade-hud-item:nth-child(3) strong {
 }
 
 html[data-mode="latte"] .arcade-hud-item:nth-child(4) strong {
-  color: #179299;
+  color: var(--teal-text, #0d6c72);
 }
 
 html[data-mode="latte"] .arcade-pulse-btn {
   background: rgba(23, 146, 153, 0.12);
   border-color: rgba(23, 146, 153, 0.45);
-  color: #179299;
+  color: var(--teal-text, #0d6c72);
 }
 
 html[data-mode="latte"] .arcade-pulse-btn.ready {
@@ -1246,12 +1167,12 @@ html[data-mode="latte"] .arcade-pulse-btn.ready {
 html[data-mode="latte"] .arcade-ace-banner {
   background: rgba(223, 142, 29, 0.14);
   border-color: rgba(223, 142, 29, 0.55);
-  color: #b46d0a;
+  color: var(--yellow-text, #8f5300);
 }
 
 html[data-mode="latte"] .arcade-help code {
   background: #ccd0da;
-  color: #8839ef;
+  color: var(--mauve-text, #6e28b5);
 }
 
 /* Keep Globe & Graph inner dark-space toolbar pills readable on dark canvas */
@@ -1270,20 +1191,20 @@ html[data-mode="latte"] .globe-toolbar .pro-btn.active {
 
 html[data-mode="latte"] .globe-info-badge {
   background: #eff1f5;
-  color: #8839ef;
+  color: var(--mauve-text, #6e28b5);
   border-color: rgba(136, 57, 239, 0.42);
 }
 
 html[data-mode="latte"] .globe-tele-chip strong {
-  color: #179299;
+  color: var(--teal-text, #0d6c72);
 }
 
 html[data-mode="latte"] .globe-tele-chip:nth-child(2) strong {
-  color: #9e197a;
+  color: var(--pink-text, #b51f89);
 }
 
 html[data-mode="latte"] .globe-tele-chip:nth-child(3) strong {
-  color: #b46d0a;
+  color: var(--yellow-text, #8f5300);
 }
 
 html[data-mode="latte"] .globe-tele-chip:nth-child(4) strong {
@@ -1293,7 +1214,7 @@ html[data-mode="latte"] .globe-tele-chip:nth-child(4) strong {
 html[data-mode="latte"] .seq-bpm {
   background: #dce0e8;
   border-color: rgba(76, 79, 105, 0.18);
-  color: #179299;
+  color: var(--teal-text, #0d6c72);
 }
 
 /* Keep hardware pad matrix & graph tooltip crisp dark-scoped so neon instrument colors pop in Latte */
@@ -1340,27 +1261,8 @@ html[data-mode="latte"] .seq-code-input {
   color: #4c4f69;
 }
 
-html[data-mode="latte"] .palette-section-sep {
-  color: #8839ef;
-  border-top-color: rgba(76, 79, 105, 0.16);
-}
-
-html[data-mode="latte"] .palette-snippet {
-  color: #6c6f85;
-}
-
-html[data-mode="latte"] .palette-item.is-search:hover .palette-snippet,
-html[data-mode="latte"] .palette-item.is-search.selected .palette-snippet {
-  color: #4c4f69;
-}
-
-html[data-mode="latte"] .palette-hl {
-  background: rgba(234, 118, 203, 0.28);
-  color: #9e197a;
-}
-
 /* ==========================================================================
-   8. Mobile Responsive Rules (Top-Level @media ONLY — ZERO Nested @media!)
+   7. Mobile Responsive Rules (Top-Level @media ONLY — ZERO Nested @media!)
    ========================================================================== */
 @media (max-width: 860px) {
   .arcade-layout {

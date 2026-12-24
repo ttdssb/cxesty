@@ -164,13 +164,39 @@ html.miu-overlay-open body {
 
 .term-chip.chip-miu {
   border-color: rgba(255, 24, 184, 0.48);
-  color: var(--miu-magenta);
-  background: rgba(255, 24, 184, 0.1);
+  color: #ff7ad9;
+  background: rgba(255, 24, 184, 0.12);
 }
 
 .term-chip.chip-miu:hover {
   background: var(--miu-magenta);
   border-color: var(--miu-magenta);
+  color: #ffffff;
+}
+
+html[data-mode="crt"] .term-chip.chip-miu,
+html.crt-on .term-chip.chip-miu {
+  color: #ff8ae2;
+  background: rgba(30, 22, 42, 0.92);
+  border-color: rgba(255, 138, 226, 0.65);
+}
+
+html[data-mode="crt"] .term-chip.chip-miu:hover,
+html.crt-on .term-chip.chip-miu:hover {
+  background: #d9149c;
+  border-color: #ff8ae2;
+  color: #ffffff;
+}
+
+html[data-mode="latte"] .term-chip.chip-miu {
+  color: var(--pink-text, #b51f89);
+  border-color: rgba(181, 31, 137, 0.45);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+html[data-mode="latte"] .term-chip.chip-miu:hover {
+  background: #b51f89;
+  border-color: #b51f89;
   color: #ffffff;
 }
 
@@ -872,7 +898,7 @@ html.immersive-wallpaper .miu-dock:hover {
 .miu-modal {
   position: fixed;
   inset: 0;
-  z-index: 112;
+  z-index: var(--z-miu-modal, 115);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1478,6 +1504,10 @@ html.immersive-wallpaper .miu-dock:hover {
 /* Concept Art Gallery */
 .miu-gallery-sec {
   margin-bottom: 24px;
+  margin-inline: -16px;
+  padding: 6px 16px 20px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 
 .miu-gallery-head {
@@ -1570,7 +1600,7 @@ html.immersive-wallpaper .miu-dock:hover {
 .miu-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 135;
+  z-index: var(--z-lightbox, 145);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1585,6 +1615,12 @@ html.immersive-wallpaper .miu-dock:hover {
   --crust: #181926;
   --pink: #f5c2e7;
   --mauve: #c6a0f6;
+  --pink-text: #f5c2e7;
+  --teal-text: #8bd5ca;
+  --peach-text: #f5a97f;
+  --mauve-text: #c6a0f6;
+  --green-text: #a6da95;
+  --yellow-text: #eed49f;
   color: #cad3f5;
 }
 
@@ -1827,9 +1863,28 @@ html[data-mode="latte"] .miu-breach-pill {
 }
 
 html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
-  color: #8839ef;
+  color: var(--mauve-text, #6e28b5);
   border-color: #8839ef;
   background: rgba(136, 57, 239, 0.14);
+}
+
+html[data-mode="latte"] .miu-band-btn.active[data-miu-band="flat"],
+html[data-mode="latte"] .miu-band-pill,
+html[data-mode="latte"] .miu-tape-kicker,
+html[data-mode="latte"] .miu-term-osc-meta,
+html[data-mode="latte"] .miu-log-line.is-sys,
+html[data-mode="latte"] .miu-breach-xy {
+  color: var(--teal-text, #0d6c72);
+}
+
+html[data-mode="latte"] .miu-band-btn.active[data-miu-band="flat"] {
+  border-color: var(--teal-text, #0d6c72);
+  background: rgba(13, 108, 114, 0.12);
+}
+
+html[data-mode="latte"] .miu-band-btn.active[data-miu-band="dissoc"],
+html[data-mode="latte"] .miu-quote-tag {
+  color: var(--mauve-text, #6e28b5);
 }
 
 /* --------------------------------------------------------------------------
@@ -1940,8 +1995,7 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
     gap: 12px;
   }
   .miu-dossier-tabs,
-  .miu-filter-bar,
-  .miu-gallery-filters {
+  .miu-filter-bar {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1952,8 +2006,7 @@ html[data-mode="latte"] .miu-band-btn.active[data-miu-band="breach"] {
     padding-bottom: 4px;
   }
   .miu-dossier-tabs::-webkit-scrollbar,
-  .miu-filter-bar::-webkit-scrollbar,
-  .miu-gallery-filters::-webkit-scrollbar {
+  .miu-filter-bar::-webkit-scrollbar {
     display: none;
   }
   .miu-tab-btn,

@@ -1,6 +1,16 @@
-# Edge CDN Cache Headers (Cloudflare Pages / Tencent EdgeOne Pages / Netlify)
+# Edge CDN Security & Cache Headers (Cloudflare Pages / Tencent EdgeOne Pages / Netlify)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.music.126.net https://music.163.com; media-src 'self' blob: data: https://music.163.com https://*.music.126.net; connect-src 'self' data: blob: https://api.github.com; frame-src 'self' https://player.bilibili.com https://music.163.com; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+
+/assets/data/*
+  Cache-Control: public, max-age=60, must-revalidate
+
 /assets/img/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400, must-revalidate
 
 /assets/audio/*
   Cache-Control: public, max-age=31536000, immutable
@@ -11,15 +21,23 @@
 /assets/js/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
-/favicon.svg
-  Cache-Control: public, max-age=2592000
-
 /favicon.ico
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/favicon.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/icon-192.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/icon-512.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
-
-/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin

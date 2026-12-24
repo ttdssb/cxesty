@@ -47,10 +47,16 @@ html[data-mode="latte"] #cxesty-boot {
   --boot-yellow: #eed49f;
   --boot-blue: #8aadf4;
   --boot-crust: #11121c;
+  --pink-text: #f5c2e7;
+  --teal-text: #8bd5ca;
+  --peach-text: #f5a97f;
+  --mauve-text: #c6a0f6;
+  --green-text: #a6da95;
+  --yellow-text: #eed49f;
 
   position: fixed;
   inset: 0;
-  z-index: 160;
+  z-index: var(--z-boot, 160);
   display: flex;
   align-items: center;
   justify-content: center;

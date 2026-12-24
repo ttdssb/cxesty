@@ -6,8 +6,12 @@
 (function () {
   "use strict";
 
+  if (window.__cxestyShadowLoaded) return;
+  window.__cxestyShadowLoaded = true;
+
+  const core = window.CxestyCore || null;
   const GATE_SESSION_KEY = "cxesty_shadow_gate_passed";
-  const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
+  const isEn = () => (core ? core.isEn() : Boolean(window.CxestyI18n && window.CxestyI18n.isEn()));
   const t = (zh, en) => (isEn() ? en : zh);
 
   const CHAPTERS = [
@@ -451,6 +455,7 @@
   let waveRaf = null;
   let wavePhase = 0;
   let wavePulse = 0.25;
+  let lastFocus = null;
 
   try {
     gatePassed = sessionStorage.getItem(GATE_SESSION_KEY) === "1";
@@ -719,17 +724,23 @@
     if (chapId && CHAPTERS.some((c) => c.id === chapId)) {
       activeChapter = chapId;
     }
+    if (!isOpen) lastFocus = document.activeElement;
     isOpen = true;
     overlay.inert = false;
     overlay.removeAttribute("aria-hidden");
     document.documentElement.classList.add("shadow-active");
     overlay.classList.add("open");
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
 
     if (gatePassed || skipGate) {
       showShell();
+      const closeBtn = overlay.querySelector(".sh-close-x");
+      if (closeBtn) setTimeout(() => closeBtn.focus({ preventScroll: true }), 40);
     } else {
       if (gateEl) gateEl.hidden = false;
       if (shellEl) shellEl.hidden = true;
+      const enterBtn = document.getElementById("shadow-enter-btn");
+      if (enterBtn) setTimeout(() => enterBtn.focus({ preventScroll: true }), 40);
     }
   }
 
@@ -744,11 +755,18 @@
       cancelAnimationFrame(waveRaf);
       waveRaf = null;
     }
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     if (location.hash === "#shadow" || location.hash === "#0300") {
       try {
         history.replaceState(null, "", location.pathname + location.search);
       } catch (_) {}
     }
+    if (lastFocus && typeof lastFocus.focus === "function" && document.contains(lastFocus)) {
+      try {
+        lastFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    lastFocus = null;
   }
 
   overlay.addEventListener("click", (e) => {
@@ -854,11 +872,17 @@
     );
   }
 
+  if (core && typeof core.registerEsc === "function") {
+    core.registerEsc("shadow", 125, () => isOpen, closeShadow);
+  }
+
   document.addEventListener("keydown", (e) => {
     if (!isOpen) return;
     if (e.key === "Escape") {
-      e.stopPropagation();
-      closeShadow();
+      if (!core) {
+        e.stopPropagation();
+        closeShadow();
+      }
       return;
     }
     const tag = document.activeElement && document.activeElement.tagName;
@@ -874,6 +898,7 @@
   });
 
   // Hidden Trigger 1: Status bar clock — triple-click UTC+8 clock!
+  // Guarded when CxestyCore is active (core.js owns delegated triggers to avoid double-firing)
   let clockClicks = 0;
   let clockTimer = null;
   function showMiniToast(msg) {
@@ -885,33 +910,39 @@
     window.__shToastT = setTimeout(() => el.classList.remove("show"), 2000);
   }
 
-  document.addEventListener("click", (e) => {
-    const tEl = e.target;
-    if (!tEl || !tEl.closest) return;
+  if (!core) {
+    document.addEventListener("click", (e) => {
+      const tEl = e.target;
+      if (!tEl || !tEl.closest) return;
 
-    const direct = tEl.closest("[data-open-shadow]");
-    if (direct) {
-      e.preventDefault();
-      openShadow(direct.getAttribute("data-open-shadow") || undefined, false);
-      return;
-    }
-
-    if (tEl.closest("#sb-clock")) {
-      clockClicks += 1;
-      clearTimeout(clockTimer);
-      clockTimer = setTimeout(() => {
-        clockClicks = 0;
-      }, 2200);
-      if (clockClicks === 2) {
-        showMiniToast(t("…频道正在下沉 (2/3)", "…signal sinking to B-side (2/3)"));
-      } else if (clockClicks >= 3) {
-        clockClicks = 0;
-        openShadow(undefined, false);
+      const direct = tEl.closest("[data-open-shadow]");
+      if (direct) {
+        e.preventDefault();
+        openShadow(direct.getAttribute("data-open-shadow") || undefined, false);
+        return;
       }
-    }
-  });
+
+      if (tEl.closest("#sb-clock")) {
+        clockClicks += 1;
+        clearTimeout(clockTimer);
+        clockTimer = setTimeout(() => {
+          clockClicks = 0;
+        }, 2200);
+        if (clockClicks === 2) {
+          showMiniToast(t("…频道正在下沉 (2/3)", "…signal sinking to B-side (2/3)"));
+        } else if (clockClicks >= 3) {
+          clockClicks = 0;
+          openShadow(undefined, false);
+        }
+      }
+    });
+  }
 
   function injectFooterWhisper() {
+    if (core && typeof core.injectShadowFooter === "function") {
+      core.injectShadowFooter();
+      return;
+    }
     const footerInner = document.querySelector(".site-footer .footer-inner > span");
     if (!footerInner || footerInner.querySelector(".shadow-whisper-btn")) return;
     const btn = document.createElement("button");
@@ -930,8 +961,10 @@
       openShadow(undefined, false);
     }
   }
-  window.addEventListener("hashchange", checkHash);
-  setTimeout(checkHash, 120);
+  if (!core) {
+    window.addEventListener("hashchange", checkHash);
+    setTimeout(checkHash, 120);
+  }
 
   const sbClock = document.getElementById("sb-clock");
   if (sbClock) {

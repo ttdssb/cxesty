@@ -27,7 +27,8 @@
   const basePath = (document.body && document.body.dataset.base) || ".";
   const imgUrl = (name) => `${basePath}/assets/img/${name}`;
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = reducedMotionMq.matches;
   const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
   const config = {
@@ -71,9 +72,16 @@
   resizeCanvas();
 
   // --- Progressive Lightweight WebP Layer Loader ---
+  function onAssetLoaded() {
+    if (reducedMotion && !isCanvasOccluded()) {
+      renderStaticFrame();
+    }
+  }
+
   function loadImg(name) {
     const img = new Image();
     img.decoding = "async";
+    img.addEventListener("load", onAssetLoaded, { once: true });
     img.src = imgUrl(name);
     return img;
   }
@@ -143,12 +151,12 @@
     c.clip();
   }
 
-  // --- 4x4 Bayer-Dithered Cosmic Aurora (Native 2x2 Pixel Grid) ---
-  const BAYER_4X4 = [
-    [0, 8, 2, 10],
-    [12, 4, 14, 6],
-    [3, 11, 1, 9],
-    [15, 7, 13, 5],
+  // --- 4x4 Bayer-Dithered Cosmic Aurora (Native 2x2 Pixel Grid, Hoisted x-Only Trig) ---
+  const BAYER_THRESH = [
+    new Float32Array([0.5 / 16, 8.5 / 16, 2.5 / 16, 10.5 / 16]),
+    new Float32Array([12.5 / 16, 4.5 / 16, 14.5 / 16, 6.5 / 16]),
+    new Float32Array([3.5 / 16, 11.5 / 16, 1.5 / 16, 9.5 / 16]),
+    new Float32Array([15.5 / 16, 7.5 / 16, 13.5 / 16, 5.5 / 16]),
   ];
   const AUR_W = 250;
   const AUR_H = 160;
@@ -164,28 +172,66 @@
     0x2ae07a9c, // dreamy lavender-violet
     0x26c086e6, // soft dusty rose-pink
   ];
+  // Precomputed x-only & y-only lookup buffers (eliminates 240k+ trig calls per 70ms update)
+  const aurNx = new Float32Array(AUR_W);
+  const aurEdgeFade = new Float32Array(AUR_W);
+  const aurR1 = new Float32Array(AUR_W);
+  const aurR2 = new Float32Array(AUR_W);
+  const aurInvW1 = new Float32Array(AUR_W);
+  const aurShadeSinX = new Float32Array(AUR_W);
+  const aurShadeCosX = new Float32Array(AUR_W);
+  const aurSinY = new Float32Array(AUR_H);
+  const aurCosY = new Float32Array(AUR_H);
+  for (let x = 0; x < AUR_W; x++) {
+    const nx = x / AUR_W;
+    aurNx[x] = nx;
+    aurEdgeFade[x] = Math.sin(nx * Math.PI);
+  }
+  for (let y = 0; y < AUR_H; y++) {
+    const angleY = (y / AUR_H) * 3.0;
+    aurSinY[y] = Math.sin(angleY);
+    aurCosY[y] = Math.cos(angleY);
+  }
   let lastAuroraUpdate = -1;
 
   function updateAndDrawAurora(t, dx, dy) {
-    if (t - lastAuroraUpdate >= 0.07) {
+    if (lastAuroraUpdate < 0 || t - lastAuroraUpdate >= 0.07 || t < lastAuroraUpdate) {
       lastAuroraUpdate = t;
       aurBuf32.fill(0);
+
+      // Hoist ALL x-only trig outside the y loop (AUR_W iterations instead of AUR_H * AUR_W)
+      const t24 = t * 0.24;
+      const t19 = t * 0.19;
+      const t18 = t * 0.18;
+      const t22 = t * 0.22;
+      const t30 = t * 0.30;
+      const t32 = t * 0.32;
+      for (let x = 0; x < AUR_W; x++) {
+        const nx = aurNx[x];
+        aurR1[x] = 0.56 + 0.14 * Math.sin(nx * 5.2 + t24) + 0.06 * Math.cos(nx * 9.8 - t19);
+        aurR2[x] = 0.36 + 0.12 * Math.cos(nx * 4.1 - t18) + 0.05 * Math.sin(nx * 8.4 + t22);
+        aurInvW1[x] = 1.0 / (0.13 + 0.04 * Math.sin(nx * 6.0 + t30));
+        const shadeA = nx * 7.5 + t32;
+        aurShadeSinX[x] = Math.sin(shadeA);
+        aurShadeCosX[x] = Math.cos(shadeA);
+      }
+
       for (let y = 0; y < AUR_H; y++) {
         const ny = y / AUR_H;
-        const bRow = BAYER_4X4[y & 3];
+        const bRow = BAYER_THRESH[y & 3];
+        const rowOff = y * AUR_W;
+        const sinY = aurSinY[y];
+        const cosY = aurCosY[y];
         for (let x = 0; x < AUR_W; x++) {
-          const nx = x / AUR_W;
-          const r1 = 0.56 + 0.14 * Math.sin(nx * 5.2 + t * 0.24) + 0.06 * Math.cos(nx * 9.8 - t * 0.19);
-          const r2 = 0.36 + 0.12 * Math.cos(nx * 4.1 - t * 0.18) + 0.05 * Math.sin(nx * 8.4 + t * 0.22);
-          const d1 = Math.abs(ny - r1) / (0.13 + 0.04 * Math.sin(nx * 6.0 + t * 0.30));
-          const d2 = Math.abs(ny - r2) / 0.10;
-          const edgeFade = Math.sin(nx * Math.PI);
-          const intensity = Math.max(Math.max(0, 1 - d1 * d1) * 0.85, Math.max(0, 1 - d2 * d2) * 0.62) * edgeFade;
+          const d1 = Math.abs(ny - aurR1[x]) * aurInvW1[x];
+          const d2 = Math.abs(ny - aurR2[x]) * 10.0;
+          const v1 = d1 < 1.0 ? (1.0 - d1 * d1) * 0.85 : 0.0;
+          const v2 = d2 < 1.0 ? (1.0 - d2 * d2) * 0.62 : 0.0;
+          const intensity = (v1 > v2 ? v1 : v2) * aurEdgeFade[x];
           if (intensity <= 0.08) continue;
-          const thresh = (bRow[x & 3] + 0.5) / 16.0;
-          if (intensity * 0.72 > thresh) {
-            const shade = Math.sin(nx * 7.5 + ny * 3.0 + t * 0.32);
-            aurBuf32[y * AUR_W + x] = AURORA_COLORS[shade > 0.35 ? 3 : shade > -0.25 ? 2 : 1];
+          if (intensity * 0.72 > bRow[x & 3]) {
+            const shade = aurShadeSinX[x] * cosY + aurShadeCosX[x] * sinY;
+            aurBuf32[rowOff + x] = AURORA_COLORS[shade > 0.35 ? 3 : shade > -0.25 ? 2 : 1];
           }
         }
       }
@@ -239,26 +285,33 @@
   let activeConstellation = { idx: 0, start: 1.8, duration: 5.5 };
   let nextConstellationAt = 9.0;
 
-  const MICRO_STARS = [];
+  const MICRO_STARS_LEFT = [];
+  const MICRO_STARS_CENTER = [];
   for (let i = 0; i < 54; i++) {
     const win = i < 14 ? "left" : "center";
-    MICRO_STARS.push({
+    const star = {
       win,
       x: snap2(win === "left" ? 10 + Math.random() * 172 : 264 + Math.random() * 484),
       y: snap2(win === "left" ? 78 + Math.random() * 255 : 78 + Math.random() * 326),
       speed: 0.7 + Math.random() * 1.9,
       phase: Math.random() * Math.PI * 2,
       pink: Math.random() < 0.22,
-    });
+    };
+    if (win === "left") MICRO_STARS_LEFT.push(star);
+    else MICRO_STARS_CENTER.push(star);
   }
 
-  function drawPixelCrossSparkle(x, y, armCells, alpha, rgb) {
+  const PINK_STARS_LEFT = PINK_STARS.filter((s) => s.win === "left");
+  const PINK_STARS_CENTER = PINK_STARS.filter((s) => s.win !== "left");
+  const DIAMOND_STARS_LEFT = DIAMOND_STARS.filter((s) => s.win === "left");
+  const DIAMOND_STARS_CENTER = DIAMOND_STARS.filter((s) => s.win !== "left");
+
+  // Assumes caller already clipped window & set globalCompositeOperation = "lighter"
+  function drawPixelCrossSparkleBatch(x, y, armCells, alpha, rgb) {
     if (alpha <= 0.04) return;
     const sx = snap2(x);
     const sy = snap2(y);
     const [r, g, b] = rgb;
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, alpha)})`;
     ctx.fillRect(sx, sy, 2, 2);
     for (let k = 1; k <= armCells; k++) {
@@ -276,18 +329,16 @@
         ctx.fillRect(sx + 2, sy + 2, 2, 2);
       }
     }
-    ctx.restore();
   }
 
-  function drawDiamondStar(ds, t, dx, dy) {
+  // Assumes caller already clipped window & set globalCompositeOperation = "lighter"
+  function drawDiamondStarBatch(ds, t, dx, dy) {
     const wave = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * ds.speed + ds.phase));
     const alpha = wave * config.starIntensity;
     const sx = snap2(ds.x + dx);
     const sy = snap2(ds.y + dy);
     const vArm = Math.max(2, Math.round(2 + wave * 3));
     const hArm = Math.max(1, Math.round(1 + wave * 2));
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, alpha * 0.9)})`;
     ctx.fillRect(sx, sy, 2, 2);
     for (let k = 1; k <= vArm; k++) {
@@ -307,6 +358,32 @@
     ctx.fillRect(sx + 2, sy - 2, 2, 2);
     ctx.fillRect(sx - 2, sy + 2, 2, 2);
     ctx.fillRect(sx + 2, sy + 2, 2, 2);
+  }
+
+  function drawStarWindowPass(winName, microList, pinkList, diamondList, t, dx, dy) {
+    ctx.save();
+    if (winName === "left") clipLeftWindow(ctx);
+    else clipCenterWindow(ctx);
+
+    for (let i = 0; i < microList.length; i++) {
+      const ms = microList[i];
+      const a = (0.12 + 0.58 * (0.5 + 0.5 * Math.sin(t * ms.speed + ms.phase))) * config.starIntensity;
+      ctx.fillStyle = ms.pink
+        ? `rgba(255, 198, 232, ${Math.min(0.88, a)})`
+        : `rgba(225, 232, 255, ${Math.min(0.88, a)})`;
+      ctx.fillRect(snap2(ms.x + dx), snap2(ms.y + dy), 2, 2);
+    }
+
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < pinkList.length; i++) {
+      const st = pinkList[i];
+      const wave = 0.5 + 0.5 * Math.sin(t * st.speed + st.phase);
+      const alpha = (0.14 + 0.62 * wave) * config.starIntensity;
+      drawPixelCrossSparkleBatch(st.x + dx, st.y + dy, st.r >= 5 ? 2 : 1, alpha, st.rgb);
+    }
+    for (let i = 0; i < diamondList.length; i++) {
+      drawDiamondStarBatch(diamondList[i], t, dx, dy);
+    }
     ctx.restore();
   }
 
@@ -351,7 +428,7 @@
     for (let i = 0; i < pts.length; i++) {
       const nodeT = Math.max(0, Math.min(1, revealProgress * segCount - i + 1));
       if (nodeT > 0) {
-        drawPixelCrossSparkle(pts[i][0] + dx, pts[i][1] + dy, 2, masterAlpha * nodeT * 0.9, [215, 224, 255]);
+        drawPixelCrossSparkleBatch(pts[i][0] + dx, pts[i][1] + dy, 2, masterAlpha * nodeT * 0.9, [215, 224, 255]);
       }
     }
     ctx.restore();
@@ -717,14 +794,28 @@
           if (d.x > 758) d.x = 258;
         }
         if (d.y < 74) d.y = 396;
+      }
+      ctx.save();
+      clipLeftWindow(ctx);
+      for (let i = 0; i < activeCount; i++) {
+        const d = SPACE_DUST[i];
+        if (d.win !== "left") continue;
         const a = 0.10 + 0.26 * (0.5 + 0.5 * Math.sin(t * 1.15 + d.phase));
-        ctx.save();
-        if (d.win === "left") clipLeftWindow(ctx);
-        else clipCenterWindow(ctx);
         ctx.fillStyle = `rgba(200, 212, 255, ${a})`;
         ctx.fillRect(snap2(d.x + midDx), snap2(d.y + midDy), 2, 2);
-        ctx.restore();
       }
+      ctx.restore();
+
+      ctx.save();
+      clipCenterWindow(ctx);
+      for (let i = 0; i < activeCount; i++) {
+        const d = SPACE_DUST[i];
+        if (d.win === "left") continue;
+        const a = 0.10 + 0.26 * (0.5 + 0.5 * Math.sin(t * 1.15 + d.phase));
+        ctx.fillStyle = `rgba(200, 212, 255, ${a})`;
+        ctx.fillRect(snap2(d.x + midDx), snap2(d.y + midDy), 2, 2);
+      }
+      ctx.restore();
     }
 
     if (config.floaters) {
@@ -742,21 +833,32 @@
           if (f.y > 348) f.y = 108;
           if (f.y < 96) f.y = 345;
         }
-        const fx = f.x;
-        const fy = f.y + Math.sin(t * f.bobFreq + f.phase) * f.bobAmp;
-        const sprite = pickFloaterSprite(f, t);
-        const flipX = f.vx < 0 && f.type === "spaceFish";
-
-        ctx.save();
-        if (f.win === "left") clipLeftWindow(ctx);
-        else clipCenterWindow(ctx);
-        drawPixelSprite(sprite, fx + midDx, fy + midDy, 2, flipX, f.alpha, t, f.type, f.phase);
-        ctx.restore();
       }
+      ctx.save();
+      clipLeftWindow(ctx);
+      for (const f of FLOATERS) {
+        if (f.win !== "left") continue;
+        const fy = f.y + Math.sin(t * f.bobFreq + f.phase) * f.bobAmp;
+        drawPixelSprite(pickFloaterSprite(f, t), f.x + midDx, fy + midDy, 2, f.vx < 0 && f.type === "spaceFish", f.alpha, t, f.type, f.phase);
+      }
+      ctx.restore();
+
+      ctx.save();
+      clipCenterWindow(ctx);
+      for (const f of FLOATERS) {
+        if (f.win === "left") continue;
+        const fy = f.y + Math.sin(t * f.bobFreq + f.phase) * f.bobAmp;
+        drawPixelSprite(pickFloaterSprite(f, t), f.x + midDx, fy + midDy, 2, f.vx < 0 && f.type === "spaceFish", f.alpha, t, f.type, f.phase);
+      }
+      ctx.restore();
     }
 
     // Custom user-painted 16x16 pixel sprites drifting outside the center window!
     if (customFloaters.length > 0) {
+      ctx.save();
+      clipCenterWindow(ctx);
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = 0.94;
       for (const cf of customFloaters) {
         cf.x += cf.vx * dt;
         cf.y += cf.vy * dt;
@@ -766,13 +868,9 @@
         if (cf.y < 96) cf.y = 344;
         const dx = snap2(cf.x + midDx);
         const dy = snap2(cf.y + Math.sin(t * cf.bobFreq + cf.phase) * cf.bobAmp + midDy);
-        ctx.save();
-        clipCenterWindow(ctx);
-        ctx.imageSmoothingEnabled = false;
-        ctx.globalAlpha = 0.94;
         ctx.drawImage(cf.bmp, dx, dy, 32, 32);
-        ctx.restore();
       }
+      ctx.restore();
     }
 
     // Seasonal mid-space pixel effects (outside the glass, behind Miu & cabin frame)
@@ -802,11 +900,12 @@
     if (miuSpriteImg || miuMode === "off") return;
     const img = new Image();
     img.decoding = "async";
+    img.addEventListener("load", onAssetLoaded, { once: true });
     try {
       const root = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
-      img.src = new URL("assets/img/miu/miu_sprite.png?v=40", root).href;
+      img.src = new URL("assets/img/miu/miu_sprite.png?v=41", root).href;
     } catch (_) {
-      img.src = imgUrl("miu/miu_sprite.png?v=40");
+      img.src = imgUrl("miu/miu_sprite.png?v=41");
     }
     miuSpriteImg = img;
   }
@@ -818,7 +917,7 @@
       localStorage.setItem(MIU_CABIN_KEY, next);
     } catch (_) {}
     if (next !== "off") ensureMiuSprite();
-    window.dispatchEvent(new CustomEvent("cxesty:miu-cabin-change", { detail: { mode: next } }));
+    if (reducedMotion && !isCanvasOccluded()) renderStaticFrame();
     return next;
   }
 
@@ -999,6 +1098,7 @@
     customFloaters.push(fl);
     saveCustomSprites();
     spawnMeteorShower(3);
+    if (reducedMotion && !isCanvasOccluded()) renderStaticFrame();
     return customFloaters.length;
   }
 
@@ -1007,9 +1107,56 @@
     try {
       localStorage.removeItem(CUSTOM_SPRITE_KEY);
     } catch (_) {}
+    if (reducedMotion && !isCanvasOccluded()) renderStaticFrame();
   }
 
   loadCustomSprites();
+
+  // --- Cached Static Gradients (Rebuilt only on init / resize / theme change) ---
+  const staticGrads = {
+    scopeSweep: null,
+    cctvBeam: null,
+    cctvCore: null,
+    cctvLed: null,
+    phoneGlow: null,
+    moonHalo: null,
+  };
+
+  function buildStaticGradients() {
+    const sg = ctx.createLinearGradient(-12, 0, 2, 0);
+    sg.addColorStop(0, "rgba(130, 155, 255, 0)");
+    sg.addColorStop(1, "rgba(165, 190, 255, 0.20)");
+    staticGrads.scopeSweep = sg;
+
+    const beamGrad = ctx.createRadialGradient(813, 49, 3, 813, 49, 112);
+    beamGrad.addColorStop(0, "rgba(255, 118, 152, 0.16)");
+    beamGrad.addColorStop(0.28, "rgba(175, 195, 255, 0.085)");
+    beamGrad.addColorStop(1, "rgba(130, 150, 255, 0)");
+    staticGrads.cctvBeam = beamGrad;
+
+    const coreGrad = ctx.createRadialGradient(813, 49, 2, 813, 49, 112 * 0.85);
+    coreGrad.addColorStop(0, "rgba(235, 240, 255, 0.11)");
+    coreGrad.addColorStop(1, "rgba(175, 195, 255, 0)");
+    staticGrads.cctvCore = coreGrad;
+
+    const cg = ctx.createRadialGradient(802, 42, 0.5, 802, 42, 11);
+    cg.addColorStop(0, "rgba(255, 66, 101, 0.82)");
+    cg.addColorStop(1, "rgba(255, 66, 101, 0)");
+    staticGrads.cctvLed = cg;
+
+    const pg = ctx.createRadialGradient(775, 396, 2, 775, 396, 42);
+    pg.addColorStop(0, "rgba(222, 232, 255, 1)");
+    pg.addColorStop(0.55, "rgba(162, 184, 255, 0.42)");
+    pg.addColorStop(1, "rgba(120, 145, 255, 0)");
+    staticGrads.phoneGlow = pg;
+
+    const mg = ctx.createRadialGradient(0, 0, 12, 0, 0, 38);
+    mg.addColorStop(0, "rgba(238, 212, 159, 0.28)");
+    mg.addColorStop(0.55, "rgba(238, 212, 159, 0.10)");
+    mg.addColorStop(1, "rgba(238, 212, 159, 0)");
+    staticGrads.moonHalo = mg;
+  }
+  buildStaticGradients();
 
   // --- Layer 5: Dual-Trace Retro CRT Oscilloscope (Drawn BEFORE cabin-fg.webp!) ---
   const GRAPH_POINTS = 24;
@@ -1081,11 +1228,11 @@
     ctx.fillRect(860, 328, 69, 2);
 
     const sweepX = 861 + Math.floor((t * 28) % 68);
-    const sg = ctx.createLinearGradient(sweepX - 12, 0, sweepX + 2, 0);
-    sg.addColorStop(0, "rgba(130, 155, 255, 0)");
-    sg.addColorStop(1, "rgba(165, 190, 255, 0.20)");
-    ctx.fillStyle = sg;
-    ctx.fillRect(sweepX - 12, 267, 14, 62);
+    ctx.save();
+    ctx.translate(sweepX, 0);
+    ctx.fillStyle = staticGrads.scopeSweep;
+    ctx.fillRect(-12, 267, 14, 62);
+    ctx.restore();
 
     const ptsA = [];
     const ptsB = [];
@@ -1143,11 +1290,7 @@
     const x2 = lx + Math.cos(baseAngle + spread) * len;
     const y2 = ly + Math.sin(baseAngle + spread) * len;
 
-    const beamGrad = ctx.createRadialGradient(lx, ly, 3, lx, ly, len);
-    beamGrad.addColorStop(0, "rgba(255, 118, 152, 0.16)");
-    beamGrad.addColorStop(0.28, "rgba(175, 195, 255, 0.085)");
-    beamGrad.addColorStop(1, "rgba(130, 150, 255, 0)");
-    ctx.fillStyle = beamGrad;
+    ctx.fillStyle = staticGrads.cctvBeam;
     ctx.beginPath();
     ctx.moveTo(lx, ly);
     ctx.lineTo(x1, y1);
@@ -1160,10 +1303,7 @@
     const iy1 = ly + Math.sin(baseAngle - innerSpread) * (len * 0.85);
     const ix2 = lx + Math.cos(baseAngle + innerSpread) * (len * 0.85);
     const iy2 = ly + Math.sin(baseAngle + innerSpread) * (len * 0.85);
-    const coreGrad = ctx.createRadialGradient(lx, ly, 2, lx, ly, len * 0.85);
-    coreGrad.addColorStop(0, "rgba(235, 240, 255, 0.11)");
-    coreGrad.addColorStop(1, "rgba(175, 195, 255, 0)");
-    ctx.fillStyle = coreGrad;
+    ctx.fillStyle = staticGrads.cctvCore;
     ctx.beginPath();
     ctx.moveTo(lx, ly);
     ctx.lineTo(ix1, iy1);
@@ -1206,10 +1346,8 @@
       ctx.fillStyle = `rgba(255, 66, 101, ${ledAlpha})`;
       ctx.fillRect(801, 41, 2, 2);
       ctx.globalCompositeOperation = "lighter";
-      const cg = ctx.createRadialGradient(802, 42, 0.5, 802, 42, 11);
-      cg.addColorStop(0, `rgba(255, 66, 101, ${0.82 * ledAlpha})`);
-      cg.addColorStop(1, "rgba(255, 66, 101, 0)");
-      ctx.fillStyle = cg;
+      ctx.globalAlpha = ledAlpha;
+      ctx.fillStyle = staticGrads.cctvLed;
       ctx.fillRect(790, 30, 24, 24);
       ctx.restore();
     }
@@ -1224,11 +1362,8 @@
     const phoneAlpha = 0.065 + 0.105 * phoneWave;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    const pg = ctx.createRadialGradient(775, 396, 2, 775, 396, 42);
-    pg.addColorStop(0, `rgba(222, 232, 255, ${phoneAlpha})`);
-    pg.addColorStop(0.55, `rgba(162, 184, 255, ${phoneAlpha * 0.42})`);
-    pg.addColorStop(1, "rgba(120, 145, 255, 0)");
-    ctx.fillStyle = pg;
+    ctx.globalAlpha = phoneAlpha;
+    ctx.fillStyle = staticGrads.phoneGlow;
     ctx.fillRect(732, 354, 86, 86);
     ctx.restore();
 
@@ -1711,12 +1846,10 @@
     // Soft serene moonlight halo centered precisely on the 30x30 pixel disc
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    const mg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 38);
-    mg.addColorStop(0, `rgba(238, 212, 159, ${(0.28 * haloPulse).toFixed(3)})`);
-    mg.addColorStop(0.55, `rgba(238, 212, 159, ${(0.10 * haloPulse).toFixed(3)})`);
-    mg.addColorStop(1, "rgba(238, 212, 159, 0)");
-    ctx.fillStyle = mg;
-    ctx.fillRect(mx - 24, my - 24, 78, 78);
+    ctx.globalAlpha = haloPulse;
+    ctx.translate(cx, cy);
+    ctx.fillStyle = staticGrads.moonHalo;
+    ctx.fillRect(-39, -39, 78, 78);
     ctx.restore();
 
     // 15x15 luminous pixel full moon (30x30 logical px)
@@ -2097,13 +2230,46 @@
     getActiveFestival,
   };
 
-  // --- Main Render Loop with visibilitychange Power-Saving ---
+  // --- Main Render Loop with Overlay / Visibility / Reduced-Motion Auto-Pause ---
   let lastTime = performance.now();
   let elapsed = 0;
   let rafId = null;
+  let lastCanvasTransform = "";
+
+  function isCanvasOccluded() {
+    if (document.hidden) return true;
+    if (window.CxestyCore && typeof window.CxestyCore.isFullscreenOpaqueOpen === "function") {
+      if (window.CxestyCore.isFullscreenOpaqueOpen()) return true;
+    } else {
+      const root = document.documentElement;
+      if (
+        root &&
+        (root.classList.contains("boot-open") ||
+          root.classList.contains("ny-egg-open") ||
+          root.classList.contains("viz-open"))
+      ) {
+        return true;
+      }
+      if (
+        document.querySelector(
+          ".egg-bsod, #cxesty-boot.open, #ny-egg-overlay.open, #vinyl-screensaver.open, #lab-overlay.open, #arcade-overlay.open, #pro-overlay.open, #shadow-overlay.open, #miu-lightbox.open"
+        )
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function applyCanvasTransform(val) {
+    if (val !== lastCanvasTransform) {
+      lastCanvasTransform = val;
+      canvas.style.transform = val;
+    }
+  }
 
   function renderAt(t, dt) {
-    if (config.parallax) {
+    if (config.parallax && !reducedMotion) {
       if (isTouch) {
         smoothX = Math.sin(t * 0.25) * 0.35;
         smoothY = Math.cos(t * 0.19) * 0.22;
@@ -2113,18 +2279,19 @@
       }
       const tx = (-smoothX * 7.5).toFixed(2);
       const ty = (-smoothY * 4.5).toFixed(2);
-      canvas.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      applyCanvasTransform(`translate3d(${tx}px, ${ty}px, 0)`);
     } else {
       smoothX = 0;
       smoothY = 0;
-      canvas.style.transform = "translate3d(0, 0, 0)";
+      applyCanvasTransform("translate3d(0, 0, 0)");
     }
 
     if (allLayersReady()) {
-      const deepDx = config.parallax ? Math.round(smoothX * 8) : 0;
-      const deepDy = config.parallax ? Math.round(smoothY * 5) : 0;
-      const midDx = config.parallax ? Math.round(smoothX * 4.5) : 0;
-      const midDy = config.parallax ? Math.round(smoothY * 2.8) : 0;
+      const useParallax = config.parallax && !reducedMotion;
+      const deepDx = useParallax ? Math.round(smoothX * 8) : 0;
+      const deepDy = useParallax ? Math.round(smoothY * 5) : 0;
+      const midDx = useParallax ? Math.round(smoothX * 4.5) : 0;
+      const midDy = useParallax ? Math.round(smoothY * 2.8) : 0;
       const activeFest = config.festival ? getActiveFestival() : "";
       syncFestivalTransition(activeFest, t);
 
@@ -2147,32 +2314,9 @@
       }
       if (config.stars) {
         drawConstellations(t, deepDx, deepDy);
-        for (const ms of MICRO_STARS) {
-          const a = (0.12 + 0.58 * (0.5 + 0.5 * Math.sin(t * ms.speed + ms.phase))) * config.starIntensity;
-          ctx.save();
-          if (ms.win === "left") clipLeftWindow(ctx);
-          else clipCenterWindow(ctx);
-          ctx.fillStyle = ms.pink
-            ? `rgba(255, 198, 232, ${Math.min(0.88, a)})`
-            : `rgba(225, 232, 255, ${Math.min(0.88, a)})`;
-          ctx.fillRect(snap2(ms.x + deepDx), snap2(ms.y + deepDy), 2, 2);
-          ctx.restore();
-        }
-        for (const st of PINK_STARS) {
-          const wave = 0.5 + 0.5 * Math.sin(t * st.speed + st.phase);
-          const alpha = (0.14 + 0.62 * wave) * config.starIntensity;
-          ctx.save();
-          if (st.win === "left") clipLeftWindow(ctx);
-          else clipCenterWindow(ctx);
-          drawPixelCrossSparkle(st.x + deepDx, st.y + deepDy, st.r >= 5 ? 2 : 1, alpha, st.rgb);
-          ctx.restore();
-        }
-        for (const ds of DIAMOND_STARS) {
-          ctx.save();
-          clipCenterWindow(ctx);
-          drawDiamondStar(ds, t, deepDx, deepDy);
-          ctx.restore();
-        }
+        // Batched into exactly 2 window-clipped passes (left + center) instead of ~86 per-star clips!
+        drawStarWindowPass("left", MICRO_STARS_LEFT, PINK_STARS_LEFT, DIAMOND_STARS_LEFT, t, deepDx, deepDy);
+        drawStarWindowPass("center", MICRO_STARS_CENTER, PINK_STARS_CENTER, DIAMOND_STARS_CENTER, t, deepDx, deepDy);
       }
       if (config.meteors || meteors.length > 0 || spaceShip) {
         drawMeteorsAndShip(dt, t, deepDx, deepDy);
@@ -2222,7 +2366,15 @@
     }
   }
 
+  function renderStaticFrame() {
+    renderAt(elapsed, 0);
+  }
+
   function frame(now) {
+    if (reducedMotion || isCanvasOccluded()) {
+      rafId = null;
+      return;
+    }
     rafId = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
@@ -2231,6 +2383,7 @@
   }
 
   function startLoop() {
+    if (reducedMotion || isCanvasOccluded()) return;
     if (rafId !== null) return;
     lastTime = performance.now();
     rafId = requestAnimationFrame(frame);
@@ -2243,16 +2396,65 @@
     }
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopLoop();
-    else startLoop();
-  });
+  function syncRunState() {
+    if (isCanvasOccluded()) {
+      stopLoop();
+      return;
+    }
+    if (reducedMotion) {
+      stopLoop();
+      renderStaticFrame();
+      return;
+    }
+    startLoop();
+  }
+
+  function onReducedMotionChange(e) {
+    reducedMotion = Boolean(e.matches);
+    config.parallax = !reducedMotion;
+    resizeCanvas();
+    syncRunState();
+  }
+  if (typeof reducedMotionMq.addEventListener === "function") {
+    reducedMotionMq.addEventListener("change", onReducedMotionChange);
+  } else if (typeof reducedMotionMq.addListener === "function") {
+    reducedMotionMq.addListener(onReducedMotionChange);
+  }
+
+  function onResizeOrTheme() {
+    buildStaticGradients();
+    if (reducedMotion && !isCanvasOccluded()) {
+      renderStaticFrame();
+    }
+  }
+  window.addEventListener("resize", onResizeOrTheme, { passive: true });
+  window.addEventListener("cxesty:overlay-change", syncRunState);
+  window.addEventListener("cxesty:festival-change", onResizeOrTheme);
+  document.addEventListener("visibilitychange", syncRunState);
+
+  if (typeof MutationObserver === "function" && document.documentElement) {
+    new MutationObserver((mutations) => {
+      let needThemeSync = false;
+      let needRunSync = false;
+      for (let i = 0; i < mutations.length; i++) {
+        const attr = mutations[i].attributeName;
+        if (attr === "data-mode" || attr === "data-festival") needThemeSync = true;
+        if (attr === "class") needRunSync = true;
+      }
+      if (needThemeSync) onResizeOrTheme();
+      if (needRunSync) syncRunState();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-mode", "data-festival"],
+    });
+  }
 
   window.addEventListener("beforeunload", () => {
     stopLoop();
     if (!isTouch) window.removeEventListener("mousemove", onMouseMove);
     window.removeEventListener("resize", resizeCanvas);
+    window.removeEventListener("resize", onResizeOrTheme);
   });
 
-  startLoop();
+  syncRunState();
 })();

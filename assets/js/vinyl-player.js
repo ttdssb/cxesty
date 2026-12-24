@@ -109,10 +109,33 @@
   let genPlaying = false;
   let genTimer = null;
   let genStep = 0;
+  let audioSuspendTimer = null;
+
+  function hasActiveAmbient() {
+    return ambLevels.crackle > 0 || ambLevels.hum > 0 || ambLevels.rain > 0;
+  }
+
+  function maybeSuspendAudioCtx(delayMs) {
+    clearTimeout(audioSuspendTimer);
+    if (!audioCtx || audioCtx.state !== "running") return;
+    const needsCtx = (isLocalPlaying() && !audio.muted) || hasActiveAmbient();
+    if (needsCtx) return;
+    const doSuspend = () => {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      const stillNeeds = (isLocalPlaying() && !audio.muted) || hasActiveAmbient();
+      if (!stillNeeds) audioCtx.suspend().catch(() => {});
+    };
+    if (delayMs > 0) {
+      audioSuspendTimer = setTimeout(doSuspend, delayMs);
+    } else {
+      doSuspend();
+    }
+  }
 
   function ensureAudioCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    clearTimeout(audioSuspendTimer);
     if (!audioCtx) {
       audioCtx = new AC();
       analyser = audioCtx.createAnalyser();
@@ -211,14 +234,22 @@
   function setAmbientChannel(name, pct) {
     const val = Math.max(0, Math.min(100, Number(pct) || 0));
     ambLevels[name] = val;
-    if (val > 0) setupAmbientMixer();
-    if (!audioCtx) return;
+    if (val > 0) {
+      setupAmbientMixer();
+      clearTimeout(audioSuspendTimer);
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+    if (!audioCtx) {
+      updateAmbientBadge();
+      return;
+    }
     const now = audioCtx.currentTime;
     const norm = val / 100;
     if (name === "crackle" && crackleGain) crackleGain.gain.setTargetAtTime(norm * 0.36, now, 0.06);
     if (name === "hum" && humGain) humGain.gain.setTargetAtTime(norm * 0.16, now, 0.06);
     if (name === "rain" && rainGain) rainGain.gain.setTargetAtTime(norm * 0.34, now, 0.06);
     updateAmbientBadge();
+    if (!hasActiveAmbient()) maybeSuspendAudioCtx(220);
   }
 
   function startGenerativeTrack() {
@@ -288,6 +319,7 @@
     genPlaying = false;
     clearInterval(genTimer);
     genTimer = null;
+    maybeSuspendAudioCtx(120);
   }
 
   function isLocalPlaying() {
@@ -382,7 +414,7 @@
       <div class="vinyl-ncm-player" id="vinyl-ncm-player" hidden>
         <div class="vinyl-ncm-now" id="vinyl-ncm-now" hidden>
           <span class="vinyl-ncm-now-text" id="vinyl-ncm-now-text"></span>
-          <a class="vinyl-ncm-now-link" id="vinyl-ncm-now-link" href="${NCM_PLAYLIST_URL}" target="_blank" rel="noopener">↗ 原链</a>
+          <a class="vinyl-ncm-now-link" id="vinyl-ncm-now-link" href="${NCM_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer">↗ 原链</a>
         </div>
         <div class="vinyl-ncm-embed" id="vinyl-ncm-embed" hidden></div>
       </div>
@@ -418,7 +450,7 @@
             <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-prev" title="上一首">⏮</button>
             <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-rand" title="随机点播">🎲 随机</button>
             <button type="button" class="vinyl-ncm-act" id="vinyl-ncm-next" title="下一首">⏭</button>
-            <a class="vinyl-ncm-act" id="vinyl-ncm-ext" href="${NCM_PLAYLIST_URL}" target="_blank" rel="noopener">↗ 网易云</a>
+            <a class="vinyl-ncm-act" id="vinyl-ncm-ext" href="${NCM_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer">↗ 网易云</a>
           </div>
           <button type="button" class="vinyl-ncm-act vinyl-ncm-back" id="vinyl-ncm-back" hidden>↩ 默认第1首</button>
         </div>
@@ -596,6 +628,7 @@
     iframe.setAttribute("marginwidth", "0");
     iframe.setAttribute("marginheight", "0");
     iframe.setAttribute("allow", "autoplay");
+    iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-popups");
     iframe.setAttribute("referrerpolicy", "no-referrer");
     iframe.title = title;
     elNcmEmbed.appendChild(iframe);
@@ -727,26 +760,52 @@
     if (vAmb) vAmb.classList.toggle("is-on", active);
   }
 
+  const EQ_IDLE_TRANSFORM = "scaleY(0.18)";
   let eqRaf = null;
+  let eqDirty = false;
   let pulseThrottle = 0;
 
+  function resetEqBars() {
+    if (!eqDirty) return;
+    eqDirty = false;
+    for (let i = 0; i < eqBars.length; i++) {
+      eqBars[i].style.transform = EQ_IDLE_TRANSFORM;
+    }
+  }
+
+  function shouldRunEq() {
+    return isAnyPlaying() && dock.classList.contains("expanded") && !document.hidden && !vizOpen;
+  }
+
+  function syncEqLoop() {
+    if (shouldRunEq()) {
+      if (!eqRaf) eqRaf = requestAnimationFrame(tickEq);
+    } else {
+      if (eqRaf) {
+        cancelAnimationFrame(eqRaf);
+        eqRaf = null;
+      }
+      resetEqBars();
+    }
+  }
+
   function tickEq(now) {
-    const playing = isAnyPlaying();
-    const localPlaying = isLocalPlaying();
-    if (!playing) {
+    if (!shouldRunEq()) {
       eqRaf = null;
-      eqBars.forEach((b) => (b.style.height = "4px"));
+      resetEqBars();
       return;
     }
     eqRaf = requestAnimationFrame(tickEq);
+    eqDirty = true;
+    const localPlaying = isLocalPlaying();
     if (localPlaying && analyser && freqData) {
       analyser.getByteFrequencyData(freqData);
       let bassSum = 0;
       for (let i = 0; i < eqBars.length; i++) {
         const val = freqData[i * 2 + 1] || 0;
         if (i < 3) bassSum += val;
-        const h = Math.max(4, Math.round((val / 255) * 23));
-        eqBars[i].style.height = h + "px";
+        const s = Math.max(0.18, Math.min(1, val / 255));
+        eqBars[i].style.transform = `scaleY(${s.toFixed(3)})`;
       }
       if (now - pulseThrottle > 120 && bassSum > 340) {
         pulseThrottle = now;
@@ -754,10 +813,10 @@
       }
     } else {
       const tm = now / 180;
-      eqBars.forEach((b, i) => {
-        const h = Math.round(6 + Math.abs(Math.sin(tm + i * 0.85)) * 15);
-        b.style.height = h + "px";
-      });
+      for (let i = 0; i < eqBars.length; i++) {
+        const s = 0.26 + Math.abs(Math.sin(tm + i * 0.85)) * 0.68;
+        eqBars[i].style.transform = `scaleY(${s.toFixed(3)})`;
+      }
     }
   }
 
@@ -995,8 +1054,7 @@
     if (vClose) vClose.textContent = t("✕ 退出 [Esc]", "✕ Exit [Esc]");
 
     syncNcmUi();
-
-    if (playing && !eqRaf) eqRaf = requestAnimationFrame(tickEq);
+    syncEqLoop();
   }
 
   /* ------------------------------------------------------------------------
@@ -1006,6 +1064,7 @@
     if (fullPlaylistMode) {
       audio.pause();
       stopGenerativeTrack();
+      maybeSuspendAudioCtx(120);
       const pid = (ncmData && ncmData.id) || NCM_PLAYLIST_ID;
       mountNeteaseIframe(
         `https://music.163.com/outchain/player?type=0&id=${encodeURIComponent(pid)}&auto=0&height=240`,
@@ -1022,6 +1081,7 @@
     if (tr.kind === "netease") {
       audio.pause();
       stopGenerativeTrack();
+      maybeSuspendAudioCtx(120);
       mountNeteaseIframe(
         `https://music.163.com/outchain/player?type=2&id=${encodeURIComponent(tr.id)}&auto=1&height=66`,
         86,
@@ -1047,6 +1107,7 @@
     stopGenerativeTrack();
     ensureAudioSrc();
     connectMediaAnalyser();
+    if (!audio.muted) ensureAudioCtx();
     syncTrackMeta();
     syncUi();
     audio
@@ -1066,6 +1127,7 @@
     if (fullPlaylistMode || curTrack().kind === "netease") {
       unmountNeteaseIframe();
       ncmPlaying = false;
+      maybeSuspendAudioCtx(80);
       syncTrackMeta();
       syncUi();
       return;
@@ -1077,6 +1139,7 @@
       return;
     }
     audio.pause();
+    maybeSuspendAudioCtx(80);
     syncTrackMeta();
     syncUi();
   }
@@ -1166,6 +1229,7 @@
     const target = typeof next === "boolean" ? next : !dock.classList.contains("expanded");
     dock.classList.toggle("expanded", target);
     if (elDeck) elDeck.inert = !target;
+    syncEqLoop();
     if (target && window.innerWidth <= 680) {
       window.dispatchEvent(new CustomEvent("cxesty:dock-open", { detail: { source: "vinyl" } }));
     }
@@ -1225,12 +1289,11 @@
   }
 
   function drawViz(now) {
-    if (!vizOpen || !vizCtx || !vizCanvas) {
+    if (!vizOpen || !vizCtx || !vizCanvas || document.hidden) {
       vizRaf = null;
       return;
     }
     vizRaf = requestAnimationFrame(drawViz);
-    if (document.hidden) return;
     const w = vizCanvas.width;
     const h = vizCanvas.height;
     const isNarrow = w <= 680;
@@ -1334,19 +1397,33 @@
     vizCtx.restore();
   }
 
+  let vizPrevFocus = null;
+
   function openScreensaver() {
+    vizPrevFocus = document.activeElement;
     vizOpen = true;
     vizOverlay.inert = false;
     vizOverlay.removeAttribute("aria-hidden");
     vizOverlay.classList.add("open");
     document.documentElement.classList.add("viz-open");
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
     syncTrackMeta();
     syncUi();
     resizeViz();
     requestAnimationFrame(() => {
       if (vizOpen) measureVizStage();
     });
-    if (!vizRaf) vizRaf = requestAnimationFrame(drawViz);
+    if (!vizRaf && !document.hidden) vizRaf = requestAnimationFrame(drawViz);
+    const vClose = document.getElementById("viz-close");
+    if (vClose) {
+      requestAnimationFrame(() => {
+        try {
+          vClose.focus({ preventScroll: true });
+        } catch (_) {}
+      });
+    }
   }
 
   function closeScreensaver() {
@@ -1360,7 +1437,30 @@
       cancelAnimationFrame(vizRaf);
       vizRaf = null;
     }
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
+    syncEqLoop();
+    if (vizPrevFocus && typeof vizPrevFocus.focus === "function" && document.contains(vizPrevFocus)) {
+      try {
+        vizPrevFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    vizPrevFocus = null;
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (vizRaf) {
+        cancelAnimationFrame(vizRaf);
+        vizRaf = null;
+      }
+      syncEqLoop();
+    } else {
+      if (vizOpen && !vizRaf) vizRaf = requestAnimationFrame(drawViz);
+      syncEqLoop();
+    }
+  });
 
   window.addEventListener("resize", () => {
     if (vizOpen) resizeViz();
@@ -1457,6 +1557,11 @@
   elMute.addEventListener("click", () => {
     audio.muted = !audio.muted;
     elMute.textContent = audio.muted || audio.volume === 0 ? "🔇" : "🔊";
+    if (audio.muted) {
+      maybeSuspendAudioCtx(0);
+    } else if (isLocalPlaying() || hasActiveAmbient()) {
+      ensureAudioCtx();
+    }
   });
 
   elVol.addEventListener("input", () => {
@@ -1464,6 +1569,11 @@
     audio.volume = v;
     audio.muted = v === 0;
     elMute.textContent = v === 0 ? "🔇" : "🔊";
+    if (audio.muted) {
+      maybeSuspendAudioCtx(0);
+    } else if (isLocalPlaying()) {
+      ensureAudioCtx();
+    }
     try {
       localStorage.setItem("cxesty_vinyl_vol", String(v));
     } catch (_) {}
@@ -1510,26 +1620,42 @@
   });
 
   audio.addEventListener("play", syncUi);
-  audio.addEventListener("pause", syncUi);
-  audio.addEventListener("ended", syncUi);
+  audio.addEventListener("pause", () => {
+    maybeSuspendAudioCtx(80);
+    syncUi();
+  });
+  audio.addEventListener("ended", () => {
+    maybeSuspendAudioCtx(80);
+    syncUi();
+  });
   window.addEventListener("cxesty:lang-change", () => {
     syncTrackMeta();
     syncUi();
     if (vizOpen) requestAnimationFrame(measureVizStage);
   });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (vizOpen) {
-        e.stopPropagation();
-        closeScreensaver();
-        return;
+  if (window.CxestyCore && typeof window.CxestyCore.registerEsc === "function") {
+    window.CxestyCore.registerEsc("vinyl-spec", 150, () => vizOpen, closeScreensaver);
+    window.CxestyCore.registerEsc(
+      "vinyl-dock",
+      85,
+      () => dock.classList.contains("expanded"),
+      () => setExpanded(false)
+    );
+  } else {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (vizOpen) {
+          e.stopPropagation();
+          closeScreensaver();
+          return;
+        }
+        if (dock.classList.contains("expanded")) {
+          setExpanded(false);
+        }
       }
-      if (dock.classList.contains("expanded")) {
-        setExpanded(false);
-      }
-    }
-  });
+    });
+  }
 
   if (elDeck) elDeck.inert = !dock.classList.contains("expanded");
   if (elNcmBox) elNcmBox.inert = elNcmBox.hidden;

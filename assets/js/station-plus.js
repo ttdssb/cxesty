@@ -71,85 +71,132 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Static JSON Data Loaders (Cached in memory across PJAX)
+     2. Static JSON Data Loaders (In-Flight Promise Cache across PJAX)
      ------------------------------------------------------------------------ */
-  let cacheStats = null;
-  let cacheNow = null;
-  let cacheMemos = null;
+  let statsPromise = null;
+  let nowPromise = null;
+  let memosPromise = null;
 
-  async function loadJson(path) {
-    const res = await fetch(rel(path));
-    if (!res.ok) throw new Error(path + " " + res.status);
-    return res.json();
+  function fetchJsonCached(getPromise, setPromise, path) {
+    if (window.CxestyCore && typeof window.CxestyCore.fetchJson === "function") {
+      return window.CxestyCore.fetchJson(path);
+    }
+    let p = getPromise();
+    if (!p) {
+      p = fetch(rel(path))
+        .then((res) => {
+          if (!res.ok) throw new Error(path + " " + res.status);
+          return res.json();
+        })
+        .catch((err) => {
+          setPromise(null);
+          throw err;
+        });
+      setPromise(p);
+    }
+    return p;
+  }
+
+  function fetchGithubStats() {
+    return fetchJsonCached(
+      () => statsPromise,
+      (v) => {
+        statsPromise = v;
+      },
+      "assets/data/github-stats.json"
+    );
+  }
+
+  function fetchNow() {
+    return fetchJsonCached(
+      () => nowPromise,
+      (v) => {
+        nowPromise = v;
+      },
+      "assets/data/now.json"
+    );
+  }
+
+  function fetchMemos() {
+    return fetchJsonCached(
+      () => memosPromise,
+      (v) => {
+        memosPromise = v;
+      },
+      "assets/data/memos.json"
+    );
   }
 
   async function renderPulseSection() {
     const nowSlot = document.getElementById("now-card-slot");
     const hmSlot = document.getElementById("gh-heatmap-slot");
+    const projectCards = document.querySelectorAll(".project-card");
 
-    // Load GitHub stats (powers both project card stars AND homepage heatmap)
-    try {
-      if (!cacheStats) cacheStats = await loadJson("assets/data/github-stats.json");
-    } catch (_) {}
+    // ONLY fetch github-stats.json on pages that actually render the heatmap or project cards
+    if (hmSlot || projectCards.length > 0) {
+      let stats = null;
+      try {
+        stats = await fetchGithubStats();
+      } catch (_) {}
 
-    if (cacheStats && cacheStats.repos) {
-      // Inject live stars & last push date into featured project cards
-      document.querySelectorAll(".project-card").forEach((card) => {
-        const repoEl = card.querySelector(".project-repo");
-        if (!repoEl) return;
-        const m = (repoEl.textContent || "").trim().match(/ttdssb\/([a-zA-Z0-9._-]+)/);
-        if (!m) return;
-        const info = cacheStats.repos[m[1]];
-        if (!info) return;
-        let badge = card.querySelector(".gh-live-stat");
-        if (!badge) {
-          badge = document.createElement("span");
-          badge.className = "gh-live-stat";
-          const top = card.querySelector(".project-top");
-          if (top) {
-            let meta = top.querySelector(".project-top-meta");
-            if (!meta) {
-              meta = document.createElement("div");
-              meta.className = "project-top-meta";
-              const langEl = top.querySelector(".project-lang");
-              if (langEl) meta.appendChild(langEl);
-              top.appendChild(meta);
+      if (stats && stats.repos) {
+        // Inject live stars & last push date into featured project cards
+        document.querySelectorAll(".project-card").forEach((card) => {
+          const repoEl = card.querySelector(".project-repo");
+          if (!repoEl) return;
+          const m = (repoEl.textContent || "").trim().match(/ttdssb\/([a-zA-Z0-9._-]+)/);
+          if (!m) return;
+          const info = stats.repos[m[1]];
+          if (!info) return;
+          let badge = card.querySelector(".gh-live-stat");
+          if (!badge) {
+            badge = document.createElement("span");
+            badge.className = "gh-live-stat";
+            const top = card.querySelector(".project-top");
+            if (top) {
+              let meta = top.querySelector(".project-top-meta");
+              if (!meta) {
+                meta = document.createElement("div");
+                meta.className = "project-top-meta";
+                const langEl = top.querySelector(".project-lang");
+                if (langEl) meta.appendChild(langEl);
+                top.appendChild(meta);
+              }
+              meta.appendChild(badge);
             }
-            meta.appendChild(badge);
           }
-        }
-        badge.textContent = `★ ${info.stars} · ${info.pushedAt}`;
-        badge.title = t(`GitHub 实时同步：${info.stars} Stars · 最近更新 ${info.pushedAt}`, `Synced from GitHub: ${info.stars} Stars · Updated ${info.pushedAt}`);
-      });
-    }
+          badge.textContent = `★ ${info.stars} · ${info.pushedAt}`;
+          badge.title = t(`GitHub 实时同步：${info.stars} Stars · 最近更新 ${info.pushedAt}`, `Synced from GitHub: ${info.stars} Stars · Updated ${info.pushedAt}`);
+        });
+      }
 
-    if (hmSlot && cacheStats) {
-      const weeks = Array.isArray(cacheStats.weeks) ? cacheStats.weeks : [];
-      const cellsHtml = weeks
-        .map(
-          (wk) =>
-            `<div class="hm-col">${wk
-              .map(
-                (day) =>
-                  `<i class="hm-cell lv-${day.l}" title="${escapeHtml(day.d)} · ${day.c} ${t("次提交", "contributions")}"></i>`
-              )
-              .join("")}</div>`
-        )
-        .join("");
+      if (hmSlot && hmSlot.isConnected && stats) {
+        const weeks = Array.isArray(stats.weeks) ? stats.weeks : [];
+        const cellsHtml = weeks
+          .map(
+            (wk) =>
+              `<div class="hm-col">${wk
+                .map(
+                  (day) =>
+                    `<i class="hm-cell lv-${day.l}" title="${escapeHtml(day.d)} · ${day.c} ${t("次提交", "contributions")}"></i>`
+                )
+                .join("")}</div>`
+          )
+          .join("");
 
-      hmSlot.innerHTML = `
+        hmSlot.innerHTML = `
         <div class="pulse-head">
           <div>
-            <div class="pulse-kicker">GITHUB PULSE · @${escapeHtml(cacheStats.username || "ttdssb")}</div>
+            <div class="pulse-kicker">GITHUB PULSE · @${escapeHtml(stats.username || "ttdssb")}</div>
             <h3>${t("开源代码提交热力图", "GitHub Contribution Graph")}</h3>
           </div>
-          <span class="pulse-pill">★ ${cacheStats.totalStars || 0} Stars · ${cacheStats.publicRepos || 0} Repos</span>
+          <span class="pulse-pill">★ ${stats.totalStars || 0} Stars · ${stats.publicRepos || 0} Repos</span>
         </div>
         <div class="hm-scroll" aria-label="GitHub Contribution Heatmap">
           <div class="hm-grid">${cellsHtml}</div>
         </div>
         <div class="hm-foot">
-          <span>${t(`近一年累计 ${cacheStats.totalContributions || 0} 次公开贡献（每日 GitHub Action 自动同步）`, `${cacheStats.totalContributions || 0} contributions in the past year (daily Action sync)`)}</span>
+          <span>${t(`近一年累计 ${stats.totalContributions || 0} 次公开贡献（每日 GitHub Action 自动同步）`, `${stats.totalContributions || 0} contributions in the past year (daily Action sync)`)}</span>
           <div class="hm-legend" aria-hidden="true">
             <span>Less</span>
             <i class="hm-cell lv-0"></i><i class="hm-cell lv-1"></i><i class="hm-cell lv-2"></i><i class="hm-cell lv-3"></i><i class="hm-cell lv-4"></i>
@@ -158,39 +205,41 @@
         </div>
       `;
 
-      if (window.innerWidth <= 768) {
-        const hmScroll = hmSlot.querySelector(".hm-scroll");
-        if (hmScroll) {
-          hmScroll.scrollLeft = hmScroll.scrollWidth;
-          requestAnimationFrame(() => {
+        if (window.innerWidth <= 768) {
+          const hmScroll = hmSlot.querySelector(".hm-scroll");
+          if (hmScroll) {
             hmScroll.scrollLeft = hmScroll.scrollWidth;
-          });
+            requestAnimationFrame(() => {
+              hmScroll.scrollLeft = hmScroll.scrollWidth;
+            });
+          }
         }
       }
     }
 
     if (nowSlot) {
+      let nowData = null;
       try {
-        if (!cacheNow) cacheNow = await loadJson("assets/data/now.json");
+        nowData = await fetchNow();
       } catch (_) {}
-      if (cacheNow) {
+      if (nowData && nowSlot.isConnected) {
         const lang = isEn() ? "en" : "zh";
-        const bat = Math.max(0, Math.min(100, Number(cacheNow.battery) || 70));
+        const bat = Math.max(0, Math.min(100, Number(nowData.battery) || 70));
         nowSlot.innerHTML = `
           <div class="pulse-head">
             <div>
-              <div class="pulse-kicker">NOW · ${escapeHtml(cacheNow.updated || "2026")}</div>
+              <div class="pulse-kicker">NOW · ${escapeHtml(nowData.updated || "2026")}</div>
               <h3>${t("站长此刻在干嘛", "What I'm Up To Now")}</h3>
             </div>
             <span class="pulse-pill is-bat">⚡ ${bat}%</span>
           </div>
           <div class="now-bat-track"><div class="now-bat-fill" style="width:${bat}%"></div></div>
           <ul class="now-list">
-            <li><span>${t("当前状态", "STATUS")}</span><strong>${escapeHtml(cacheNow.status[lang])}</strong></li>
-            <li><span>${t("正在折腾", "BUILDING")}</span><strong>${escapeHtml(cacheNow.building[lang])}</strong></li>
-            <li><span>${t("单曲循环", "SPINNING")}</span><strong>${escapeHtml(cacheNow.listening)}</strong></li>
+            <li><span>${t("当前状态", "STATUS")}</span><strong>${escapeHtml(nowData.status[lang])}</strong></li>
+            <li><span>${t("正在折腾", "BUILDING")}</span><strong>${escapeHtml(nowData.building[lang])}</strong></li>
+            <li><span>${t("单曲循环", "SPINNING")}</span><strong>${escapeHtml(nowData.listening)}</strong></li>
           </ul>
-          <blockquote class="now-quote">「${escapeHtml(cacheNow.thinking[lang])}」</blockquote>
+          <blockquote class="now-quote">「${escapeHtml(nowData.thinking[lang])}」</blockquote>
         `;
       }
     }
@@ -204,14 +253,15 @@
   async function renderMemosSection() {
     const slot = document.getElementById("memos-wall-slot");
     if (!slot) return;
+    let memos = null;
     try {
-      if (!cacheMemos) cacheMemos = await loadJson("assets/data/memos.json");
+      memos = await fetchMemos();
     } catch (_) {}
-    if (!Array.isArray(cacheMemos)) return;
+    if (!Array.isArray(memos) || !slot.isConnected) return;
 
     const lang = isEn() ? "en" : "zh";
-    const tags = ["all", ...Array.from(new Set(cacheMemos.map((m) => m.tag).filter(Boolean)))];
-    const filtered = activeMemoTag === "all" ? cacheMemos : cacheMemos.filter((m) => m.tag === activeMemoTag);
+    const tags = ["all", ...Array.from(new Set(memos.map((m) => m.tag).filter(Boolean)))];
+    const filtered = activeMemoTag === "all" ? memos : memos.filter((m) => m.tag === activeMemoTag);
 
     slot.innerHTML = `
       <div class="memos-box">
@@ -411,9 +461,15 @@
 
   syncPage();
   window.addEventListener("cxesty:lang-change", syncPage);
+  window.addEventListener("cxesty:page-ready", syncPage);
 
-  window.CxestyPlus = {
+  const stationApi = {
     syncPage,
     installPwa,
+    fetchGithubStats,
+    fetchNow,
+    fetchMemos,
   };
+  window.CxestyPlus = stationApi;
+  window.CxestyStation = stationApi;
 })();

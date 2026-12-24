@@ -3,7 +3,7 @@
    Layers cleanly on top of assets/js/miu-companion.js:
    1. Live 4-state aligned v5 pixel sprite swapping across #miu-dock,
       .miu-showcase-sprite, and /miu/ #miu-pod-sprite synced to data-band
-      (flat / glitch / dissoc / breach) with cache-busted ?v=40 URLs.
+      (flat / glitch / dissoc / breach) with cache-busted ?v=41 URLs.
    2. True Fourth-Wall Sensors (never opens #miu-breach-hud uninvited!):
       - Tab-away visibilitychange return quip (after >= 10s away)
       - Late-night (00:00–04:59) low-battery whisper once per session
@@ -30,12 +30,12 @@
   const t = (zh, en) => (isEn() ? en : zh);
 
   const SPRITE_MAP = {
-    flat: rel("assets/img/miu/miu_flat.png?v=40"),
-    glitch: rel("assets/img/miu/miu_glitch.png?v=40"),
-    dissoc: rel("assets/img/miu/miu_dissoc.png?v=40"),
-    breach: rel("assets/img/miu/miu_breach.png?v=40"),
+    flat: rel("assets/img/miu/miu_flat.png?v=41"),
+    glitch: rel("assets/img/miu/miu_glitch.png?v=41"),
+    dissoc: rel("assets/img/miu/miu_dissoc.png?v=41"),
+    breach: rel("assets/img/miu/miu_breach.png?v=41"),
   };
-  const FALLBACK_SPRITE = rel("assets/img/miu/miu_sprite.png?v=40");
+  const FALLBACK_SPRITE = rel("assets/img/miu/miu_sprite.png?v=41");
 
   const FESTIVAL_REACTIONS = {
     xmas: {
@@ -81,13 +81,23 @@
   };
 
   const BLOCKING_OVERLAY_SEL =
-    "#cxesty-boot.open, #ny-egg-overlay.open, #festival-modal.open, .fest-modal-backdrop.open, .pro-overlay.open, #miu-modal.open, #miu-lightbox.open, #lab-overlay.open, #vinyl-screensaver.open, #shadow-overlay.open, #about-drawer.open, .modal-backdrop.open";
+    "#cxesty-boot.open, #ny-egg-overlay.open, #festival-modal.open, .fest-modal-backdrop.open, .pro-overlay.open, #miu-modal.open, #miu-lightbox.open, #lab-overlay.open, #vinyl-screensaver.open, #shadow-overlay.open, #about-drawer.open, .modal-backdrop.open, .egg-bsod";
 
-  // Preload all 4 aligned v5 state sprites smoothly
-  Object.keys(SPRITE_MAP).forEach((k) => {
-    const img = new Image();
-    img.src = SPRITE_MAP[k];
-  });
+  // Lazy sprite preloader (skips saveData / slow 2G; triggered only on user hover/band interaction!)
+  let spritesPreloaded = false;
+  function preloadSpritesLazy() {
+    if (spritesPreloaded) return;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/i.test(conn.effectiveType || ""))) return;
+    spritesPreloaded = true;
+    const active = getActiveBand();
+    Object.keys(SPRITE_MAP).forEach((k) => {
+      if (k === active) return;
+      const img = new Image();
+      img.decoding = "async";
+      img.src = SPRITE_MAP[k];
+    });
+  }
 
   function getActiveBand() {
     if (window.CxestyMiu && typeof window.CxestyMiu.getBand === "function") {
@@ -144,12 +154,30 @@
     syncAllSprites(Boolean(withFlash));
   }
 
+  let overlayBlockedCache = false;
+
   function isOverlayBlocking() {
     const root = document.documentElement;
-    if (root && (root.classList.contains("boot-open") || root.classList.contains("ny-egg-open"))) {
+    if (root && (root.classList.contains("boot-open") || root.classList.contains("ny-egg-open") || root.classList.contains("viz-open"))) {
+      overlayBlockedCache = true;
       return true;
     }
-    return Boolean(document.querySelector(BLOCKING_OVERLAY_SEL));
+    if (window.CxestyCore && typeof window.CxestyCore.isHighOverlayOpen === "function" && window.CxestyCore.isHighOverlayOpen()) {
+      overlayBlockedCache = true;
+      return true;
+    }
+    overlayBlockedCache = Boolean(document.querySelector(BLOCKING_OVERLAY_SEL));
+    return overlayBlockedCache;
+  }
+
+  function refreshOverlayBlockedCache() {
+    const wasBlocked = overlayBlockedCache;
+    const blocked = isOverlayBlocking();
+    if (wasBlocked && !blocked && (pendingSpeech || pendingLandingGreet)) {
+      stopOverlayWatch();
+      clearTimeout(pendingFlushTimer);
+      pendingFlushTimer = setTimeout(flushPendingAfterOverlay, 300);
+    }
   }
 
   function isDockBubbleAllowed() {
@@ -199,8 +227,15 @@
         attributes: true,
         attributeFilter: ["data-band"],
       });
+      dock.addEventListener("pointerenter", preloadSpritesLazy, { once: true, passive: true });
+    }
+    const pod = document.getElementById("miu-pod");
+    if (pod && !pod.dataset.v5PreloadBound) {
+      pod.dataset.v5PreloadBound = "1";
+      pod.addEventListener("pointerenter", preloadSpritesLazy, { once: true, passive: true });
     }
     syncAllSprites(false);
+    refreshOverlayBlockedCache();
   }
 
   // Deferred speech queue while fullscreen modals (#festival-modal / #ny-egg-overlay / #cxesty-boot) are open
@@ -466,15 +501,20 @@
     }
   });
 
-  // Fourth-Wall Sensor 2: Rapid Mouse Shake Reaction (rate-limited, never opens #miu-breach-hud)
+  // Fourth-Wall Sensor 2: Rapid Mouse Shake Reaction (>=50ms throttled, zero per-move DOM query!)
   let lastX = 0;
   let lastY = 0;
   let shakeScore = 0;
   let lastShakeAt = 0;
+  let lastMoveTs = 0;
   document.addEventListener(
     "mousemove",
     (e) => {
-      if (isOverlayBlocking()) {
+      if (document.hidden) return;
+      const now = performance.now();
+      if (now - lastMoveTs < 50) return;
+      lastMoveTs = now;
+      if (overlayBlockedCache || (e.target && e.target.closest && e.target.closest(BLOCKING_OVERLAY_SEL))) {
         shakeScore = 0;
         return;
       }
@@ -483,9 +523,10 @@
       lastY = e.clientY;
       if (d > 145) {
         shakeScore += 1;
-        if (shakeScore >= 11 && Date.now() - lastShakeAt > 30000) {
+        if (shakeScore >= 7 && Date.now() - lastShakeAt > 30000) {
           shakeScore = 0;
           lastShakeAt = Date.now();
+          preloadSpritesLazy();
           setMiuExpressionBand("dissoc", false);
           speakInDock(
             "光标晃这么快干嘛，旁边的 8-bit 像素猫眼都跟着看花了。",
@@ -493,7 +534,18 @@
           );
         }
       } else {
-        shakeScore = Math.max(0, shakeScore - 0.15);
+        shakeScore = Math.max(0, shakeScore - 0.35);
+      }
+    },
+    { passive: true }
+  );
+
+  // Lazy preload when user clicks any band selector button
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.target && e.target.closest && e.target.closest("[data-miu-band]")) {
+        preloadSpritesLazy();
       }
     },
     { passive: true }
@@ -536,14 +588,9 @@
 
   bindFestivalListeners();
 
-  // Re-sync cleanly after PJAX navigation
-  if (typeof MutationObserver === "function" && document.body) {
-    new MutationObserver(() => bindBandObservers()).observe(document.body, {
-      childList: true,
-      subtree: false,
-    });
-  }
+  // Re-sync cleanly after PJAX navigation & overlay changes (zero document.body MutationObserver!)
   window.addEventListener("cxesty:page-ready", bindBandObservers);
+  window.addEventListener("cxesty:overlay-change", refreshOverlayBlockedCache);
 
   window.CxestyMiuV5 = {
     sync: bindBandObservers,
@@ -556,7 +603,6 @@
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bootMiuV5, { once: true });
   } else {
-    document.addEventListener("DOMContentLoaded", bootMiuV5, { once: true });
-    setTimeout(bootMiuV5, 0);
+    bootMiuV5();
   }
 })();

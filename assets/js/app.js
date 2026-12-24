@@ -6,18 +6,33 @@
 (function () {
   "use strict";
 
+  const core = window.CxestyCore || null;
+  const VER = (core && core.version) || "41";
   const basePath = (document.body && document.body.dataset.base) || ".";
-  const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
+  const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
   const siteRootUrl = new URL(siteRoot);
 
   const rel = (p) => {
+    if (core && typeof core.rel === "function") return core.rel(p);
     if (!p) return siteRoot;
     if (p.startsWith("#")) return siteRoot + p;
     return new URL(p, siteRoot).href;
   };
-  const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
+  const isEn = () => (core ? core.isEn() : Boolean(window.CxestyI18n && window.CxestyI18n.isEn()));
   const t = (zh, en) => (isEn() ? en : zh);
+  const safeHttpsUrl = (url) => {
+    if (core && typeof core.safeHttpsUrl === "function") return core.safeHttpsUrl(url);
+    if (typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (!/^https:\/\//i.test(trimmed)) return "";
+    try {
+      const u = new URL(trimmed);
+      return u.protocol === "https:" ? u.href : "";
+    } catch (_) {
+      return "";
+    }
+  };
 
   /* ------------------------------------------------------------------------
      1. Toast Notification Helper
@@ -207,8 +222,29 @@
   }
 
   let immersiveFullscreen = false;
+
+  function ensureImmersiveExitBtn() {
+    let btn = document.getElementById("btn-exit-immersive");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "btn-exit-immersive";
+      btn.className = "immersive-exit";
+      btn.type = "button";
+      btn.innerHTML =
+        `<span>${escapeHtml(t("✦ 点击星空发射像素流星", "✦ Click sky to shoot pixel meteors"))}</span>` +
+        `<strong>${escapeHtml(t("退出壁纸 [Esc]", "Exit Wallpaper [Esc]"))}</strong>`;
+      document.body.appendChild(btn);
+    }
+    if (!btn.dataset.immBound) {
+      btn.dataset.immBound = "1";
+      btn.addEventListener("click", () => toggleImmersive(false));
+    }
+    return btn;
+  }
+
   function toggleImmersive(force) {
     const next = typeof force === "boolean" ? force : !document.documentElement.classList.contains("immersive-wallpaper");
+    if (next) ensureImmersiveExitBtn();
     document.documentElement.classList.toggle("immersive-wallpaper", next);
     if (next) {
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
@@ -227,6 +263,7 @@
         document.exitFullscreen().catch(() => {});
       }
     }
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
   }
 
   document.addEventListener("fullscreenchange", () => {
@@ -271,7 +308,8 @@
   if (btnCrt) btnCrt.addEventListener("click", () => toggleCrt());
 
   const exitImmersiveBtn = document.getElementById("btn-exit-immersive");
-  if (exitImmersiveBtn) {
+  if (exitImmersiveBtn && !exitImmersiveBtn.dataset.immBound) {
+    exitImmersiveBtn.dataset.immBound = "1";
     exitImmersiveBtn.addEventListener("click", () => toggleImmersive(false));
   }
 
@@ -317,68 +355,135 @@
   setInterval(updateClocks, 1000);
 
   /* ------------------------------------------------------------------------
-     5. Mini Dual-Trace Oscilloscope (Re-attachable on PJAX homepage return)
+     5. Mini Dual-Trace Oscilloscope (Pauses offscreen / hidden / opaque / PRM)
      ------------------------------------------------------------------------ */
   let scopeBoost = 0.25;
   let scopePhase = 0;
   let scopeRafId = null;
+  let scopeCanvasRef = null;
+  let scopeCtxRef = null;
+  let scopeInView = true;
+  let scopeIO = null;
+  const reducedMotionMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
-  window.addEventListener("cxesty:pulse", (e) => {
-    scopeBoost = Math.min(1.5, scopeBoost + ((e.detail && e.detail.strength) || 0.7));
-  });
+  function renderScopeFrame() {
+    if (!scopeCanvasRef || !scopeCtxRef) return;
+    const w = scopeCanvasRef.width;
+    const h = scopeCanvasRef.height;
+    const sCtx = scopeCtxRef;
+    sCtx.clearRect(0, 0, w, h);
 
-  function mountMiniScope() {
+    sCtx.strokeStyle = "rgba(183, 189, 248, 0.14)";
+    sCtx.beginPath();
+    sCtx.moveTo(0, h / 2);
+    sCtx.lineTo(w, h / 2);
+    sCtx.stroke();
+
+    sCtx.strokeStyle = "#8bd5ca";
+    sCtx.lineWidth = 1.6;
+    sCtx.beginPath();
+    for (let x = 0; x <= w; x += 3) {
+      const env = Math.sin((x / w) * Math.PI);
+      const y = h / 2 + Math.sin(x * 0.08 + scopePhase) * (5 + scopeBoost * 9) * env;
+      if (x === 0) sCtx.moveTo(x, y);
+      else sCtx.lineTo(x, y);
+    }
+    sCtx.stroke();
+
+    sCtx.strokeStyle = "#f5c2e7";
+    sCtx.lineWidth = 1.4;
+    sCtx.beginPath();
+    for (let x = 0; x <= w; x += 3) {
+      const env = Math.sin((x / w) * Math.PI);
+      const y = h / 2 + Math.cos(x * 0.11 - scopePhase * 1.25) * (4 + scopeBoost * 7) * env;
+      if (x === 0) sCtx.moveTo(x, y);
+      else sCtx.lineTo(x, y);
+    }
+    sCtx.stroke();
+  }
+
+  function shouldRunScope() {
+    if (!scopeCanvasRef || !scopeCtxRef || !document.body.contains(scopeCanvasRef)) return false;
+    if (document.hidden || !scopeInView) return false;
+    if (reducedMotionMq && reducedMotionMq.matches) return false;
+    if (core && typeof core.isFullscreenOpaqueOpen === "function" && core.isFullscreenOpaqueOpen()) return false;
+    return true;
+  }
+
+  function stopScopeLoop() {
     if (scopeRafId !== null) {
       cancelAnimationFrame(scopeRafId);
       scopeRafId = null;
     }
-    const scopeCanvas = document.getElementById("mini-scope");
-    if (!scopeCanvas) return;
-    const sCtx = scopeCanvas.getContext("2d");
-    if (!sCtx) return;
+  }
 
+  function syncScopeLoop() {
+    if (!shouldRunScope()) {
+      stopScopeLoop();
+      return;
+    }
+    if (scopeRafId !== null) return;
     function drawScope() {
-      if (!document.body.contains(scopeCanvas)) {
+      if (!shouldRunScope()) {
         scopeRafId = null;
         return;
       }
-      scopeRafId = requestAnimationFrame(drawScope);
-      if (document.hidden) return;
-      const w = scopeCanvas.width;
-      const h = scopeCanvas.height;
-      sCtx.clearRect(0, 0, w, h);
       scopePhase += 0.08 + scopeBoost * 0.08;
       scopeBoost = Math.max(0.22, scopeBoost * 0.96);
-
-      sCtx.strokeStyle = "rgba(183, 189, 248, 0.14)";
-      sCtx.beginPath();
-      sCtx.moveTo(0, h / 2);
-      sCtx.lineTo(w, h / 2);
-      sCtx.stroke();
-
-      sCtx.strokeStyle = "#8bd5ca";
-      sCtx.lineWidth = 1.6;
-      sCtx.beginPath();
-      for (let x = 0; x <= w; x += 3) {
-        const env = Math.sin((x / w) * Math.PI);
-        const y = h / 2 + Math.sin(x * 0.08 + scopePhase) * (5 + scopeBoost * 9) * env;
-        if (x === 0) sCtx.moveTo(x, y);
-        else sCtx.lineTo(x, y);
-      }
-      sCtx.stroke();
-
-      sCtx.strokeStyle = "#f5c2e7";
-      sCtx.lineWidth = 1.4;
-      sCtx.beginPath();
-      for (let x = 0; x <= w; x += 3) {
-        const env = Math.sin((x / w) * Math.PI);
-        const y = h / 2 + Math.cos(x * 0.11 - scopePhase * 1.25) * (4 + scopeBoost * 7) * env;
-        if (x === 0) sCtx.moveTo(x, y);
-        else sCtx.lineTo(x, y);
-      }
-      sCtx.stroke();
+      renderScopeFrame();
+      scopeRafId = requestAnimationFrame(drawScope);
     }
     scopeRafId = requestAnimationFrame(drawScope);
+  }
+
+  window.addEventListener("cxesty:pulse", (e) => {
+    scopeBoost = Math.min(1.5, scopeBoost + ((e.detail && e.detail.strength) || 0.7));
+    if (reducedMotionMq && reducedMotionMq.matches) renderScopeFrame();
+  });
+  document.addEventListener("visibilitychange", syncScopeLoop);
+  window.addEventListener("cxesty:overlay-change", syncScopeLoop);
+  if (reducedMotionMq && typeof reducedMotionMq.addEventListener === "function") {
+    reducedMotionMq.addEventListener("change", () => {
+      if (reducedMotionMq.matches) {
+        stopScopeLoop();
+        renderScopeFrame();
+      } else {
+        syncScopeLoop();
+      }
+    });
+  }
+
+  function mountMiniScope() {
+    stopScopeLoop();
+    if (scopeIO) {
+      scopeIO.disconnect();
+      scopeIO = null;
+    }
+    const scopeCanvas = document.getElementById("mini-scope");
+    if (!scopeCanvas) {
+      scopeCanvasRef = null;
+      scopeCtxRef = null;
+      return;
+    }
+    const sCtx = scopeCanvas.getContext("2d");
+    if (!sCtx) return;
+    scopeCanvasRef = scopeCanvas;
+    scopeCtxRef = sCtx;
+    scopeInView = true;
+
+    renderScopeFrame();
+
+    if (typeof IntersectionObserver === "function") {
+      scopeIO = new IntersectionObserver(
+        (entries) => {
+          scopeInView = Boolean(entries[0] && entries[0].isIntersecting);
+          syncScopeLoop();
+        },
+        { threshold: 0.01 }
+      );
+      scopeIO.observe(scopeCanvas);
+    }
+    syncScopeLoop();
   }
 
   /* ------------------------------------------------------------------------
@@ -432,7 +537,7 @@
       "Catppuccin Macchiato 永远的神，嘻嘻喵",
       "检测到站长又在深夜改 CSS……记得喝水喵",
       "我不会抢 ABOUT ME 的台词，我只是路过卖个萌 (=^･ω･^=)",
-      "v20 已就位，?v=N 也同步升了，红线一条没踩喵 ✓",
+      `v${VER} 已就位，?v=N 也同步升了，红线一条没踩喵 ✓`,
       "再召唤我一次，我就……还是只会嘻嘻喵",
     ],
     en: [
@@ -441,7 +546,7 @@
       "Catppuccin Macchiato forever, hehe-meow",
       "Detected the station keeper tweaking CSS late again... drink some water, meow",
       "Not stealing ABOUT ME's lines, just dropping by to be cute (=^･ω･^=)",
-      "v20 is live, ?v=N bumped everywhere, zero red lines crossed ✓",
+      `v${VER} is live, ?v=N bumped everywhere, zero red lines crossed ✓`,
       "Summon me again and I'll... still only say hehe-meow",
     ],
   };
@@ -497,7 +602,7 @@
   let geminiZeroGT = null;
   const GEMINI_QUIPS = {
     zh: [
-      "✦ Antigravity 零重力上线！从 v1 一路搓到 v40，这艘轨道站比重力还难拉回来~",
+      `✦ Antigravity 零重力上线！从 v1 一路搓到 v${VER}，这艘轨道站比重力还难拉回来~`,
       "黑胶无中心钉红线 ✓ · 纯 LF ✓ · 零墙外依赖 ✓ — 双星护航绝不掉链子 ✦",
       "刚帮太空舱窗外挂完像素雪花，又给跨年画了颗伪 3D 公转地球，还顺手留了全景开关！",
       "Sector 3-250 的未寻刚冲我眨了下眼——放心，第四面墙我帮她加固了一层蓝宝石边 ✧",
@@ -506,7 +611,7 @@
       "检测到站长正在检查终端彩蛋……零重力场已开启 3.6 秒，请抓好手里的猫薄荷 ✦",
     ],
     en: [
-      "✦ Antigravity Zero-G online! Built from v1 to v40—this orbital station refuses to come back down~",
+      `✦ Antigravity Zero-G online! Built from v1 to v${VER}—this orbital station refuses to come back down~`,
       "Zero vinyl center nail ✓ · Pure LF ✓ · Zero blocked CDNs ✓ — Twin-Star escort standing by ✦",
       "Just hung pixel snow outside the Space Cabin and wired a pseudo-3D orbiting Earth with Panorama Mode!",
       "Miu over in Sector 3-250 just blinked at me—reinforced her fourth wall with a Sapphire rim ✧",
@@ -896,6 +1001,7 @@
   }
 
   function escapeHtml(str) {
+    if (core && typeof core.escapeHtml === "function") return core.escapeHtml(str);
     return String(str == null ? "" : str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
@@ -904,6 +1010,7 @@
     if (!termBody) return;
     const div = document.createElement("div");
     div.className = "term-line";
+    div.dataset.userCmd = "1";
     div.innerHTML = html;
     termBody.appendChild(div);
     termBody.scrollTop = termBody.scrollHeight;
@@ -1211,7 +1318,7 @@
       appendTermHtml(
         `<span class="term-val">${t("你好！我是 TTDSSB / Cxesty。", "Hi! I'm TTDSSB / Cxesty.")}</span>\n` +
         `<span class="term-muted">${t("已为你展开侧边栏 About Me（Neon · Claude · DeepSeek 三重视角，已过滤隐私）。", "Opened About Me sidebar (3 AI lenses: Neon · Claude · DeepSeek, privacy-filtered).")}</span>\n` +
-        `<span class="term-key">GitHub:</span> <a href="https://github.com/ttdssb" target="_blank" rel="noopener">https://github.com/ttdssb</a>`
+        `<span class="term-key">GitHub:</span> <a href="https://github.com/ttdssb" target="_blank" rel="noopener noreferrer">https://github.com/ttdssb</a>`
       );
       if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
     } else if (bin === "cat" && parts.length > 1) {
@@ -1488,11 +1595,17 @@
     if (dSw) dSw.textContent = st.swState;
   }
 
+  let diagLastFocus = null;
+
   function openDiag() {
     refreshTelemetry();
     const diagModal = document.getElementById("diag-modal");
     if (diagModal) {
+      if (!diagModal.classList.contains("open")) diagLastFocus = document.activeElement;
       diagModal.classList.add("open");
+      if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
+      const closeBtn = diagModal.querySelector("[data-close-modal]");
+      if (closeBtn) setTimeout(() => closeBtn.focus({ preventScroll: true }), 40);
     } else {
       const st = getPerfStats();
       showToast(`⚡ ${st.host} · TTFB ${st.ttfbMs} · 0 墙外依赖`);
@@ -1501,22 +1614,38 @@
 
   function closeDiag() {
     const diagModal = document.getElementById("diag-modal");
-    if (diagModal) diagModal.classList.remove("open");
+    if (!diagModal || !diagModal.classList.contains("open")) return;
+    diagModal.classList.remove("open");
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
+    if (diagLastFocus && typeof diagLastFocus.focus === "function" && document.contains(diagLastFocus)) {
+      try {
+        diagLastFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    diagLastFocus = null;
   }
 
   window.addEventListener("load", () => setTimeout(refreshTelemetry, 120));
 
+  const BVID_RE = /^BV[0-9A-Za-z]+$/;
+
   function mountCinemaIframe(bvid) {
     const stage = document.getElementById("cinema-stage");
     if (!stage) return false;
-    const cleanBv = String(bvid || "BV1dGUWzAE63").trim();
+    const candidate = String(bvid || "BV1dGUWzAE63").trim();
+    if (!BVID_RE.test(candidate)) {
+      showToast(t("无效的 Bilibili BV 号，已拦截加载", "Invalid Bilibili BVID blocked"));
+      return false;
+    }
     const iframe = document.createElement("iframe");
-    iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(cleanBv)}&page=1&high_quality=1&danmaku=0&as_wide=0&autoplay=1`;
+    iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(candidate)}&page=1&high_quality=1&danmaku=0&as_wide=0&autoplay=1`;
     iframe.allowFullscreen = true;
+    iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-popups");
+    iframe.setAttribute("referrerpolicy", "no-referrer");
     iframe.setAttribute("allow", "autoplay; fullscreen");
     iframe.setAttribute("scrolling", "no");
     iframe.setAttribute("frameborder", "0");
-    iframe.title = `Bilibili Video ${cleanBv}`;
+    iframe.title = `Bilibili Video ${candidate}`;
     stage.innerHTML = "";
     stage.appendChild(iframe);
     return true;
@@ -1529,7 +1658,8 @@
     const targetBtn = btns.find((b) => b.dataset.cinemaBvid === bvid) || btns[0];
     if (!targetBtn) return;
     const wasActive = targetBtn.classList.contains("active");
-    const cleanBv = targetBtn.dataset.cinemaBvid || "BV1dGUWzAE63";
+    const rawBv = String(targetBtn.dataset.cinemaBvid || "BV1dGUWzAE63").trim();
+    const cleanBv = BVID_RE.test(rawBv) ? rawBv : "BV1dGUWzAE63";
     const ch = targetBtn.dataset.cinemaCh || "";
     const titleZh = targetBtn.dataset.cinemaTitle || cleanBv;
     const titleEn = targetBtn.dataset.cinemaTitleEn || titleZh;
@@ -1726,19 +1856,23 @@
         `https://github.com/${GB_REPO}/issues/new?labels=guestbook` +
         `&title=${encodeURIComponent(title)}` +
         `&body=${encodeURIComponent(msg)}`;
-      window.open(ghUrl, "_blank", "noopener");
+      window.open(ghUrl, "_blank", "noopener,noreferrer");
       showToast(t("已预填留言前往 GitHub 确认提交，发布后刷新即全站可见 ✦", "Pre-filled on GitHub—submit and refresh to see it live ✦"));
       return;
     }
   });
 
   /* ------------------------------------------------------------------------
-     9B. Orbital Guestbook Engine (GitHub Issues + Issue #1 Comments + Local)
+     9B. Orbital Guestbook Engine (GitHub Issues + 3-min TTL + AbortController)
      ------------------------------------------------------------------------ */
   const GB_REPO = "ttdssb/cxesty";
   const GB_CACHE_KEY = "cxesty_gb_cache_v1";
   const GB_LOCAL_KEY = "cxesty_gb_local_v1";
+  const GB_TTL_MS = 3 * 60 * 1000;
   let gbSelectedMood = "✦ 路过打卡";
+  let gbLastFetchAt = 0;
+  let gbMemItems = null;
+  let gbAbortCtrl = null;
 
   const GB_FALLBACK_WELCOME = [
     {
@@ -1788,10 +1922,25 @@
     } catch (_) {}
   }
 
+  function sanitizeGbItem(item) {
+    if (!item || typeof item !== "object") return null;
+    const isOwner = Boolean(item.isOwner || item.author === "ttdssb");
+    return {
+      ...item,
+      isOwner,
+      url: safeHttpsUrl(item.url) || "https://github.com/ttdssb/cxesty/issues/1",
+      avatar: isOwner ? rel("assets/img/avatar-glitch.webp") : safeHttpsUrl(item.avatar),
+    };
+  }
+
   function getCachedGhMessages() {
+    if (Array.isArray(gbMemItems) && gbMemItems.length > 0) return gbMemItems;
     try {
       const raw = JSON.parse(localStorage.getItem(GB_CACHE_KEY) || "null");
-      if (Array.isArray(raw) && raw.length > 0) return raw;
+      if (Array.isArray(raw) && raw.length > 0) {
+        const clean = raw.map(sanitizeGbItem).filter(Boolean);
+        if (clean.length > 0) return clean;
+      }
     } catch (_) {}
     return GB_FALLBACK_WELCOME;
   }
@@ -1800,7 +1949,8 @@
     const wall = document.getElementById("gb-wall");
     if (!wall) return;
     const locals = getLocalNotes();
-    const merged = [...locals, ...ghItems].sort(
+    const safeGh = (Array.isArray(ghItems) ? ghItems : []).map(sanitizeGbItem).filter(Boolean);
+    const merged = [...locals, ...safeGh].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     );
 
@@ -1814,8 +1964,9 @@
         const isLocal = item.source === "local";
         const isOwner = Boolean(item.isOwner || item.author === "ttdssb");
         const initial = escapeHtml((item.author || "C").slice(0, 1).toUpperCase());
-        const avatarHtml = item.avatar
-          ? `<img class="gb-avatar" src="${escapeHtml(item.avatar)}" alt="${escapeHtml(item.author)}" width="42" height="42" loading="lazy" onerror="this.outerHTML='<div class=\\'gb-avatar gb-avatar-fallback\\'>${initial}</div>'">`
+        const avatarSrc = isOwner ? rel("assets/img/avatar-glitch.webp") : safeHttpsUrl(item.avatar);
+        const avatarHtml = avatarSrc
+          ? `<img class="gb-avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(item.author)}" width="42" height="42" loading="lazy" data-gb-initial="${initial}">`
           : `<div class="gb-avatar gb-avatar-fallback">${initial}</div>`;
 
         const cls = "gb-card" + (isOwner ? " is-owner" : "") + (isLocal ? " is-local" : "");
@@ -1830,9 +1981,10 @@
             ? `<div style="font-weight:700;color:var(--text);margin-bottom:6px;font-size:15.5px;">${escapeHtml(item.title)}</div>`
             : "";
 
+        const safeItemUrl = safeHttpsUrl(item.url) || "https://github.com/ttdssb/cxesty/issues/1";
         const footLeft = isLocal
           ? `<span>${t("仅保存于当前浏览器", "Stored locally in this browser")}</span>`
-          : `<a href="${escapeHtml(item.url || "https://github.com/ttdssb/cxesty/issues/1")}" target="_blank" rel="noopener">${t("在 GitHub 查看 / 回复 ↗", "View / Reply on GitHub ↗")}</a>`;
+          : `<a href="${escapeHtml(safeItemUrl)}" target="_blank" rel="noopener noreferrer">${t("在 GitHub 查看 / 回复 ↗", "View / Reply on GitHub ↗")}</a>`;
         const footRight = isLocal
           ? `<button type="button" class="gb-del-btn" data-gb-del="${escapeHtml(item.id)}">${t("删除便签 ×", "Delete ×")}</button>`
           : `<span>#${escapeHtml(String(item.id).replace(/^gh-/, ""))}</span>`;
@@ -1861,7 +2013,7 @@
       .join("");
   }
 
-  async function fetchGuestbookMessages(forceToast) {
+  async function fetchGuestbookMessages(forceRefresh) {
     const wall = document.getElementById("gb-wall");
     const statusEl = document.getElementById("gb-status");
     if (!wall) return;
@@ -1869,13 +2021,32 @@
     // Immediately paint cached messages so CN visitors never see a blank wall
     const cached = getCachedGhMessages();
     renderGuestbookWall(cached);
+
+    // 3-minute in-memory TTL prevents burning GitHub API quota across PJAX roundtrips
+    if (!forceRefresh && gbMemItems && Date.now() - gbLastFetchAt < GB_TTL_MS) {
+      const total = gbMemItems.length + getLocalNotes().length;
+      if (statusEl) statusEl.textContent = t(`✦ 已同步 ${total} 条轨道留言（GitHub Issues 缓存中）`, `✦ Synced ${total} messages (cached)`);
+      return;
+    }
+
     if (statusEl) statusEl.textContent = t("📡 正在从 GitHub 同步最新留言...", "📡 Syncing messages from GitHub...");
+
+    if (gbAbortCtrl) {
+      try {
+        gbAbortCtrl.abort();
+      } catch (_) {}
+      gbAbortCtrl = null;
+    }
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    gbAbortCtrl = ctrl;
+    const fetchOpts = ctrl ? { signal: ctrl.signal } : undefined;
 
     try {
       const [issuesRes, commentsRes] = await Promise.all([
-        fetch(`https://api.github.com/repos/${GB_REPO}/issues?labels=guestbook&state=open&per_page=30`),
-        fetch(`https://api.github.com/repos/${GB_REPO}/issues/1/comments?per_page=50`),
+        fetch(`https://api.github.com/repos/${GB_REPO}/issues?labels=guestbook&state=open&per_page=30`, fetchOpts),
+        fetch(`https://api.github.com/repos/${GB_REPO}/issues/1/comments?per_page=50`, fetchOpts),
       ]);
+      if (ctrl && ctrl.signal.aborted) return;
       if (!issuesRes.ok) throw new Error("GitHub API " + issuesRes.status);
       const issues = await issuesRes.json();
       const comments = commentsRes.ok ? await commentsRes.json() : [];
@@ -1902,8 +2073,8 @@
           title: cleanTitle,
           body: iss.body || "",
           date: iss.created_at,
-          url: iss.html_url,
-          avatar: isOwner ? rel("assets/img/avatar-glitch.webp") : (iss.user && iss.user.avatar_url) || "",
+          url: safeHttpsUrl(iss.html_url) || "https://github.com/ttdssb/cxesty/issues/1",
+          avatar: isOwner ? rel("assets/img/avatar-glitch.webp") : safeHttpsUrl((iss.user && iss.user.avatar_url) || ""),
           source: "github",
         });
       }
@@ -1919,13 +2090,16 @@
           title: "",
           body: c.body || "",
           date: c.created_at,
-          url: c.html_url,
-          avatar: isOwner ? rel("assets/img/avatar-glitch.webp") : (c.user && c.user.avatar_url) || "",
+          url: safeHttpsUrl(c.html_url) || "https://github.com/ttdssb/cxesty/issues/1",
+          avatar: isOwner ? rel("assets/img/avatar-glitch.webp") : safeHttpsUrl((c.user && c.user.avatar_url) || ""),
           source: "github",
         });
       }
 
+      if (gbAbortCtrl === ctrl) gbAbortCtrl = null;
+      gbLastFetchAt = Date.now();
       if (items.length > 0) {
+        gbMemItems = items;
         try {
           localStorage.setItem(GB_CACHE_KEY, JSON.stringify(items));
         } catch (_) {}
@@ -1933,8 +2107,10 @@
       }
       const total = items.length + getLocalNotes().length;
       if (statusEl) statusEl.textContent = t(`✦ 已同步 ${total} 条轨道留言（GitHub Issues 实时驱动）`, `✦ Synced ${total} messages (powered by GitHub Issues)`);
-      if (forceToast) showToast(t("留言板已刷新！", "Guestbook refreshed!"));
-    } catch (_) {
+      if (forceRefresh) showToast(t("留言板已刷新！", "Guestbook refreshed!"));
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      if (gbAbortCtrl === ctrl) gbAbortCtrl = null;
       const total = cached.length + getLocalNotes().length;
       if (statusEl) statusEl.textContent = t(`⚡ 已显示本地缓存的 ${total} 条留言（GitHub API 暂时限流或波动）`, `⚡ Showing ${total} cached messages (GitHub API rate-limited)`);
     }
@@ -1943,6 +2119,23 @@
   function initGuestbookPage() {
     const wall = document.getElementById("gb-wall");
     if (!wall) return;
+
+    // Delegated capture-phase image error fallback (replaces inline onerror for strict CSP)
+    if (!wall.dataset.gbErrBound) {
+      wall.dataset.gbErrBound = "1";
+      wall.addEventListener(
+        "error",
+        (ev) => {
+          const img = ev.target;
+          if (!img || img.tagName !== "IMG" || !img.classList.contains("gb-avatar")) return;
+          const fallback = document.createElement("div");
+          fallback.className = "gb-avatar gb-avatar-fallback";
+          fallback.textContent = img.getAttribute("data-gb-initial") || "C";
+          img.replaceWith(fallback);
+        },
+        true
+      );
+    }
 
     const textEl = document.getElementById("gb-text");
     const charEl = document.getElementById("gb-char");
@@ -1966,8 +2159,18 @@
     fetchGuestbookMessages(false);
   }
 
-  function bindPageLocalInputs() {
+  function bindPageLocalInputs(isInitialBoot) {
     const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "gemini", "neon", "antigravity", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
+
+    // Mark initial hero terminal intro prompt cleanly for i18n.js (prevents overwriting user commands)
+    const termBody = document.getElementById("term-body");
+    if (termBody) {
+      const lines = termBody.querySelectorAll(":scope > .term-line");
+      if (lines.length === 3 && !lines[2].dataset.userCmd && !lines[2].hasAttribute("data-term-intro")) {
+        lines[2].setAttribute("data-term-intro", "1");
+      }
+    }
+
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -2051,8 +2254,14 @@
     if (window.CxestyShadow && window.CxestyShadow.syncFooter) {
       window.CxestyShadow.syncFooter();
     }
-    if (window.CxestyPlus && window.CxestyPlus.syncPage) {
-      window.CxestyPlus.syncPage();
+    if (!isInitialBoot) {
+      const stationMod = window.CxestyStation || window.CxestyPlus;
+      if (stationMod && stationMod.syncPage) {
+        stationMod.syncPage();
+      }
+    }
+    if (window.CxestyEggs && typeof window.CxestyEggs.syncPage === "function") {
+      window.CxestyEggs.syncPage();
     }
     if (window.CxestyMiu && window.CxestyMiu.syncPage) {
       window.CxestyMiu.syncPage();
@@ -2066,13 +2275,27 @@
     if (window.CxestyFestivals && window.CxestyFestivals.syncPage) {
       window.CxestyFestivals.syncPage();
     }
+    window.dispatchEvent(
+      new CustomEvent("cxesty:page-ready", {
+        detail: { url: location.href, initial: Boolean(isInitialBoot) },
+      })
+    );
   }
 
   /* ------------------------------------------------------------------------
      10. Seamless PJAX Soft Router (Zero Audio / Wallpaper Interruption!)
      ------------------------------------------------------------------------ */
-  // Normalize persistent topbar & statusbar links to canonical absolute URLs once
+  // Normalize persistent topbar, statusbar & <head> icon/manifest relative URLs once on boot
   function normalizePersistentLinks() {
+    document
+      .querySelectorAll('head link[rel*="icon"], head link[rel="manifest"], head link[rel="apple-touch-icon"]')
+      .forEach((el) => {
+        const raw = el.getAttribute("href");
+        if (!raw || /^(?:https?:|data:|blob:)/i.test(raw)) return;
+        try {
+          el.href = new URL(raw, location.href).href;
+        } catch (_) {}
+      });
     document.querySelectorAll(".topbar a[href], .statusbar a[href]").forEach((a) => {
       const raw = a.getAttribute("href");
       if (!raw || raw.startsWith("http") || raw.startsWith("mailto:")) return;
@@ -2161,6 +2384,43 @@
     document.body.insertAdjacentElement("afterbegin", skip);
   })();
 
+  function safeHashScroll(hash, fallbackToTop) {
+    if (!hash || hash === "#") return false;
+    if (hash.startsWith("#beat=")) {
+      if (window.CxestyPro && typeof window.CxestyPro.checkBeatHash === "function") {
+        window.CxestyPro.checkBeatHash(true);
+      } else if (core && typeof core.loadModule === "function") {
+        core.loadModule("pro").then((m) => m && m.checkBeatHash && m.checkBeatHash(true)).catch(() => {});
+      }
+      return true;
+    }
+    const low = hash.toLowerCase();
+    if (low === "#shadow" || low === "#0300") {
+      if (window.CxestyShadow && typeof window.CxestyShadow.open === "function") {
+        window.CxestyShadow.open(undefined, false);
+      }
+      return true;
+    }
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch (_) {}
+    let targetEl = id ? document.getElementById(id) : null;
+    if (!targetEl) {
+      try {
+        targetEl = document.querySelector(hash);
+      } catch (_) {
+        targetEl = null;
+      }
+    }
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth" });
+      return true;
+    }
+    if (fallbackToTop) window.scrollTo(0, 0);
+    return false;
+  }
+
   let navSeq = 0;
   async function softNavigate(targetHref, pushState = true) {
     const dest = new URL(targetHref, location.href);
@@ -2172,13 +2432,19 @@
         history.pushState({ pjax: true }, "", dest.href);
       }
       if (dest.hash) {
-        const el = document.querySelector(dest.hash);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
+        safeHashScroll(dest.hash, false);
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       updateActiveNavTab(dest);
       return;
+    }
+
+    if (gbAbortCtrl) {
+      try {
+        gbAbortCtrl.abort();
+      } catch (_) {}
+      gbAbortCtrl = null;
     }
 
     const seq = ++navSeq;
@@ -2229,12 +2495,10 @@
       if (window.CxestyI18n && window.CxestyI18n.applyDom) {
         window.CxestyI18n.applyDom();
       }
-      bindPageLocalInputs();
+      bindPageLocalInputs(false);
 
       if (dest.hash) {
-        const targetEl = document.querySelector(dest.hash);
-        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth" });
-        else window.scrollTo(0, 0);
+        safeHashScroll(dest.hash, true);
       } else {
         window.scrollTo({ top: 0, behavior: "instant" });
       }
@@ -2336,7 +2600,7 @@
       { label: t("✦ 召唤 Gemini · Neon 双星零重力 (Antigravity)", "✦ Summon Gemini · Neon Twin-Star Antigravity Zero-G"), tag: "fun", keywords: ["gemini", "neon", "antigravity", "ai", "双子", "零重力"], run: () => summonGeminiBuddy() },
       { label: t("摸一摸状态栏小猫 ♥", "Pet the Status-Bar Kitty ♥"), tag: "pet", run: () => petKitty() },
       { label: t("查看国内连接体检与加速方案", "Performance & Zero-CDN Diagnostics"), tag: "net", run: () => openDiag() },
-      { label: t("访问 GitHub @ttdssb ↗", "Open GitHub @ttdssb ↗"), tag: "ext", run: () => window.open("https://github.com/ttdssb", "_blank", "noopener") },
+      { label: t("访问 GitHub @ttdssb ↗", "Open GitHub @ttdssb ↗"), tag: "ext", run: () => window.open("https://github.com/ttdssb", "_blank", "noopener,noreferrer") },
     ];
   }
 
@@ -2412,15 +2676,23 @@
     }
   }
 
+  let paletteLastFocus = null;
+
   function openPalette() {
     if (!paletteModal) return;
+    if (core && typeof core.isHighOverlayOpen === "function" && core.isHighOverlayOpen("palette")) return;
     palSearchSeq += 1;
+    if (!paletteModal.classList.contains("open")) paletteLastFocus = document.activeElement;
     paletteModal.classList.add("open");
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     palSelected = 0;
+    // Seamlessly warm up lazy pro module & search-index.json in background
     if (window.CxestyPro && window.CxestyPro.search) {
       try {
         Promise.resolve(window.CxestyPro.search("")).catch(() => {});
       } catch (_) {}
+    } else if (core && typeof core.loadModule === "function") {
+      core.loadModule("pro").then((m) => m && m.search && m.search("")).catch(() => {});
     }
     if (paletteInput) {
       paletteInput.value = "";
@@ -2432,7 +2704,15 @@
 
   function closePalette() {
     palSearchSeq += 1;
-    if (paletteModal) paletteModal.classList.remove("open");
+    if (!paletteModal || !paletteModal.classList.contains("open")) return;
+    paletteModal.classList.remove("open");
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
+    if (paletteLastFocus && typeof paletteLastFocus.focus === "function" && document.contains(paletteLastFocus)) {
+      try {
+        paletteLastFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    paletteLastFocus = null;
   }
 
   document.querySelectorAll("[data-open-palette]").forEach((el) => el.addEventListener("click", openPalette));
@@ -2476,8 +2756,12 @@
               tag: item.tag || item.type || "text",
               run: () => {
                 const u = item.url || "";
-                if (/^https?:\/\//i.test(u)) window.open(u, "_blank", "noopener");
-                else softNavigate(rel(u), true);
+                if (/^https?:\/\//i.test(u)) {
+                  const safe = safeHttpsUrl(u);
+                  if (safe) window.open(safe, "_blank", "noopener,noreferrer");
+                } else {
+                  softNavigate(rel(u), true);
+                }
               },
             }));
             palFiltered = cmdHits.concat(searchItems);
@@ -2505,30 +2789,71 @@
     });
   }
 
+  if (core && typeof core.registerEsc === "function") {
+    core.registerEsc(
+      "diag",
+      102,
+      () => {
+        const m = document.getElementById("diag-modal");
+        return Boolean(m && m.classList.contains("open"));
+      },
+      closeDiag
+    );
+    core.registerEsc(
+      "palette",
+      100,
+      () => Boolean(paletteModal && paletteModal.classList.contains("open")),
+      closePalette
+    );
+    core.registerEsc(
+      "immersive",
+      90,
+      () => document.documentElement.classList.contains("immersive-wallpaper"),
+      () => toggleImmersive(false)
+    );
+  }
+
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      if (document.querySelector("#cxesty-boot.open, #ny-egg-overlay.open")) return;
+      if (core && typeof core.isHighOverlayOpen === "function") {
+        if (core.isHighOverlayOpen("palette")) return;
+      } else if (
+        document.querySelector(
+          "#cxesty-boot.open, #ny-egg-overlay.open, .egg-bsod, #lab-overlay.open, .pro-overlay.open, #shadow-overlay.open, #festival-modal.open, #miu-modal.open, #miu-lightbox.open, #vinyl-screensaver.open"
+        )
+      ) {
+        return;
+      }
       e.preventDefault();
       if (paletteModal && paletteModal.classList.contains("open")) closePalette();
       else openPalette();
-    } else if (e.key === "Escape") {
+    } else if (e.key === "Escape" && !core) {
       if (document.querySelector(".pro-overlay.open, #cxesty-boot.open, #ny-egg-overlay.open, #festival-modal.open")) return;
-      closePalette();
-      closeDiag();
-      if (document.documentElement.classList.contains("immersive-wallpaper")) {
+      if (paletteModal && paletteModal.classList.contains("open")) {
+        closePalette();
+      } else if (document.getElementById("diag-modal") && document.getElementById("diag-modal").classList.contains("open")) {
+        closeDiag();
+      } else if (document.documentElement.classList.contains("immersive-wallpaper")) {
         toggleImmersive(false);
       }
     }
   });
 
   // Initial page bindings
-  bindPageLocalInputs();
+  bindPageLocalInputs(true);
   updateActiveNavTab(new URL(location.href));
 
   window.addEventListener("cxesty:lang-change", () => {
     const curMode = document.documentElement.dataset.mode || "macchiato";
     const btn = document.getElementById("btn-mode");
     if (btn) btn.textContent = curMode === "komari" ? t("🌸 退出小鞠", "🌸 Exit Komari") : `🎨 ${MODE_LABELS[curMode]}`;
+    const immBtn = document.getElementById("btn-exit-immersive");
+    if (immBtn) {
+      const sp = immBtn.querySelector("span");
+      const st = immBtn.querySelector("strong");
+      if (sp) sp.textContent = t("✦ 点击星空发射像素流星", "✦ Click sky to shoot pixel meteors");
+      if (st) st.textContent = t("退出壁纸 [Esc]", "Exit Wallpaper [Esc]");
+    }
     refreshTelemetry();
     if (document.getElementById("gb-wall")) renderGuestbookWall(getCachedGhMessages());
     if (paletteModal && paletteModal.classList.contains("open")) {

@@ -11,7 +11,7 @@ html.lab-open body {
 .lab-overlay {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: var(--z-lab, 120);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -937,7 +937,7 @@ html.wm-mode-on .about-edge-tab {
   left: 50%;
   bottom: calc(var(--statusbar-h) + 14px);
   transform: translateX(-50%);
-  z-index: 999;
+  z-index: var(--z-lab-dock, 98);
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -999,10 +999,6 @@ html.wm-mode-on .about-edge-tab {
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-}
-
-.sky-lab-btn {
-  color: var(--teal) !important;
 }
 
 /* ==========================================================================
@@ -1116,6 +1112,29 @@ html[data-mode="latte"] .lab-sunrise-card {
   border-color: rgba(254, 100, 11, 0.36);
 }
 
+html[data-mode="latte"] .lab-stat-v,
+html[data-mode="latte"] .lab-launch-stat strong,
+html[data-mode="latte"] .wm-dock-brand,
+html[data-mode="latte"] .wm-hud-grid strong,
+html[data-mode="latte"] .lab-wm-mock-win {
+  color: var(--pink-text, #b51f89);
+}
+
+html[data-mode="latte"] .lab-stat-v.is-teal,
+html[data-mode="latte"] .lab-oct-readout,
+html[data-mode="latte"] .lab-wm-mock-win.is-b {
+  color: var(--teal-text, #0d6c72);
+}
+
+html[data-mode="latte"] .lab-sunrise-val {
+  color: var(--peach-text, #b03a00);
+}
+
+html[data-mode="latte"] .lab-subhead,
+html[data-mode="latte"] .lab-wm-mock-win.is-c {
+  color: var(--mauve-text, #6e28b5);
+}
+
 html[data-mode="latte"] .lab-synth-key,
 html[data-mode="latte"] .wm-pad {
   background: linear-gradient(180deg, #2b2e43, #1b1d2c);
@@ -1128,6 +1147,12 @@ html[data-mode="latte"] .lab-radio-bezel {
   --subtext1: #b8c0e0;
   --pink: #f5c2e7;
   --teal: #8bd5ca;
+  --pink-text: #f5c2e7;
+  --teal-text: #8bd5ca;
+  --peach-text: #f5a97f;
+  --mauve-text: #c6a0f6;
+  --green-text: #a6da95;
+  --yellow-text: #eed49f;
   --border-subtle: rgba(183, 189, 248, 0.22);
 }
 
@@ -1436,7 +1461,7 @@ html[data-mode="latte"] .wm-dock-exit {
     bottom: calc(var(--statusbar-h, 36px) + 12px + env(safe-area-inset-bottom, 0px));
     padding: 7px 10px;
     -webkit-overflow-scrolling: touch;
-    z-index: 999;
+    z-index: var(--z-lab-dock, 98);
   }
   .wm-dock-pill,
   .wm-dock-exit {

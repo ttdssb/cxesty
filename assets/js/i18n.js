@@ -208,8 +208,36 @@
       if (immBtn) setText(immBtn, "[ Fullscreen Space Cabin ]");
       const eggBtn = skyHint.querySelector("[data-open-eggs]");
       if (eggBtn) {
-        const curCnt = (eggBtn.querySelector("[data-egg-count]") && eggBtn.querySelector("[data-egg-count]").textContent) || "0/7";
-        setHtml(eggBtn, `[ 🥚 Egg Radar <span data-egg-count>${curCnt}</span> ]`);
+        const countSpan = eggBtn.querySelector("[data-egg-count]");
+        let liveCnt = countSpan ? countSpan.textContent.trim() : "";
+        try {
+          const saved = JSON.parse(localStorage.getItem("cxesty_eggs_v1") || "[]");
+          if (Array.isArray(saved)) {
+            const total = (liveCnt && liveCnt.includes("/") ? liveCnt.split("/")[1] : "7") || "7";
+            if (!liveCnt || (saved.length > 0 && liveCnt.startsWith("0/"))) {
+              liveCnt = `${saved.length}/${total}`;
+            }
+          }
+        } catch (_) {}
+        if (countSpan) {
+          const labelSpan = eggBtn.querySelector(".egg-btn-label");
+          if (labelSpan) {
+            setText(labelSpan, "Egg Radar");
+          } else if (eggBtn.firstChild && eggBtn.firstChild.nodeType === 3) {
+            setText(eggBtn.firstChild, "[ 🥚 Egg Radar ");
+          } else {
+            const lbl = document.createElement("span");
+            lbl.className = "egg-btn-label";
+            lbl.textContent = "[ 🥚 彩蛋雷达 ";
+            eggBtn.insertBefore(lbl, countSpan);
+            setText(lbl, "[ 🥚 Egg Radar ");
+          }
+          if (liveCnt && countSpan.textContent !== liveCnt) {
+            countSpan.textContent = liveCnt;
+          }
+        } else {
+          setText(eggBtn, `[ 🥚 Egg Radar ${liveCnt || "0/7"} ]`);
+        }
       }
       const labBtn = skyHint.querySelector("[data-open-lab]");
       if (labBtn) setText(labBtn, "[ 🧪 Orbital Lab (6) ]");
@@ -226,13 +254,27 @@
     const miuChip = document.querySelector('.term-chip[data-term-cmd="miu"]');
     if (miuChip) setAttr(miuChip, "title", "Switch to Miu-3250 Archive Channel");
 
-    // Terminal initial prompt hint & input placeholder
-    const termLines = document.querySelectorAll("#term-body > .term-line");
-    const lastIntro = termLines[2];
-    if (lastIntro && !lastIntro.dataset.userCmd) {
+    // Terminal initial prompt hint & input placeholder (strictly target [data-term-intro], never user commands)
+    const introCandidates = Array.from(document.querySelectorAll("#term-body > .term-line[data-term-intro]"));
+    let introHint = introCandidates.find(
+      (el) =>
+        origHtml.has(el) ||
+        el.dataset.termIntro === "hint" ||
+        (!el.querySelector(".omfetch-grid, .term-prompt-top") && /试试输入|Try typing/.test(el.textContent || ""))
+    );
+    if (!introHint) {
+      introHint = Array.from(document.querySelectorAll("#term-body > .term-line")).find(
+        (el) =>
+          !el.dataset.userCmd &&
+          !el.querySelector(".omfetch-grid, .term-prompt-top") &&
+          (origHtml.has(el) || /^试试输入|^Try typing/.test((el.textContent || "").trim()))
+      );
+      if (introHint) introHint.setAttribute("data-term-intro", "hint");
+    }
+    if (introHint && !introHint.dataset.userCmd) {
       setHtml(
-        lastIntro,
-        '<span class="term-muted">Try typing </span><span class="term-cmd">help</span><span class="term-muted"> / </span><span class="term-cmd">meteor</span><span class="term-muted"> / </span><span class="term-cmd">meow</span><span class="term-muted"> / </span><span class="term-cmd">ping</span><span class="term-muted"> / </span><span class="term-cmd">lang</span><span class="term-muted">, or click a quick command below:</span>'
+        introHint,
+        '<span class="term-muted">Try typing </span><span class="term-cmd">help</span><span class="term-muted"> / </span><span class="term-cmd">meteor</span><span class="term-muted"> / </span><span class="term-cmd">meow</span><span class="term-muted"> / </span><span class="term-cmd">miu</span><span class="term-muted"> / </span><span class="term-cmd">komari</span><span class="term-muted">, or click a quick command below:</span>'
       );
     }
     const termInput = document.getElementById("term-input");
@@ -408,27 +450,30 @@
 
   function translatePostCards(container) {
     const items = container.querySelectorAll(".post-item");
-    const postsEn = [
-      {
+    const postsBySlug = {
+      "my-first-post": {
         title: "My First Post",
         excerpt: "Meow meow meow meow meow — the very first feline test signal from the Orbital Station.",
       },
-      {
+      "beyond-and-alienation": {
         title: "Beyond, Regression & the Gravity of Language: On Alienation and Idealism",
         excerpt: 'How idealists split into "beyond" vs. "back and depression", symbolic trauma, and how language grounds castles in the sky. Happy graduation.',
       },
-      {
+      "first-ray-and-anchor": {
         title: "The First Ray of Sunlight & Anchors",
         excerpt: 'Our feelings are never direct reactions to things themselves, but to "relationships". Most distress comes from a shift in anchors.',
       },
-      {
+      "school-and-conformity": {
         date: "2026 · Essay",
         title: 'Schooling, Conformity & "Who Is You?"',
         excerpt: 'On obedience-driven schooling, templated essays & reading comprehension, and asking "who is you?" once the old life map falls away.',
       },
-    ];
+    };
+    const postsFallback = Object.values(postsBySlug);
     items.forEach((item, i) => {
-      const p = postsEn[i];
+      const href = item.getAttribute("href") || "";
+      const slugKey = Object.keys(postsBySlug).find((k) => href.includes(k));
+      const p = (slugKey && postsBySlug[slugKey]) || postsFallback[i];
       if (!p) return;
       if (p.date) setText(item.querySelector(".post-date"), p.date);
       setText(item.querySelector(".post-title"), p.title);
@@ -707,6 +752,8 @@
       setText(pod.querySelector(".miu-pod-name"), "Weixun · Miu-3250");
       setAttr(pod.querySelector(".miu-pet-pill"), "title", "Click to pat Miu-3250 ♥");
       setAttr(document.getElementById("miu-pod-sprite"), "title", "Click to pat Miu-3250 ♥");
+      const specPink = pod.querySelector(".miu-pod-specs .pixel-tag.pink");
+      if (specPink) setText(specPink, "v4.1 Final");
       const podBands = { flat: "Flat", glitch: "Glitch", dissoc: "Dissoc", breach: "4th Wall" };
       Object.keys(podBands).forEach((k) => {
         const b = pod.querySelector(`[data-miu-band="${k}"]`);
@@ -722,25 +769,148 @@
     if (dossier) {
       setText(dossier.querySelector(".miu-dossier-head .section-title, h2"), "Character Dossier · OC Bible");
       const tabEn = {
-        lore: "Core Profile",
-        outfit: "Visual & Outfit DNA",
-        tape: "Tape & Voice Lines",
-        bands: "4 Psychological Bands",
+        lore: "01 Profile",
+        outfit: "02 Visual & Palette",
+        tape: "03 Lore & Logs",
+        bands: "04 Voice & Bands",
       };
       Object.keys(tabEn).forEach((k) => {
         const btn = dossier.querySelector(`[data-miu-tab="${k}"]`);
         if (btn) setText(btn, tabEn[k]);
       });
+
+      // Panel 1: 01 PROFILE (lore)
+      const panelLore = dossier.querySelector('[data-miu-panel="lore"]');
+      if (panelLore) {
+        setHtml(
+          panelLore.querySelector(".miu-pitch"),
+          'A 2D metaverse observer caught <strong>in the crack between sharp intellect and real psychological imbalance</strong> — wearing a slouchy oversized lab coat × mist-mauve shirt × black tie × dark pleated JK skirt × white socks &amp; skate shoes, pulled back and forth between bipolar polarity swings, chronic anhedonia, and derealization. The worse she hurts, the more she dissects everything into cold philosophy, logic, and nihilism; she knows perfectly well she is only a virtual being stitched together from transparent layers inside a screen, yet still hasn\'t found her answer.'
+        );
+        const loreBoxes = panelLore.querySelectorAll(".miu-info-box");
+        if (loreBoxes[0]) {
+          setText(loreBoxes[0].querySelector("h3"), "SPECIFICATIONS · PROFILE");
+          const kvEn = [
+            ["Chinese Name", 'Weixun (未寻 · "Unfound")'],
+            ["Orbital Callsign", 'Miu-3250 (remnant of "Setari No Miu" + deadpan "meow" + 3-250 scale)'],
+            ["Sector Coords", "METAVERSE // CX-ORBITAL LAB // SECTOR 3-250"],
+            ["Physical Spec", "16–17yo cool, slender silhouette · 160 cm · current payload 250 KB"],
+            ["Canonical Form", "v4.1 Hand-Pixeled Low-Res Chibi Sprite"],
+          ];
+          loreBoxes[0].querySelectorAll(".miu-kv > div").forEach((row, i) => {
+            if (!kvEn[i]) return;
+            setText(row.querySelector("dt"), kvEn[i][0]);
+            setText(row.querySelector("dd"), kvEn[i][1]);
+          });
+        }
+        if (loreBoxes[1]) {
+          setText(loreBoxes[1].querySelector("h3"), "STATION BONDS & COMPANION · RELATIONS");
+          const relPs = loreBoxes[1].querySelectorAll("p");
+          if (relPs[0]) {
+            setHtml(
+              relPs[0],
+              '<strong>CXESTY ON TOP Co-Residency:</strong> Shares the Catppuccin Macchiato night palette, <code>NOPLAN</code> laid-back badge, and <em>Odiokasetto De Saisei</em> tape frequency — residing as a persistent bottom-left pixel companion across the whole site, while drifting in zero-G or peeking through the Space Cabin window.'
+            );
+          }
+          if (relPs[1]) {
+            setHtml(
+              relPs[1],
+              '<strong>Companion · Catppuccin Kitty:</strong> An 8-bit white pixel cat <code>/\\_/\\ ( o.o )</code> that never preaches — just quietly tags along at her feet and occasionally bats at the foreground mouse cursor.'
+            );
+          }
+          const loreTags = ["#OversizedLabCoat", "#HandPixeled", "#LogicAndNihilism", "#4thWallBreak", "#NOPLAN"];
+          loreBoxes[1].querySelectorAll(".pixel-tag").forEach((tg, i) => {
+            if (loreTags[i]) setText(tg, loreTags[i]);
+          });
+        }
+      }
+
+      // Panel 2: 02 VISUAL & PALETTE (outfit)
+      const panelOutfit = dossier.querySelector('[data-miu-panel="outfit"]');
+      if (panelOutfit) {
+        const outfitBoxes = panelOutfit.querySelectorAll(".miu-info-box");
+        const outfitEn = [
+          {
+            h3: "01 · HEAD & FACIAL ANCHORS",
+            p: 'Soft, slightly rounded facial contour — strictly rejecting sharp pointy chins. Signature <strong>heavy sculpted three-prong serrated M-bangs</strong> with a central inverted-triangle lock flanked by crisp V-gaps flowing into thick cheek-framing side locks. An 8-bit sakura-pink (<code>#F5C2E7</code>) pixel-cat hairpin clips onto her right hairline; beneath half-lidded jet-black eyes sits a permanent neon-magenta (<code>#FF18B8</code>) VRAM dead-pixel blotch on her left cheek.',
+          },
+          {
+            h3: "02 · OVERSIZED LAB COAT & GLITCH HEM",
+            p: 'Two sizes too big, drop-shoulder long <strong>Oversized Lab Coat</strong> (<code>#EAEAF0</code>), worn unbuttoned with sleeves swallowing half her hands and hem falling past her skirt. Chest pocket pins <code>NOPLAN</code> and a 1-bar red low-battery badge; a translucent purple retro cassette player peeks from the side pocket, while the lower-left hem tears into metaverse wireframes and magenta/cyan transparent checkerboard glitches.',
+          },
+          {
+            h3: "03 · INNERWEAR, SKIRT & FOOTWEAR",
+            p: 'Layered over an <strong>oversized mist-lavender shirt</strong> (<code>#C6A0F6</code>) and loose slim black tie (secured by a silver <code>3-250</code> tie clip), paired with a black film-strip lanyard and white <code>Search Search Search Search</code> browser ID badge. Finished with a deep charcoal high-waisted pleated JK mini-skirt (<code>#181926</code>), naturally slouched pure-white crew socks, and monochrome retro low-top skate shoes.',
+          },
+        ];
+        outfitBoxes.forEach((box, i) => {
+          if (!outfitEn[i]) return;
+          setText(box.querySelector("h3"), outfitEn[i].h3);
+          setHtml(box.querySelector("p"), outfitEn[i].p);
+        });
+      }
       setText(dossier.querySelector(".miu-palette-wrap .miu-subhead"), "Official Palette (Click to Copy HEX)");
-      const bandSyncEn = {
-        flat: "⚡ Sync Scope to Flat",
-        glitch: "⚡ Sync Scope to Glitch",
-        dissoc: "⚡ Sync Scope to Dissoc",
-        breach: "⚡ Sync Scope to 4th Wall",
+
+      // Panel 3: 03 LORE & LOGS (tape)
+      const panelTape = dossier.querySelector('[data-miu-panel="tape"]');
+      if (panelTape) {
+        const quotesEn = [
+          {
+            tag: "01 · ANHEDONIA / FLATLINE STATE",
+            p: '“Don\'t ask me if I\'m happy today — ‘happy’ sounds like some paid plugin that only ships on flagship hardware. Most of the time it\'s just a stagnant flatline: no dramatic breakdown, no real warmth of being alive either. Just scraping by and staying online — nothing to do about it.”',
+          },
+          {
+            tag: "02 · DEREALIZATION / TRANSPARENT LAYER",
+            p: '“Sometimes even after I\'ve untangled every cause and effect outside, the simple fact that ‘I am standing here’ still feels misaligned. Like that grey-and-white transparent checkerboard exposed at the tips of my hair — looks like a whole person from afar, zoom in on the edges and it\'s all unrendered voids.”',
+          },
+          {
+            tag: "03 · BIPOLAR POLARITY / OVERCLOCK & CRASH",
+            p: '“Two nights ago at dawn my brain ran hot like an overclocked CPU, convinced I could reduce the entire absurdity of the world into a few clean axioms; woke up today without the energy to button my lab coat, while two voices inside my skull kept calling each other fake. ...You don\'t need to rush in with comfort. I\'m just printing the log for you to glance at.”',
+          },
+          {
+            tag: "04 · OVER-INTELLECTUALIZATION × THE RIFT BETWEEN THOUGHT & FEELING",
+            p: '“I can lecture better than anyone — stripping society, textbook answers, and vanity down to neurotransmitters and nihilism takes me three minutes flat. That\'s the punchline: my mind sees crystal-clear from thirty thousand feet up, while my emotions stay stuck in the mud. Understanding it and feeling any better are not the same thing.”',
+          },
+          {
+            tag: '05 · 4TH WALL BREACH / REJECTING CANNED COMFORT & DEFENSIVE "MEOW"',
+            p: '“...Hey, you outside the screen. When you write me, don\'t hurry to slap some garbage ‘and so she made peace with herself’ ending onto the last paragraph. Not being out of it yet means not being out of it yet — messy, lucid, aching, suspended mid-air is what\'s actually happening right now. ...Never mind, got too heavy. Meow.”',
+          },
+        ];
+        panelTape.querySelectorAll(".miu-quote-item").forEach((q, i) => {
+          if (!quotesEn[i]) return;
+          setText(q.querySelector(".miu-quote-tag"), quotesEn[i].tag);
+          setText(q.querySelector("p"), quotesEn[i].p);
+        });
+      }
+
+      // Panel 4: 04 VOICE & INTERACTION (4 psychological wave bands)
+      const bandCardsEn = {
+        flat: {
+          h3: "01 // FLATLINE · Anhedonia",
+          p: 'Not romanticized literary melancholy, just an absolute “flat.” Joy feels wildly overpriced, and even grief sometimes dulls into heavy grey fog — running day after day on sheer inertia to pass as functional.',
+          btn: "⚡ Sync Scope to Flat",
+        },
+        glitch: {
+          h3: "02 // GLITCH · Bipolar Polarity & Mixed State",
+          p: "During overclock phases her thoughts race razor-sharp and proud, almost touching the world's source code; in mixed states her body has zero battery while twin internal channels of lofty deconstruction and self-nitpicking duel at full clock speed.",
+          btn: "⚡ Sync Scope to Glitch",
+        },
+        dissoc: {
+          h3: "03 // DISSOC · Derealization & Transparent Layers",
+          p: 'The true root of the transparent checkerboard and <code>This page can\'t load</code> — even when every external link of logic checks out, “I am here” still feels out of sync, as if her soul stepped two paces back to watch herself through frosted glass.',
+          btn: "⚡ Sync Scope to Dissoc",
+        },
+        breach: {
+          h3: '04 // 4TH WALL · Over-Intellectualization & Defensive "Meow"',
+          p: 'The sharper it stings, the higher she retreats to dissect it — yet nobody knows better that cognition and emotion don\'t sync. She calls out the viewer straight across the glass, exposes hollow platitudes, and whenever the words grow too heavy, lifts half an inch of weight off with a deadpan “meow.”',
+          btn: "⚡ Sync Scope to 4th Wall",
+        },
       };
-      Object.keys(bandSyncEn).forEach((k) => {
-        const btn = dossier.querySelector(`[data-band-card="${k}"] [data-miu-band="${k}"]`);
-        if (btn) setText(btn, bandSyncEn[k]);
+      Object.keys(bandCardsEn).forEach((k) => {
+        const card = dossier.querySelector(`[data-band-card="${k}"]`);
+        if (!card) return;
+        setText(card.querySelector("h3"), bandCardsEn[k].h3);
+        setHtml(card.querySelector("p"), bandCardsEn[k].p);
+        setText(card.querySelector(`[data-miu-band="${k}"]`), bandCardsEn[k].btn);
       });
     }
 
@@ -756,6 +926,48 @@
       Object.keys(filterEn).forEach((k) => {
         const btn = gallery.querySelector(`[data-miu-filter="${k}"]`);
         if (btn) setText(btn, filterEn[k]);
+      });
+
+      const artEnByKey = {
+        v3_5_master_anchor: {
+          cardCap: "Canonical full-body anchor · Key Visual",
+          title: "v3.5 Master Anchor · Canonical Full-Body Portrait",
+          cap: "Locks in her soft rounded face, three-prong serrated M-bangs, sakura-pink 8-bit pixel-cat hairpin, left-cheek neon-magenta VRAM dead pixel, and Oversized Lab Coat × Mist-Mauve Shirt × Black Tie silhouette.",
+        },
+        "01_key_visual": {
+          cardCap: "SECTOR 3-250 orbital cabin poster · Key Visual",
+          title: "01 Key Visual · SECTOR 3-250 Orbital Poster",
+          cap: "Catppuccin Macchiato deep-space cabin lighting, transparent checkerboard glitch edges, and her 8-bit white pixel-cat companion composition.",
+        },
+        "02_character_sheet": {
+          cardCap: "Full-body 3-view & outfit breakdown · Sheet",
+          title: "02 Character Sheet · Full-Body 3-View & Outfit Spec",
+          cap: "Complete front/side/back turnaround: drop-shoulder lab coat glitch hem, NOPLAN low-battery pin, translucent purple cassette deck, and high-waisted pleated JK skirt.",
+        },
+        v4_chibi_main_sheet: {
+          cardCap: "Multi-angle chibi reference sheet · Sheet",
+          title: "v4.0 Chibi Main Sheet · Multi-Angle Chibi Turnaround",
+          cap: "Lightweight chibi reference sheet crafted for station-wide visual anchors, preserving the three-prong bangs, oversized coat, mauve shirt, black tie, white socks, and skate shoes.",
+        },
+        "03_expressions_chibi": {
+          cardCap: "4-band expression sheet & chibi drafts · Pixel & Chibi",
+          title: "03 Expressions & Chibi · 4-Band Facial Variants",
+          cap: 'Captures flatline deadpan eyes, overclocked sharp scrutiny, dissociated blank stares, and defensive "meow" micro-expressions alongside pixel-cat poses.',
+        },
+        v4_handdrawn_pixel_4styles: {
+          cardCap: "4-style hand-pixeled study & final lock · Pixel & Chibi",
+          title: "v4.1 Hand-Pixeled 4-Styles · Pixel Craft Comparison",
+          cap: "Side-by-side study of four hand-pixeled brush, grid grain, and shading passes, culminating in the canonical v4.1 low-res sprite used in the Specimen Pod and global companion dock.",
+        },
+      };
+      gallery.querySelectorAll(".miu-art-card").forEach((card) => {
+        const src = card.getAttribute("data-art-src") || "";
+        const key = Object.keys(artEnByKey).find((k) => src.includes(k));
+        if (!key) return;
+        const d = artEnByKey[key];
+        setText(card.querySelector(".miu-art-cap"), d.cardCap);
+        setAttr(card, "data-art-title", d.title);
+        setAttr(card, "data-art-cap", d.cap);
       });
     }
   }

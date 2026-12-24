@@ -11,11 +11,16 @@
 (function () {
   "use strict";
 
+  if (window.__cxestyLabLoaded) return;
+  window.__cxestyLabLoaded = true;
+
+  const core = window.CxestyCore || null;
   const PAGE_OPEN_MS = Date.now();
-  const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
+  const isEn = () => (core ? core.isEn() : Boolean(window.CxestyI18n && window.CxestyI18n.isEn()));
   const t = (zh, en) => (isEn() ? en : zh);
 
   function escapeHtml(s) {
+    if (core && typeof core.escapeHtml === "function") return core.escapeHtml(s);
     return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
@@ -38,10 +43,18 @@
   let reverbOn = true;
 
   function ensureAudio() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!labAudio) {
-      labAudio = new AC();
+    let ctx = null;
+    if (core && typeof core.getAudioCtx === "function") {
+      ctx = core.getAudioCtx();
+    } else {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!labAudio) labAudio = new AC();
+      ctx = labAudio;
+    }
+    if (!ctx) return null;
+    if (labAudio !== ctx || !delayNode) {
+      labAudio = ctx;
       delayNode = labAudio.createDelay(1.0);
       delayNode.delayTime.value = 0.28;
       delayFeedback = labAudio.createGain();
@@ -61,6 +74,15 @@
     if (labAudio.state === "suspended") labAudio.resume().catch(() => {});
     if (delayWet) delayWet.gain.value = reverbOn ? 0.32 : 0;
     return labAudio;
+  }
+
+  function suspendLabAudio() {
+    if (!labAudio) return;
+    if (core && typeof core.suspendAudio === "function") {
+      core.suspendAudio(labAudio);
+    } else if (labAudio.state === "running" && typeof labAudio.suspend === "function") {
+      labAudio.suspend().catch(() => {});
+    }
   }
 
   function scheduleTone(ctx, freq, opts) {
@@ -1045,6 +1067,7 @@
   let wmActive = false;
   let wmLayer = null;
   let wmZ = 110;
+  let wmLastFocus = null;
 
   function renderWmLauncherHtml() {
     return `
@@ -1067,6 +1090,7 @@
   }
 
   function enterWebOsMode() {
+    wmLastFocus = isOpen ? lastFocus : document.activeElement;
     closeLab();
     if (wmActive) return;
     wmActive = true;
@@ -1193,6 +1217,13 @@
       wmLayer.hidden = true;
       wmLayer.innerHTML = "";
     }
+    suspendLabAudio();
+    if (wmLastFocus && typeof wmLastFocus.focus === "function" && document.contains(wmLastFocus)) {
+      try {
+        wmLastFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    wmLastFocus = null;
     showToast(t("已退出 WebOS，回到标准空间站视图", "Exited WebOS mode"));
   }
 
@@ -1450,6 +1481,7 @@
     overlay.removeAttribute("aria-hidden");
     overlay.classList.add("open");
     document.documentElement.classList.add("lab-open");
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     renderActiveToy();
     if (labCloseBtn) setTimeout(() => labCloseBtn.focus({ preventScroll: true }), 40);
   }
@@ -1461,10 +1493,12 @@
       clearInterval(jamTimer);
       jamTimer = null;
     }
+    suspendLabAudio();
     overlay.classList.remove("open");
     document.documentElement.classList.remove("lab-open");
     overlay.inert = true;
     overlay.setAttribute("aria-hidden", "true");
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     if (lastFocus && typeof lastFocus.focus === "function" && document.contains(lastFocus)) {
       lastFocus.focus({ preventScroll: true });
     }
@@ -1654,26 +1688,36 @@
     triggerSynthNote(idx, keyBtn);
   });
 
-  // Global openers ([data-open-lab]) & keyboard controls
-  document.addEventListener("click", (e) => {
-    const trig = e.target && e.target.closest && e.target.closest("[data-open-lab]");
-    if (!trig) return;
-    const toy = trig.getAttribute("data-open-lab") || "paint";
-    openLab(toy);
-  });
+  if (core && typeof core.registerEsc === "function") {
+    core.registerEsc("lab", 120, () => isOpen, closeLab);
+    core.registerEsc("lab-wm", 92, () => wmActive, exitWebOsMode);
+  }
+
+  // Global openers ([data-open-lab]) — guarded when core.js owns triggers
+  if (!core) {
+    document.addEventListener("click", (e) => {
+      const trig = e.target && e.target.closest && e.target.closest("[data-open-lab]");
+      if (!trig) return;
+      const toy = trig.getAttribute("data-open-lab") || "paint";
+      openLab(toy);
+    });
+  }
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (isOpen) {
-        e.stopPropagation();
-        closeLab();
-        return;
+      if (!core) {
+        if (isOpen) {
+          e.stopPropagation();
+          closeLab();
+          return;
+        }
+        if (wmActive) {
+          e.stopPropagation();
+          exitWebOsMode();
+          return;
+        }
       }
-      if (wmActive) {
-        e.stopPropagation();
-        exitWebOsMode();
-        return;
-      }
+      return;
     }
     if (!isOpen) return;
     const tag = document.activeElement && document.activeElement.tagName;

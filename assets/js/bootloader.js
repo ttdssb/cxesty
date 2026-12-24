@@ -1,9 +1,10 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v36)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v41)
    - Auto-shows ONLY on fresh session at homepage root (or ?boot=1)
    - Never blocks shared subpage deep links (/posts/..., /miu/, etc.)
-   - Real non-blocking Tier 1 (13 core images/JSON) + Tier 2 per-OS speculative
-     background cache preloader with live UEFI telemetry bar & deduplication
+   - Safe early execution right after core.js (paints immediately!)
+   - Non-blocking Tier 1 (deduped core images/JSON) + Tier 2 per-OS prefetch
+     respecting navigator.connection.saveData
    - 6 real bootable OS entries + live kernel-params inspector (`e`)
    - 15-second auto-boot countdown (pauses on any keyboard/click/touch action)
    - Readable ~2.3s Linux systemd [ OK ] boot log with live cache/SW metrics
@@ -16,11 +17,13 @@
   if (window.__cxestyBootLoaded) return;
   window.__cxestyBootLoaded = true;
 
+  const core = window.CxestyCore || null;
+  const VER = (core && core.version) || "41";
   const basePath = (document.body && document.body.dataset.base) || ".";
-  const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
+  const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
-  const rel = (p) => new URL(p || "", siteRoot).href;
-  const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
+  const rel = (p) => (core ? core.rel(p) : new URL(p || "", siteRoot).href);
+  const isEn = () => (core ? core.isEn() : Boolean(window.CxestyI18n && window.CxestyI18n.isEn()));
   const t = (zh, en) => (isEn() ? en : zh);
   const prefersReduced = () =>
     Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -82,9 +85,16 @@
     }
   }
 
+  function hasDeepLinkHash() {
+    const raw = location.hash || "";
+    const low = raw.toLowerCase();
+    return low.startsWith("#beat=") || low === "#shadow" || low === "#0300";
+  }
+
   function shouldAutoShow() {
     if (hasForceBootQuery()) return true;
     if (!isHomepageRoot()) return false;
+    if (hasDeepLinkHash()) return false;
     if (storageGet(sessionStorage, KEY_SEEN) === "1") return false;
     if (getSkipPref()) return false;
     return true;
@@ -92,24 +102,18 @@
 
   /* ------------------------------------------------------------------------
      Real Non-Blocking Background Asset & SW Cache Preloader (Same-Origin Only)
+     Duplicate Miu PNGs removed (handled by SW/browser cache); respects saveData
      ------------------------------------------------------------------------ */
   const CORE_IMAGES = [
     "assets/img/space-poster.webp",
     "assets/img/avatar-glitch.webp",
     "assets/img/perflite-cat.webp",
-    "assets/img/miu/miu_flat.png?v=40",
-    "assets/img/miu/miu_glitch.png?v=40",
-    "assets/img/miu/miu_dissoc.png?v=40",
-    "assets/img/miu/miu_breach.png?v=40",
-    "assets/img/miu/miu_avatar.png?v=40",
   ];
 
   const CORE_DATA = [
     "assets/data/github-stats.json",
     "assets/data/now.json",
     "assets/data/playlist.json",
-    "assets/data/search-index.json",
-    "assets/data/memos.json",
   ];
 
   const OS_PREFETCH_MAP = {
@@ -231,6 +235,13 @@
   function startCorePreload() {
     preloadState.swActive = detectSwActive() || preloadState.swActive;
     preloadState.saveData = isSaveData();
+    if (preloadState.saveData) {
+      preloadState.started = true;
+      preloadState.done = true;
+      preloadState.wasCachedOnOpen = true;
+      renderCacheTelemetry();
+      return;
+    }
     if (preloadState.done) {
       preloadState.wasCachedOnOpen = true;
       renderCacheTelemetry();
@@ -272,7 +283,11 @@
         return;
       }
       warmedUrls.add(url);
-      warmFetch(url, onOneDone);
+      if (core && typeof core.fetchJson === "function") {
+        core.fetchJson(p).catch(() => null).then(onOneDone);
+      } else {
+        warmFetch(url, onOneDone);
+      }
     });
 
     try {
@@ -303,6 +318,9 @@
   }
 
   function fmtCacheLogLine(stats) {
+    if (stats.saveData) {
+      return "Data-Saver (ECO) active — skipped background asset pre-warm.";
+    }
     if (stats.done) {
       return `Warmed ${stats.loaded}/${stats.total} orbital assets & JSON caches (${stats.elapsedMs} ms).`;
     }
@@ -310,7 +328,7 @@
   }
 
   function fmtSwLogLine(stats) {
-    return `Service Worker cxesty-orbital-v40: ${stats.swActive ? "HIT (offline-ready)" : "REGISTERING"}.`;
+    return `Service Worker cxesty-orbital-v${VER}: ${stats.swActive ? "HIT (offline-ready)" : "REGISTERING"}.`;
   }
 
   /* ------------------------------------------------------------------------
@@ -328,7 +346,7 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=macchiato cabin=7layer vinyl=25 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v40.img",
+        `initrd  /boot/initramfs-cxesty-v${VER}.img`,
       logs: [
         { tag: "OK", text: "Mounting Catppuccin Macchiato 24-bit palette..." },
         { tag: "OK", text: "Initializing 7-layer Space Cabin 1024x576 pixel canvas..." },
@@ -352,7 +370,7 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=latte contrast=high daylight=1 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v40.img",
+        `initrd  /boot/initramfs-cxesty-v${VER}.img`,
       logs: [
         { tag: "OK", text: "Loading Catppuccin Latte daylight color table (#EFF1F5)..." },
         { tag: "OK", text: "Calibrating high-contrast typography & sakura accents..." },
@@ -497,29 +515,32 @@
      ------------------------------------------------------------------------ */
   function playBiosBeep() {
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
-      const now = ctx.currentTime;
+      const ctx = core && typeof core.getAudioCtx === "function" ? core.getAudioCtx() : null;
+      const owned = !ctx;
+      const AC = !ctx ? (window.AudioContext || window.webkitAudioContext) : null;
+      const activeCtx = ctx || (AC ? new AC() : null);
+      if (!activeCtx) return;
+      const now = activeCtx.currentTime;
       const notes = [
         { f: 880, start: 0, dur: 0.055 },
         { f: 1174.66, start: 0.065, dur: 0.075 },
       ];
       notes.forEach((n) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const osc = activeCtx.createOscillator();
+        const gain = activeCtx.createGain();
         osc.type = "square";
         osc.frequency.setValueAtTime(n.f, now + n.start);
         gain.gain.setValueAtTime(0.0001, now + n.start);
         gain.gain.linearRampToValueAtTime(0.028, now + n.start + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(activeCtx.destination);
         osc.start(now + n.start);
         osc.stop(now + n.start + n.dur + 0.01);
       });
       setTimeout(() => {
-        if (ctx && typeof ctx.close === "function") ctx.close().catch(() => {});
+        if (owned && typeof activeCtx.close === "function") activeCtx.close().catch(() => {});
+        else if (core && typeof core.suspendAudio === "function") core.suspendAudio(activeCtx);
       }, 320);
     } catch (_) {}
   }
@@ -613,6 +634,16 @@
     cacheFillEl.style.transform = `scaleX(${frac.toFixed(3)})`;
     cacheFillEl.classList.toggle("is-done", stats.done);
 
+    if (stats.saveData) {
+      cacheFillEl.style.transform = "scaleX(1)";
+      cacheFillEl.classList.add("is-done");
+      cacheTextEl.textContent = t(
+        `省流模式已启用 (ECO) · 跳过后台预热 · SW: ${swTag}`,
+        `DATA-SAVER (ECO) · SKIPPED PREFETCH · SW: ${swTag}`
+      );
+      return;
+    }
+
     if (stats.done && preloadState.wasCachedOnOpen) {
       cacheTextEl.textContent = t(
         `缓存命中: ${stats.loaded}/${stats.total} (CACHED · 0 ms) · SW: ${swTag}${eco}`,
@@ -644,6 +675,7 @@
     if (overlay) return overlay;
     overlay = document.createElement("div");
     overlay.id = "cxesty-boot";
+    overlay.className = "boot-done";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", "CXESTY GRUB2 Multi-OS Bootloader");
@@ -653,7 +685,7 @@
     overlay.innerHTML = `
       <div class="boot-shell" id="boot-panel" tabindex="-1">
         <div class="boot-uefi-top">
-          <span class="boot-uefi-brand">CXESTYLAPTOP UEFI BIOS v3.60 · ORBITAL FIRMWARE</span>
+          <span class="boot-uefi-brand">CXESTYLAPTOP UEFI BIOS v${VER} · ORBITAL FIRMWARE</span>
           <span class="boot-uefi-tags">
             <span class="boot-uefi-fest" id="boot-uefi-fest" hidden></span>
             <span class="boot-uefi-tag">SECURE BOOT: CATPPUCCIN</span>
@@ -665,7 +697,7 @@
           <span>AUDIO: VINYL-25 <strong>READY</strong></span>
         </div>
         <div class="boot-cache-row" id="boot-cache-row" aria-live="polite">
-          <span class="boot-cache-text" id="boot-cache-text">CACHE WARMUP: 0/13</span>
+          <span class="boot-cache-text" id="boot-cache-text">CACHE WARMUP: 0/${CORE_IMAGES.length + CORE_DATA.length}</span>
           <span class="boot-cache-bar" aria-hidden="true"><span class="boot-cache-fill" id="boot-cache-fill"></span></span>
         </div>
         <div class="boot-grub-banner">GNU GRUB  version 2.12-cxesty</div>
@@ -930,14 +962,16 @@
     openState = false;
     phase = "menu";
     document.documentElement.classList.remove("boot-pending", "boot-open");
-    if (!overlay) return;
-    overlay.classList.add("is-leaving");
-    overlay.classList.remove("open");
-    overlay.setAttribute("aria-hidden", "true");
-    overlay.inert = true;
-    setTimeout(() => {
-      if (overlay && !openState) overlay.classList.remove("is-leaving");
-    }, 300);
+    if (overlay) {
+      overlay.classList.add("is-leaving", "boot-done");
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+      overlay.inert = true;
+      setTimeout(() => {
+        if (overlay && !openState) overlay.classList.remove("is-leaving");
+      }, 300);
+    }
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     if (prevFocus && typeof prevFocus.focus === "function" && document.contains(prevFocus)) {
       try {
         prevFocus.focus({ preventScroll: true });
@@ -1026,13 +1060,14 @@
     if (logStageEl) logStageEl.hidden = true;
 
     const instant = Boolean(autoCountdown || document.documentElement.classList.contains("boot-pending"));
-    overlay.classList.remove("is-leaving");
+    overlay.classList.remove("is-leaving", "boot-done");
     overlay.classList.toggle("is-instant", instant);
     overlay.inert = false;
     overlay.setAttribute("aria-hidden", "false");
     overlay.classList.add("open");
     document.documentElement.classList.add("boot-open");
     document.documentElement.classList.remove("boot-pending");
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     if (instant) {
       requestAnimationFrame(() => {
         if (overlay) overlay.classList.remove("is-instant");
@@ -1112,7 +1147,7 @@
         e.stopImmediatePropagation();
         pauseCountdown();
         triggerBoot(selectedIdx, true);
-      } else if (e.key === "Escape") {
+      } else if (e.key === "Escape" && !core) {
         e.preventDefault();
         e.stopImmediatePropagation();
         pauseCountdown();
@@ -1121,6 +1156,22 @@
     },
     { capture: true }
   );
+
+  if (core && typeof core.registerEsc === "function") {
+    core.registerEsc(
+      "boot",
+      160,
+      () => openState,
+      () => {
+        if (phase === "booting") {
+          finishBoot(pendingBootIdx);
+        } else {
+          pauseCountdown();
+          finishBoot(0);
+        }
+      }
+    );
+  }
 
   /* ------------------------------------------------------------------------
      Dynamic Statusbar ⏻ Reboot Button (All 11 Pages Automatically!)
@@ -1165,8 +1216,24 @@
       open({ autoCountdown: true });
     } else {
       document.documentElement.classList.remove("boot-pending");
+      if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     }
   }
+
+  // Refresh UEFI festival badge & labels once remaining defer scripts settle
+  window.addEventListener(
+    "DOMContentLoaded",
+    () => {
+      mountStatusbarReboot();
+      if (openState) renderMenuUi();
+    },
+    { once: true }
+  );
+
+  window.addEventListener("cxesty:page-ready", () => {
+    mountStatusbarReboot();
+    if (openState) renderMenuUi();
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bootInit, { once: true });

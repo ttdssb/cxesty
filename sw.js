@@ -1,53 +1,31 @@
 /* ==========================================================================
-   CXESTY ON TOP — China-Resilient Service Worker (v5)
-   - HTML / CSS / JS: Fast Network-First (1.2s timeout -> instant cache fallback)
-     so deploys take effect immediately while staying resilient to CN stalls.
-   - Images / Icons: Stale-While-Revalidate (instant cache hit).
+   CXESTY ON TOP — China-Resilient Service Worker (v41)
+   - Slim PRECACHE (<= 700 KB): core shell, 6 eager CSS, critical boot JS & icons
+   - Versioned static assets (?v=N): Cache-First (caches lazy modules on first use)
+   - HTML navigations & unversioned JSON: Fast Network-First w/ AbortController
+     (2000ms HTML / 1500ms JSON, zero duplicate retry fetch, clean offline fallback)
+   - Unversioned images / manifest: Stale-While-Revalidate (with waitUntil)
+   - REDLINE: Always bypasses .m4a / .mp3 and HTTP Range requests natively!
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v40";
+const CACHE_NAME = "cxesty-orbital-v41";
 const PRECACHE = [
   "./",
-  "./assets/css/main.css?v=40",
-  "./assets/css/lab.css?v=40",
-  "./assets/css/plus.css?v=40",
-  "./assets/css/miu.css?v=40",
-  "./assets/css/miu-v5-upgrade.css?v=40",
-  "./assets/css/pro.css?v=40",
-  "./assets/css/boot.css?v=40",
-  "./assets/css/festivals.css?v=40",
-  "./assets/js/i18n.js?v=40",
-  "./assets/js/app.js?v=40",
-  "./assets/js/festivals.js?v=40",
-  "./assets/js/bootloader.js?v=40",
-  "./assets/js/about-drawer.js?v=40",
-  "./assets/js/vinyl-player.js?v=40",
-  "./assets/js/easter-eggs.js?v=40",
-  "./assets/js/shadow-menu.js?v=40",
-  "./assets/js/orbital-lab.js?v=40",
-  "./assets/js/station-plus.js?v=40",
-  "./assets/js/miu-companion.js?v=40",
-  "./assets/js/miu-v5-upgrade.js?v=40",
-  "./assets/js/orbital-arcade.js?v=40",
-  "./assets/js/orbital-pro.js?v=40",
-  "./assets/js/space-cabin.js?v=40",
-  "./assets/data/search-index.json",
-  "./assets/data/playlist.json",
-  "./assets/data/github-stats.json",
-  "./assets/data/now.json",
-  "./assets/data/memos.json",
-  "./assets/img/space-poster.webp",
-  "./assets/img/avatar-glitch.webp",
-  "./assets/img/miu/miu_flat.png?v=40",
-  "./assets/img/miu/miu_glitch.png?v=40",
-  "./assets/img/miu/miu_dissoc.png?v=40",
-  "./assets/img/miu/miu_breach.png?v=40",
-  "./assets/img/miu/miu_sprite.png?v=40",
-  "./assets/img/miu/miu_avatar.png?v=40",
-  "./favicon.png?v=40",
-  "./favicon.ico?v=40",
-  "./favicon.svg",
   "./manifest.webmanifest",
-  "./icon-512.png?v=40",
+  "./favicon.png?v=41",
+  "./icon-192.png?v=41",
+  "./assets/css/main.css?v=41",
+  "./assets/css/plus.css?v=41",
+  "./assets/css/miu.css?v=41",
+  "./assets/css/miu-v5-upgrade.css?v=41",
+  "./assets/css/boot.css?v=41",
+  "./assets/css/festivals.css?v=41",
+  "./assets/js/core.js?v=41",
+  "./assets/js/bootloader.js?v=41",
+  "./assets/js/i18n.js?v=41",
+  "./assets/js/station-plus.js?v=41",
+  "./assets/js/app.js?v=41",
+  "./assets/img/avatar-glitch.webp",
+  "./assets/img/miu/miu_flat.png?v=41",
 ];
 
 self.addEventListener("install", (event) => {
@@ -68,22 +46,34 @@ self.addEventListener("activate", (event) => {
         Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
+      .catch(() => {})
   );
 });
 
-function fetchWithTimeout(request, ms) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("timeout")), ms);
-    fetch(request)
-      .then((res) => {
-        clearTimeout(timer);
-        resolve(res);
-      })
-      .catch((err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-  });
+function safeCachePut(event, req, res) {
+  if (!res || !res.ok) return;
+  try {
+    const copy = res.clone();
+    event.waitUntil(
+      caches
+        .open(CACHE_NAME)
+        .then((cache) => cache.put(req, copy))
+        .catch(() => {})
+    );
+  } catch (_) {}
+}
+
+function fetchWithAbortTimeout(req, ms) {
+  if (typeof AbortController !== "function") {
+    return fetch(req.url, { credentials: "same-origin", redirect: "follow" });
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req.url, {
+    credentials: "same-origin",
+    redirect: "follow",
+    signal: ctrl.signal,
+  }).finally(() => clearTimeout(timer));
 }
 
 self.addEventListener("fetch", (event) => {
@@ -91,48 +81,79 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Bypass audio & HTTP Range requests so browser <audio> streaming/seeking works natively
+
+  // REDLINE: Bypass audio & HTTP Range requests so browser <audio> streaming/seeking works natively
   if (req.headers.has("range") || url.pathname.endsWith(".m4a") || url.pathname.endsWith(".mp3")) return;
 
-  const isDocOrCode =
+  // 1. Versioned static assets (?v=N): Cache-First (also caches lazy modules on first open)
+  if (url.searchParams.has("v")) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          safeCachePut(event, req, res);
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  const isHtmlNav =
     req.mode === "navigate" ||
     (req.headers.get("accept") || "").includes("text/html") ||
     url.pathname.endsWith("/") ||
-    url.pathname.endsWith(".html") ||
-    url.pathname.endsWith(".css") ||
-    url.pathname.endsWith(".js");
+    url.pathname.endsWith(".html");
+  const isDataJson = url.pathname.includes("/assets/data/") && url.pathname.endsWith(".json");
 
-  // HTML, CSS, JS: Fast network race (1.2s timeout -> instant cached fallback)
-  if (isDocOrCode) {
+  // 2. HTML navigations & unversioned JSON: Fast Network-First w/ real AbortController timeout
+  if (isHtmlNav || isDataJson) {
+    const timeoutMs = isDataJson ? 1500 : 2000;
     event.respondWith(
-      fetchWithTimeout(req, 1200)
+      fetchWithAbortTimeout(req, timeoutMs)
         .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
+          safeCachePut(event, req, res);
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./") : null) || fetch(req))
+          caches.match(req).then((cached) => {
+            if (cached) return cached;
+            if (isHtmlNav) {
+              return caches.match("./").then(
+                (home) =>
+                  home ||
+                  new Response("Offline", {
+                    status: 503,
+                    statusText: "Offline",
+                    headers: { "Content-Type": "text/plain; charset=utf-8" },
+                  })
+              );
+            }
+            return new Response("{}", {
+              status: 503,
+              statusText: "Offline",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+            });
+          })
         )
     );
     return;
   }
 
-  // Images & icons: Stale-While-Revalidate
+  // 3. Unversioned images, icons & manifest: Stale-While-Revalidate (with waitUntil)
   event.respondWith(
     caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
+      const revalidate = fetch(req)
         .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
+          safeCachePut(event, req, res);
           return res;
         })
         .catch(() => cached);
-      return cached || networkFetch;
+      if (cached) {
+        event.waitUntil(revalidate);
+        return cached;
+      }
+      return revalidate;
     })
   );
 });

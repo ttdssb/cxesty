@@ -406,7 +406,11 @@
     if (!ambThemeId) return true;
     if (document.hidden) return true;
     if (prefersReduced()) return true;
-    if (document.querySelector("#cxesty-boot.open, #ny-egg-overlay.open")) return true;
+    if (nyOpen) return true;
+    if (window.CxestyCore && typeof window.CxestyCore.isFullscreenOpaqueOpen === "function") {
+      if (window.CxestyCore.isFullscreenOpaqueOpen()) return true;
+    }
+    if (document.querySelector("#cxesty-boot.open, #ny-egg-overlay.open, .egg-bsod")) return true;
     return false;
   }
 
@@ -930,6 +934,9 @@
     pickerEl.inert = false;
     pickerEl.setAttribute("aria-hidden", "false");
     pickerEl.classList.add("open");
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
     const box = pickerEl.querySelector(".fest-modal-box");
     if (box) {
       requestAnimationFrame(() => {
@@ -946,6 +953,9 @@
     pickerEl.classList.remove("open");
     pickerEl.setAttribute("aria-hidden", "true");
     pickerEl.inert = true;
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
     if (pickerPrevFocus && typeof pickerPrevFocus.focus === "function" && document.contains(pickerPrevFocus)) {
       try {
         pickerPrevFocus.focus({ preventScroll: true });
@@ -2473,7 +2483,7 @@
 
             <div class="ny-omfetch-grid">
               <div class="ny-mascots">
-                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=40")}" alt="Miu-3250 v5" width="58" height="87">
+                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=41")}" alt="Miu-3250 v5" width="58" height="87">
                 <div class="ny-mascot-side">
                   <pre class="ny-ascii-cat" aria-hidden="true"> /\\_/\\
 ( ^ω^ )
@@ -2952,6 +2962,9 @@
     nyOverlay.classList.add("open");
     document.documentElement.classList.add("ny-egg-open");
     stopAmbientLoop(true);
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
 
     if (fromUserGesture) playNyTick(nyCountVal);
 
@@ -3025,6 +3038,9 @@
     nyOverlay.setAttribute("aria-hidden", "true");
     nyOverlay.inert = true;
     document.documentElement.classList.remove("ny-egg-open");
+    if (window.CxestyCore && typeof window.CxestyCore.notifyOverlayChange === "function") {
+      window.CxestyCore.notifyOverlayChange();
+    }
     syncAmbientLoop();
     if (!skipFocusRestore && nyPrevFocus && typeof nyPrevFocus.focus === "function" && document.contains(nyPrevFocus)) {
       try {
@@ -3035,8 +3051,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Capture-Phase Escape / Ctrl+K Isolation & Live Midnight Monitor
+     7. Unified Escape Registration, NYE Shortcuts & Live Midnight Monitor
      ------------------------------------------------------------------------ */
+  const hasCoreEsc = Boolean(window.CxestyCore && typeof window.CxestyCore.registerEsc === "function");
+  if (hasCoreEsc) {
+    window.CxestyCore.registerEsc("ny-egg", 155, () => nyOpen, () => closeNewYearShow());
+    window.CxestyCore.registerEsc("festival", 130, () => pickerOpen, closePicker);
+  }
+
   document.addEventListener(
     "keydown",
     (e) => {
@@ -3046,7 +3068,7 @@
           e.stopImmediatePropagation();
           return;
         }
-        if (e.key === "Escape") {
+        if (e.key === "Escape" && !hasCoreEsc) {
           e.preventDefault();
           e.stopImmediatePropagation();
           closeNewYearShow();
@@ -3065,7 +3087,7 @@
         }
         return;
       }
-      if (pickerOpen) {
+      if (pickerOpen && !hasCoreEsc) {
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -3099,7 +3121,7 @@
   }
   setInterval(monitorBeijingClock, 1000);
 
-  // Pause/resume ambient & NY canvases cleanly on visibilitychange (0 rAF callbacks while hidden)
+  // Pause/resume ambient & NY canvases + NY audio cleanly on visibilitychange (0 rAF callbacks while hidden)
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stopAmbientLoop(false);
@@ -3107,14 +3129,32 @@
         cancelAnimationFrame(nyRaf);
         nyRaf = null;
       }
+      if (nyAudioCtx && nyAudioCtx.state === "running") {
+        nyAudioCtx.suspend().catch(() => {});
+      }
     } else {
       syncAmbientLoop();
-      if (nyOpen && nyRaf === null && nyBackCtx && nyBackCanvas) {
-        nyLastTs = performance.now();
-        nyRaf = requestAnimationFrame(drawNyCanvas);
+      if (nyOpen) {
+        if (!nyMuted && nyAudioCtx && nyAudioCtx.state === "suspended") {
+          nyAudioCtx.resume().catch(() => {});
+        }
+        if (nyRaf === null && nyBackCtx && nyBackCanvas) {
+          nyLastTs = performance.now();
+          nyRaf = requestAnimationFrame(drawNyCanvas);
+        }
       }
     }
   });
+
+  if (window.matchMedia) {
+    const rmMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onRmChange = () => syncAmbientLoop();
+    if (typeof rmMq.addEventListener === "function") rmMq.addEventListener("change", onRmChange);
+    else if (typeof rmMq.addListener === "function") rmMq.addListener(onRmChange);
+  }
+
+  window.addEventListener("cxesty:overlay-change", syncAmbientLoop);
+  window.addEventListener("cxesty:page-ready", syncPage);
 
   window.addEventListener(
     "resize",

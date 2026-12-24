@@ -3,7 +3,7 @@
    New Year Kernel Upgrade + Pseudo-3D Orbit & Panorama Mode (v39)
    - Tasteful topbar & statusbar seasonal accents (Macchiato + Latte + CRT safe)
    - Crisp pixel ambient particle canvas (#festival-canvas, pointer-events: none, z-index: 2)
-   - #festival-modal picker (z-index: 125) & #ny-egg-overlay 3-layer depth sandwich (z-index: 155)
+   - #festival-modal picker (z-index: var(--z-festival, 130)) & #ny-egg-overlay 3-layer depth sandwich (z-index: var(--z-ny-egg, 155))
    - Top-level @media ONLY (0 nested @media), balanced braces, pure LF
    ========================================================================== */
 
@@ -139,12 +139,12 @@ html[data-mode="latte"][data-festival="halloween"] .topbar {
 }
 
 /* ==========================================================================
-   Holiday Theme Picker Modal (#festival-modal, z-index: 125)
+   Holiday Theme Picker Modal (#festival-modal, z-index: 130)
    ========================================================================== */
 .fest-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 125;
+  z-index: var(--z-festival, 130);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -488,12 +488,18 @@ html[data-mode="latte"] #ny-egg-overlay {
   --ny-cyan: #00f0ff;
   --pink: #f5c2e7;
   --mauve: #c6a0f6;
+  --pink-text: #f5c2e7;
+  --teal-text: #8bd5ca;
+  --peach-text: #f5a97f;
+  --mauve-text: #c6a0f6;
+  --green-text: #a6da95;
+  --yellow-text: #eed49f;
   --text: #cad3f5;
   --subtext0: #a5adcb;
 
   position: fixed;
   inset: 0;
-  z-index: 155;
+  z-index: var(--z-ny-egg, 155);
   box-sizing: border-box;
   display: flex;
   align-items: stretch;
@@ -1795,13 +1801,26 @@ html[data-mode="latte"] #ny-egg-overlay.is-panorama {
   }
   .statusbar .sb-group {
     gap: 3px;
+    min-width: 0;
+    flex-shrink: 1;
   }
   .statusbar .sb-item {
     font-size: 10.5px;
     padding: 2px 4px;
   }
-  .statusbar [data-open-diag] {
+  .statusbar [data-open-diag],
+  .statusbar a.sb-item {
     display: none;
+  }
+  #sb-kitty {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #sb-clock,
+  #sb-festival,
+  #sb-reboot {
+    flex-shrink: 0;
   }
   #sb-festival {
     font-size: 10.5px;

@@ -22,12 +22,17 @@
 (function () {
   "use strict";
 
-  const basePath = (document.body && document.body.dataset.base) || ".";
-  const siteRoot = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
-  window.CxestyRoot = siteRoot;
-  const rel = (p) => new URL(p || "", siteRoot).href;
+  if (window.__cxestyArcadeLoaded) return;
+  window.__cxestyArcadeLoaded = true;
 
-  const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
+  const core = window.CxestyCore || null;
+  const VER = (core && core.version) || "41";
+  const basePath = (document.body && document.body.dataset.base) || ".";
+  const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
+  window.CxestyRoot = siteRoot;
+  const rel = (p) => (core ? core.rel(p) : new URL(p || "", siteRoot).href);
+
+  const isEn = () => (core ? core.isEn() : Boolean(window.CxestyI18n && window.CxestyI18n.isEn()));
   const t = (zh, en) => (isEn() ? en : zh);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const DEG = Math.PI / 180;
@@ -99,11 +104,24 @@
 
   function ensureSfxCtx() {
     if (sfxMuted) return null;
+    if (core && typeof core.getAudioCtx === "function") {
+      sfxCtx = core.getAudioCtx();
+      return sfxCtx;
+    }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!sfxCtx) sfxCtx = new AC();
     if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
     return sfxCtx;
+  }
+
+  function suspendSfxCtx() {
+    if (!sfxCtx) return;
+    if (core && typeof core.suspendAudio === "function") {
+      core.suspendAudio(sfxCtx);
+    } else if (sfxCtx.state === "running" && typeof sfxCtx.suspend === "function") {
+      sfxCtx.suspend().catch(() => {});
+    }
   }
 
   function scheduleOsc(ctx, opts) {
@@ -232,6 +250,7 @@
   let arcadeRaf = 0;
   let arcadeLastTs = 0;
   let arcadeDpr = 1;
+  let arcadeLastFocus = null;
 
   // Lazy Miu-3250 pixel sprite
   let miuImg = null;
@@ -244,7 +263,7 @@
     miuImg.onload = () => {
       miuLoaded = true;
     };
-    miuImg.src = rel("assets/img/miu/miu_sprite.png?v=40");
+    miuImg.src = rel(`assets/img/miu/miu_flat.png?v=${VER}`);
   }
 
   const keys = Object.create(null);
@@ -1685,7 +1704,8 @@
     ov.querySelector("[data-arc-mute]").addEventListener("click", () => {
       sfxMuted = !sfxMuted;
       storageSet(KEY_MUTE, sfxMuted ? "1" : "0");
-      if (!sfxMuted) playSfx("click");
+      if (sfxMuted) suspendSfxCtx();
+      else playSfx("click");
       syncArcadeHud();
     });
 
@@ -1754,6 +1774,7 @@
     closeOtherProModules();
     const ov = buildArcadeDom();
     if (arcadeOpen) return;
+    arcadeLastFocus = document.activeElement;
     arcadeOpen = true;
     game.best = getBestScore();
     game.ace = isArcadeAce();
@@ -1761,9 +1782,12 @@
     ov.setAttribute("aria-hidden", "false");
     ov.classList.add("open");
     syncBodyLock();
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     syncArcadeHud();
     arcadeLastTs = 0;
     if (!arcadeRaf) arcadeRaf = requestAnimationFrame(arcadeTick);
+    const closeBtn = ov.querySelector("[data-arc-close]");
+    if (closeBtn) setTimeout(() => closeBtn.focus({ preventScroll: true }), 40);
   }
 
   function closeArcade() {
@@ -1774,6 +1798,7 @@
       cancelAnimationFrame(arcadeRaf);
       arcadeRaf = 0;
     }
+    suspendSfxCtx();
     activePointerId = null;
     pointerTarget = null;
     pointerRaw = null;
@@ -1782,6 +1807,13 @@
     arcadeOverlay.inert = true;
     arcadeOverlay.setAttribute("aria-hidden", "true");
     syncBodyLock();
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
+    if (arcadeLastFocus && typeof arcadeLastFocus.focus === "function" && document.contains(arcadeLastFocus)) {
+      try {
+        arcadeLastFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    arcadeLastFocus = null;
   }
 
   /* ========================================================================
@@ -1892,7 +1924,7 @@
       repo: "LEO · 540 km · INCL 48°",
       descZh: "站点主中继卫星，维护全站纯静态零墙外依赖、PJAX 黑胶不断音与 Service Worker 离线同步。",
       descEn: "Primary station relay maintaining pure-static zero-CDN delivery, seamless PJAX audio, and offline SW cache.",
-      tags: ["LEO Relay", "Pure Static", "SW v26"],
+      tags: ["LEO Relay", "Pure Static", `SW v${VER}`],
       url: "https://github.com/ttdssb/cxesty",
     },
     {
@@ -2076,6 +2108,7 @@
   let globeRaf = 0;
   let globeLastTs = 0;
   let globeHitTargets = [];
+  let globeLastFocus = null;
 
   const globe = {
     viewLon: 116.4 * DEG,
@@ -2577,7 +2610,7 @@
 
     const actionHtml = node.internal
       ? `<button type="button" class="pro-btn pro-btn-primary" data-glb-nav="${node.url}">${t("🏛️ 进入 /miu/ 舱室 →", "🏛️ Enter /miu/ Cabin →")}</button>`
-      : `<a class="pro-btn pro-btn-primary" href="${node.url}" target="_blank" rel="noopener">${t("打开 GitHub 仓库 ↗", "Open GitHub Repo ↗")}</a>`;
+      : `<a class="pro-btn pro-btn-primary" href="${node.url}" target="_blank" rel="noopener noreferrer">${t("打开 GitHub 仓库 ↗", "Open GitHub Repo ↗")}</a>`;
 
     card.innerHTML = `
       <div class="globe-info-head">
@@ -2856,15 +2889,19 @@
     closeOtherProModules();
     const ov = buildGlobeDom();
     if (globeOpen) return;
+    globeLastFocus = document.activeElement;
     globeOpen = true;
     ov.inert = false;
     ov.setAttribute("aria-hidden", "false");
     ov.classList.add("open");
     syncBodyLock();
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     syncGlobeChrome();
     globeLastTs = 0;
     lastGlobeTeleMs = 0;
     if (!globeRaf) globeRaf = requestAnimationFrame(globeTick);
+    const closeBtn = ov.querySelector("[data-glb-close]");
+    if (closeBtn) setTimeout(() => closeBtn.focus({ preventScroll: true }), 40);
   }
 
   function closeGlobe() {
@@ -2875,33 +2912,56 @@
       cancelAnimationFrame(globeRaf);
       globeRaf = 0;
     }
+    suspendSfxCtx();
     globeOverlay.classList.remove("open");
     globeOverlay.inert = true;
     globeOverlay.setAttribute("aria-hidden", "true");
     syncBodyLock();
+    if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
+    if (globeLastFocus && typeof globeLastFocus.focus === "function" && document.contains(globeLastFocus)) {
+      try {
+        globeLastFocus.focus({ preventScroll: true });
+      } catch (_) {}
+    }
+    globeLastFocus = null;
   }
 
   /* ========================================================================
      Single-Registration Global Keyboard, Visibility & Language Listeners
      ======================================================================== */
+  if (core && typeof core.registerEsc === "function") {
+    core.registerEsc(
+      "arcade",
+      122,
+      () => arcadeOpen || globeOpen,
+      () => {
+        if (arcadeOpen) closeArcade();
+        else if (globeOpen) closeGlobe();
+      }
+    );
+  }
+
   document.addEventListener(
     "keydown",
     (e) => {
       if (e.key === "Escape") {
-        if (arcadeOpen) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          e.stopPropagation();
-          closeArcade();
-          return;
+        if (!core) {
+          if (arcadeOpen) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            e.stopPropagation();
+            closeArcade();
+            return;
+          }
+          if (globeOpen) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            e.stopPropagation();
+            closeGlobe();
+            return;
+          }
         }
-        if (globeOpen) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          e.stopPropagation();
-          closeGlobe();
-          return;
-        }
+        return;
       }
       if (!arcadeOpen) return;
       const k = e.key.toLowerCase();
@@ -2964,6 +3024,7 @@
         cancelAnimationFrame(globeRaf);
         globeRaf = 0;
       }
+      suspendSfxCtx();
     } else {
       if (arcadeOpen && !arcadeRaf) {
         arcadeLastTs = 0;
@@ -2981,16 +3042,18 @@
     if (globeOverlay) syncGlobeChrome();
   });
 
-  // Idempotent delegated openers (safe alongside orbital-pro.js)
-  document.addEventListener("click", (e) => {
-    const tEl = e.target && e.target.closest;
-    if (!tEl) return;
-    if (e.target.closest("[data-open-arcade]")) {
-      openArcade();
-    } else if (e.target.closest("[data-open-globe]")) {
-      openGlobe();
-    }
-  });
+  // Idempotent delegated openers — guarded when core.js owns triggers
+  if (!core) {
+    document.addEventListener("click", (e) => {
+      const tEl = e.target && e.target.closest;
+      if (!tEl) return;
+      if (e.target.closest("[data-open-arcade]")) {
+        openArcade();
+      } else if (e.target.closest("[data-open-globe]")) {
+        openGlobe();
+      }
+    });
+  }
 
   window.CxestyArcade = {
     openArcade,
