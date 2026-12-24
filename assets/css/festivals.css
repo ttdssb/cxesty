@@ -1,9 +1,9 @@
 /* ==========================================================================
    CXESTY ON TOP — Seasonal Holiday Themes (8 UTC+8 Festivals) &
-   New Year 10s Countdown + Pixel Fireworks Egg (v36)
+   New Year Kernel Upgrade Countdown + Pixel Fireworks Egg (v37)
    - Tasteful topbar & statusbar seasonal accents (Macchiato + Latte + CRT safe)
-   - Ambient particle canvas (#festival-canvas, pointer-events: none, z-index: 2)
-   - #festival-modal picker (z-index: 125) & #ny-egg-overlay finale (z-index: 155)
+   - Crisp pixel ambient particle canvas (#festival-canvas, pointer-events: none, z-index: 2)
+   - #festival-modal picker (z-index: 125) & #ny-egg-overlay CRT terminal finale (z-index: 155)
    - Top-level @media ONLY (0 nested @media), balanced braces, pure LF
    ========================================================================== */
 
@@ -15,6 +15,8 @@
   height: 100vh;
   pointer-events: none;
   z-index: 2;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 /* Statusbar Seasonal Trigger Pill */
@@ -457,8 +459,9 @@ html[data-mode="latte"] .fest-ny-cta-info span {
 }
 
 /* ==========================================================================
-   Fullscreen New Year 10s Countdown & Pixel Fireworks Overlay (z-index: 155)
-   Always Dark Deep-Space Scoped Regardless of Light/Latte Mode
+   Fullscreen New Year Kernel Upgrade & Pixel Fireworks Overlay (z-index: 155)
+   CXESTY ON TOP × Catppuccin Macchiato Terminal × Setari No Miu Webcore CRT
+   Always Dark CRT-Scoped Regardless of Light/Latte Mode
    ========================================================================== */
 html.ny-egg-open,
 html.ny-egg-open body {
@@ -467,20 +470,81 @@ html.ny-egg-open body {
 
 #ny-egg-overlay,
 html[data-mode="latte"] #ny-egg-overlay {
+  --ny-bg: #0d0e17;
+  --ny-crust: #11121c;
+  --ny-mantle: #1e2030;
+  --ny-surface0: #363a4f;
+  --ny-text: #cad3f5;
+  --ny-subtext0: #a5adcb;
+  --ny-pink: #f5c2e7;
+  --ny-mauve: #c6a0f6;
+  --ny-sky: #91d7e3;
+  --ny-teal: #8bd5ca;
+  --ny-green: #a6da95;
+  --ny-yellow: #eed49f;
+  --ny-peach: #f5a97f;
+  --ny-red: #ed8796;
+  --ny-magenta: #ff18b8;
+  --ny-cyan: #00f0ff;
+  --pink: #f5c2e7;
+  --mauve: #c6a0f6;
+  --text: #cad3f5;
+  --subtext0: #a5adcb;
+
   position: fixed;
   inset: 0;
   z-index: 155;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
-  background: radial-gradient(circle at 50% 35%, #1c1d30 0%, #0b0c16 74%);
-  color: #cad3f5;
+  padding: calc(56px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  background: radial-gradient(circle at 50% 34%, rgba(36, 39, 58, 0.56) 0%, #0d0e17 72%);
+  background-color: var(--ny-bg);
+  color: var(--ny-text);
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
   overscroll-behavior: contain;
+  overflow: hidden;
+}
+
+#ny-egg-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.026) 0px,
+      rgba(255, 255, 255, 0.026) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 24, 184, 0.015) 0px,
+      rgba(0, 240, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+}
+
+#ny-egg-overlay::after {
+  content: "";
+  position: fixed;
+  inset: 6px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 194, 231, 0.24);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.16),
+    inset 0 0 46px rgba(13, 14, 23, 0.72),
+    0 0 18px rgba(255, 24, 184, 0.14);
 }
 
 #ny-egg-overlay.open,
@@ -490,6 +554,12 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   pointer-events: auto;
 }
 
+#ny-egg-overlay button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#ny-canvas,
 .ny-canvas {
   position: fixed;
   inset: 0;
@@ -497,33 +567,49 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   height: 100vh;
   pointer-events: none;
   z-index: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .ny-top-controls {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top, 0px));
   right: calc(14px + env(safe-area-inset-right, 0px));
-  z-index: 3;
+  z-index: 5;
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
 .ny-ctrl-btn {
-  min-height: 34px;
-  padding: 5px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(183, 189, 248, 0.34);
-  background: rgba(24, 25, 38, 0.84);
-  color: #cad3f5;
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 194, 231, 0.34);
+  background: rgba(17, 18, 28, 0.88);
+  color: var(--ny-text);
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.03em;
   cursor: pointer;
+  box-shadow:
+    -1px 0 0 rgba(0, 240, 255, 0.28),
+    1px 0 0 rgba(255, 24, 184, 0.32);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .ny-ctrl-btn:hover {
-  border-color: #f5c2e7;
-  color: #f5c2e7;
+  border-color: var(--ny-pink);
+  color: var(--ny-pink);
+  background: rgba(30, 32, 48, 0.94);
+}
+
+.ny-ctrl-btn:focus-visible,
+.ny-skip-btn:focus-visible,
+.ny-btn:focus-visible {
+  outline: 2px solid var(--ny-cyan);
+  outline-offset: 2px;
 }
 
 .ny-stage-wrap {
@@ -537,216 +623,873 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   pointer-events: none;
 }
 
-.ny-countdown-stage {
+.ny-stage-countdown[hidden],
+.ny-finale-card[hidden],
+.ny-glitch-flash[hidden] {
+  display: none !important;
+}
+
+/* Shared Catppuccin Macchiato Terminal Titlebar */
+.ny-win-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  background: rgba(30, 32, 48, 0.96);
+  border-bottom: 1px solid rgba(183, 189, 248, 0.18);
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 11.5px;
+  color: var(--ny-subtext0);
+  flex-shrink: 0;
+}
+
+.ny-win-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ny-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ny-dot-r {
+  background: var(--ny-red);
+}
+
+.ny-dot-y {
+  background: var(--ny-yellow);
+}
+
+.ny-dot-g {
+  background: var(--ny-green);
+}
+
+.ny-win-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #b8c0e0;
+  font-weight: 600;
+}
+
+.ny-win-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: rgba(198, 160, 246, 0.16);
+  border: 1px solid rgba(198, 160, 246, 0.36);
+  color: var(--ny-mauve);
+}
+
+.ny-win-badge.is-live {
+  background: rgba(166, 218, 149, 0.16);
+  border-color: rgba(166, 218, 149, 0.45);
+  color: var(--ny-green);
+  box-shadow: 0 0 12px rgba(166, 218, 149, 0.22);
+}
+
+/* ==========================================================================
+   Stage 1 — Kernel Upgrade Countdown (#ny-stage-countdown)
+   ========================================================================== */
+.ny-stage-countdown {
   pointer-events: auto;
-  text-align: center;
+  width: 100%;
+  max-height: calc(100dvh - 82px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 20px;
-}
-
-.ny-countdown-stage[hidden],
-.ny-finale-card[hidden],
-.ny-fortune-box[hidden] {
-  display: none;
+  gap: 12px;
+  padding: 6px 2px;
+  text-align: center;
 }
 
 .ny-cd-kicker {
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #8bd5ca;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 5px;
+  background: rgba(17, 18, 28, 0.84);
+  border: 1px solid rgba(139, 213, 202, 0.36);
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ny-teal);
+  text-transform: uppercase;
 }
 
-.ny-cd-num {
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
-  font-size: clamp(78px, 22vw, 176px);
+.ny-count-num {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: clamp(68px, 18vw, 132px);
   font-weight: 900;
-  line-height: 1;
-  background: linear-gradient(135deg, #f5c2e7, #eed49f, #8bd5ca);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 0 38px rgba(245, 194, 231, 0.35);
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ny-pink);
+  text-shadow:
+    -3px 0 var(--ny-magenta),
+    3px 0 var(--ny-cyan),
+    0 0 28px rgba(245, 194, 231, 0.34);
+  user-select: none;
 }
 
-.ny-cd-num.is-tick {
-  animation: nyTickPop 0.32s ease-out;
+.ny-count-num::before,
+.ny-count-num::after {
+  content: attr(data-val);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
 }
 
-@keyframes nyTickPop {
+.ny-count-num::before {
+  color: var(--ny-magenta);
+  opacity: 0.42;
+  transform: translate(-3px, 0);
+  clip-path: inset(0 0 54% 0);
+}
+
+.ny-count-num::after {
+  color: var(--ny-cyan);
+  opacity: 0.42;
+  transform: translate(3px, 0);
+  clip-path: inset(50% 0 0 0);
+}
+
+.ny-count-num.is-tick {
+  animation: nyCountTwitch 0.32s steps(3, end);
+}
+
+.ny-count-num.is-critical {
+  color: #ffffff;
+  text-shadow:
+    -4px 0 var(--ny-magenta),
+    4px 0 var(--ny-cyan),
+    0 0 36px rgba(255, 24, 184, 0.55);
+}
+
+.ny-count-num.is-critical::before {
+  opacity: 0.72;
+  animation: nyGlitchSkewA 0.42s steps(2, end) infinite;
+}
+
+.ny-count-num.is-critical::after {
+  opacity: 0.72;
+  animation: nyGlitchSkewB 0.42s steps(2, end) infinite;
+}
+
+@keyframes nyCountTwitch {
   0% {
-    transform: scale(1.22);
-    opacity: 0.72;
+    transform: translate(-3px, 1px) scale(1.09);
+    text-shadow: -5px 0 var(--ny-magenta), 5px 0 var(--ny-cyan), 0 0 36px rgba(245, 194, 231, 0.55);
+  }
+  45% {
+    transform: translate(3px, -1px) skewX(-2deg) scale(1.03);
+    text-shadow: 4px 0 var(--ny-magenta), -4px 0 var(--ny-cyan), 0 0 30px rgba(0, 240, 255, 0.4);
   }
   100% {
-    transform: scale(1);
-    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    text-shadow: -3px 0 var(--ny-magenta), 3px 0 var(--ny-cyan), 0 0 28px rgba(245, 194, 231, 0.34);
+  }
+}
+
+@keyframes nyGlitchSkewA {
+  0% {
+    transform: translate(-4px, -1px);
+    clip-path: inset(8% 0 56% 0);
+  }
+  50% {
+    transform: translate(-6px, 1px);
+    clip-path: inset(22% 0 42% 0);
+  }
+  100% {
+    transform: translate(-3px, 0);
+    clip-path: inset(0 0 54% 0);
+  }
+}
+
+@keyframes nyGlitchSkewB {
+  0% {
+    transform: translate(4px, 1px);
+    clip-path: inset(56% 0 6% 0);
+  }
+  50% {
+    transform: translate(6px, -1px);
+    clip-path: inset(44% 0 18% 0);
+  }
+  100% {
+    transform: translate(3px, 0);
+    clip-path: inset(50% 0 0 0);
   }
 }
 
 .ny-cd-sub {
-  font-size: 13.5px;
-  color: #a5adcb;
-}
-
-.ny-skip-btn {
-  margin-top: 8px;
-  min-height: 40px;
-  padding: 9px 20px;
-  border-radius: 999px;
-  border: 1px solid rgba(238, 212, 159, 0.55);
-  background: rgba(24, 25, 38, 0.85);
-  color: #eed49f;
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
   font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
+  color: var(--ny-subtext0);
+  letter-spacing: 0.02em;
 }
 
-.ny-skip-btn:hover {
-  background: rgba(238, 212, 159, 0.16);
-}
-
-/* Stage 2 Finale Celebration Card */
-.ny-finale-card {
-  pointer-events: auto;
+.ny-term-box {
   width: 100%;
-  max-height: min(82vh, 82dvh);
+  text-align: left;
+  border-radius: 11px;
+  overflow: hidden;
+  background: rgba(17, 18, 28, 0.90);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(245, 194, 231, 0.34);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(245, 194, 231, 0.12),
+    -1px 0 0 rgba(0, 240, 255, 0.16),
+    1px 0 0 rgba(255, 24, 184, 0.16);
+}
+
+#ny-boot-log,
+.ny-boot-log {
+  padding: 11px 14px;
+  min-height: 112px;
+  max-height: 174px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 20px 22px;
-  border-radius: 16px;
-  background: rgba(24, 25, 38, 0.84);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(238, 212, 159, 0.45);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 194, 231, 0.16) inset;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.56;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 5px;
+  color: var(--ny-text);
 }
 
-.ny-finale-hero {
+.ny-log-line {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: baseline;
+  gap: 8px;
+  word-break: break-word;
+  animation: nyLogSlide 0.18s ease-out;
 }
 
-.ny-miu-sprite {
-  width: 64px;
-  height: 96px;
-  object-fit: contain;
-  image-rendering: pixelated;
+@keyframes nyLogSlide {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ny-log-tag {
   flex-shrink: 0;
-  filter: drop-shadow(0 0 14px rgba(245, 194, 231, 0.42));
+  font-weight: 800;
+  white-space: pre;
 }
 
-.ny-finale-titles {
+.ny-log-tag.is-ok {
+  color: var(--ny-green);
+}
+
+.ny-log-tag.is-warn {
+  color: var(--ny-yellow);
+}
+
+.ny-log-tag.is-info {
+  color: var(--ny-sky);
+}
+
+.ny-log-tag.is-exec {
+  color: var(--ny-pink);
+  text-shadow: -1px 0 var(--ny-magenta), 1px 0 var(--ny-cyan);
+}
+
+.ny-log-msg {
   min-width: 0;
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  color: var(--ny-text);
 }
 
-.ny-finale-kicker {
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
-  font-size: 11px;
+#ny-skip-btn,
+.ny-skip-btn {
+  margin-top: 2px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 194, 231, 0.48);
+  background: rgba(17, 18, 28, 0.90);
+  color: var(--ny-pink);
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow:
+    -2px 0 0 rgba(0, 240, 255, 0.32),
+    2px 0 0 rgba(255, 24, 184, 0.36),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+#ny-skip-btn:hover,
+.ny-skip-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(245, 194, 231, 0.14);
+  border-color: var(--ny-pink);
+  box-shadow:
+    -2px 0 0 var(--ny-cyan),
+    2px 0 0 var(--ny-magenta),
+    0 10px 28px rgba(245, 194, 231, 0.22);
+}
+
+/* ==========================================================================
+   Transitional 0.32s Webcore Glitch Tear (#ny-glitch-flash)
+   ========================================================================== */
+#ny-glitch-flash,
+.ny-glitch-flash {
+  display: none;
+}
+
+#ny-glitch-flash.is-active,
+.ny-glitch-flash.is-active {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 24, 184, 0.16) 0px,
+    rgba(255, 24, 184, 0.16) 3px,
+    rgba(13, 14, 23, 0.92) 3px,
+    rgba(13, 14, 23, 0.92) 7px,
+    rgba(0, 240, 255, 0.14) 7px,
+    rgba(0, 240, 255, 0.14) 9px,
+    rgba(13, 14, 23, 0.96) 9px,
+    rgba(13, 14, 23, 0.96) 14px
+  );
+  animation: nyGlitchFlash 0.32s steps(4, end) both;
+}
+
+.ny-glitch-slice {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  pointer-events: none;
+}
+
+.ny-glitch-s1 {
+  top: 24%;
+  height: 14%;
+  background: linear-gradient(90deg, transparent, rgba(255, 24, 184, 0.56) 22%, rgba(0, 240, 255, 0.44) 78%, transparent);
+  mix-blend-mode: screen;
+  animation: nyGlitchSlice1 0.32s steps(3, end) both;
+}
+
+.ny-glitch-s2 {
+  bottom: 22%;
+  height: 11%;
+  background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.56) 28%, rgba(255, 24, 184, 0.46) 75%, transparent);
+  mix-blend-mode: screen;
+  animation: nyGlitchSlice2 0.32s steps(3, end) both;
+}
+
+.ny-glitch-core {
+  position: relative;
+  z-index: 2;
+  padding: 16px 24px;
+  max-width: min(92vw, 560px);
+  text-align: center;
+  background: rgba(13, 14, 23, 0.94);
+  border: 2px solid var(--ny-magenta);
+  box-shadow:
+    -4px 0 0 var(--ny-cyan),
+    4px 0 0 var(--ny-magenta),
+    0 0 36px rgba(255, 24, 184, 0.42);
+}
+
+.ny-glitch-code {
+  position: relative;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: clamp(15px, 4.4vw, 26px);
+  font-weight: 900;
   letter-spacing: 0.08em;
-  color: #8bd5ca;
+  color: var(--ny-pink);
+  text-shadow: -3px 0 var(--ny-magenta), 3px 0 var(--ny-cyan);
+}
+
+.ny-glitch-code::before,
+.ny-glitch-code::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ny-glitch-code::before {
+  color: var(--ny-magenta);
+  transform: translate(-3px, -1px);
+  clip-path: inset(0 0 52% 0);
+  opacity: 0.78;
+}
+
+.ny-glitch-code::after {
+  color: var(--ny-cyan);
+  transform: translate(3px, 1px);
+  clip-path: inset(48% 0 0 0);
+  opacity: 0.78;
+}
+
+.ny-glitch-sub {
+  margin-top: 6px;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: clamp(10.5px, 2.8vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ny-cyan);
+}
+
+@keyframes nyGlitchFlash {
+  0% {
+    opacity: 0.96;
+    transform: translate(-4px, 0) skewX(-1.5deg);
+  }
+  33% {
+    opacity: 1;
+    transform: translate(5px, -2px) skewX(2deg);
+  }
+  66% {
+    opacity: 0.92;
+    transform: translate(-3px, 2px) skewX(-1deg);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes nyGlitchSlice1 {
+  0% {
+    transform: translateX(-18px);
+  }
+  50% {
+    transform: translateX(22px);
+  }
+  100% {
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes nyGlitchSlice2 {
+  0% {
+    transform: translateX(20px);
+  }
+  50% {
+    transform: translateX(-24px);
+  }
+  100% {
+    transform: translateX(10px);
+  }
+}
+
+/* ==========================================================================
+   Stage 2 — catppuccin-shell New Year Release Window (.ny-finale-card.ny-os-window)
+   ========================================================================== */
+.ny-finale-card.ny-os-window {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  max-height: min(86vh, 86dvh);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: rgba(20, 21, 34, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 194, 231, 0.38);
+  box-shadow:
+    0 26px 80px rgba(0, 0, 0, 0.78),
+    0 0 32px rgba(245, 194, 231, 0.14),
+    -2px 0 0 rgba(0, 240, 255, 0.24),
+    2px 0 0 rgba(255, 24, 184, 0.28);
+}
+
+.ny-finale-card.ny-os-window::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--ny-magenta), var(--ny-pink) 38%, var(--ny-mauve) 68%, var(--ny-cyan));
+}
+
+.ny-os-window.is-overdrive-shake {
+  animation: nyOverdriveShake 0.34s steps(4, end);
+}
+
+@keyframes nyOverdriveShake {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-4px, 2px) skewX(-0.8deg);
+    border-color: var(--ny-magenta);
+    box-shadow:
+      -4px 0 0 var(--ny-cyan),
+      4px 0 0 var(--ny-magenta),
+      0 0 42px rgba(255, 24, 184, 0.45);
+  }
+  45% {
+    transform: translate(4px, -2px) skewX(0.8deg);
+    border-color: var(--ny-cyan);
+    box-shadow:
+      4px 0 0 var(--ny-cyan),
+      -4px 0 0 var(--ny-magenta),
+      0 0 42px rgba(0, 240, 255, 0.42);
+  }
+  70% {
+    transform: translate(-2px, -1px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.ny-os-body {
+  padding: 15px 18px 17px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .ny-finale-heading {
   margin: 0;
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
-  font-size: clamp(18px, 4.4vw, 27px);
+  position: relative;
+  text-align: center;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: clamp(13.5px, 3.8vw, 22px);
   font-weight: 900;
-  background: linear-gradient(90deg, #eed49f, #f5c2e7, #c6a0f6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  line-height: 1.25;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  color: var(--ny-pink);
+  text-shadow:
+    -2px 0 rgba(255, 24, 184, 0.72),
+    2px 0 rgba(0, 240, 255, 0.68),
+    0 0 20px rgba(245, 194, 231, 0.3);
 }
 
-.ny-kitty-ascii {
-  margin: 2px 0 0;
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
-  font-size: 11px;
-  color: #f5c2e7;
-  white-space: pre-wrap;
-}
-
-.ny-finale-tip {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #a5adcb;
-}
-
-.ny-fortune-box {
+/* omfetch --year 2027 Split Telemetry Grid */
+.ny-omfetch-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(17, 18, 28, 0.86);
-  border: 1px solid rgba(238, 212, 159, 0.42);
+  background: rgba(14, 15, 24, 0.78);
+  border: 1px solid rgba(183, 189, 248, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(245, 194, 231, 0.06);
+}
+
+.ny-mascots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-right: 12px;
+  border-right: 1px dashed rgba(183, 189, 248, 0.22);
+}
+
+.ny-miu-sprite {
+  width: 56px;
+  height: 84px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+  filter:
+    drop-shadow(-2px 0 0 rgba(255, 24, 184, 0.45))
+    drop-shadow(2px 0 0 rgba(0, 240, 255, 0.45))
+    drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+
+.ny-mascot-side {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  animation: nyTickPop 0.24s ease-out;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
 }
 
-.ny-fortune-rank {
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #eed49f;
+.ny-ascii-cat {
+  margin: 0;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--ny-pink);
+  white-space: pre;
+  text-shadow: 0 0 10px rgba(245, 194, 231, 0.34);
 }
 
-.ny-fortune-text {
-  font-size: 13px;
-  line-height: 1.6;
-  color: #cad3f5;
+#ny-claude-badge,
+.ny-claude-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 169, 127, 0.14);
+  border: 1px solid rgba(245, 169, 127, 0.46);
+  color: var(--ny-peach);
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(245, 169, 127, 0.35);
 }
 
-.ny-finale-actions {
+.ny-sys-rows {
+  min-width: 0;
   display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.42;
+}
+
+#ny-sys-cmd,
+.ny-sys-cmd {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ny-teal);
+  padding-bottom: 4px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed rgba(139, 213, 202, 0.25);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ny-sys-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ny-sys-k {
+  flex: 0 0 56px;
+  color: var(--ny-mauve);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ny-sys-v {
+  min-width: 0;
+  flex: 1;
+  color: var(--ny-text);
+  overflow-wrap: anywhere;
+}
+
+.ny-sys-v.is-stamped {
+  color: var(--ny-yellow);
+  font-weight: 800;
+  text-shadow: 0 0 10px rgba(238, 212, 159, 0.3);
+}
+
+/* git log Patch Notes Box */
+.ny-patch-box {
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: rgba(14, 15, 24, 0.92);
+  border: 1px solid rgba(183, 189, 248, 0.16);
+  border-left: 3px solid var(--pink, #f5c2e7);
+  box-shadow: inset 0 0 0 1px rgba(245, 194, 231, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ny-patch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 11px;
+}
+
+#ny-patch-prompt,
+.ny-patch-prompt {
+  color: var(--ny-green);
+  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ny-patch-hash,
+.ny-patch-hash {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(238, 212, 159, 0.14);
+  border: 1px solid rgba(238, 212, 159, 0.34);
+  color: var(--ny-yellow);
+  font-weight: 800;
+  font-size: 10.5px;
+}
+
+#ny-fortune-text,
+.ny-fortune-text {
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 12.5px;
+  line-height: 1.56;
+  color: var(--ny-text);
+  word-break: break-word;
+  animation: nyLogSlide 0.2s ease-out;
+}
+
+.ny-commit-type {
+  color: var(--ny-pink);
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.ny-commit-msg {
+  color: var(--ny-text);
+}
+
+#ny-finale-tip,
+.ny-finale-tip {
+  margin: 0;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ny-subtext0);
+  text-align: center;
+}
+
+/* Terminal Action Row */
+.ny-finale-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .ny-btn {
-  flex: 1 1 140px;
+  min-width: 0;
   min-height: 40px;
-  padding: 9px 14px;
-  border-radius: 9px;
-  font-family: "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace;
-  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 12px;
   font-weight: 800;
+  line-height: 1.25;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .ny-btn:hover {
   transform: translateY(-1px);
 }
 
-.ny-btn-gold {
-  background: linear-gradient(135deg, #eed49f, #f5a97f);
-  color: #181926;
+.ny-btn-overdrive {
+  background: linear-gradient(135deg, #f5c2e7 0%, #c6a0f6 100%);
+  color: #11121c;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow:
+    -2px 0 0 rgba(0, 240, 255, 0.38),
+    2px 0 0 rgba(255, 24, 184, 0.45),
+    0 8px 22px rgba(245, 194, 231, 0.24);
 }
 
-.ny-btn-pink {
-  background: linear-gradient(135deg, #f5c2e7, #c6a0f6);
-  color: #181926;
+.ny-btn-overdrive:hover {
+  box-shadow:
+    -2px 0 0 var(--ny-cyan),
+    2px 0 0 var(--ny-magenta),
+    0 10px 26px rgba(245, 194, 231, 0.36);
 }
 
 .ny-btn-ghost {
-  background: rgba(54, 58, 79, 0.72);
+  background: rgba(36, 39, 58, 0.84);
   border-color: rgba(183, 189, 248, 0.34);
-  color: #cad3f5;
+  color: var(--ny-text);
+}
+
+.ny-btn-ghost:hover {
+  border-color: var(--ny-pink);
+  color: var(--ny-pink);
+  background: rgba(54, 58, 79, 0.88);
+}
+
+#ny-pass-btn,
+.ny-btn-pass {
+  background: rgba(238, 212, 159, 0.14);
+  border-color: rgba(238, 212, 159, 0.56);
+  color: var(--ny-yellow);
+}
+
+#ny-pass-btn:hover,
+.ny-btn-pass:hover {
+  background: rgba(238, 212, 159, 0.24);
+  border-color: var(--ny-yellow);
+  box-shadow: 0 6px 18px rgba(238, 212, 159, 0.2);
+}
+
+#ny-exit-btn,
+.ny-btn-exit {
+  background: rgba(24, 25, 38, 0.88);
+  border-color: rgba(139, 213, 202, 0.4);
+  color: var(--ny-teal);
+}
+
+#ny-exit-btn:hover,
+.ny-btn-exit:hover {
+  background: rgba(139, 213, 202, 0.16);
+  border-color: var(--ny-teal);
+  color: #ffffff;
 }
 
 /* ==========================================================================
@@ -796,25 +1539,114 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   }
   #ny-egg-overlay,
   html[data-mode="latte"] #ny-egg-overlay {
-    padding-top: calc(56px + env(safe-area-inset-top, 0px));
+    padding: calc(56px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+  }
+  .ny-top-controls {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    gap: 6px;
   }
   .ny-ctrl-btn {
     min-height: 38px;
+    padding: 5px 10px;
+    font-size: 11.5px;
   }
-  .ny-finale-card {
-    padding: 15px 14px;
-    gap: 11px;
+  .ny-stage-countdown {
+    gap: 9px;
   }
-  .ny-finale-hero {
-    gap: 11px;
+  #ny-boot-log,
+  .ny-boot-log {
+    padding: 9px 11px;
+    min-height: 92px;
+    max-height: 148px;
+    font-size: 11px;
+  }
+  #ny-skip-btn,
+  .ny-skip-btn {
+    min-height: 40px;
+    width: 100%;
+  }
+  .ny-finale-card.ny-os-window {
+    max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  .ny-win-bar {
+    padding: 7px 11px;
+    font-size: 11px;
+  }
+  .ny-os-body {
+    padding: 11px 12px 12px;
+    gap: 9px;
+  }
+  .ny-omfetch-grid {
+    padding: 9px 10px;
+    gap: 10px;
   }
   .ny-miu-sprite {
-    width: 52px;
-    height: 78px;
+    width: 48px;
+    height: 72px;
+  }
+  .ny-patch-box {
+    padding: 9px 10px;
+    gap: 4px;
+  }
+  #ny-fortune-text,
+  .ny-fortune-text {
+    font-size: 11.8px;
+    line-height: 1.48;
+  }
+  #ny-finale-tip,
+  .ny-finale-tip {
+    font-size: 11px;
+  }
+  .ny-finale-actions {
+    gap: 7px;
   }
   .ny-btn {
-    min-height: 44px;
-    flex: 1 1 100%;
+    min-height: 40px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ny-omfetch-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .ny-mascots {
+    padding-right: 0;
+    padding-bottom: 7px;
+    border-right: none;
+    border-bottom: 1px dashed rgba(183, 189, 248, 0.22);
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .ny-miu-sprite {
+    width: 42px;
+    height: 63px;
+  }
+  .ny-ascii-cat {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  #ny-claude-badge,
+  .ny-claude-badge {
+    font-size: 10px;
+    padding: 1px 7px;
+  }
+  .ny-sys-rows {
+    font-size: 11px;
+    gap: 2px;
+    line-height: 1.38;
+  }
+  #ny-sys-cmd,
+  .ny-sys-cmd {
+    font-size: 10.5px;
+    padding-bottom: 3px;
+  }
+  .ny-sys-k {
+    flex: 0 0 48px;
   }
 }
 
@@ -850,12 +1682,64 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   .fest-card-name {
     font-size: 12.5px;
   }
+  #ny-egg-overlay::after {
+    inset: 4px;
+  }
+  .ny-win-bar {
+    padding: 6px 9px;
+    gap: 7px;
+    font-size: 10.5px;
+  }
+  .ny-win-dots {
+    gap: 4px;
+  }
+  .ny-dot {
+    width: 8px;
+    height: 8px;
+  }
+  .ny-win-badge {
+    font-size: 9.5px;
+    padding: 1px 5px;
+  }
+  .ny-os-body {
+    padding: 9px 10px 10px;
+    gap: 7px;
+  }
   .ny-finale-heading {
-    font-size: clamp(14px, 3.9vw, 17px);
+    font-size: clamp(12.5px, 3.65vw, 15.5px);
+    letter-spacing: 0.02em;
     white-space: nowrap;
   }
-  .ny-kitty-ascii {
+  .ny-patch-box {
+    padding: 7px 9px;
+  }
+  .ny-patch-head {
     font-size: 10px;
+  }
+  #ny-fortune-text,
+  .ny-fortune-text {
+    font-size: 11px;
+    line-height: 1.42;
+  }
+  #ny-finale-tip,
+  .ny-finale-tip {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .ny-btn {
+    min-height: 38px;
+    padding: 6px 7px;
+    font-size: 10.8px;
+  }
+  .ny-count-num {
+    font-size: clamp(64px, 19vw, 96px);
+  }
+  .ny-cd-kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+  .ny-cd-sub {
+    font-size: 11.5px;
   }
 }
 
@@ -865,8 +1749,20 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   html[data-mode="latte"] #ny-egg-overlay {
     transition: none;
   }
-  .ny-cd-num.is-tick,
-  .ny-fortune-box {
-    animation: none;
+  .ny-count-num.is-tick,
+  .ny-count-num.is-critical::before,
+  .ny-count-num.is-critical::after,
+  .ny-log-line,
+  .ny-fortune-text,
+  .ny-os-window.is-overdrive-shake,
+  .ny-glitch-flash,
+  .ny-glitch-slice {
+    animation: none !important;
+  }
+  #ny-glitch-flash,
+  #ny-glitch-flash.is-active,
+  .ny-glitch-flash,
+  .ny-glitch-flash.is-active {
+    display: none !important;
   }
 }

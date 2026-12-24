@@ -1,11 +1,18 @@
 /* ==========================================================================
    CXESTY ON TOP — Seasonal Holiday Themes (8 UTC+8 Festivals) &
-   New Year's Eve 10-Second Holographic Countdown + Pixel Fireworks Egg (v36)
+   New Year Kernel Upgrade + Pixel-Art Fireworks Finale (v37)
    - Accurate Beijing Time (UTC+8) Gregorian + 2026–2032 Lunar table
    - Auto-detection + Manual Override + Off persisted in localStorage
-   - Lightweight ambient pixel particle canvas (auto-pauses on hidden/reduced/overlays)
-   - Interactive #ny-egg-overlay: 10s countdown, 60fps click-to-launch pixel fireworks,
-     12 bilingual orbital fortune slips, WebKit-safe Web Audio chimes, ORBITAL PASS badge
+   - Crisp integer-snapped pixel-art ambient canvas (#festival-canvas, 8 themes)
+   - Interactive #ny-egg-overlay:
+     * ACT 1: T-10s Orbital Kernel Upgrade (CRT pixel grid, radial pixel
+       hyperspace streaks, RGB Webcore glitch bands, dual-trace Catppuccin
+       oscilloscope, live synced terminal boot log, 8-bit chiptune ticks)
+     * TRANSITION: 0.32s "THIS YEAR CAN'T LOAD" Webcore glitch tear
+     * ACT 2: CXESTY-ORBITAL YYYY.01.01 LTS (pixel-art fireworks, pixel
+       cross-stars, mini pixel hearts, floating pixel ASCII glyphs, pixel
+       meteors, subtle Sakura Matrix drips, omfetch window, 12 deadpan
+       Cxesty git commit Patch Notes, 1-click Stamped ORBITAL PASS jump)
    - Zero external CDNs, pure LF, bilingual 中/EN, full inert & capture Esc a11y
    ========================================================================== */
 (function () {
@@ -23,6 +30,8 @@
   const prefersReduced = () =>
     Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const isMobileViewport = () => window.innerWidth <= 680;
+  const snap2 = (v) => Math.floor(v / 2) * 2;
+  const pad2 = (n) => String(Math.max(0, n | 0)).padStart(2, "0");
 
   const KEY_OVERRIDE = "cxesty_festival_override";
   const KEY_VOYAGER = "cxesty_ny_voyager";
@@ -87,8 +96,8 @@
       shortEn: "Xmas",
       dateZh: "12月23日 – 12月26日",
       dateEn: "Dec 23 – Dec 26",
-      descZh: "轻盈像素雪花飘落与暖色微光星灯",
-      descEn: "Soft pixel snowfall & warm twinkling cabin lights",
+      descZh: "锐利像素雪花飘落与暖色微光星灯",
+      descEn: "Crisp pixel snowfall & warm twinkling cabin lights",
       accent: "#a6da95",
       accent2: "#ed8796",
     },
@@ -101,8 +110,8 @@
       shortEn: "NYE",
       dateZh: "12月30日 – 1月3日",
       dateEn: "Dec 30 – Jan 3",
-      descZh: "上升金粉樱花星火 · 12/31 23:59:50 自动倒计时",
-      descEn: "Rising gold & sakura sparks · Auto countdown Dec 31 23:59:50",
+      descZh: "上升像素星火 · 12/31 23:59:50 自动内核跃迁倒计时",
+      descEn: "Rising pixel sparks · Auto kernel-upgrade countdown Dec 31 23:59:50",
       accent: "#eed49f",
       accent2: "#f5c2e7",
     },
@@ -143,8 +152,8 @@
       shortEn: "Sakura",
       dateZh: "3月25日 – 4月15日",
       dateEn: "Mar 25 – Apr 15",
-      descZh: "随轨风摇曳飘落的 Catppuccin 樱花花瓣",
-      descEn: "Swaying Catppuccin sakura petals on orbital breeze",
+      descZh: "随轨风翻飞飘落的 Catppuccin 像素樱花瓣",
+      descEn: "Tumbling Catppuccin pixel sakura petals on orbital breeze",
       accent: "#f5c2e7",
       accent2: "#c6a0f6",
     },
@@ -157,8 +166,8 @@
       shortEn: "Glitch",
       dateZh: "4月1日",
       dateEn: "Apr 1",
-      descZh: "调皮闪烁的故障彩纸与像素乱码粒子",
-      descEn: "Playful glitch confetti & mischievous pixel sparks",
+      descZh: "调皮闪烁的 RGB 色差故障块与像素乱码粒子",
+      descEn: "Playful RGB-split glitch blocks & mischievous pixel sparks",
       accent: "#8bd5ca",
       accent2: "#f5c2e7",
     },
@@ -171,8 +180,8 @@
       shortEn: "Moon",
       dateZh: "农历八月十四 – 十六 (精确表)",
       dateEn: "Lunar Aug 14–16 (Exact Lunar)",
-      descZh: "澄澈像素月华光尘与细碎金桂飘香",
-      descEn: "Glowing pixel moon motes & golden osmanthus dust",
+      descZh: "澄澈像素月华光尘与细碎像素金桂飘香",
+      descEn: "Glowing pixel moon motes & golden pixel osmanthus dust",
       accent: "#eed49f",
       accent2: "#8aadf4",
     },
@@ -186,7 +195,7 @@
       dateZh: "10月29日 – 11月1日",
       dateEn: "Oct 29 – Nov 1",
       descZh: "软萌漂浮像素小幽灵与紫橙星火余烬",
-      descEn: "Cute drifting pixel ghosts & purple/peach embers",
+      descEn: "Cute drifting pixel ghosts & purple/peach pixel embers",
       accent: "#c6a0f6",
       accent2: "#f5a97f",
     },
@@ -285,7 +294,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Ambient Particle Canvas (#festival-canvas, z-index: 2, pointer-events: none)
+     3. Crisp Pixel-Art Ambient Canvas (#festival-canvas, z-index: 2)
+        100% integer fillRect sprites, imageSmoothingEnabled = false, ZERO soft arcs
      ------------------------------------------------------------------------ */
   let ambCanvas = null;
   let ambCtx = null;
@@ -294,6 +304,103 @@
   let ambElapsed = 0;
   let ambThemeId = null;
   let ambParticles = [];
+
+  const SNOW_PIX = [
+    ".X.X.",
+    "..X..",
+    "XXXXX",
+    "..X..",
+    ".X.X.",
+  ];
+
+  const STAR_PIX = [
+    "..X..",
+    "..X..",
+    "XXHXX",
+    "..X..",
+    "..X..",
+  ];
+
+  const HEART_PIX = [
+    ".XX.XX.",
+    "XHXXXXX",
+    "XXXXXXX",
+    ".XXXXX.",
+    "..XXX..",
+    "...X...",
+  ];
+
+  const HEART_MINI_PIX = [
+    ".X.X.",
+    "XXXXX",
+    ".XXX.",
+    "..X..",
+  ];
+
+  const SAKURA_PIX_A = [
+    ".XX.",
+    "XHHX",
+    "..X.",
+  ];
+
+  const SAKURA_PIX_B = [
+    "..X.",
+    "XHHX",
+    ".XX.",
+  ];
+
+  const OSMANTHUS_PIX = [
+    ".X.",
+    "XHX",
+    ".X.",
+  ];
+
+  const GHOST_PIX_A = [
+    "..XXX..",
+    ".XXXXX.",
+    "XXEXEXX",
+    "XXXXXXX",
+    "XXXXXXX",
+    "X.X.X.X",
+  ];
+
+  const GHOST_PIX_B = [
+    "..XXX..",
+    ".XXXXX.",
+    "XXEXEXX",
+    "XXXXXXX",
+    "XXXXXXX",
+    ".X.X.X.",
+  ];
+
+  const LANTERN_PIX = [
+    "..GG..",
+    ".RRRR.",
+    "RROORR",
+    "RROORR",
+    ".RRRR.",
+    "..GG..",
+    "...G..",
+  ];
+
+  function drawTinySprite(ctx, grid, x, y, scale, primary, eyeOrGlow, highlight) {
+    const sx = snap2(x);
+    const sy = snap2(y);
+    const sc = Math.max(1, scale | 0);
+    for (let r = 0; r < grid.length; r++) {
+      const row = grid[r];
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c];
+        if (ch === ".") continue;
+        if (ch === "E") ctx.fillStyle = eyeOrGlow || "#181926";
+        else if (ch === "O") ctx.fillStyle = "#fff4d2";
+        else if (ch === "G") ctx.fillStyle = "#eed49f";
+        else if (ch === "H") ctx.fillStyle = highlight || "#ffffff";
+        else ctx.fillStyle = primary;
+        ctx.fillRect(sx + c * sc, sy + r * sc, sc, sc);
+      }
+    }
+  }
 
   function isAmbientBlocked() {
     if (!ambThemeId) return true;
@@ -318,6 +425,7 @@
     if (!ambCanvas) return;
     ambCanvas.width = window.innerWidth;
     ambCanvas.height = window.innerHeight;
+    if (ambCtx) ambCtx.imageSmoothingEnabled = false;
   }
 
   function spawnAmbientParticle(themeId, randomY) {
@@ -327,76 +435,75 @@
       x: Math.random() * w,
       y: randomY ? Math.random() * h : 0,
       phase: Math.random() * Math.PI * 2,
-      speed: 1,
       vx: 0,
       vy: 0,
       size: 4,
-      alpha: 0.7,
+      alpha: 0.72,
       color: "#f5c2e7",
       kind: themeId,
     };
 
     if (themeId === "xmas") {
-      base.y = randomY ? Math.random() * h : -10 - Math.random() * 40;
+      base.y = randomY ? Math.random() * h : -12 - Math.random() * 40;
       base.vy = 22 + Math.random() * 32;
       base.vx = (Math.random() - 0.5) * 14;
-      base.size = Math.random() < 0.3 ? 6 : Math.random() < 0.65 ? 4 : 2;
-      base.alpha = 0.42 + Math.random() * 0.45;
-      base.color = Math.random() < 0.14 ? "#eed49f" : "#eef4ff";
+      base.size = Math.random() < 0.28 ? 6 : Math.random() < 0.64 ? 4 : 2;
+      base.alpha = 0.48 + Math.random() * 0.44;
+      base.color = Math.random() < 0.16 ? "#eed49f" : "#eef4ff";
     } else if (themeId === "newyear") {
-      base.y = randomY ? Math.random() * h : h + 10 + Math.random() * 40;
+      base.y = randomY ? Math.random() * h : h + 12 + Math.random() * 44;
       base.vy = -(26 + Math.random() * 42);
       base.vx = (Math.random() - 0.5) * 16;
-      base.size = Math.random() < 0.4 ? 4 : 2;
-      base.alpha = 0.45 + Math.random() * 0.45;
-      const pal = ["#eed49f", "#f5c2e7", "#c6a0f6", "#8bd5ca", "#f5a97f"];
+      base.size = Math.random() < 0.34 ? 6 : Math.random() < 0.7 ? 4 : 2;
+      base.alpha = 0.5 + Math.random() * 0.42;
+      const pal = ["#eed49f", "#f5c2e7", "#c6a0f6", "#8bd5ca", "#00f0ff", "#f5a97f"];
       base.color = pal[Math.floor(Math.random() * pal.length)];
     } else if (themeId === "cny") {
       base.y = randomY ? Math.random() * h : h + 20 + Math.random() * 60;
-      base.isLantern = Math.random() < 0.45;
+      base.isLantern = Math.random() < 0.46;
       base.vy = base.isLantern ? -(16 + Math.random() * 18) : -(24 + Math.random() * 28);
       base.vx = (Math.random() - 0.5) * 10;
-      base.size = base.isLantern ? 2 : 3;
-      base.alpha = base.isLantern ? 0.72 + Math.random() * 0.22 : 0.45 + Math.random() * 0.4;
-      base.color = base.isLantern ? "#f5a97f" : "#eed49f";
+      base.size = base.isLantern ? 2 : Math.random() < 0.5 ? 4 : 2;
+      base.alpha = base.isLantern ? 0.76 + Math.random() * 0.2 : 0.48 + Math.random() * 0.4;
+      base.color = base.isLantern ? "#ed8796" : "#eed49f";
     } else if (themeId === "valentine") {
       base.y = randomY ? Math.random() * h : h + 16 + Math.random() * 40;
       base.vy = -(18 + Math.random() * 24);
       base.vx = (Math.random() - 0.5) * 12;
-      base.size = Math.random() < 0.55 ? 2 : 3;
-      base.alpha = 0.45 + Math.random() * 0.35;
+      base.size = Math.random() < 0.6 ? 2 : 3;
+      base.alpha = 0.5 + Math.random() * 0.36;
       base.color = Math.random() < 0.65 ? "#f5c2e7" : "#ed8796";
     } else if (themeId === "sakura") {
       base.y = randomY ? Math.random() * h : -14 - Math.random() * 40;
       base.vy = 24 + Math.random() * 28;
       base.vx = -12 - Math.random() * 20;
-      base.size = 4 + Math.floor(Math.random() * 3);
-      base.alpha = 0.48 + Math.random() * 0.38;
+      base.size = Math.random() < 0.5 ? 2 : 3;
+      base.alpha = 0.52 + Math.random() * 0.36;
       base.color = Math.random() < 0.7 ? "#f5c2e7" : "#f0c6c6";
     } else if (themeId === "midautumn") {
       base.y = randomY ? Math.random() * h : -10 - Math.random() * 30;
       base.vy = 10 + Math.random() * 16;
       base.vx = (Math.random() - 0.5) * 16;
-      base.size = Math.random() < 0.28 ? 4 : 2;
-      base.alpha = 0.36 + Math.random() * 0.45;
-      base.color = Math.random() < 0.7 ? "#eed49f" : "#f5e0dc";
+      base.size = Math.random() < 0.38 ? 4 : 2;
+      base.alpha = 0.42 + Math.random() * 0.44;
+      base.color = Math.random() < 0.72 ? "#eed49f" : "#f5e0dc";
     } else if (themeId === "halloween") {
       base.y = randomY ? Math.random() * h : h + 20 + Math.random() * 50;
-      base.isGhost = Math.random() < 0.35;
+      base.isGhost = Math.random() < 0.36;
       base.vy = base.isGhost ? -(14 + Math.random() * 14) : -(22 + Math.random() * 26);
       base.vx = (Math.random() - 0.5) * 16;
-      base.size = base.isGhost ? 2 : 3;
-      base.alpha = base.isGhost ? 0.52 + Math.random() * 0.24 : 0.45 + Math.random() * 0.35;
+      base.size = base.isGhost ? 2 : 4;
+      base.alpha = base.isGhost ? 0.58 + Math.random() * 0.24 : 0.48 + Math.random() * 0.34;
       base.color = base.isGhost ? "#cad3f5" : Math.random() < 0.5 ? "#c6a0f6" : "#f5a97f";
     } else if (themeId === "aprilfools") {
       base.y = randomY ? Math.random() * h : -12 - Math.random() * 40;
       base.vy = 32 + Math.random() * 46;
       base.vx = (Math.random() - 0.5) * 28;
       base.size = 4;
-      base.wRect = Math.random() < 0.5 ? 6 : 4;
-      base.hRect = Math.random() < 0.5 ? 2 : 4;
-      base.alpha = 0.5 + Math.random() * 0.38;
-      const pal = ["#f5c2e7", "#c6a0f6", "#8bd5ca", "#eed49f", "#f5a97f", "#8aadf4", "#a6da95"];
+      base.wRect = Math.random() < 0.45 ? 8 : Math.random() < 0.75 ? 6 : 4;
+      base.hRect = Math.random() < 0.55 ? 2 : 4;
+      base.alpha = 0.54 + Math.random() * 0.36;
+      const pal = ["#f5c2e7", "#c6a0f6", "#8bd5ca", "#eed49f", "#ff18b8", "#00f0ff", "#a6da95"];
       base.color = pal[Math.floor(Math.random() * pal.length)];
     }
     return base;
@@ -413,7 +520,7 @@
     const mobile = isMobileViewport();
     const countMap = {
       xmas: mobile ? 18 : 38,
-      newyear: mobile ? 16 : 32,
+      newyear: mobile ? 16 : 34,
       cny: mobile ? 14 : 26,
       valentine: mobile ? 14 : 24,
       sakura: mobile ? 16 : 32,
@@ -426,51 +533,6 @@
       ambParticles.push(spawnAmbientParticle(ambThemeId, true));
     }
     syncAmbientLoop();
-  }
-
-  const HEART_PIX = [
-    ".XX.XX.",
-    "XXXXXXX",
-    "XXXXXXX",
-    ".XXXXX.",
-    "..XXX..",
-    "...X...",
-  ];
-
-  const GHOST_PIX = [
-    "..XXX..",
-    ".XXXXX.",
-    "XXEXEXX",
-    "XXXXXXX",
-    "XXXXXXX",
-    "X.X.X.X",
-  ];
-
-  const LANTERN_PIX = [
-    "..GG..",
-    ".RRRR.",
-    "RROORR",
-    "RROORR",
-    ".RRRR.",
-    "..GG..",
-    "...G..",
-  ];
-
-  function drawTinySprite(ctx, grid, x, y, scale, primary, eyeOrGlow) {
-    const sx = Math.round(x);
-    const sy = Math.round(y);
-    for (let r = 0; r < grid.length; r++) {
-      const row = grid[r];
-      for (let c = 0; c < row.length; c++) {
-        const ch = row[c];
-        if (ch === ".") continue;
-        if (ch === "E") ctx.fillStyle = eyeOrGlow || "#181926";
-        else if (ch === "O") ctx.fillStyle = "#fff4d2";
-        else if (ch === "G") ctx.fillStyle = "#eed49f";
-        else ctx.fillStyle = primary;
-        ctx.fillRect(sx + c * scale, sy + r * scale, scale, scale);
-      }
-    }
   }
 
   function renderAmbientFrame(now) {
@@ -487,21 +549,29 @@
     const w = ambCanvas.width;
     const h = ambCanvas.height;
     const isLatte = document.documentElement.dataset.mode === "latte";
+    ambCtx.imageSmoothingEnabled = false;
     ambCtx.clearRect(0, 0, w, h);
 
-    // Subtle Christmas top-edge fairy lights twinkle
+    // Crisp pixel Christmas top-edge fairy lights
     if (ambThemeId === "xmas") {
       const lights = isMobileViewport() ? 10 : 18;
       const bulbColors = ["#ed8796", "#eed49f", "#a6da95", "#8aadf4", "#f5c2e7"];
+      ambCtx.globalAlpha = isLatte ? 0.24 : 0.3;
+      ambCtx.fillStyle = isLatte ? "#6c6f85" : "#494d64";
+      ambCtx.fillRect(0, 56, w, 2);
       for (let i = 0; i < lights; i++) {
-        const lx = Math.round(((i + 0.5) / lights) * w);
-        const ly = 58 + Math.round(Math.sin(i * 1.1) * 4);
-        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(ambElapsed * 2.2 + i * 1.3));
-        ambCtx.globalAlpha = (isLatte ? 0.5 : 0.72) * tw;
+        const lx = snap2(((i + 0.5) / lights) * w);
+        const ly = snap2(58 + Math.sin(i * 1.1) * 4);
+        const tw = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(ambElapsed * 2.2 + i * 1.3));
+        ambCtx.globalAlpha = (isLatte ? 0.55 : 0.82) * tw;
         ambCtx.fillStyle = bulbColors[i % bulbColors.length];
         ambCtx.fillRect(lx - 2, ly, 4, 4);
-        ambCtx.globalAlpha = (isLatte ? 0.16 : 0.22) * tw;
-        ambCtx.fillRect(lx - 4, ly - 2, 8, 8);
+        ambCtx.globalAlpha = (isLatte ? 0.24 : 0.34) * tw;
+        ambCtx.fillRect(lx - 4, ly + 1, 8, 2);
+        ambCtx.fillRect(lx - 1, ly - 2, 2, 8);
+        ambCtx.globalAlpha = (isLatte ? 0.5 : 0.72) * tw;
+        ambCtx.fillStyle = "#ffffff";
+        ambCtx.fillRect(lx - 2, ly, 2, 2);
       }
     }
 
@@ -511,7 +581,6 @@
       p.x += (p.vx + sway * 0.45) * dt;
       p.y += p.vy * dt;
 
-      // Wrap cleanly
       if (p.vy > 0 && p.y > h + 24) {
         Object.assign(p, spawnAmbientParticle(ambThemeId, false));
       } else if (p.vy < 0 && p.y < -28) {
@@ -520,25 +589,34 @@
       if (p.x < -30) p.x = w + 20;
       if (p.x > w + 30) p.x = -20;
 
-      const px = Math.round(p.x);
-      const py = Math.round(p.y);
-      const tw = 0.65 + 0.35 * Math.sin(ambElapsed * 2.4 + p.phase);
+      const px = snap2(p.x);
+      const py = snap2(p.y);
+      const tw = 0.65 + 0.35 * Math.sin(ambElapsed * 2.6 + p.phase);
       ambCtx.globalAlpha = Math.min(0.92, p.alpha * tw * (isLatte ? 0.85 : 1));
 
       if (ambThemeId === "xmas") {
-        ambCtx.fillStyle = isLatte && p.color === "#eef4ff" ? "#7287fd" : p.color;
+        const col = isLatte && p.color === "#eef4ff" ? "#7287fd" : p.color;
         if (p.size >= 6) {
-          ambCtx.fillRect(px, py - 2, 2, 6);
-          ambCtx.fillRect(px - 2, py, 6, 2);
+          drawTinySprite(ambCtx, SNOW_PIX, px, py, 2, col);
+        } else if (p.size >= 4) {
+          ambCtx.fillStyle = col;
+          ambCtx.fillRect(px + 2, py, 2, 6);
+          ambCtx.fillRect(px, py + 2, 6, 2);
         } else {
-          ambCtx.fillRect(px, py, p.size, p.size);
+          ambCtx.fillStyle = col;
+          ambCtx.fillRect(px, py, 2, 2);
         }
       } else if (ambThemeId === "newyear") {
-        ambCtx.fillStyle = p.color;
-        ambCtx.fillRect(px, py, p.size, p.size);
-        if (p.size >= 4 && tw > 0.82) {
-          ambCtx.fillRect(px - 2, py + 1, 8, 2);
-          ambCtx.fillRect(px + 1, py - 2, 2, 8);
+        if (p.size >= 6 && tw > 0.72) {
+          drawTinySprite(ambCtx, STAR_PIX, px, py, 2, p.color, null, "#ffffff");
+        } else if (p.size >= 4) {
+          ambCtx.fillStyle = p.color;
+          ambCtx.fillRect(px, py, 4, 4);
+          ambCtx.fillStyle = "#ffffff";
+          ambCtx.fillRect(px, py, 2, 2);
+        } else {
+          ambCtx.fillStyle = p.color;
+          ambCtx.fillRect(px, py, 2, 2);
         }
       } else if (ambThemeId === "cny") {
         if (p.isLantern) {
@@ -548,30 +626,41 @@
           ambCtx.fillRect(px, py, p.size, p.size);
         }
       } else if (ambThemeId === "valentine") {
-        drawTinySprite(ambCtx, HEART_PIX, px, py, p.size, p.color);
+        drawTinySprite(ambCtx, HEART_PIX, px, py, p.size, p.color, null, "#fff0f7");
       } else if (ambThemeId === "sakura") {
-        ambCtx.fillStyle = isLatte ? "#ea76cb" : p.color;
-        const tilt = Math.sin(ambElapsed * 2.2 + p.phase) > 0 ? 1 : -1;
-        ambCtx.fillRect(px, py, p.size, 2);
-        ambCtx.fillRect(px + tilt * 2, py + 2, p.size, 2);
+        const col = isLatte ? "#ea76cb" : p.color;
+        const hi = isLatte ? "#ffffff" : "#fff0f7";
+        const frame = Math.sin(ambElapsed * 2.4 + p.phase) > 0 ? SAKURA_PIX_A : SAKURA_PIX_B;
+        drawTinySprite(ambCtx, frame, px, py, p.size, col, null, hi);
       } else if (ambThemeId === "midautumn") {
-        ambCtx.fillStyle = isLatte ? "#df8e1d" : p.color;
-        ambCtx.fillRect(px, py, p.size, p.size);
+        const col = isLatte ? "#df8e1d" : p.color;
         if (p.size >= 4) {
-          ambCtx.globalAlpha *= 0.35;
-          ambCtx.fillRect(px - 2, py - 2, p.size + 4, p.size + 4);
+          drawTinySprite(ambCtx, OSMANTHUS_PIX, px, py, 2, col, null, "#ffffff");
+        } else {
+          ambCtx.fillStyle = col;
+          ambCtx.fillRect(px, py, 2, 2);
         }
       } else if (ambThemeId === "halloween") {
         if (p.isGhost) {
-          drawTinySprite(ambCtx, GHOST_PIX, px, py, 2, isLatte ? "#7287fd" : "#cad3f5", "#181926");
+          const gFrame = Math.sin(ambElapsed * 3.5 + p.phase) > 0 ? GHOST_PIX_A : GHOST_PIX_B;
+          drawTinySprite(ambCtx, gFrame, px, py, 2, isLatte ? "#7287fd" : "#cad3f5", "#181926");
         } else {
           ambCtx.fillStyle = p.color;
           ambCtx.fillRect(px, py, p.size, p.size);
         }
       } else if (ambThemeId === "aprilfools") {
+        const glitchPop = Math.sin(ambElapsed * 14 + p.phase) > 0.88;
+        const jx = glitchPop ? 6 : 0;
+        const wr = p.wRect || 4;
+        const hr = p.hRect || 4;
+        if (glitchPop) {
+          ambCtx.fillStyle = "#ff18b8";
+          ambCtx.fillRect(px + jx - 2, py, wr, hr);
+          ambCtx.fillStyle = "#00f0ff";
+          ambCtx.fillRect(px + jx + 2, py, wr, hr);
+        }
         ambCtx.fillStyle = p.color;
-        const jitter = Math.sin(ambElapsed * 14 + p.phase) > 0.92 ? 6 : 0;
-        ambCtx.fillRect(px + jitter, py, p.wRect || 4, p.hRect || 4);
+        ambCtx.fillRect(px + jx, py, wr, hr);
       }
     }
     ambCtx.globalAlpha = 1;
@@ -648,8 +737,8 @@
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     const tip = t(
-      "点击提前体验跨年 10 秒倒计时 & 像素烟花彩蛋",
-      "Click to launch New Year 10s Countdown & Pixel Fireworks Egg"
+      "点击体验跨年 10 秒内核跃迁 & 像素烟花终端彩蛋",
+      "Click to launch New Year 10s Kernel Upgrade & Pixel Fireworks Egg"
     );
     card.title = tip;
     card.setAttribute("aria-label", tip);
@@ -760,7 +849,7 @@
   function renderPickerBody() {
     if (!pickerEl) return;
     const bj = getBeijingDate();
-    const dateStr = `${bj.year}-${String(bj.month).padStart(2, "0")}-${String(bj.day).padStart(2, "0")}`;
+    const dateStr = `${bj.year}-${pad2(bj.month)}-${pad2(bj.day)}`;
     const detectedId = detectFestivalId();
     const detectedMeta = detectedId ? HOLIDAY_MAP[detectedId] : null;
     const override = getOverride();
@@ -818,14 +907,14 @@
 
         <div class="fest-ny-cta-box">
           <div class="fest-ny-cta-info">
-            <strong>🎆 ${t(`${targetYear} 跨年倒计时与像素烟花彩蛋`, `${targetYear} New Year Countdown & Pixel Fireworks Egg`)}</strong>
+            <strong>🎆 ${t(`${targetYear} 跨年内核跃迁 & 像素烟花终端`, `${targetYear} Kernel Upgrade & Pixel Fireworks`)}</strong>
             <span>${t(
-              "10 秒全息倒计时 · 60fps 可点放像素烟花 · 抽取 12 支轨道签 · 盖章 ORBITAL PASS",
-              "10s holographic countdown · 60fps interactive pixel fireworks · 12 fortune slips · ORBITAL PASS stamp"
+              `10 秒 CRT 示波器倒计时 · Webcore 故障撕裂 · 8-Bit 像素烟花 · git log ${targetYear} 补丁日志 · ORBITAL PASS 盖章`,
+              `10s CRT oscilloscope countdown · Webcore glitch tear · 8-bit pixel fireworks · git log ${targetYear} patch notes · ORBITAL PASS`
             )}</span>
           </div>
           <button type="button" class="fest-ny-cta-btn" data-fest-ny-egg>
-            🎆 ${t("提前体验跨年 10 秒倒计时 & 像素烟花彩蛋", `Preview ${targetYear} Countdown & Fireworks`)}
+            ⚡ ${t(`启动 ${targetYear} 跨年内核跃迁彩蛋`, `Launch ${targetYear} Kernel Upgrade Egg`)}
           </button>
         </div>
       </div>
@@ -866,106 +955,166 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Fullscreen New Year 10s Countdown & Pixel Fireworks Egg (#ny-egg-overlay)
+     6. Fullscreen New Year Kernel Upgrade & Pixel Fireworks Egg (#ny-egg-overlay)
+        100% Pure CXESTY ON TOP x Catppuccin Terminal x Webcore Glitch x Pixel Cabin
      ------------------------------------------------------------------------ */
-  const FORTUNES = [
-    {
-      rankZh: "✦ 大吉 · 零报错轨道",
-      rankEn: "✦ GREAT LUCK · ZERO-BUG ORBIT",
-      textZh: "新的一年里，所有构建一次通过、所有边界条件皆被温柔兜住，灵感如流星划过夜空。",
-      textEn: "Every build turns green on the first try, every edge case holds steady, and ideas arrive like meteors.",
-    },
-    {
-      rankZh: "🌸 上吉 · 樱花漫游",
-      rankEn: "🌸 BLESSED · SAKURA DRIFT",
-      textZh: "在 Catppuccin 的柔和星光下，把喜欢的工具和画面一点点打磨成独一无二的小宇宙。",
-      textEn: "Under soft Catppuccin starlight, every small tool you craft settles into a universe of your own.",
-    },
-    {
-      rankZh: "🐱 猫薄荷签 · 灵感突袭",
-      rankEn: "🐱 CATNIP FORTUNE · SPARK",
-      textZh: "摸摸状态栏小猫：最妙的主意往往不是逼出来的，而是在发呆、听歌与散步时悄悄落袋。",
-      textEn: "Pet the status-bar kitty: your sharpest breakthroughs arrive quietly while daydreaming and listening to vinyl.",
-    },
-    {
-      rankZh: "🛰️ 星辰签 · 深度心流",
-      rankEn: "🛰️ STARLIGHT · DEEP FLOW",
-      textZh: "屏蔽多余喧嚣，进入不受打扰的轨道心流，写出的每一行代码都轻盈、纯粹、长久耐用。",
-      textEn: "Tune out the static and enter pure orbital flow—every line you ship stays clean, light, and enduring.",
-    },
-    {
-      rankZh: "🌙 深夜签 · 好梦安眠",
-      rankEn: "🌙 MIDNIGHT · SWEET SLEEP",
-      textZh: "深夜的胡思乱想交给黑胶与白噪音，今年记得早点「眠る」，醒来就能看见第一缕阳光。",
-      textEn: "Leave 3 AM spirals to vinyl crackle and rain—get cozy rest and wake up to the first ray of sunlight.",
-    },
-    {
-      rankZh: "🎛️ 合成器签 · 黄金节拍",
-      rankEn: "🎛️ SYNTH · GOLDEN GROOVE",
-      textZh: "生活不必严丝合缝，像 16 步编曲机一样留白几个拍子，反而弹得出最抓耳的旋律。",
-      textEn: "Life doesn't need every step filled—leave a few rests in the 16-step grid and the whole groove comes alive.",
-    },
-    {
-      rankZh: "🚀 跃迁签 · 轻装上阵",
-      rankEn: "🚀 WARP · TRAVEL LIGHT",
-      textZh: "NOPLAN 也能走出好风景：先跑起一个小小的可行原型，剩下的奇迹交给时间和好奇心。",
-      textEn: "Even NOPLAN finds the best orbit: ship one tiny runnable prototype and let curiosity steer the rest.",
-    },
-    {
-      rankZh: "🐾 3-250 签 · 奇遇共振",
-      rankEn: "🐾 SECTOR 3-250 · RESONANCE",
-      textZh: "第四面墙今天格外轻薄——未寻与像素小猫同时向你招手，今年会遇见同频的有趣灵魂。",
-      textEn: "The fourth wall feels paper-thin tonight—Miu and the pixel kitty wave as kindred minds cross your orbit.",
-    },
-    {
-      rankZh: "⚡ 极速签 · 零延迟直连",
-      rankEn: "⚡ CN-FAST · ZERO LATENCY",
-      textZh: "愿你的愿望像离线优先缓存一样秒级响应，少一点内耗卡顿，多一点丝滑顺心。",
-      textEn: "May every hope resolve with instant cache-hit speed—less buffering, less overthinking, pure smooth sailing.",
-    },
-    {
-      rankZh: "🌌 星座签 · 锚点稳固",
-      rankEn: "🌌 CONSTELLATION · ANCHOR",
-      textZh: "外界坐标偶有漂移，但你手握自己的内生锚点；不必追逐他人的地图，你本身就是航标。",
-      textEn: "External coordinates may drift, yet your inner anchor stays true—no borrowed map required.",
-    },
-    {
-      rankZh: "🎨 像素签 · 细节之美",
-      rankEn: "🎨 PIXEL CRAFT · DETAIL",
-      textZh: "那些藏在角落里的小彩蛋、微光与好品味，总会被懂得欣赏的人一眼认出并真心赞叹。",
-      textEn: "Every hidden detail and tiny craft tucked in the corners will be spotted and loved by the right eyes.",
-    },
-    {
-      rankZh: "🎆 满月签 · 圆满起航",
-      rankEn: "🎆 FULL BLOOM · NEW ORBIT",
-      textZh: "烟花散落之处皆为序章：祝你在全新的一年里自在、丰盈、健康、永远保有玩心与热望！",
-      textEn: "Where the fireworks fade, a new orbit begins—wishing you freedom, health, wonder, and endless playfulness!",
-    },
-  ];
+  function buildBootLogSpec(targetYear) {
+    const prevYear = targetYear - 1;
+    return [
+      {
+        at: 10,
+        level: "info",
+        tag: "[ INFO ]",
+        msg: `Archiving ${prevYear}.tar.gz (NOPLAN flags preserved)...`,
+      },
+      {
+        at: 8,
+        level: "ok",
+        tag: "[  OK  ]",
+        msg: "Flushing midnight overthinking cache (250 KB freed)...",
+      },
+      {
+        at: 6,
+        level: "warn",
+        tag: "[ WARN ]",
+        msg: "SECTOR 3-250 clock drift — syncing Miu-v5 sprites...",
+      },
+      {
+        at: 4,
+        level: "ok",
+        tag: "[  OK  ]",
+        msg: "Spooling /dev/vinyl0 · Odiokasetto + 25-track crate...",
+      },
+      {
+        at: 2,
+        level: "warn",
+        tag: "[ WARN ]",
+        msg: `4TH WALL BREACH IMMINENT // BRACE FOR ${targetYear}...`,
+      },
+      {
+        at: 1,
+        level: "exec",
+        tag: ">>>",
+        msg: `EXEC /boot/vmlinuz-${targetYear} --cat=meow --noplan`,
+      },
+    ];
+  }
 
-  const FW_COLORS = ["#f5c2e7", "#c6a0f6", "#8bd5ca", "#eed49f", "#f5a97f", "#8aadf4", "#a6da95", "#ed8796"];
+  function getPatchNotes(targetYear) {
+    const prev = targetYear - 1;
+    const y = targetYear;
+    return [
+      {
+        hash: `c7e${String(y).slice(-4)}`,
+        type: `feat(${y}):`,
+        zh: "允许继续 NOPLAN，但写出来的东西照样很酷",
+        en: "keep NOPLAN enabled by default—still ship cool things anyway",
+      },
+      {
+        hash: "f03a250",
+        type: "fix(life):",
+        zh: "降低凌晨 3 点内耗 CPU 占用率，优先调度睡眠与摸猫",
+        en: "throttle 3 AM overthinking CPU usage; prioritize sleep & petting cats",
+      },
+      {
+        hash: "9d2b8e1",
+        type: "perf(mood):",
+        zh: "屏蔽无意义噪声，保留黑胶底噪与窗外像素流星",
+        en: "filter out useless static; preserve vinyl crackle & pixel meteors",
+      },
+      {
+        hash: "3250kb0",
+        type: "feat(sector-3-250):",
+        zh: "内存锁死 250 KB，但今年绝不卡帧",
+        en: "RAM still capped at 250 KB, yet zero dropped frames all year",
+      },
+      {
+        hash: `a${String(prev).slice(-2)}f00d`,
+        type: `chore(${prev}):`,
+        zh: `已归档所有未闭环 TODO，轻装切入 ${y} 主分支`,
+        en: `archived all dangling TODOs; fast-forwarding cleanly to ${y} main`,
+      },
+      {
+        hash: "404e995",
+        type: "refactor(orbit):",
+        zh: "把去年的 404 都变成今年的隐藏彩蛋入口",
+        en: "turn last year's 404 dead-ends into this year's hidden easter eggs",
+      },
+      {
+        hash: "77a1c0b",
+        type: "feat(vinyl):",
+        zh: "愿新的一年歌单不断流，喜欢的歌永远不灰",
+        en: "keep the 25-track crate spinning forever—no greyed-out favorites",
+      },
+      {
+        hash: "5e1f001",
+        type: "fix(gravity):",
+        zh: "拒绝被模板定义，继续按自己的频率运行",
+        en: "reject boilerplate gravity; stay tuned to your own orbital frequency",
+      },
+      {
+        hash: "000010f",
+        type: "docs(self):",
+        zh: `who is you? —— ${y} 继续慢慢写答案`,
+        en: `who is you? — keep writing the answer slowly throughout ${y}`,
+      },
+      {
+        hash: "ca7c1ad",
+        type: "feat(kitty):",
+        zh: "摸猫计数无上限，小 Claude 与像素猫全年值班 ✻",
+        en: "remove pet-counter cap; Little Claude & pixel kitty on 24/7 duty ✻",
+      },
+      {
+        hash: "0300a55",
+        type: "perf(sleep):",
+        zh: "03:00 AM 暗室频道保持静音待机，白天多晒点 Latte 阳光",
+        en: "keep 03:00 AM shadow channel on quiet standby; soak up daytime Latte sun",
+      },
+      {
+        hash: `00${String(y).slice(-2)}101`,
+        type: `release(${y}.0):`,
+        zh: "构建通过 · 0 警告 · 祝你自由且尽兴",
+        en: "build green · 0 warnings · wishing you freedom and pure joy",
+      },
+    ];
+  }
+
+  const FW_COLORS = ["#f5c2e7", "#c6a0f6", "#8bd5ca", "#eed49f", "#f5a97f", "#8aadf4", "#a6da95", "#ff18b8", "#00f0ff"];
+  const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
 
   let nyOverlay = null;
   let nyCanvas = null;
   let nyCtx = null;
   let nyOpen = false;
-  let nyStage = "countdown"; // "countdown" | "finale"
+  let nyStage = "countdown"; // "countdown" | "glitch" | "finale"
   let nyMuted = false;
   let nyCountVal = 10;
   let nyTargetYear = 2027;
   let nyCountTimer = null;
+  let nyGlitchTimer = null;
   let nySalvoTimer = null;
+  let nyShakeTimer = null;
   const nySalvoTimeouts = new Set();
+  const nyBootLogged = new Set();
   let nyRaf = null;
   let nyLastTs = 0;
+  let nyElapsed = 0;
   let nyAudioCtx = null;
   let nyPrevFocus = null;
-  let nyFortuneIdx = -1;
+  let nyPatchIdx = -1;
+  let nyArpStep = 0;
+
+  // Canvas visual entities
   let nyStars = [];
+  let nyMatrixCols = [];
+  let nyMeteors = [];
   let nyRockets = [];
   let nySparks = [];
-  let nyPulseRing = 0;
+  let nyGlyphs = [];
+  let nyScopeSpike = 0;
+  let nyTickFlash = 0;
 
+  /* ---- 8-Bit Chiptune Web Audio Engine (Gesture-Safe, WebKit-Safe) ---- */
   function ensureAudioCtx() {
     if (nyMuted) return null;
     try {
@@ -988,46 +1137,94 @@
     }
   }
 
+  function playChiptuneNote(ctx, freq, startOffset, dur, peakGain, waveType) {
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + (startOffset || 0);
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = waveType || "square";
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peakGain || 0.032, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+
   function playNyTick(secLeft) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    // Steady retro square blip T-10..T-06; ascending pentatonic tension T-05..T-01
+    const pitchMap = {
+      5: 523.25, // C5
+      4: 587.33, // D5
+      3: 659.25, // E5
+      2: 783.99, // G5
+      1: 880.0,  // A5
+    };
+    const freq = pitchMap[secLeft] || 440.0;
+    const dur = secLeft <= 3 ? 0.13 : 0.09;
+    playChiptuneNote(ctx, freq, 0, dur, secLeft <= 3 ? 0.038 : 0.028, "square");
+    if (secLeft <= 3) {
+      playChiptuneNote(ctx, freq * 1.5, 0.045, 0.08, 0.022, "triangle");
+    }
+  }
+
+  function playGlitchTearSfx() {
     const ctx = ensureAudioCtx();
     if (!ctx) return;
     try {
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = secLeft <= 3 ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(secLeft <= 3 ? 880 : 587.33, now);
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.045, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      gain.gain.linearRampToValueAtTime(0.034, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.16);
+      osc.stop(now + 0.17);
     } catch (_) {}
   }
 
   function playNyFanfare() {
     const ctx = ensureAudioCtx();
     if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-      chord.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        const st = now + idx * 0.065;
-        osc.frequency.setValueAtTime(f, st);
-        gain.gain.setValueAtTime(0.0001, st);
-        gain.gain.linearRampToValueAtTime(0.055, st + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.55);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(st);
-        osc.stop(st + 0.58);
-      });
-    } catch (_) {}
+    // 8-Bit Catppuccin Pentatonic Fanfare (C5 -> E5 -> G5 -> A5 -> C6 -> E6!)
+    const notes = [
+      [523.25, 0.0, 0.12, 0.036, "square"],
+      [659.25, 0.08, 0.12, 0.036, "square"],
+      [783.99, 0.16, 0.14, 0.038, "square"],
+      [880.0, 0.25, 0.14, 0.038, "square"],
+      [1046.5, 0.34, 0.42, 0.044, "square"],
+      [523.25, 0.34, 0.48, 0.032, "triangle"],
+      [1318.51, 0.42, 0.46, 0.032, "triangle"],
+    ];
+    notes.forEach(([f, off, d, g, w]) => playChiptuneNote(ctx, f, off, d, g, w));
+  }
+
+  function playPixelArpeggio(bigChord) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const baseIdx = nyArpStep % 5;
+    nyArpStep += 1;
+    const seq = bigChord
+      ? [PENTATONIC_HZ[0], PENTATONIC_HZ[2], PENTATONIC_HZ[3], PENTATONIC_HZ[5], PENTATONIC_HZ[7]]
+      : [PENTATONIC_HZ[baseIdx], PENTATONIC_HZ[baseIdx + 2], PENTATONIC_HZ[Math.min(7, baseIdx + 3)]];
+    seq.forEach((f, idx) => {
+      playChiptuneNote(ctx, f, idx * 0.048, bigChord ? 0.2 : 0.13, bigChord ? 0.032 : 0.025, idx % 2 === 0 ? "square" : "triangle");
+    });
   }
 
   function playFireworkPop() {
@@ -1037,82 +1234,150 @@
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(240 + Math.random() * 160, now);
-      osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+      osc.type = "square";
+      osc.frequency.setValueAtTime(280 + Math.random() * 140, now);
+      osc.frequency.exponentialRampToValueAtTime(68, now + 0.09);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.032, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      gain.gain.linearRampToValueAtTime(0.02, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.15);
+      osc.stop(now + 0.11);
     } catch (_) {}
   }
 
-  function initNyStars(w, h) {
-    const count = isMobileViewport() ? 48 : 90;
+  /* ---- Pixel Canvas Entity Spawners ---- */
+  function initNyBackdrop(w, h) {
+    const starCount = isMobileViewport() ? 56 : 110;
     nyStars = [];
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < starCount; i++) {
+      const dist = 16 + Math.random() * Math.max(w, h) * 0.65;
       nyStars.push({
         angle: Math.random() * Math.PI * 2,
-        dist: 12 + Math.random() * Math.max(w, h) * 0.6,
-        speed: 25 + Math.random() * 60,
-        size: Math.random() < 0.35 ? 3 : 2,
+        dist,
+        prevDist: dist,
+        speed: 40 + Math.random() * 90,
+        size: Math.random() < 0.3 ? 4 : 2,
         color: FW_COLORS[i % FW_COLORS.length],
+      });
+    }
+
+    const colCount = isMobileViewport() ? 12 : 22;
+    nyMatrixCols = [];
+    for (let i = 0; i < colCount; i++) {
+      nyMatrixCols.push({
+        x: snap2(((i + 0.4) / colCount) * w + (Math.random() - 0.5) * 18),
+        y: Math.random() * h,
+        speed: 32 + Math.random() * 48,
+        len: 4 + Math.floor(Math.random() * 6),
+        color: i % 3 === 0 ? "#f5c2e7" : i % 3 === 1 ? "#c6a0f6" : "#8bd5ca",
       });
     }
   }
 
-  function burstFirework(x, y, primaryColor) {
+  function spawnPixelMeteor() {
+    if (!nyCanvas) return;
+    const w = nyCanvas.width;
+    const h = nyCanvas.height;
+    const fromRight = Math.random() < 0.5;
+    const x = fromRight ? w * (0.45 + Math.random() * 0.6) : w * (Math.random() * 0.55);
+    const y = -10 + Math.random() * h * 0.25;
+    const vx = (fromRight ? -1 : 1) * (240 + Math.random() * 190);
+    const vy = 130 + Math.random() * 110;
+    nyMeteors.push({
+      x,
+      y,
+      vx,
+      vy,
+      life: 0.75 + Math.random() * 0.4,
+      maxLife: 1.15,
+      color: Math.random() < 0.5 ? "#f5c2e7" : "#8bd5ca",
+    });
+  }
+
+  function burstFirework(x, y, primaryColor, isInteractive) {
     const maxSparks = isMobileViewport() ? 220 : 420;
     const col1 = primaryColor || FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
     const col2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
-    const count = isMobileViewport() ? 26 : 42;
+    const count = isMobileViewport() ? 24 : 38;
     for (let i = 0; i < count; i++) {
       if (nySparks.length >= maxSparks) nySparks.shift();
-      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
-      const spd = 70 + Math.random() * 195;
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+      const spd = 68 + Math.random() * 190;
+      const roll = Math.random();
+      const shape = roll < 0.14 ? "cross" : roll < 0.21 ? "heart" : "block";
       nySparks.push({
         x,
         y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        life: 0.9 + Math.random() * 0.65,
-        maxLife: 1.55,
-        size: Math.random() < 0.38 ? 4 : 2,
-        color: i % 3 === 0 ? col2 : col1,
+        life: 0.85 + Math.random() * 0.65,
+        maxLife: 1.5,
+        size: shape === "block" ? (Math.random() < 0.44 ? 4 : 2) : 2,
+        shape,
+        color: shape === "heart" ? "#f5c2e7" : i % 3 === 0 ? col2 : col1,
       });
     }
-    // Inner sparkle ring
-    const ringCount = isMobileViewport() ? 10 : 16;
+
+    // Crisp inner white pixel star ring
+    const ringCount = isMobileViewport() ? 8 : 14;
     for (let i = 0; i < ringCount; i++) {
       if (nySparks.length >= maxSparks) nySparks.shift();
       const ang = (Math.PI * 2 * i) / ringCount;
-      const spd = 48 + Math.random() * 34;
+      const spd = 46 + Math.random() * 32;
       nySparks.push({
         x,
         y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        life: 0.65 + Math.random() * 0.35,
-        maxLife: 1.0,
-        size: 3,
+        life: 0.6 + Math.random() * 0.3,
+        maxLife: 0.9,
+        size: 4,
+        shape: "block",
         color: "#ffffff",
       });
     }
-    playFireworkPop();
+
+    // Floating pixel ASCII glyphs drifting with gravity!
+    const maxGlyphs = isMobileViewport() ? 14 : 26;
+    const glyphPool = [
+      String(nyTargetYear),
+      "喵",
+      "✻",
+      "OK",
+      `0x${String(nyTargetYear).slice(-2)}`,
+      "✦",
+      "♥",
+    ];
+    const glyphCount = isInteractive ? 2 : Math.random() < 0.68 ? 1 : 0;
+    for (let g = 0; g < glyphCount; g++) {
+      if (nyGlyphs.length >= maxGlyphs) nyGlyphs.shift();
+      nyGlyphs.push({
+        x: x + (Math.random() - 0.5) * 36,
+        y: y + (Math.random() - 0.5) * 24,
+        vx: (Math.random() - 0.5) * 56,
+        vy: -36 - Math.random() * 44,
+        life: 1.35 + Math.random() * 0.45,
+        maxLife: 1.8,
+        text: glyphPool[Math.floor(Math.random() * glyphPool.length)],
+        color: g % 2 === 0 ? col1 : "#eed49f",
+      });
+    }
+
+    if (isInteractive) playPixelArpeggio(false);
+    else playFireworkPop();
   }
 
   function launchRocket(targetX, targetY) {
     if (!nyCanvas) return;
     const w = nyCanvas.width;
     const h = nyCanvas.height;
-    const tx = typeof targetX === "number" ? targetX : w * (0.14 + Math.random() * 0.72);
-    const ty = typeof targetY === "number" ? targetY : h * (0.14 + Math.random() * 0.38);
-    const sx = tx + (Math.random() - 0.5) * 90;
+    const tx = typeof targetX === "number" ? targetX : w * (0.12 + Math.random() * 0.76);
+    const ty = typeof targetY === "number" ? targetY : h * (0.12 + Math.random() * 0.36);
+    const sx = tx + (Math.random() - 0.5) * 80;
     const sy = h + 10;
-    const dur = 0.52 + Math.random() * 0.25;
+    const dur = 0.48 + Math.random() * 0.24;
     nyRockets.push({
       x: sx,
       y: sy,
@@ -1127,14 +1392,31 @@
     });
   }
 
-  function launchSalvo(count) {
+  function launchSalvo(count, withOverdriveFx) {
     const n = count || 5;
     for (let i = 0; i < n; i++) {
       const tid = setTimeout(() => {
         nySalvoTimeouts.delete(tid);
         if (nyOpen && nyStage === "finale" && !document.hidden) launchRocket();
-      }, i * 130);
+      }, i * 115);
       nySalvoTimeouts.add(tid);
+    }
+    if (withOverdriveFx) {
+      playPixelArpeggio(true);
+      if (!prefersReduced()) {
+        spawnPixelMeteor();
+        spawnPixelMeteor();
+        const card = nyOverlay && nyOverlay.querySelector("#ny-stage-finale");
+        if (card) {
+          card.classList.remove("is-overdrive-shake");
+          void card.offsetWidth;
+          card.classList.add("is-overdrive-shake");
+          clearTimeout(nyShakeTimer);
+          nyShakeTimer = setTimeout(() => {
+            if (card) card.classList.remove("is-overdrive-shake");
+          }, 380);
+        }
+      }
     }
   }
 
@@ -1142,7 +1424,87 @@
     if (!nyCanvas) return;
     nyCanvas.width = window.innerWidth;
     nyCanvas.height = window.innerHeight;
-    if (nyStars.length === 0) initNyStars(nyCanvas.width, nyCanvas.height);
+    if (nyCtx) nyCtx.imageSmoothingEnabled = false;
+    initNyBackdrop(nyCanvas.width, nyCanvas.height);
+  }
+
+  /* ---- Pixel Oscilloscope & CRT Grid Renderers ---- */
+  function drawCrtGrid(ctx, w, h) {
+    const step = isMobileViewport() ? 28 : 36;
+    ctx.fillStyle = "rgba(138, 173, 244, 0.055)";
+    for (let x = 0; x < w; x += step) {
+      ctx.fillRect(x, 0, 1, h);
+    }
+    for (let y = 0; y < h; y += step) {
+      ctx.fillRect(0, y, w, 1);
+    }
+    // Tiny '+' pixel crosshairs every 2 cells
+    ctx.fillStyle = "rgba(245, 194, 231, 0.14)";
+    for (let x = 0; x < w; x += step * 2) {
+      for (let y = 0; y < h; y += step * 2) {
+        ctx.fillRect(x - 2, y, 5, 1);
+        ctx.fillRect(x, y - 2, 1, 5);
+      }
+    }
+  }
+
+  function drawPixelOscilloscope(ctx, w, h) {
+    const barH = isMobileViewport() ? 36 : 48;
+    const baseY = snap2(h - (isMobileViewport() ? 24 : 30));
+    const amp = (isMobileViewport() ? 7 : 10) + nyScopeSpike * (isMobileViewport() ? 18 : 26);
+    const crit = nyCountVal <= 5;
+
+    // Subtle baseline rail
+    ctx.fillStyle = "rgba(183, 189, 248, 0.12)";
+    ctx.fillRect(0, baseY, w, 2);
+
+    const stepX = 4;
+    for (let x = 0; x < w; x += stepX) {
+      const nx = x / Math.max(1, w);
+      const env = Math.sin(nx * Math.PI); // taper neatly at viewport edges
+      const w1 =
+        Math.sin(nx * 22 + nyElapsed * (crit ? 14 : 8)) * 0.62 +
+        Math.sin(nx * 48 - nyElapsed * 19) * 0.38;
+      const w2 =
+        Math.cos(nx * 16 - nyElapsed * (crit ? 11 : 6)) * 0.65 +
+        Math.sin(nx * 36 + nyElapsed * 15) * 0.35;
+
+      const y1 = snap2(baseY + w1 * amp * env);
+      const y2 = snap2(baseY + w2 * (amp * 0.72) * env);
+
+      // Vertical Catppuccin pixel EQ fill under Trace A
+      const eqH = Math.abs(y1 - baseY);
+      if (eqH >= 2) {
+        ctx.fillStyle = crit ? "rgba(255, 24, 184, 0.16)" : "rgba(198, 160, 246, 0.16)";
+        ctx.fillRect(x, Math.min(y1, baseY), 2, eqH);
+      }
+
+      // Trace B (Teal / Cyan)
+      ctx.fillStyle = crit ? "#00f0ff" : "#8bd5ca";
+      ctx.fillRect(x, Math.max(h - barH - 22, Math.min(h - 6, y2)), 4, 2);
+
+      // Trace A (Sakura / Neon Magenta)
+      ctx.fillStyle = crit ? "#ff18b8" : "#f5c2e7";
+      ctx.fillRect(x, Math.max(h - barH - 22, Math.min(h - 6, y1)), 4, 2);
+    }
+  }
+
+  function drawWebcoreGlitchBands(ctx, w, h, intensity) {
+    const bands = Math.max(2, Math.floor(intensity * 10));
+    for (let b = 0; b < bands; b++) {
+      const by = snap2(Math.random() * h);
+      const bh = Math.random() < 0.35 ? 6 : 2;
+      const bw = snap2(40 + Math.random() * w * 0.65);
+      const bx = snap2(Math.random() * Math.max(20, w - bw));
+      ctx.globalAlpha = 0.24 + intensity * 0.42;
+      ctx.fillStyle = b % 2 === 0 ? "#ff18b8" : "#00f0ff";
+      ctx.fillRect(bx, by, bw, bh);
+      // Offset twin RGB band
+      ctx.globalAlpha = 0.18 + intensity * 0.28;
+      ctx.fillStyle = b % 2 === 0 ? "#00f0ff" : "#ff18b8";
+      ctx.fillRect(bx + (b % 2 === 0 ? 6 : -6), by + 2, bw, 2);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function drawNyCanvas(now) {
@@ -1154,78 +1516,150 @@
 
     const dt = Math.min(0.05, Math.max(0.001, (now - nyLastTs) / 1000));
     nyLastTs = now;
+    nyElapsed += dt;
+    nyScopeSpike = Math.max(0, nyScopeSpike - dt * 2.2);
+    nyTickFlash = Math.max(0, nyTickFlash - dt * 3.0);
+
     const w = nyCanvas.width;
     const h = nyCanvas.height;
     const cx = w * 0.5;
     const cy = h * 0.5;
+    const reduced = prefersReduced();
 
-    // Trail fade
-    nyCtx.fillStyle = nyStage === "countdown" ? "rgba(11, 12, 22, 0.34)" : "rgba(11, 12, 22, 0.22)";
+    nyCtx.imageSmoothingEnabled = false;
+
+    // Deep #11121c backdrop with crisp trail persistence
+    nyCtx.fillStyle = nyStage === "countdown" ? "rgba(17, 18, 28, 0.42)" : "rgba(13, 14, 23, 0.28)";
     nyCtx.fillRect(0, 0, w, h);
 
-    // Accelerating starfield
-    const starBoost = nyStage === "countdown" ? 1 + (11 - Math.max(1, nyCountVal)) * 0.32 : 0.45;
-    const maxDist = Math.hypot(cx, cy) + 20;
-    for (let i = 0; i < nyStars.length; i++) {
-      const s = nyStars[i];
-      if (!prefersReduced()) {
-        s.dist += s.speed * starBoost * dt;
-        if (s.dist > maxDist) {
-          s.dist = 10 + Math.random() * 45;
-          s.angle = Math.random() * Math.PI * 2;
+    if (nyStage === "countdown") {
+      drawCrtGrid(nyCtx, w, h);
+
+      // Accelerating radial pixel hyperspace star streaks
+      const progress = (11 - Math.max(1, nyCountVal)) / 10; // 0.1 -> 1.0
+      const warpMult = 0.9 + progress * progress * 4.4;
+      const maxDist = Math.hypot(cx, cy) + 28;
+      for (let i = 0; i < nyStars.length; i++) {
+        const s = nyStars[i];
+        s.prevDist = s.dist;
+        if (!reduced) {
+          s.dist += s.speed * warpMult * dt;
+          if (s.dist > maxDist) {
+            s.dist = 10 + Math.random() * 44;
+            s.prevDist = s.dist;
+            s.angle = Math.random() * Math.PI * 2;
+          }
+        }
+        const cosA = Math.cos(s.angle);
+        const sinA = Math.sin(s.angle);
+        const streakSteps = reduced ? 1 : Math.min(7, 2 + Math.floor(progress * 5));
+        const trailLen = Math.max(4, (s.dist - s.prevDist) * 2.6 + progress * 18);
+        const baseAlpha = Math.min(0.95, s.dist / (maxDist * 0.35));
+
+        for (let k = 0; k < streakSteps; k++) {
+          const frac = k / Math.max(1, streakSteps);
+          const dPos = Math.max(4, s.dist - frac * trailLen);
+          const px = snap2(cx + cosA * dPos);
+          const py = snap2(cy + sinA * dPos);
+          nyCtx.globalAlpha = baseAlpha * (1 - frac * 0.72);
+          nyCtx.fillStyle = k === 0 ? "#ffffff" : nyCountVal <= 3 && k === 1 ? (i % 2 === 0 ? "#ff18b8" : "#00f0ff") : s.color;
+          const sz = k === 0 ? s.size : 2;
+          nyCtx.fillRect(px, py, sz, sz);
         }
       }
-      const px = Math.round(cx + Math.cos(s.angle) * s.dist);
-      const py = Math.round(cy + Math.sin(s.angle) * s.dist);
-      const a = Math.min(0.85, s.dist / (maxDist * 0.45));
-      nyCtx.globalAlpha = a * (nyStage === "finale" ? 0.45 : 0.78);
-      nyCtx.fillStyle = s.color;
-      nyCtx.fillRect(px, py, s.size, s.size);
+      nyCtx.globalAlpha = 1;
+
+      // Intensifying Setari No Miu Webcore RGB glitch slices from T-05 to T-01
+      if (!reduced && nyCountVal <= 5) {
+        const critLevel = (6 - nyCountVal) / 5; // 0.2 -> 1.0
+        if (Math.random() < 0.14 + critLevel * 0.42 || nyTickFlash > 0.35) {
+          drawWebcoreGlitchBands(nyCtx, w, h, critLevel * 0.7 + nyTickFlash * 0.5);
+        }
+      }
+
+      // Live dual-trace Catppuccin pixel oscilloscope bar along the bottom
+      drawPixelOscilloscope(nyCtx, w, h);
+      return;
+    }
+
+    if (nyStage === "glitch") {
+      // Intense 0.32s chromatic tear bands on canvas
+      nyCtx.fillStyle = "#0d0e17";
+      nyCtx.fillRect(0, 0, w, h);
+      drawWebcoreGlitchBands(nyCtx, w, h, 1.2);
+      return;
+    }
+
+    // ---- STAGE 2: Pure Pixel-Art Fireworks + Sakura Matrix Drips + Pixel Meteors ----
+    // 1) Subtle Catppuccin Sakura Matrix drip streaks
+    for (let i = 0; i < nyMatrixCols.length; i++) {
+      const col = nyMatrixCols[i];
+      if (!reduced) {
+        col.y += col.speed * dt;
+        if (col.y - col.len * 8 > h) {
+          col.y = -20 - Math.random() * 140;
+          col.x = snap2(Math.random() * w);
+        }
+      }
+      for (let k = 0; k < col.len; k++) {
+        const py = snap2(col.y - k * 8);
+        if (py < -8 || py > h) continue;
+        nyCtx.globalAlpha = k === 0 ? 0.32 : Math.max(0.04, 0.18 * (1 - k / col.len));
+        nyCtx.fillStyle = k === 0 ? "#ffffff" : col.color;
+        nyCtx.fillRect(col.x, py, 2, 4);
+      }
     }
     nyCtx.globalAlpha = 1;
 
-    // Stage 1: Pulsing concentric pixel rings
-    if (nyStage === "countdown" && !prefersReduced()) {
-      nyPulseRing = Math.max(0, nyPulseRing - dt * 1.45);
-      const baseR = Math.min(w, h) * 0.16;
-      for (let rIdx = 0; rIdx < 3; rIdx++) {
-        const rad = baseR + rIdx * 42 + (1 - nyPulseRing) * 95;
-        nyCtx.strokeStyle = rIdx === 0 ? "rgba(245, 194, 231, 0.38)" : rIdx === 1 ? "rgba(198, 160, 246, 0.24)" : "rgba(139, 213, 202, 0.16)";
-        nyCtx.lineWidth = 2;
-        nyCtx.setLineDash([6, 6]);
-        nyCtx.beginPath();
-        nyCtx.arc(cx, cy, rad, 0, Math.PI * 2);
-        nyCtx.stroke();
+    // 2) Pixel Meteor Barrage
+    for (let i = nyMeteors.length - 1; i >= 0; i--) {
+      const m = nyMeteors[i];
+      m.life -= dt;
+      if (m.life <= 0) {
+        nyMeteors.splice(i, 1);
+        continue;
       }
-      nyCtx.setLineDash([]);
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      const frac = Math.max(0, m.life / m.maxLife);
+      for (let tIdx = 0; tIdx < 9; tIdx++) {
+        const tx = snap2(m.x - m.vx * tIdx * 0.014);
+        const ty = snap2(m.y - m.vy * tIdx * 0.014);
+        nyCtx.globalAlpha = frac * (1 - tIdx / 9) * 0.9;
+        nyCtx.fillStyle = tIdx === 0 ? "#ffffff" : m.color;
+        const sz = tIdx < 2 ? 4 : 2;
+        nyCtx.fillRect(tx, ty, sz, sz);
+      }
     }
+    nyCtx.globalAlpha = 1;
 
-    // Rockets
+    // 3) Pixel Rockets
     for (let i = nyRockets.length - 1; i >= 0; i--) {
       const r = nyRockets[i];
       r.t += dt;
       r.x += r.vx * dt;
       r.y += r.vy * dt;
-      r.trail.push({ x: r.x, y: r.y, a: 1 });
-      if (r.trail.length > 9) r.trail.shift();
+      r.trail.push({ x: r.x, y: r.y });
+      if (r.trail.length > 10) r.trail.shift();
 
       for (let k = 0; k < r.trail.length; k++) {
         const tr = r.trail[k];
-        nyCtx.globalAlpha = (k / r.trail.length) * 0.75;
+        nyCtx.globalAlpha = (k / r.trail.length) * 0.85;
         nyCtx.fillStyle = r.color;
-        nyCtx.fillRect(Math.round(tr.x), Math.round(tr.y), 3, 3);
+        const sz = k > 5 ? 4 : 2;
+        nyCtx.fillRect(snap2(tr.x), snap2(tr.y), sz, sz);
       }
       nyCtx.globalAlpha = 1;
       nyCtx.fillStyle = "#ffffff";
-      nyCtx.fillRect(Math.round(r.x) - 1, Math.round(r.y) - 1, 4, 4);
+      nyCtx.fillRect(snap2(r.x), snap2(r.y), 4, 4);
 
       if (r.t >= r.dur) {
-        burstFirework(r.tx, r.ty, r.color);
+        burstFirework(r.tx, r.ty, r.color, false);
         nyRockets.splice(i, 1);
       }
     }
 
-    // Sparks
+    // 4) Chunky Pixel-Art Sparks (blocks, pixel cross-stars, mini pixel hearts)
     for (let i = nySparks.length - 1; i >= 0; i--) {
       const sp = nySparks[i];
       sp.life -= dt;
@@ -1235,16 +1669,65 @@
       }
       sp.x += sp.vx * dt;
       sp.y += sp.vy * dt;
-      sp.vx *= 0.985;
-      sp.vy = sp.vy * 0.985 + 115 * dt;
+      sp.vx *= 0.984;
+      sp.vy = sp.vy * 0.984 + 112 * dt;
+
       const frac = Math.max(0, sp.life / sp.maxLife);
+      const px = snap2(sp.x);
+      const py = snap2(sp.y);
       nyCtx.globalAlpha = frac;
-      nyCtx.fillStyle = sp.color;
-      nyCtx.fillRect(Math.round(sp.x / 2) * 2, Math.round(sp.y / 2) * 2, sp.size, sp.size);
+
+      if (sp.shape === "cross") {
+        nyCtx.fillStyle = sp.color;
+        nyCtx.fillRect(px - 4, py, 10, 2);
+        nyCtx.fillRect(px, py - 4, 2, 10);
+        nyCtx.fillStyle = "#ffffff";
+        nyCtx.fillRect(px, py, 2, 2);
+      } else if (sp.shape === "heart") {
+        drawTinySprite(nyCtx, HEART_MINI_PIX, px, py, 2, sp.color);
+      } else {
+        nyCtx.fillStyle = sp.color;
+        nyCtx.fillRect(px, py, sp.size, sp.size);
+      }
     }
     nyCtx.globalAlpha = 1;
+
+    // 5) Floating Pixel ASCII Glyphs (2027, 喵, ✻, OK, 0x27)
+    if (nyGlyphs.length) {
+      nyCtx.font = '800 13px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+      nyCtx.textAlign = "center";
+      nyCtx.textBaseline = "middle";
+      for (let i = nyGlyphs.length - 1; i >= 0; i--) {
+        const g = nyGlyphs[i];
+        g.life -= dt;
+        if (g.life <= 0) {
+          nyGlyphs.splice(i, 1);
+          continue;
+        }
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        g.vx *= 0.98;
+        g.vy += 42 * dt;
+        const frac = Math.max(0, g.life / g.maxLife);
+        const gx = snap2(g.x);
+        const gy = snap2(g.y);
+        // Subtle Webcore chromatic edge on floating ASCII glyphs
+        nyCtx.globalAlpha = frac * 0.5;
+        nyCtx.fillStyle = "#ff18b8";
+        nyCtx.fillText(g.text, gx - 2, gy);
+        nyCtx.fillStyle = "#00f0ff";
+        nyCtx.fillText(g.text, gx + 2, gy);
+        nyCtx.globalAlpha = frac;
+        nyCtx.fillStyle = g.color;
+        nyCtx.fillText(g.text, gx, gy);
+      }
+      nyCtx.globalAlpha = 1;
+      nyCtx.textAlign = "left";
+      nyCtx.textBaseline = "alphabetic";
+    }
   }
 
+  /* ---- DOM Construction & Live Sync ---- */
   function ensureNyOverlay() {
     if (nyOverlay) return nyOverlay;
     nyOverlay = document.createElement("div");
@@ -1252,42 +1735,98 @@
     nyOverlay.className = "ny-egg-overlay";
     nyOverlay.setAttribute("role", "dialog");
     nyOverlay.setAttribute("aria-modal", "true");
-    nyOverlay.setAttribute("aria-label", "New Year Countdown and Pixel Fireworks");
+    nyOverlay.setAttribute("aria-label", "New Year Kernel Upgrade and Pixel Fireworks");
     nyOverlay.setAttribute("aria-hidden", "true");
     nyOverlay.inert = true;
 
     nyOverlay.innerHTML = `
       <canvas id="ny-canvas" class="ny-canvas" aria-hidden="true"></canvas>
-      <div class="ny-top-controls">
-        <button type="button" class="ny-ctrl-btn" id="ny-mute-btn" data-ny-mute>🔊 音效开</button>
-        <button type="button" class="ny-ctrl-btn" id="ny-close-top" data-ny-close>✕ [Esc]</button>
+      <div id="ny-glitch-flash" class="ny-glitch-flash" aria-hidden="true" hidden>
+        <div class="ny-glitch-slice ny-glitch-s1"></div>
+        <div class="ny-glitch-slice ny-glitch-s2"></div>
+        <div class="ny-glitch-core">
+          <div id="ny-glitch-code" class="ny-glitch-code" data-text="2026 // THIS YEAR CAN'T LOAD">2026 // THIS YEAR CAN'T LOAD</div>
+          <div id="ny-glitch-sub" class="ny-glitch-sub">SIGSEGV 0x2026 -&gt; MOUNTING /boot/vmlinuz-2027</div>
+        </div>
       </div>
+
+      <div class="ny-top-controls">
+        <button type="button" class="ny-ctrl-btn" id="ny-mute-btn" data-ny-mute>🔊 8-BIT ON</button>
+        <button type="button" class="ny-ctrl-btn" id="ny-close-btn" data-ny-close>✕ [Esc]</button>
+      </div>
+
       <div class="ny-stage-wrap" id="ny-stage-wrap">
-        <div class="ny-countdown-stage" id="ny-countdown-stage">
-          <div class="ny-cd-kicker" id="ny-cd-kicker">BEIJING TIME · ORBITAL WARP</div>
-          <div class="ny-cd-num" id="ny-cd-num">10</div>
-          <div class="ny-cd-sub" id="ny-cd-sub">正在接近跨年零点……</div>
-          <button type="button" class="ny-skip-btn" id="ny-skip-btn" data-ny-skip>⏭ 直接跃迁至 00:00</button>
+        <div class="ny-stage-countdown" id="ny-stage-countdown">
+          <div class="ny-cd-kicker" id="ny-cd-kicker">T-10s // ORBITAL KERNEL UPGRADE (2026 -&gt; 2027)</div>
+          <div class="ny-count-num" id="ny-count-num" data-val="10">10</div>
+          <div class="ny-cd-sub" id="ny-cd-sub">UTC+8 星轨同步中 · 准备热切换至 2027.01.01 LTS</div>
+
+          <div class="ny-term-box">
+            <div class="ny-win-bar">
+              <div class="ny-win-dots" aria-hidden="true">
+                <span class="ny-dot ny-dot-r"></span>
+                <span class="ny-dot ny-dot-y"></span>
+                <span class="ny-dot ny-dot-g"></span>
+              </div>
+              <div class="ny-win-title" id="ny-term-title">cxesty@CXESTYLAPTOP:~/boot — upgrade 2026 -&gt; 2027</div>
+              <span class="ny-win-badge">[ BOOT ]</span>
+            </div>
+            <div class="ny-boot-log" id="ny-boot-log" role="log" aria-live="polite"></div>
+          </div>
+
+          <button type="button" class="ny-skip-btn" id="ny-skip-btn" data-ny-skip>⏭ 立即跃迁至 2027</button>
         </div>
 
-        <div class="ny-finale-card" id="ny-finale-card" hidden>
-          <div class="ny-finale-hero">
-            <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=36")}" alt="Miu-3250 New Year" width="64" height="96">
-            <div class="ny-finale-titles">
-              <div class="ny-finale-kicker">ORBITAL STATION · BEIJING 00:00:00</div>
-              <h2 class="ny-finale-heading" id="ny-finale-heading">✦ HAPPY NEW YEAR 2027 ✦</h2>
-              <pre class="ny-kitty-ascii" aria-hidden="true"> /\\_/\\  ( ^.^ )  &gt; ^ &lt;   ✦ 2027 VOYAGER UNLOCKED</pre>
+        <div class="ny-finale-card ny-os-window" id="ny-stage-finale" hidden>
+          <div class="ny-win-bar">
+            <div class="ny-win-dots" aria-hidden="true">
+              <span class="ny-dot ny-dot-r"></span>
+              <span class="ny-dot ny-dot-y"></span>
+              <span class="ny-dot ny-dot-g"></span>
             </div>
+            <div class="ny-win-title" id="ny-finale-win-title">root@CXESTYLAPTOP:~/2027 — 2027.01.01 LTS</div>
+            <span class="ny-win-badge is-live">[ LIVE ]</span>
           </div>
-          <p class="ny-finale-tip" id="ny-finale-tip">点击屏幕空白夜空即可在指尖绽放像素烟花 ✨</p>
-          <div class="ny-fortune-box" id="ny-fortune-box" hidden>
-            <div class="ny-fortune-rank" id="ny-fortune-rank"></div>
-            <div class="ny-fortune-text" id="ny-fortune-text"></div>
-          </div>
-          <div class="ny-finale-actions">
-            <button type="button" class="ny-btn ny-btn-gold" id="ny-fortune-btn" data-ny-fortune>🎋 抽取 2027 轨道签</button>
-            <button type="button" class="ny-btn ny-btn-pink" id="ny-salvo-btn" data-ny-salvo>🎆 放一波烟花</button>
-            <button type="button" class="ny-btn ny-btn-ghost" id="ny-exit-btn" data-ny-close>返回空间站 [Esc]</button>
+
+          <div class="ny-os-body">
+            <h2 class="ny-finale-heading" id="ny-finale-heading" data-text="✦ KERNEL 2027.01.01 ONLINE ✦">✦ KERNEL 2027.01.01 ONLINE ✦</h2>
+
+            <div class="ny-omfetch-grid">
+              <div class="ny-mascots">
+                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=37")}" alt="Miu-3250 v5" width="58" height="87">
+                <div class="ny-mascot-side">
+                  <pre class="ny-ascii-cat" aria-hidden="true"> /\\_/\\
+( ^ω^ )
+ &gt; ^ &lt;</pre>
+                  <div class="ny-claude-badge" id="ny-claude-badge">✻ Little Claude</div>
+                </div>
+              </div>
+
+              <div class="ny-sys-rows">
+                <div class="ny-sys-cmd" id="ny-sys-cmd">╰❯ omfetch --year 2027</div>
+                <div class="ny-sys-row"><span class="ny-sys-k">OS</span><span class="ny-sys-v" id="ny-sys-os">CXESTY-ORBITAL 2027.01.01 LTS</span></div>
+                <div class="ny-sys-row"><span class="ny-sys-k">Kernel</span><span class="ny-sys-v" id="ny-sys-kernel">INTP · NOPLAN · 眠る -&gt; 2027</span></div>
+                <div class="ny-sys-row"><span class="ny-sys-k">Sector</span><span class="ny-sys-v" id="ny-sys-sector">3-250 (250 KB · ZERO DROPPED FRAMES)</span></div>
+                <div class="ny-sys-row"><span class="ny-sys-k">Pass</span><span class="ny-sys-v is-stamped" id="ny-sys-pass">🎆 2027 VOYAGER [STAMPED]</span></div>
+              </div>
+            </div>
+
+            <div class="ny-patch-box">
+              <div class="ny-patch-head">
+                <span class="ny-patch-prompt" id="ny-patch-prompt">╰❯ git log -1 --pretty=oneline 2027</span>
+                <span class="ny-patch-hash" id="ny-patch-hash">c7e2027</span>
+              </div>
+              <div class="ny-fortune-text" id="ny-fortune-text"></div>
+            </div>
+
+            <p class="ny-finale-tip" id="ny-finale-tip">✦ 点击任意夜空发射像素烟花 &amp; 8-Bit 音效 · 已盖章至 ORBITAL PASS</p>
+
+            <div class="ny-finale-actions">
+              <button type="button" class="ny-btn ny-btn-overdrive" id="ny-salvo-btn" data-ny-salvo>⚡ OVERDRIVE 像素齐射</button>
+              <button type="button" class="ny-btn ny-btn-ghost" id="ny-fortune-btn" data-ny-fortune>🎲 git commit --next</button>
+              <button type="button" class="ny-btn ny-btn-pass" id="ny-pass-btn" data-ny-pass>🎫 查看盖章登舱卡</button>
+              <button type="button" class="ny-btn ny-btn-exit" id="ny-exit-btn" data-ny-close>⏎ 进入 2027 空间站</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1310,22 +1849,30 @@
       }
       if (target.closest && target.closest("[data-ny-skip]")) {
         e.stopPropagation();
-        enterNyFinale();
+        triggerGlitchTransition();
         return;
       }
       if (target.closest && target.closest("[data-ny-fortune]")) {
         e.stopPropagation();
-        drawFortuneSlip();
+        nextPatchNote(true);
         return;
       }
       if (target.closest && target.closest("[data-ny-salvo]")) {
         e.stopPropagation();
-        launchSalvo(5);
+        launchSalvo(7, true);
         return;
       }
-      // Click anywhere on the sky in Stage 2 -> launch custom firework at pointer!
+      if (target.closest && target.closest("[data-ny-pass]")) {
+        e.stopPropagation();
+        closeNewYearShow(true);
+        if (window.CxestyEggs && typeof window.CxestyEggs.trophies === "function") {
+          window.CxestyEggs.trophies();
+        }
+        return;
+      }
+      // Click / tap anywhere on open sky in Stage 2 -> custom pixel burst + 8-bit arpeggio!
       if (nyStage === "finale" && !(target.closest && target.closest(".ny-finale-card, .ny-top-controls"))) {
-        burstFirework(e.clientX, e.clientY);
+        burstFirework(e.clientX, e.clientY, null, true);
       }
     });
 
@@ -1335,71 +1882,163 @@
     return nyOverlay;
   }
 
+  function appendBootLogsFor(secVal) {
+    if (!nyOverlay) return;
+    const logEl = nyOverlay.querySelector("#ny-boot-log");
+    if (!logEl) return;
+    const specs = buildBootLogSpec(nyTargetYear);
+    let added = false;
+    for (let i = 0; i < specs.length; i++) {
+      const entry = specs[i];
+      if (entry.at >= secVal && !nyBootLogged.has(entry.at)) {
+        nyBootLogged.add(entry.at);
+        const line = document.createElement("div");
+        line.className = "ny-log-line";
+        const tagSpan = document.createElement("span");
+        tagSpan.className = `ny-log-tag is-${entry.level}`;
+        tagSpan.textContent = entry.tag;
+        const msgSpan = document.createElement("span");
+        msgSpan.className = "ny-log-msg";
+        msgSpan.textContent = entry.msg;
+        line.appendChild(tagSpan);
+        line.appendChild(document.createTextNode(" "));
+        line.appendChild(msgSpan);
+        logEl.appendChild(line);
+        added = true;
+      }
+    }
+    if (added) {
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+  }
+
+  function renderPatchNote(idx) {
+    if (!nyOverlay) return;
+    const notes = getPatchNotes(nyTargetYear);
+    const item = notes[((idx % notes.length) + notes.length) % notes.length];
+    if (!item) return;
+    const hashEl = nyOverlay.querySelector("#ny-patch-hash");
+    const textEl = nyOverlay.querySelector("#ny-fortune-text");
+    if (hashEl) hashEl.textContent = item.hash;
+    if (textEl) {
+      textEl.textContent = "";
+      const typeSpan = document.createElement("span");
+      typeSpan.className = "ny-commit-type";
+      typeSpan.textContent = item.type;
+      const msgSpan = document.createElement("span");
+      msgSpan.className = "ny-commit-msg";
+      msgSpan.textContent = isEn() ? item.en : item.zh;
+      textEl.appendChild(typeSpan);
+      textEl.appendChild(document.createTextNode(" "));
+      textEl.appendChild(msgSpan);
+      if (!prefersReduced()) {
+        textEl.style.animation = "none";
+        void textEl.offsetWidth;
+        textEl.style.animation = "";
+      }
+    }
+  }
+
+  function nextPatchNote(withBurst) {
+    const notes = getPatchNotes(nyTargetYear);
+    let next = Math.floor(Math.random() * notes.length);
+    if (next === nyPatchIdx) next = (next + 1) % notes.length;
+    nyPatchIdx = next;
+    renderPatchNote(nyPatchIdx);
+    if (withBurst) {
+      const ctx = ensureAudioCtx();
+      if (ctx) playChiptuneNote(ctx, 783.99, 0, 0.08, 0.024, "square");
+      if (!prefersReduced()) launchSalvo(2, false);
+    }
+  }
+
   function renderNyLabels() {
     if (!nyOverlay) return;
+    const prevYear = nyTargetYear - 1;
+
     const muteBtn = nyOverlay.querySelector("#ny-mute-btn");
     if (muteBtn) {
-      muteBtn.textContent = nyMuted ? t("🔇 静音", "🔇 Muted") : t("🔊 音效开", "🔊 Sound ON");
+      muteBtn.textContent = nyMuted ? t("🔇 静音", "🔇 Muted") : t("🔊 8-BIT 开", "🔊 8-BIT ON");
     }
+
     const cdKicker = nyOverlay.querySelector("#ny-cd-kicker");
     if (cdKicker) {
-      cdKicker.textContent = t(
-        `BEIJING TIME · 即将跃迁至 ${nyTargetYear}`,
-        `BEIJING TIME · APPROACHING ${nyTargetYear}`
-      );
+      cdKicker.textContent = `T-${pad2(nyCountVal)}s // ORBITAL KERNEL UPGRADE (${prevYear} -> ${nyTargetYear})`;
     }
+
     const cdSub = nyOverlay.querySelector("#ny-cd-sub");
     if (cdSub) {
       cdSub.textContent = t(
-        `全息星轨加速中 — 距离 ${nyTargetYear} 仅剩 ${nyCountVal} 秒`,
-        `Orbital starfield accelerating — ${nyCountVal}s until ${nyTargetYear}`
+        `UTC+8 星轨同步中 · 准备热切换至 ${nyTargetYear}.01.01 LTS`,
+        `UTC+8 ORBITAL SYNC · STAGING HOT-SWAP -> ${nyTargetYear}.01.01 LTS`
       );
     }
+
+    const termTitle = nyOverlay.querySelector("#ny-term-title");
+    if (termTitle) {
+      termTitle.textContent = `cxesty@CXESTYLAPTOP:~/boot — upgrade ${prevYear} -> ${nyTargetYear}`;
+    }
+
     const skipBtn = nyOverlay.querySelector("#ny-skip-btn");
-    if (skipBtn) skipBtn.textContent = t("⏭ 直接跃迁至 00:00", "⏭ Jump Straight to 00:00");
+    if (skipBtn) {
+      skipBtn.textContent = t(`⏭ 立即跃迁至 ${nyTargetYear}`, `⏭ sudo boot --now ${nyTargetYear}`);
+    }
+
+    const glitchCode = nyOverlay.querySelector("#ny-glitch-code");
+    if (glitchCode) {
+      const codeTxt = `${prevYear} // THIS YEAR CAN'T LOAD`;
+      glitchCode.textContent = codeTxt;
+      glitchCode.setAttribute("data-text", codeTxt);
+    }
+    const glitchSub = nyOverlay.querySelector("#ny-glitch-sub");
+    if (glitchSub) {
+      glitchSub.textContent = `SIGSEGV 0x${prevYear} -> MOUNTING /boot/vmlinuz-${nyTargetYear}`;
+    }
+
+    const finWinTitle = nyOverlay.querySelector("#ny-finale-win-title");
+    if (finWinTitle) {
+      finWinTitle.textContent = `root@CXESTYLAPTOP:~/${nyTargetYear} — ${nyTargetYear}.01.01 LTS`;
+    }
 
     const heading = nyOverlay.querySelector("#ny-finale-heading");
-    if (heading) heading.textContent = `✦ HAPPY NEW YEAR ${nyTargetYear} ✦`;
+    if (heading) {
+      const hTxt = `✦ KERNEL ${nyTargetYear}.01.01 ONLINE ✦`;
+      heading.textContent = hTxt;
+      heading.setAttribute("data-text", hTxt);
+    }
 
-    const kitty = nyOverlay.querySelector(".ny-kitty-ascii");
-    if (kitty) kitty.textContent = ` /\\_/\\  ( ^.^ )  > ^ <   ✦ ${nyTargetYear} VOYAGER UNLOCKED`;
+    const sysCmd = nyOverlay.querySelector("#ny-sys-cmd");
+    if (sysCmd) sysCmd.textContent = `╰❯ omfetch --year ${nyTargetYear}`;
+    const sysOs = nyOverlay.querySelector("#ny-sys-os");
+    if (sysOs) sysOs.textContent = `CXESTY-ORBITAL ${nyTargetYear}.01.01 LTS`;
+    const sysKernel = nyOverlay.querySelector("#ny-sys-kernel");
+    if (sysKernel) sysKernel.textContent = `INTP · NOPLAN · 眠る -> ${nyTargetYear}`;
+    const sysSector = nyOverlay.querySelector("#ny-sys-sector");
+    if (sysSector) sysSector.textContent = "3-250 (250 KB · ZERO DROPPED FRAMES)";
+    const sysPass = nyOverlay.querySelector("#ny-sys-pass");
+    if (sysPass) sysPass.textContent = `🎆 ${nyTargetYear} VOYAGER [STAMPED]`;
+
+    const patchPrompt = nyOverlay.querySelector("#ny-patch-prompt");
+    if (patchPrompt) patchPrompt.textContent = `╰❯ git log -1 --pretty=oneline ${nyTargetYear}`;
 
     const tip = nyOverlay.querySelector("#ny-finale-tip");
     if (tip) {
       tip.textContent = t(
-        "点击屏幕空白夜空即可在指尖绽放像素烟花 ✨ · 纪念章已同步至 ORBITAL PASS",
-        "Tap anywhere on the night sky to burst custom pixel fireworks ✨ · Badge stamped on ORBITAL PASS"
+        "✦ 点击任意夜空发射像素烟花 & 8-Bit 音效 · 已自动盖章至 ORBITAL PASS",
+        "✦ Tap open sky for pixel bursts & 8-bit chimes · Auto-stamped on ORBITAL PASS"
       );
     }
 
-    const fBtn = nyOverlay.querySelector("#ny-fortune-btn");
-    if (fBtn) fBtn.textContent = t(`🎋 抽取 ${nyTargetYear} 轨道签`, `🎋 Draw ${nyTargetYear} Fortune`);
     const sBtn = nyOverlay.querySelector("#ny-salvo-btn");
-    if (sBtn) sBtn.textContent = t("🎆 放一波烟花", "🎆 Launch Salvo");
+    if (sBtn) sBtn.textContent = t("⚡ OVERDRIVE 像素齐射", "⚡ Pixel Overdrive Salvo");
+    const fBtn = nyOverlay.querySelector("#ny-fortune-btn");
+    if (fBtn) fBtn.textContent = t("🎲 git commit --next", "🎲 Next Patch Note");
+    const pBtn = nyOverlay.querySelector("#ny-pass-btn");
+    if (pBtn) pBtn.textContent = t("🎫 查看盖章登舱卡", "🎫 View Stamped Pass");
     const eBtn = nyOverlay.querySelector("#ny-exit-btn");
-    if (eBtn) eBtn.textContent = t("返回空间站 [Esc]", "Back to Station [Esc]");
+    if (eBtn) eBtn.textContent = t(`⏎ 进入 ${nyTargetYear} 空间站`, `⏎ Enter ${nyTargetYear} Station`);
 
-    if (nyFortuneIdx >= 0) renderFortuneBox(nyFortuneIdx);
-  }
-
-  function renderFortuneBox(idx) {
-    if (!nyOverlay) return;
-    const box = nyOverlay.querySelector("#ny-fortune-box");
-    const rankEl = nyOverlay.querySelector("#ny-fortune-rank");
-    const textEl = nyOverlay.querySelector("#ny-fortune-text");
-    const item = FORTUNES[idx];
-    if (!box || !item) return;
-    box.hidden = false;
-    if (rankEl) rankEl.textContent = isEn() ? item.rankEn : item.rankZh;
-    if (textEl) textEl.textContent = isEn() ? item.textEn : item.textZh;
-  }
-
-  function drawFortuneSlip() {
-    let next = Math.floor(Math.random() * FORTUNES.length);
-    if (next === nyFortuneIdx) next = (next + 1) % FORTUNES.length;
-    nyFortuneIdx = next;
-    renderFortuneBox(nyFortuneIdx);
-    launchSalvo(2);
+    if (nyPatchIdx >= 0) renderPatchNote(nyPatchIdx);
   }
 
   function clearNyTimers() {
@@ -1407,9 +2046,17 @@
       clearInterval(nyCountTimer);
       nyCountTimer = null;
     }
+    if (nyGlitchTimer) {
+      clearTimeout(nyGlitchTimer);
+      nyGlitchTimer = null;
+    }
     if (nySalvoTimer) {
       clearInterval(nySalvoTimer);
       nySalvoTimer = null;
+    }
+    if (nyShakeTimer) {
+      clearTimeout(nyShakeTimer);
+      nyShakeTimer = null;
     }
     if (nySalvoTimeouts.size) {
       nySalvoTimeouts.forEach((id) => clearTimeout(id));
@@ -1421,17 +2068,55 @@
     }
   }
 
-  function enterNyFinale() {
-    if (!nyOpen || !nyOverlay) return;
+  function triggerGlitchTransition() {
+    if (!nyOpen || !nyOverlay || nyStage !== "countdown") return;
     if (nyCountTimer) {
       clearInterval(nyCountTimer);
       nyCountTimer = null;
     }
-    nyStage = "finale";
-    const cdStage = nyOverlay.querySelector("#ny-countdown-stage");
-    const finCard = nyOverlay.querySelector("#ny-finale-card");
+
+    if (prefersReduced()) {
+      completeEnterNyFinale();
+      return;
+    }
+
+    nyStage = "glitch";
+    const cdStage = nyOverlay.querySelector("#ny-stage-countdown");
+    const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
     if (cdStage) cdStage.hidden = true;
+    renderNyLabels();
+    playGlitchTearSfx();
+
+    if (flashEl) {
+      flashEl.hidden = false;
+      flashEl.classList.add("is-active");
+    }
+
+    nyGlitchTimer = setTimeout(() => {
+      nyGlitchTimer = null;
+      if (flashEl) {
+        flashEl.classList.remove("is-active");
+        flashEl.hidden = true;
+      }
+      if (nyOpen) completeEnterNyFinale();
+    }, 320);
+  }
+
+  function completeEnterNyFinale() {
+    if (!nyOpen || !nyOverlay) return;
+    nyStage = "finale";
+
+    const cdStage = nyOverlay.querySelector("#ny-stage-countdown");
+    const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
+    const finCard = nyOverlay.querySelector("#ny-stage-finale");
+    if (cdStage) cdStage.hidden = true;
+    if (flashEl) {
+      flashEl.classList.remove("is-active");
+      flashEl.hidden = true;
+    }
     if (finCard) finCard.hidden = false;
+
+    if (nyPatchIdx < 0) nextPatchNote(false);
     renderNyLabels();
 
     // Unlock ORBITAL PASS New Year Voyager badge!
@@ -1441,19 +2126,30 @@
 
     playNyFanfare();
     if (!prefersReduced()) {
-      launchSalvo(6);
+      launchSalvo(6, false);
+      spawnPixelMeteor();
       if (nySalvoTimer) clearInterval(nySalvoTimer);
       nySalvoTimer = setInterval(() => {
         if (!nyOpen || nyStage !== "finale" || document.hidden) return;
         launchRocket();
-        if (Math.random() < 0.45) {
+        if (Math.random() < 0.42) {
           const tid = setTimeout(() => {
             nySalvoTimeouts.delete(tid);
             if (nyOpen && nyStage === "finale" && !document.hidden) launchRocket();
-          }, 240);
+          }, 220);
           nySalvoTimeouts.add(tid);
         }
+        if (Math.random() < 0.35) spawnPixelMeteor();
       }, 1050);
+    }
+
+    const salvoBtn = nyOverlay.querySelector("#ny-salvo-btn");
+    if (salvoBtn) {
+      requestAnimationFrame(() => {
+        try {
+          salvoBtn.focus({ preventScroll: true });
+        } catch (_) {}
+      });
     }
   }
 
@@ -1465,26 +2161,44 @@
     nyTargetYear = getTargetNewYear();
     nyCountVal = Math.max(1, Math.min(10, Number(startSeconds) || 10));
     nyStage = "countdown";
-    nyFortuneIdx = -1;
+    nyPatchIdx = -1;
     nyMuted = !fromUserGesture; // Never trigger unsolicited audio on auto midnight trigger
     nyRockets = [];
     nySparks = [];
-    nyPulseRing = 1;
+    nyGlyphs = [];
+    nyMeteors = [];
+    nyBootLogged.clear();
+    nyScopeSpike = 1;
+    nyTickFlash = 0.8;
     nyPrevFocus = document.activeElement;
     nyOpen = true;
 
-    const cdStage = nyOverlay.querySelector("#ny-countdown-stage");
-    const finCard = nyOverlay.querySelector("#ny-finale-card");
-    const fBox = nyOverlay.querySelector("#ny-fortune-box");
-    const numEl = nyOverlay.querySelector("#ny-cd-num");
+    const cdStage = nyOverlay.querySelector("#ny-stage-countdown");
+    const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
+    const finCard = nyOverlay.querySelector("#ny-stage-finale");
+    const logEl = nyOverlay.querySelector("#ny-boot-log");
+    const numEl = nyOverlay.querySelector("#ny-count-num");
+
     if (cdStage) cdStage.hidden = false;
-    if (finCard) finCard.hidden = true;
-    if (fBox) fBox.hidden = true;
-    if (numEl) numEl.textContent = String(nyCountVal);
+    if (flashEl) {
+      flashEl.classList.remove("is-active");
+      flashEl.hidden = true;
+    }
+    if (finCard) {
+      finCard.hidden = true;
+      finCard.classList.remove("is-overdrive-shake");
+    }
+    if (logEl) logEl.textContent = "";
+    if (numEl) {
+      const valStr = pad2(nyCountVal);
+      numEl.textContent = valStr;
+      numEl.setAttribute("data-val", valStr);
+      numEl.classList.toggle("is-critical", nyCountVal <= 5);
+    }
 
     renderNyLabels();
+    appendBootLogsFor(nyCountVal);
     resizeNyCanvas();
-    initNyStars(nyCanvas.width, nyCanvas.height);
 
     nyOverlay.inert = false;
     nyOverlay.setAttribute("aria-hidden", "false");
@@ -1505,44 +2219,58 @@
       }
       nyCountVal -= 1;
       if (nyCountVal <= 0) {
-        enterNyFinale();
+        triggerGlitchTransition();
         return;
       }
-      nyPulseRing = 1;
+      nyScopeSpike = 1;
+      nyTickFlash = nyCountVal <= 5 ? 1 : 0.45;
       if (numEl) {
-        numEl.textContent = String(nyCountVal);
+        const valStr = pad2(nyCountVal);
+        numEl.textContent = valStr;
+        numEl.setAttribute("data-val", valStr);
+        numEl.classList.toggle("is-critical", nyCountVal <= 5);
         numEl.classList.remove("is-tick");
         void numEl.offsetWidth;
         numEl.classList.add("is-tick");
       }
       renderNyLabels();
+      appendBootLogsFor(nyCountVal);
       if (!document.hidden) playNyTick(nyCountVal);
     }, 1000);
 
-    const closeBtn = nyOverlay.querySelector("#ny-skip-btn");
-    if (closeBtn) {
+    const skipBtn = nyOverlay.querySelector("#ny-skip-btn");
+    if (skipBtn) {
       requestAnimationFrame(() => {
         try {
-          closeBtn.focus({ preventScroll: true });
+          skipBtn.focus({ preventScroll: true });
         } catch (_) {}
       });
     }
   }
 
-  function closeNewYearShow() {
+  function closeNewYearShow(skipFocusRestore) {
     if (!nyOpen || !nyOverlay) return;
     nyOpen = false;
     clearNyTimers();
     closeAudioCtx();
     nyRockets = [];
     nySparks = [];
+    nyGlyphs = [];
+    nyMeteors = [];
+    const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
+    if (flashEl) {
+      flashEl.classList.remove("is-active");
+      flashEl.hidden = true;
+    }
+    const finCard = nyOverlay.querySelector("#ny-stage-finale");
+    if (finCard) finCard.classList.remove("is-overdrive-shake");
     if (nyCtx && nyCanvas) nyCtx.clearRect(0, 0, nyCanvas.width, nyCanvas.height);
     nyOverlay.classList.remove("open");
     nyOverlay.setAttribute("aria-hidden", "true");
     nyOverlay.inert = true;
     document.documentElement.classList.remove("ny-egg-open");
     syncAmbientLoop();
-    if (nyPrevFocus && typeof nyPrevFocus.focus === "function" && document.contains(nyPrevFocus)) {
+    if (!skipFocusRestore && nyPrevFocus && typeof nyPrevFocus.focus === "function" && document.contains(nyPrevFocus)) {
       try {
         nyPrevFocus.focus({ preventScroll: true });
       } catch (_) {}
