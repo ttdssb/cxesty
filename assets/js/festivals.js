@@ -1113,6 +1113,37 @@
   let nyGlyphs = [];
   let nyScopeSpike = 0;
   let nyTickFlash = 0;
+  let nySecFrac = 0;
+  let nyFinaleOrbitPhase = 0;
+  let nyOrbitShockwave = null;
+
+  // Crisp pixel-art Sun bitmap (11x11, rendered at 2px/cell = 22x22px, zero arcs)
+  const SUN_PIX = [
+    "....RRR....",
+    "..RRYYRRR..",
+    ".RYYYYYYYR.",
+    ".RYYCCCYYR.",
+    "RYYCCWCCYYR",
+    "RYYCWWWCYYR",
+    "RYYCCWCCYYR",
+    ".RYYCCCYYR.",
+    ".RYYYYYYYR.",
+    "..RRYYRRR..",
+    "....RRR....",
+  ];
+
+  // Repeating 16x9 pixel continent atlas for slowly rotating pixel Earth
+  const EARTH_LAND_ROWS = [
+    "....XXXXXXXX....",
+    "..XX..XXXX...X..",
+    ".XXX...XX...XXX.",
+    ".XXXX......XXXX.",
+    "..XXX..XX...XX..",
+    "...X..XXXX......",
+    "......XXXX..XX..",
+    ".......XX....X..",
+    ".....XXXXXX.....",
+  ];
 
   /* ---- 8-Bit Chiptune Web Audio Engine (Gesture-Safe, WebKit-Safe) ---- */
   function ensureAudioCtx() {
@@ -1428,6 +1459,399 @@
     initNyBackdrop(nyCanvas.width, nyCanvas.height);
   }
 
+  /* ---- Pixel Solar System & Earth 360° Orbit Renderer (100% fillRect, 0 arcs) ---- */
+  function getSolarOrbitGeom(w, h) {
+    const mobile = isMobileViewport();
+    const cx = snap2(w * 0.5);
+    const cy = snap2(h * (mobile ? 0.49 : 0.48));
+    const maxRx = Math.max(80, w * 0.5 - (mobile ? 22 : 44));
+    const rx = snap2(Math.min(w * (mobile ? 0.43 : 0.42), mobile ? 210 : 440, maxRx));
+    const topClear = mobile ? 66 : 74;
+    const botClear = mobile ? 62 : 76;
+    const maxRy = Math.max(64, Math.min(cy - topClear, h - botClear - cy));
+    const ry = snap2(Math.min(h * (mobile ? 0.38 : 0.37), mobile ? 250 : 285, maxRy));
+    return { cx, cy, rx, ry, mobile };
+  }
+
+  function triggerOrbitShockwave() {
+    if (!nyCanvas || prefersReduced()) return;
+    const g = getSolarOrbitGeom(nyCanvas.width, nyCanvas.height);
+    nyOrbitShockwave = {
+      x: g.cx,
+      y: snap2(g.cy - g.ry),
+      t: 0,
+      dur: 0.95,
+      maxR: g.mobile ? 116 : 168,
+    };
+  }
+
+  function drawPixelSun(ctx, cx, cy, alphaMult, reduced) {
+    const sc = 2;
+    const half = Math.floor((SUN_PIX.length * sc) / 2);
+    const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(nyElapsed * 2.6);
+
+    // Subtle stepped pixel corona halo (square rings, 0 arcs)
+    ctx.globalAlpha = 0.1 * alphaMult * (0.85 + pulse * 0.3);
+    ctx.fillStyle = "#f5a97f";
+    ctx.fillRect(cx - 22, cy - 16, 44, 32);
+    ctx.fillRect(cx - 16, cy - 22, 32, 44);
+    ctx.globalAlpha = 0.16 * alphaMult * (0.85 + pulse * 0.3);
+    ctx.fillStyle = "#eed49f";
+    ctx.fillRect(cx - 16, cy - 12, 32, 24);
+    ctx.fillRect(cx - 12, cy - 16, 24, 32);
+
+    // 8 gently pulsing cardinal + diagonal pixel sunbeam rays
+    const rayDirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+      [0.707, 0.707],
+      [-0.707, 0.707],
+      [0.707, -0.707],
+      [-0.707, -0.707],
+    ];
+    for (let r = 0; r < rayDirs.length; r++) {
+      const isCard = r < 4;
+      const wave = reduced ? 0.65 : 0.45 + 0.55 * Math.sin(nyElapsed * 3.1 + r * 0.95);
+      const steps = isCard ? (wave > 0.65 ? 5 : 4) : wave > 0.7 ? 4 : 3;
+      const startD = 14;
+      for (let s = 0; s < steps; s++) {
+        const dist = startD + s * 4;
+        const rxp = snap2(cx + rayDirs[r][0] * dist);
+        const ryp = snap2(cy + rayDirs[r][1] * dist);
+        ctx.globalAlpha = alphaMult * (0.72 - s * 0.13) * (0.7 + wave * 0.3);
+        ctx.fillStyle = s === 0 ? "#fff7d6" : s === 1 ? "#eed49f" : "#f5a97f";
+        ctx.fillRect(rxp - 1, ryp - 1, 2, 2);
+      }
+    }
+
+    // Crisp pixel Sun body
+    ctx.globalAlpha = 0.95 * alphaMult;
+    for (let r = 0; r < SUN_PIX.length; r++) {
+      const row = SUN_PIX[r];
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c];
+        if (ch === ".") continue;
+        if (ch === "R") ctx.fillStyle = "#f5a97f";
+        else if (ch === "Y") ctx.fillStyle = "#eed49f";
+        else if (ch === "C") ctx.fillStyle = "#fff7d6";
+        else ctx.fillStyle = "#ffffff";
+        ctx.fillRect(cx - half + c * sc, cy - half + r * sc, sc, sc);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPixelMoon(ctx, mx, my, alphaMult) {
+    const px = snap2(mx);
+    const py = snap2(my);
+    ctx.globalAlpha = 0.92 * alphaMult;
+    ctx.fillStyle = "#cad3f5";
+    ctx.fillRect(px - 2, py - 2, 4, 4);
+    ctx.fillStyle = "#939ab7";
+    ctx.fillRect(px, py, 2, 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(px - 2, py - 2, 2, 2);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPixelEarth(ctx, ex, ey, sunX, sunY, spinPhase, alphaMult) {
+    const px = snap2(ex);
+    const py = snap2(ey);
+    const dxSun = sunX - ex;
+    const dySun = sunY - ey;
+    const dSun = Math.hypot(dxSun, dySun) || 1;
+    const sDirX = dxSun / dSun;
+    const sDirY = dySun / dSun;
+    const spinShift = Math.floor(spinPhase * 16) % 16;
+
+    // Subtle pixel atmospheric rim glow
+    ctx.globalAlpha = 0.22 * alphaMult;
+    ctx.fillStyle = "#8bd5ca";
+    ctx.fillRect(px - 10, py - 8, 20, 16);
+    ctx.fillRect(px - 8, py - 10, 16, 20);
+
+    // 9x9 pixel Earth at 2px per cell (18x18px crisp disk, 0 arcs!)
+    const sc = 2;
+    const rad = 4;
+    ctx.globalAlpha = 0.96 * alphaMult;
+    for (let gy = -rad; gy <= rad; gy++) {
+      const landRow = EARTH_LAND_ROWS[gy + rad];
+      for (let gx = -rad; gx <= rad; gx++) {
+        if (gx * gx + gy * gy > 17.5) continue; // Crisp pixel circle mask
+        const lit = (gx * sDirX + gy * sDirY) / rad;
+        const isPolar = Math.abs(gy) >= 4 || (Math.abs(gy) === 3 && Math.abs(gx) <= 1);
+        const atlasX = ((gx + rad + spinShift) % 16 + 16) % 16;
+        const isLand = !isPolar && landRow[atlasX] === "X";
+
+        if (lit < -0.22) {
+          // Night side facing AWAY from the Sun!
+          if (isLand && ((gx + gy + spinShift) & 3) === 0 && lit < -0.45) {
+            ctx.fillStyle = "#eed49f"; // Tiny warm pixel city glow on night-side land
+          } else if (isLand) {
+            ctx.fillStyle = "#2d4544";
+          } else if (isPolar) {
+            ctx.fillStyle = "#5b6078";
+          } else {
+            ctx.fillStyle = "#1e2438";
+          }
+        } else if (isPolar) {
+          ctx.fillStyle = lit > 0.25 ? "#eef4ff" : "#cad3f5";
+        } else if (isLand) {
+          ctx.fillStyle = lit > 0.35 ? "#a6da95" : "#8bd5ca";
+        } else {
+          ctx.fillStyle = lit > 0.3 ? "#7dc4e4" : "#8aadf4";
+        }
+        ctx.fillRect(px + gx * sc - 1, py + gy * sc - 1, sc, sc);
+      }
+    }
+
+    // Sunlit specular glint pixel on limb facing the Sun
+    ctx.fillStyle = "#ffffff";
+    ctx.globalAlpha = 0.72 * alphaMult;
+    ctx.fillRect(snap2(px + sDirX * 6), snap2(py + sDirY * 6), 2, 2);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSolarOrbitSystem(ctx, w, h, stage, reduced) {
+    const { cx, cy, rx, ry, mobile } = getSolarOrbitGeom(w, h);
+    const isFinale = stage === "finale";
+    const alphaMult = isFinale ? 0.68 : 0.94;
+    const startAngle = -Math.PI / 2; // Top of ellipse = 0° / 360° New Year Gateway
+
+    // Compute orbital progress & Earth angle
+    let progress = 1;
+    let earthAngle = startAngle;
+    let deg = 360;
+    let km = 940;
+    let liveDeg = 0;
+
+    if (reduced) {
+      progress = 1;
+      earthAngle = startAngle;
+      deg = 360;
+      km = 940;
+    } else if (isFinale) {
+      progress = 1;
+      earthAngle = startAngle + nyFinaleOrbitPhase * Math.PI * 2;
+      liveDeg = Math.floor((nyFinaleOrbitPhase % 1) * 360);
+    } else {
+      progress = Math.min(1, Math.max(0, (10 - nyCountVal + nySecFrac) / 10));
+      earthAngle = startAngle + progress * Math.PI * 2;
+      deg = Math.min(360, Math.round(progress * 360));
+      km = Math.min(940, Math.round(progress * 940));
+    }
+
+    // 1) Dotted Elliptical Pixel Orbit Track
+    const trackSteps = mobile ? 92 : 144;
+    for (let i = 0; i < trackSteps; i++) {
+      if (i % 2 === 1) continue;
+      const th = startAngle + (i / trackSteps) * Math.PI * 2;
+      const ox = snap2(cx + Math.cos(th) * rx);
+      const oy = snap2(cy + Math.sin(th) * ry);
+      ctx.globalAlpha = (isFinale ? 0.24 : 0.3) * alphaMult;
+      ctx.fillStyle = isFinale ? "#c6a0f6" : "#b7bdf8";
+      ctx.fillRect(ox, oy, 2, 2);
+    }
+
+    // 2) Glowing Catppuccin Orbital Progress Ribbon (Teal -> Mauve -> Sakura Pink)
+    if (isFinale || reduced) {
+      // Completed 360° Catppuccin ring + bright trailing wake behind Earth
+      const fullSteps = mobile ? 96 : 148;
+      for (let i = 0; i < fullSteps; i++) {
+        const u = i / fullSteps;
+        const th = startAngle + u * Math.PI * 2;
+        const ox = snap2(cx + Math.cos(th) * rx);
+        const oy = snap2(cy + Math.sin(th) * ry);
+        ctx.globalAlpha = (reduced ? 0.32 : 0.22) * alphaMult;
+        ctx.fillStyle = u < 0.34 ? "#8bd5ca" : u < 0.68 ? "#c6a0f6" : "#f5c2e7";
+        ctx.fillRect(ox, oy, 2, 2);
+      }
+      if (!reduced) {
+        const wakeSteps = mobile ? 26 : 40;
+        const wakeSpan = 0.22; // ~80° luminous ribbon behind Earth
+        for (let i = 0; i < wakeSteps; i++) {
+          const frac = i / wakeSteps; // 0 = tail, 1 = Earth head
+          const th = earthAngle - (1 - frac) * wakeSpan * Math.PI * 2;
+          const ox = snap2(cx + Math.cos(th) * rx);
+          const oy = snap2(cy + Math.sin(th) * ry);
+          ctx.globalAlpha = frac * 0.72 * alphaMult;
+          ctx.fillStyle = frac < 0.35 ? "#8bd5ca" : frac < 0.72 ? "#c6a0f6" : "#f5c2e7";
+          const sz = frac > 0.78 ? 4 : 2;
+          ctx.fillRect(ox, oy, sz, sz);
+        }
+      }
+    } else if (progress > 0.004) {
+      const trailSteps = Math.max(10, Math.floor(progress * (mobile ? 120 : 185)));
+      for (let i = 0; i <= trailSteps; i++) {
+        const u = (i / trailSteps) * progress;
+        const relTail = i / trailSteps; // 0 = 0° start, 1 = Earth head
+        const th = startAngle + u * Math.PI * 2;
+        const ox = snap2(cx + Math.cos(th) * rx);
+        const oy = snap2(cy + Math.sin(th) * ry);
+        const nearHead = relTail > 0.84;
+        ctx.globalAlpha = (0.28 + relTail * 0.68) * alphaMult;
+        ctx.fillStyle =
+          relTail > 0.95
+            ? "#ffffff"
+            : u < 0.34
+            ? "#8bd5ca"
+            : u < 0.68
+            ? "#c6a0f6"
+            : "#f5c2e7";
+        const sz = nearHead ? 4 : 2;
+        ctx.fillRect(ox, oy, sz, sz);
+      }
+    }
+
+    // 3) 4 Seasonal Quadrant Ticks (Q1 / Q2 / Q3 / Q4) + Glowing 00:00 Gateway
+    const quadLabels = ["", "Q1", "Q2", "Q3"];
+    ctx.font = '700 10px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let q = 1; q <= 3; q++) {
+      const qAngle = startAngle + (q * Math.PI) / 2;
+      const qx = snap2(cx + Math.cos(qAngle) * rx);
+      const qy = snap2(cy + Math.sin(qAngle) * ry);
+      const passed = isFinale || progress >= q * 0.25;
+      ctx.globalAlpha = (passed ? 0.85 : 0.42) * alphaMult;
+      ctx.fillStyle = passed ? "#f5c2e7" : "#8bd5ca";
+      ctx.fillRect(qx - 2, qy - 2, 4, 4);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(qx, qy, 2, 2);
+      if (!mobile) {
+        ctx.globalAlpha = (passed ? 0.7 : 0.38) * alphaMult;
+        ctx.fillStyle = passed ? "#f5c2e7" : "#a5adcb";
+        const lx = q === 1 ? qx + 16 : q === 3 ? qx - 16 : qx;
+        const ly = q === 2 ? qy + 13 : qy;
+        ctx.fillText(quadLabels[q], lx, ly);
+      }
+    }
+
+    // Bright Glowing 360° / 0° New Year Gateway Beacon at top of ellipse
+    const gx = snap2(cx);
+    const gy = snap2(cy - ry);
+    const gwPulse = reduced ? 0.8 : 0.62 + 0.38 * Math.sin(nyElapsed * 4.5);
+    ctx.globalAlpha = 0.55 * gwPulse * alphaMult;
+    ctx.fillStyle = "#ff18b8";
+    ctx.fillRect(gx - 8, gy - 2, 4, 4);
+    ctx.fillStyle = "#00f0ff";
+    ctx.fillRect(gx + 4, gy - 2, 4, 4);
+    ctx.globalAlpha = 0.92 * gwPulse * alphaMult;
+    drawTinySprite(ctx, STAR_PIX, gx - 4, gy - 4, 2, "#f5c2e7", null, "#ffffff");
+
+    // Micro Gateway Label right above top portal
+    ctx.globalAlpha = (isFinale ? 0.72 : 0.88) * alphaMult;
+    ctx.fillStyle = "#00f0ff";
+    ctx.fillText(`00:00 ✦ ${nyTargetYear}`, gx + 1, gy - 12);
+    ctx.fillStyle = "#f5c2e7";
+    ctx.fillText(`00:00 ✦ ${nyTargetYear}`, gx, gy - 12);
+
+    // 4) Central Pixel Sun + Pulsing Corona
+    drawPixelSun(ctx, cx, cy, isFinale ? 0.55 : 0.88, reduced);
+
+    // 5) Pixel Earth + Orbiting Pixel Moon (with front/back orbital depth!)
+    const ex = cx + Math.cos(earthAngle) * rx;
+    const ey = cy + Math.sin(earthAngle) * ry;
+    const moonAngle = reduced
+      ? -0.65
+      : isFinale
+      ? nyElapsed * 2.8
+      : progress * Math.PI * 2 * 12;
+    const moonRx = mobile ? 15 : 19;
+    const moonRy = mobile ? 10 : 12;
+    const mx = ex + Math.cos(moonAngle) * moonRx;
+    const my = ey + Math.sin(moonAngle) * moonRy;
+    const moonBehind = Math.sin(moonAngle) < 0;
+    const spinPhase = reduced ? 0.25 : isFinale ? nyElapsed * 0.22 : progress * 3.5;
+
+    if (moonBehind) drawPixelMoon(ctx, mx, my, alphaMult);
+    drawPixelEarth(ctx, ex, ey, cx, cy, spinPhase, isFinale ? 0.86 : 1);
+    if (!moonBehind) {
+      // Subtle lunar wake dot
+      if (!reduced) {
+        const mtx = snap2(ex + Math.cos(moonAngle - 0.4) * moonRx);
+        const mty = snap2(ey + Math.sin(moonAngle - 0.4) * moonRy);
+        ctx.globalAlpha = 0.42 * alphaMult;
+        ctx.fillStyle = "#cad3f5";
+        ctx.fillRect(mtx, mty, 2, 2);
+      }
+      drawPixelMoon(ctx, mx, my, alphaMult);
+    }
+
+    // 6) Expanding 360° Gateway Pixel Shockwave Ring (0 arcs, pure square blocks!)
+    if (nyOrbitShockwave) {
+      const sw = nyOrbitShockwave;
+      const frac = Math.min(1, sw.t / sw.dur);
+      const ease = 1 - (1 - frac) * (1 - frac);
+      const curR = 10 + ease * sw.maxR;
+      const fade = Math.max(0, 1 - frac);
+      const pts = mobile ? 30 : 44;
+      for (let i = 0; i < pts; i++) {
+        const th = (i / pts) * Math.PI * 2;
+        const sxp = snap2(sw.x + Math.cos(th) * curR);
+        const syp = snap2(sw.y + Math.sin(th) * curR * 0.78);
+        ctx.globalAlpha = fade * 0.92;
+        ctx.fillStyle = i % 3 === 0 ? "#00f0ff" : i % 3 === 1 ? "#f5c2e7" : "#eed49f";
+        const sz = fade > 0.45 ? 4 : 2;
+        ctx.fillRect(sxp, syp, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 7) Subtle On-Canvas Monospace Orbit Telemetry HUD Micro-Tag (Top-Left, clear of .ny-top-controls!)
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const hudNarrow = w <= 540;
+    if (hudNarrow) {
+      const line1 = isFinale ? `ORBIT: ${nyTargetYear} 360°` : `ORBIT: ${deg}°/360°`;
+      const line2 = isFinale ? (reduced ? "COMPLETE" : `COMPLETE · +${liveDeg}°`) : `${km}M KM`;
+      const boxW = 124;
+      const boxH = 30;
+      const bx = 12;
+      const by = 12;
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = "#11121c";
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = isFinale ? "#f5c2e7" : "#8bd5ca";
+      ctx.fillRect(bx, by, 2, boxH);
+      ctx.font = '700 10px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+      ctx.fillStyle = isFinale ? "#f5c2e7" : "#8bd5ca";
+      ctx.fillText(line1, bx + 7, by + 10);
+      ctx.fillStyle = "#cad3f5";
+      ctx.fillText(line2, bx + 7, by + 22);
+    } else {
+      const hudText = isFinale
+        ? reduced
+          ? `ORBIT: ${nyTargetYear} · 360° COMPLETE`
+          : `ORBIT: ${nyTargetYear} · 360° COMPLETE · +${liveDeg}°`
+        : `ORBIT: ${deg}° / 360° · ${km}M KM`;
+      ctx.font = '700 11px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+      const tw = Math.ceil(ctx.measureText(hudText).width);
+      const bx = 16;
+      const by = 16;
+      const boxW = Math.max(226, tw + 24);
+      const boxH = 24;
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = "#11121c";
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = isFinale ? "#f5c2e7" : "#8bd5ca";
+      ctx.fillRect(bx, by, 2, boxH);
+      // Tiny Earth pixel dot indicator
+      ctx.fillStyle = "#7dc4e4";
+      ctx.fillRect(bx + 7, by + 10, 4, 4);
+      ctx.fillStyle = "#a6da95";
+      ctx.fillRect(bx + 9, by + 10, 2, 2);
+      ctx.fillStyle = isFinale ? "#f5c2e7" : "#cad3f5";
+      ctx.fillText(hudText, bx + 16, by + 12);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textBaseline = "alphabetic";
+  }
+
   /* ---- Pixel Oscilloscope & CRT Grid Renderers ---- */
   function drawCrtGrid(ctx, w, h) {
     const step = isMobileViewport() ? 28 : 36;
@@ -1526,10 +1950,22 @@
     const cy = h * 0.5;
     const reduced = prefersReduced();
 
+    if (!reduced) {
+      if (nyStage === "countdown") {
+        nySecFrac = Math.min(0.995, nySecFrac + dt);
+      } else if (nyStage === "finale") {
+        nyFinaleOrbitPhase = (nyFinaleOrbitPhase + dt / 26) % 1;
+      }
+      if (nyOrbitShockwave) {
+        nyOrbitShockwave.t += dt;
+        if (nyOrbitShockwave.t >= nyOrbitShockwave.dur) nyOrbitShockwave = null;
+      }
+    }
+
     nyCtx.imageSmoothingEnabled = false;
 
     // Deep #11121c backdrop with crisp trail persistence
-    nyCtx.fillStyle = nyStage === "countdown" ? "rgba(17, 18, 28, 0.42)" : "rgba(13, 14, 23, 0.28)";
+    nyCtx.fillStyle = nyStage === "countdown" ? "rgba(17, 18, 28, 0.52)" : "rgba(13, 14, 23, 0.34)";
     nyCtx.fillRect(0, 0, w, h);
 
     if (nyStage === "countdown") {
@@ -1569,6 +2005,9 @@
       }
       nyCtx.globalAlpha = 1;
 
+      // Pixel Solar System & Earth completing 1 full 360° revolution during countdown
+      drawSolarOrbitSystem(nyCtx, w, h, "countdown", reduced);
+
       // Intensifying Setari No Miu Webcore RGB glitch slices from T-05 to T-01
       if (!reduced && nyCountVal <= 5) {
         const critLevel = (6 - nyCountVal) / 5; // 0.2 -> 1.0
@@ -1590,7 +2029,7 @@
       return;
     }
 
-    // ---- STAGE 2: Pure Pixel-Art Fireworks + Sakura Matrix Drips + Pixel Meteors ----
+    // ---- STAGE 2: Pure Pixel-Art Fireworks + Sakura Matrix Drips + Pixel Meteors + Solar Orbit ----
     // 1) Subtle Catppuccin Sakura Matrix drip streaks
     for (let i = 0; i < nyMatrixCols.length; i++) {
       const col = nyMatrixCols[i];
@@ -1610,6 +2049,9 @@
       }
     }
     nyCtx.globalAlpha = 1;
+
+    // 1.5) Continuous Pixel Solar System & Earth cruising its fresh new-year orbit behind fireworks
+    drawSolarOrbitSystem(nyCtx, w, h, "finale", reduced);
 
     // 2) Pixel Meteor Barrage
     for (let i = nyMeteors.length - 1; i >= 0; i--) {
@@ -1793,7 +2235,7 @@
 
             <div class="ny-omfetch-grid">
               <div class="ny-mascots">
-                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=37")}" alt="Miu-3250 v5" width="58" height="87">
+                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=38")}" alt="Miu-3250 v5" width="58" height="87">
                 <div class="ny-mascot-side">
                   <pre class="ny-ascii-cat" aria-hidden="true"> /\\_/\\
 ( ^ω^ )
@@ -2105,6 +2547,8 @@
   function completeEnterNyFinale() {
     if (!nyOpen || !nyOverlay) return;
     nyStage = "finale";
+    nyFinaleOrbitPhase = 0;
+    triggerOrbitShockwave();
 
     const cdStage = nyOverlay.querySelector("#ny-stage-countdown");
     const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
@@ -2170,6 +2614,9 @@
     nyBootLogged.clear();
     nyScopeSpike = 1;
     nyTickFlash = 0.8;
+    nySecFrac = 0;
+    nyFinaleOrbitPhase = 0;
+    nyOrbitShockwave = null;
     nyPrevFocus = document.activeElement;
     nyOpen = true;
 
@@ -2224,6 +2671,7 @@
       }
       nyScopeSpike = 1;
       nyTickFlash = nyCountVal <= 5 ? 1 : 0.45;
+      nySecFrac = 0;
       if (numEl) {
         const valStr = pad2(nyCountVal);
         numEl.textContent = valStr;
@@ -2257,6 +2705,7 @@
     nySparks = [];
     nyGlyphs = [];
     nyMeteors = [];
+    nyOrbitShockwave = null;
     const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
     if (flashEl) {
       flashEl.classList.remove("is-active");

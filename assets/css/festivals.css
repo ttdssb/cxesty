@@ -846,6 +846,10 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   font-size: 12.5px;
   color: var(--ny-subtext0);
   letter-spacing: 0.02em;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(13, 14, 23, 0.72);
+  text-shadow: 0 1px 6px rgba(13, 14, 23, 0.95);
 }
 
 .ny-term-box {

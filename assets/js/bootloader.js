@@ -97,11 +97,11 @@
     "assets/img/space-poster.webp",
     "assets/img/avatar-glitch.webp",
     "assets/img/perflite-cat.webp",
-    "assets/img/miu/miu_flat.png?v=37",
-    "assets/img/miu/miu_glitch.png?v=37",
-    "assets/img/miu/miu_dissoc.png?v=37",
-    "assets/img/miu/miu_breach.png?v=37",
-    "assets/img/miu/miu_avatar.png?v=37",
+    "assets/img/miu/miu_flat.png?v=38",
+    "assets/img/miu/miu_glitch.png?v=38",
+    "assets/img/miu/miu_dissoc.png?v=38",
+    "assets/img/miu/miu_breach.png?v=38",
+    "assets/img/miu/miu_avatar.png?v=38",
   ];
 
   const CORE_DATA = [
@@ -310,7 +310,7 @@
   }
 
   function fmtSwLogLine(stats) {
-    return `Service Worker cxesty-orbital-v37: ${stats.swActive ? "HIT (offline-ready)" : "REGISTERING"}.`;
+    return `Service Worker cxesty-orbital-v38: ${stats.swActive ? "HIT (offline-ready)" : "REGISTERING"}.`;
   }
 
   /* ------------------------------------------------------------------------
@@ -328,7 +328,7 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=macchiato cabin=7layer vinyl=25 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v37.img",
+        "initrd  /boot/initramfs-cxesty-v38.img",
       logs: [
         { tag: "OK", text: "Mounting Catppuccin Macchiato 24-bit palette..." },
         { tag: "OK", text: "Initializing 7-layer Space Cabin 1024x576 pixel canvas..." },
@@ -352,7 +352,7 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=latte contrast=high daylight=1 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v37.img",
+        "initrd  /boot/initramfs-cxesty-v38.img",
       logs: [
         { tag: "OK", text: "Loading Catppuccin Latte daylight color table (#EFF1F5)..." },
         { tag: "OK", text: "Calibrating high-contrast typography & sakura accents..." },
