@@ -244,7 +244,7 @@
     miuImg.onload = () => {
       miuLoaded = true;
     };
-    miuImg.src = rel("assets/img/miu/miu_sprite.png?v=38");
+    miuImg.src = rel("assets/img/miu/miu_sprite.png?v=39");
   }
 
   const keys = Object.create(null);

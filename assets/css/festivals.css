@@ -1,9 +1,9 @@
 /* ==========================================================================
    CXESTY ON TOP — Seasonal Holiday Themes (8 UTC+8 Festivals) &
-   New Year Kernel Upgrade Countdown + Pixel Fireworks Egg (v37)
+   New Year Kernel Upgrade + Pseudo-3D Orbit & Panorama Mode (v39)
    - Tasteful topbar & statusbar seasonal accents (Macchiato + Latte + CRT safe)
    - Crisp pixel ambient particle canvas (#festival-canvas, pointer-events: none, z-index: 2)
-   - #festival-modal picker (z-index: 125) & #ny-egg-overlay CRT terminal finale (z-index: 155)
+   - #festival-modal picker (z-index: 125) & #ny-egg-overlay 3-layer depth sandwich (z-index: 155)
    - Top-level @media ONLY (0 nested @media), balanced braces, pure LF
    ========================================================================== */
 
@@ -494,11 +494,12 @@ html[data-mode="latte"] #ny-egg-overlay {
   position: fixed;
   inset: 0;
   z-index: 155;
+  box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  padding: calc(56px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
-  background: radial-gradient(circle at 50% 34%, rgba(36, 39, 58, 0.56) 0%, #0d0e17 72%);
+  padding: 0;
+  background: radial-gradient(circle at 36% 50%, rgba(36, 39, 58, 0.54) 0%, #0d0e17 74%);
   background-color: var(--ny-bg);
   color: var(--ny-text);
   font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
@@ -507,14 +508,15 @@ html[data-mode="latte"] #ny-egg-overlay {
   pointer-events: none;
   transition: opacity 0.24s ease, visibility 0.24s ease;
   overscroll-behavior: contain;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 #ny-egg-overlay::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 8;
   pointer-events: none;
   background:
     repeating-linear-gradient(
@@ -537,7 +539,7 @@ html[data-mode="latte"] #ny-egg-overlay {
   content: "";
   position: fixed;
   inset: 6px;
-  z-index: 1;
+  z-index: 8;
   pointer-events: none;
   border-radius: 10px;
   border: 1px solid rgba(245, 194, 231, 0.24);
@@ -554,31 +556,49 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   pointer-events: auto;
 }
 
+#ny-egg-overlay.is-panorama,
+html[data-mode="latte"] #ny-egg-overlay.is-panorama {
+  overflow: hidden;
+}
+
 #ny-egg-overlay button {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 3-Layer Depth Sandwich Canvases: back (z:1) < stage-wrap (z:3) < front (z:6) */
 #ny-canvas,
 .ny-canvas {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  z-index: 0;
-  image-rendering: pixelated;
+  z-index: 1;
   image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+#ny-canvas-back,
+.ny-canvas.ny-canvas-back {
+  z-index: 1;
+}
+
+#ny-canvas-front,
+.ny-canvas.ny-canvas-front {
+  z-index: 6;
+  pointer-events: none;
 }
 
 .ny-top-controls {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top, 0px));
   right: calc(14px + env(safe-area-inset-right, 0px));
-  z-index: 5;
+  z-index: 10;
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: calc(100vw - 24px);
 }
 
 .ny-ctrl-btn {
@@ -592,17 +612,28 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.03em;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow:
     -1px 0 0 rgba(0, 240, 255, 0.28),
     1px 0 0 rgba(255, 24, 184, 0.32);
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ny-ctrl-btn:hover {
   border-color: var(--ny-pink);
   color: var(--ny-pink);
   background: rgba(30, 32, 48, 0.94);
+}
+
+#ny-pano-btn[aria-pressed="true"] {
+  border-color: var(--ny-pink);
+  color: var(--ny-pink);
+  background: rgba(245, 194, 231, 0.16);
+  box-shadow:
+    -1px 0 0 rgba(0, 240, 255, 0.42),
+    1px 0 0 rgba(255, 24, 184, 0.48),
+    0 0 14px rgba(245, 194, 231, 0.24);
 }
 
 .ny-ctrl-btn:focus-visible,
@@ -612,14 +643,73 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   outline-offset: 2px;
 }
 
+/* Panorama Hint Pill (visible ONLY in #ny-egg-overlay.is-panorama) */
+#ny-pano-hint,
+.ny-pano-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(10px);
+  z-index: 10;
+  max-width: calc(100vw - 24px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(17, 18, 28, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(245, 194, 231, 0.34);
+  color: var(--ny-text);
+  font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    -1px 0 0 rgba(0, 240, 255, 0.24),
+    1px 0 0 rgba(255, 24, 184, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+#ny-egg-overlay.is-panorama #ny-pano-hint,
+#ny-egg-overlay.is-panorama .ny-pano-hint {
+  opacity: 0.92;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Middle Stage Wrapper: Off-Center Right on Desktop, Lower-Docked on Mobile/Tablet */
+#ny-stage-wrap,
 .ny-stage-wrap {
   position: relative;
-  z-index: 2;
-  width: min(640px, 100%);
-  max-height: 100%;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  padding: calc(56px + env(safe-area-inset-top, 0px)) clamp(16px, 4.5vw, 56px) calc(18px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+  will-change: opacity, transform;
+}
+
+#ny-egg-overlay.is-panorama #ny-stage-wrap,
+#ny-egg-overlay.is-panorama .ny-stage-wrap {
+  opacity: 0;
+  transform: translateX(36px) scale(0.97);
+  pointer-events: none;
+}
+
+#ny-egg-overlay.is-panorama #ny-stage-countdown,
+#ny-egg-overlay.is-panorama #ny-stage-finale {
   pointer-events: none;
 }
 
@@ -701,19 +791,22 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 /* ==========================================================================
    Stage 1 — Kernel Upgrade Countdown (#ny-stage-countdown)
    ========================================================================== */
+#ny-stage-countdown,
 .ny-stage-countdown {
   pointer-events: auto;
-  width: 100%;
+  width: min(100%, 470px);
+  max-width: 470px;
   max-height: calc(100dvh - 82px);
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 2px;
-  text-align: center;
+  align-items: flex-end;
+  gap: 11px;
+  padding: 6px 6px;
+  text-align: right;
 }
 
 .ny-cd-kicker {
@@ -738,7 +831,7 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   position: relative;
   display: inline-block;
   font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
-  font-size: clamp(68px, 18vw, 132px);
+  font-size: clamp(64px, 11.5vw, 118px);
   font-weight: 900;
   line-height: 0.96;
   letter-spacing: 0.04em;
@@ -857,12 +950,12 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   text-align: left;
   border-radius: 11px;
   overflow: hidden;
-  background: rgba(17, 18, 28, 0.90);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(18, 19, 32, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(245, 194, 231, 0.34);
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.65),
+    0 18px 48px rgba(0, 0, 0, 0.62),
     0 0 24px rgba(245, 194, 231, 0.12),
     -1px 0 0 rgba(0, 240, 255, 0.16),
     1px 0 0 rgba(255, 24, 184, 0.16);
@@ -971,13 +1064,14 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 #ny-glitch-flash,
 .ny-glitch-flash {
   display: none;
+  z-index: 12;
 }
 
 #ny-glitch-flash.is-active,
 .ny-glitch-flash.is-active {
   position: fixed;
   inset: 0;
-  z-index: 6;
+  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1121,22 +1215,23 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 /* ==========================================================================
    Stage 2 — catppuccin-shell New Year Release Window (.ny-finale-card.ny-os-window)
    ========================================================================== */
+#ny-stage-finale.ny-os-window,
 .ny-finale-card.ny-os-window {
   pointer-events: auto;
   position: relative;
-  width: 100%;
-  max-width: 640px;
+  width: min(100%, 495px);
+  max-width: 495px;
   max-height: min(86vh, 86dvh);
   border-radius: 12px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: rgba(20, 21, 34, 0.90);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(18, 19, 32, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(245, 194, 231, 0.38);
   box-shadow:
-    0 26px 80px rgba(0, 0, 0, 0.78),
+    0 26px 80px rgba(0, 0, 0, 0.72),
     0 0 32px rgba(245, 194, 231, 0.14),
     -2px 0 0 rgba(0, 240, 255, 0.24),
     2px 0 0 rgba(255, 24, 184, 0.28);
@@ -1187,13 +1282,13 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 }
 
 .ny-os-body {
-  padding: 15px 18px 17px;
+  padding: 13px 15px 15px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .ny-finale-heading {
@@ -1201,10 +1296,10 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   position: relative;
   text-align: center;
   font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
-  font-size: clamp(13.5px, 3.8vw, 22px);
+  font-size: clamp(13px, 2.2vw, 18.5px);
   font-weight: 900;
   line-height: 1.25;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   color: var(--ny-pink);
   text-shadow:
@@ -1217,11 +1312,11 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 .ny-omfetch-grid {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 14px;
+  gap: 12px;
   align-items: center;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(14, 15, 24, 0.78);
+  background: rgba(14, 15, 24, 0.68);
   border: 1px solid rgba(183, 189, 248, 0.18);
   box-shadow: inset 0 0 0 1px rgba(245, 194, 231, 0.06);
 }
@@ -1229,15 +1324,15 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 .ny-mascots {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
-  padding-right: 12px;
+  padding-right: 10px;
   border-right: 1px dashed rgba(183, 189, 248, 0.22);
 }
 
 .ny-miu-sprite {
-  width: 56px;
-  height: 84px;
+  width: 50px;
+  height: 75px;
   object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -1288,15 +1383,15 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   font-family: var(--font-mono, "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace);
-  font-size: 12px;
-  line-height: 1.42;
+  font-size: 11.5px;
+  line-height: 1.4;
 }
 
 #ny-sys-cmd,
 .ny-sys-cmd {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--ny-teal);
   padding-bottom: 4px;
@@ -1310,12 +1405,12 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 .ny-sys-row {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
 .ny-sys-k {
-  flex: 0 0 56px;
+  flex: 0 0 50px;
   color: var(--ny-mauve);
   font-weight: 700;
   white-space: nowrap;
@@ -1336,15 +1431,15 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 
 /* git log Patch Notes Box */
 .ny-patch-box {
-  padding: 11px 13px;
+  padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(14, 15, 24, 0.92);
+  background: rgba(14, 15, 24, 0.76);
   border: 1px solid rgba(183, 189, 248, 0.16);
   border-left: 3px solid var(--pink, #f5c2e7);
   box-shadow: inset 0 0 0 1px rgba(245, 194, 231, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .ny-patch-head {
@@ -1497,8 +1592,35 @@ html[data-mode="latte"] #ny-egg-overlay.open {
 }
 
 /* ==========================================================================
-   Mobile Responsive Breakpoints (Top-Level ONLY, 0 Nested @media)
+   Mobile & Tablet Responsive Breakpoints (Top-Level ONLY, 0 Nested @media)
    ========================================================================== */
+@media (max-width: 900px) {
+  #ny-stage-wrap,
+  .ny-stage-wrap {
+    align-items: flex-end;
+    justify-content: center;
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  #ny-egg-overlay.is-panorama #ny-stage-wrap,
+  #ny-egg-overlay.is-panorama .ny-stage-wrap {
+    transform: translateY(28px) scale(0.97);
+  }
+  #ny-stage-countdown,
+  .ny-stage-countdown {
+    width: min(100%, 520px);
+    max-width: 520px;
+    max-height: min(63dvh, calc(100dvh - 130px));
+    align-items: center;
+    text-align: center;
+  }
+  #ny-stage-finale.ny-os-window,
+  .ny-finale-card.ny-os-window {
+    width: min(100%, 540px);
+    max-width: 540px;
+    max-height: min(63dvh, calc(100dvh - 130px));
+  }
+}
+
 @media (max-width: 680px) {
   #sb-festival {
     padding: 2px 6px;
@@ -1541,74 +1663,85 @@ html[data-mode="latte"] #ny-egg-overlay.open {
     width: 100%;
     min-height: 44px;
   }
-  #ny-egg-overlay,
-  html[data-mode="latte"] #ny-egg-overlay {
-    padding: calc(56px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
-  }
   .ny-top-controls {
     top: calc(10px + env(safe-area-inset-top, 0px));
     right: calc(10px + env(safe-area-inset-right, 0px));
     gap: 6px;
   }
   .ny-ctrl-btn {
-    min-height: 38px;
-    padding: 5px 10px;
-    font-size: 11.5px;
+    min-height: 36px;
+    padding: 5px 9px;
+    font-size: 11px;
   }
+  #ny-pano-hint,
+  .ny-pano-hint {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 11px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    white-space: normal;
+  }
+  #ny-stage-wrap,
+  .ny-stage-wrap {
+    padding: calc(52px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+  }
+  #ny-stage-countdown,
   .ny-stage-countdown {
-    gap: 9px;
+    gap: 8px;
+    max-height: min(63dvh, calc(100dvh - 124px));
   }
   #ny-boot-log,
   .ny-boot-log {
-    padding: 9px 11px;
-    min-height: 92px;
-    max-height: 148px;
+    padding: 8px 10px;
+    min-height: 78px;
+    max-height: 122px;
     font-size: 11px;
   }
   #ny-skip-btn,
   .ny-skip-btn {
-    min-height: 40px;
+    min-height: 38px;
     width: 100%;
   }
+  #ny-stage-finale.ny-os-window,
   .ny-finale-card.ny-os-window {
-    max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: min(72dvh, calc(100dvh - 124px));
   }
   .ny-win-bar {
     padding: 7px 11px;
     font-size: 11px;
   }
   .ny-os-body {
-    padding: 11px 12px 12px;
-    gap: 9px;
+    padding: 10px 11px 11px;
+    gap: 8px;
   }
   .ny-omfetch-grid {
-    padding: 9px 10px;
-    gap: 10px;
+    padding: 8px 10px;
+    gap: 9px;
   }
   .ny-miu-sprite {
-    width: 48px;
-    height: 72px;
+    width: 44px;
+    height: 66px;
   }
   .ny-patch-box {
-    padding: 9px 10px;
+    padding: 8px 10px;
     gap: 4px;
   }
   #ny-fortune-text,
   .ny-fortune-text {
-    font-size: 11.8px;
-    line-height: 1.48;
+    font-size: 11.5px;
+    line-height: 1.45;
   }
   #ny-finale-tip,
   .ny-finale-tip {
-    font-size: 11px;
+    font-size: 10.8px;
   }
   .ny-finale-actions {
     gap: 7px;
   }
   .ny-btn {
-    min-height: 40px;
+    min-height: 38px;
     padding: 7px 9px;
-    font-size: 11.5px;
+    font-size: 11.2px;
   }
 }
 
@@ -1689,8 +1822,17 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   #ny-egg-overlay::after {
     inset: 4px;
   }
+  .ny-top-controls {
+    gap: 5px;
+  }
+  .ny-ctrl-btn {
+    min-height: 34px;
+    padding: 4px 7px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
   .ny-win-bar {
-    padding: 6px 9px;
+    padding: 5px 9px;
     gap: 7px;
     font-size: 10.5px;
   }
@@ -1706,51 +1848,87 @@ html[data-mode="latte"] #ny-egg-overlay.open {
     padding: 1px 5px;
   }
   .ny-os-body {
-    padding: 9px 10px 10px;
-    gap: 7px;
+    padding: 8px 9px 9px;
+    gap: 6px;
   }
   .ny-finale-heading {
-    font-size: clamp(12.5px, 3.65vw, 15.5px);
+    font-size: clamp(12.2px, 3.55vw, 15px);
     letter-spacing: 0.02em;
     white-space: nowrap;
   }
-  .ny-patch-box {
+  .ny-omfetch-grid {
+    gap: 6px;
     padding: 7px 9px;
+  }
+  .ny-mascots {
+    padding-bottom: 5px;
+    gap: 10px;
+  }
+  .ny-miu-sprite {
+    width: 36px;
+    height: 54px;
+  }
+  .ny-ascii-cat {
+    font-size: 9.5px;
+    line-height: 1.15;
+  }
+  .ny-sys-rows {
+    font-size: 10.5px;
+    line-height: 1.32;
+  }
+  .ny-sys-k {
+    flex: 0 0 44px;
+  }
+  .ny-patch-box {
+    padding: 6px 8px;
+    gap: 3px;
   }
   .ny-patch-head {
     font-size: 10px;
   }
   #ny-fortune-text,
   .ny-fortune-text {
-    font-size: 11px;
-    line-height: 1.42;
+    font-size: 10.8px;
+    line-height: 1.4;
   }
   #ny-finale-tip,
   .ny-finale-tip {
-    font-size: 10.5px;
-    line-height: 1.35;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  .ny-finale-actions {
+    gap: 6px;
   }
   .ny-btn {
-    min-height: 38px;
+    min-height: 36px;
     padding: 6px 7px;
-    font-size: 10.8px;
+    font-size: 10.5px;
   }
   .ny-count-num {
-    font-size: clamp(64px, 19vw, 96px);
+    font-size: clamp(54px, 15.5vw, 78px);
+  }
+  #ny-boot-log,
+  .ny-boot-log {
+    min-height: 70px;
+    max-height: 106px;
   }
   .ny-cd-kicker {
     font-size: 10.5px;
     letter-spacing: 0.08em;
   }
   .ny-cd-sub {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fest-modal-backdrop,
   #ny-egg-overlay,
-  html[data-mode="latte"] #ny-egg-overlay {
+  html[data-mode="latte"] #ny-egg-overlay,
+  #ny-stage-wrap,
+  .ny-stage-wrap,
+  #ny-pano-hint,
+  .ny-pano-hint {
     transition: none;
   }
   .ny-count-num.is-tick,

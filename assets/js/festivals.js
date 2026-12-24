@@ -1083,10 +1083,16 @@
   const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
 
   let nyOverlay = null;
-  let nyCanvas = null;
-  let nyCtx = null;
+  let nyBackCanvas = null;
+  let nyBackCtx = null;
+  let nyFrontCanvas = null;
+  let nyFrontCtx = null;
+  let nyW = 1280;
+  let nyH = 720;
+  let nyDpr = 1;
   let nyOpen = false;
   let nyStage = "countdown"; // "countdown" | "glitch" | "finale"
+  let nyPanorama = false;
   let nyMuted = false;
   let nyCountVal = 10;
   let nyTargetYear = 2027;
@@ -1116,6 +1122,17 @@
   let nySecFrac = 0;
   let nyFinaleOrbitPhase = 0;
   let nyOrbitShockwave = null;
+
+  // Pseudo-3D orbital camera state (smoothly lerped between off-center & panorama!)
+  const ORBIT_START_THETA = Math.PI * 0.35; // Foreground-right gateway -> sweeps far back -> zooms BIG across foreground!
+  let nyOrbitCx = 0;
+  let nyOrbitCy = 0;
+  let nyOrbitR = 0;
+  let nyOrbitInit = false;
+  let nyMouseNx = 0;
+  let nyMouseNy = 0;
+  let nyCamTiltX = 0;
+  let nyCamTiltY = 0;
 
   // Crisp pixel-art Sun bitmap (11x11, rendered at 2px/cell = 22x22px, zero arcs)
   const SUN_PIX = [
@@ -1308,9 +1325,9 @@
   }
 
   function spawnPixelMeteor() {
-    if (!nyCanvas) return;
-    const w = nyCanvas.width;
-    const h = nyCanvas.height;
+    if (!nyBackCanvas) return;
+    const w = nyW;
+    const h = nyH;
     const fromRight = Math.random() < 0.5;
     const x = fromRight ? w * (0.45 + Math.random() * 0.6) : w * (Math.random() * 0.55);
     const y = -10 + Math.random() * h * 0.25;
@@ -1324,20 +1341,23 @@
       life: 0.75 + Math.random() * 0.4,
       maxLife: 1.15,
       color: Math.random() < 0.5 ? "#f5c2e7" : "#8bd5ca",
+      layer: Math.random() < 0.25 ? "front" : "back",
     });
   }
 
-  function burstFirework(x, y, primaryColor, isInteractive) {
+  function burstFirework(x, y, primaryColor, isInteractive, forcedLayer) {
     const maxSparks = isMobileViewport() ? 220 : 420;
     const col1 = primaryColor || FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
     const col2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
     const count = isMobileViewport() ? 24 : 38;
+    const baseLayer = forcedLayer || (Math.random() < (isInteractive ? 0.38 : 0.25) ? "front" : "back");
     for (let i = 0; i < count; i++) {
       if (nySparks.length >= maxSparks) nySparks.shift();
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
       const spd = 68 + Math.random() * 190;
       const roll = Math.random();
       const shape = roll < 0.14 ? "cross" : roll < 0.21 ? "heart" : "block";
+      const sparkLayer = baseLayer === "front" ? "front" : Math.random() < 0.22 ? "front" : "back";
       nySparks.push({
         x,
         y,
@@ -1348,6 +1368,7 @@
         size: shape === "block" ? (Math.random() < 0.44 ? 4 : 2) : 2,
         shape,
         color: shape === "heart" ? "#f5c2e7" : i % 3 === 0 ? col2 : col1,
+        layer: sparkLayer,
       });
     }
 
@@ -1367,6 +1388,7 @@
         size: 4,
         shape: "block",
         color: "#ffffff",
+        layer: baseLayer,
       });
     }
 
@@ -1393,6 +1415,7 @@
         maxLife: 1.8,
         text: glyphPool[Math.floor(Math.random() * glyphPool.length)],
         color: g % 2 === 0 ? col1 : "#eed49f",
+        layer: g === 0 && (baseLayer === "front" || Math.random() < 0.34) ? "front" : "back",
       });
     }
 
@@ -1401,11 +1424,11 @@
   }
 
   function launchRocket(targetX, targetY) {
-    if (!nyCanvas) return;
-    const w = nyCanvas.width;
-    const h = nyCanvas.height;
-    const tx = typeof targetX === "number" ? targetX : w * (0.12 + Math.random() * 0.76);
-    const ty = typeof targetY === "number" ? targetY : h * (0.12 + Math.random() * 0.36);
+    if (!nyBackCanvas) return;
+    const w = nyW;
+    const h = nyH;
+    const tx = typeof targetX === "number" ? targetX : w * (0.1 + Math.random() * 0.8);
+    const ty = typeof targetY === "number" ? targetY : h * (0.12 + Math.random() * 0.38);
     const sx = tx + (Math.random() - 0.5) * 80;
     const sy = h + 10;
     const dur = 0.48 + Math.random() * 0.24;
@@ -1419,6 +1442,7 @@
       t: 0,
       dur,
       color: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)],
+      layer: Math.random() < 0.26 ? "front" : "back",
       trail: [],
     });
   }
@@ -1451,41 +1475,117 @@
     }
   }
 
-  function resizeNyCanvas() {
-    if (!nyCanvas) return;
-    nyCanvas.width = window.innerWidth;
-    nyCanvas.height = window.innerHeight;
-    if (nyCtx) nyCtx.imageSmoothingEnabled = false;
-    initNyBackdrop(nyCanvas.width, nyCanvas.height);
+  function sizeHiDpiCanvas(canvas, ctx, w, h, dpr) {
+    if (!canvas) return;
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+    }
   }
 
-  /* ---- Pixel Solar System & Earth 360° Orbit Renderer (100% fillRect, 0 arcs) ---- */
-  function getSolarOrbitGeom(w, h) {
-    const mobile = isMobileViewport();
-    const cx = snap2(w * 0.5);
-    const cy = snap2(h * (mobile ? 0.49 : 0.48));
-    const maxRx = Math.max(80, w * 0.5 - (mobile ? 22 : 44));
-    const rx = snap2(Math.min(w * (mobile ? 0.43 : 0.42), mobile ? 210 : 440, maxRx));
-    const topClear = mobile ? 66 : 74;
-    const botClear = mobile ? 62 : 76;
-    const maxRy = Math.max(64, Math.min(cy - topClear, h - botClear - cy));
-    const ry = snap2(Math.min(h * (mobile ? 0.38 : 0.37), mobile ? 250 : 285, maxRy));
-    return { cx, cy, rx, ry, mobile };
+  function resizeNyCanvas() {
+    if (!nyBackCanvas) return;
+    nyW = Math.max(320, window.innerWidth || 1280);
+    nyH = Math.max(320, window.innerHeight || 720);
+    nyDpr = Math.min(window.devicePixelRatio || 1, 2);
+    sizeHiDpiCanvas(nyBackCanvas, nyBackCtx, nyW, nyH, nyDpr);
+    sizeHiDpiCanvas(nyFrontCanvas, nyFrontCtx, nyW, nyH, nyDpr);
+    initNyBackdrop(nyW, nyH);
+    const tgt = getOrbitTarget(nyW, nyH, nyPanorama);
+    if (!nyOrbitInit) {
+      nyOrbitCx = tgt.cx;
+      nyOrbitCy = tgt.cy;
+      nyOrbitR = tgt.R;
+      nyOrbitInit = true;
+    }
+  }
+
+  /* ---- Pseudo-3D Perspective Dual-Canvas Solar System & Earth 360° Orbit (0 arcs!) ---- */
+  function getOrbitTarget(w, h, pano) {
+    const isDesktop = w > 900;
+    if (pano) {
+      return {
+        cx: w * 0.5,
+        cy: h * 0.5,
+        R: Math.min(w * 0.43, h * 0.52, 460),
+        roll: isDesktop ? -0.2 : -0.14,
+        pitch: 0.4,
+        isDesktop,
+      };
+    }
+    if (isDesktop) {
+      // Sun sits left-of-center; tilted 3D orbit sweeps BEHIND & IN FRONT OF the right-docked card!
+      return {
+        cx: w * 0.36,
+        cy: h * 0.51,
+        R: Math.min(w * 0.38, 430),
+        roll: -0.22,
+        pitch: 0.4,
+        isDesktop: true,
+      };
+    }
+    // Mobile / tablet: Sun in upper sky; front arc dips smoothly in front of lower-docked card!
+    return {
+      cx: w * 0.5,
+      cy: Math.max(132, h * 0.25),
+      R: Math.min(w * 0.42, 195),
+      roll: -0.14,
+      pitch: 0.42,
+      isDesktop: false,
+    };
+  }
+
+  function projectPoint3D(x0, y0, z0, cx, cy, roll, pitch, focal) {
+    const cosP = Math.cos(pitch);
+    const sinP = Math.sin(pitch);
+    const x1 = x0;
+    const y1 = y0 * cosP + z0 * sinP;
+    const z1 = -y0 * sinP + z0 * cosP;
+
+    const cosR = Math.cos(roll);
+    const sinR = Math.sin(roll);
+    const x2 = x1 * cosR - y1 * sinR;
+    const y2 = x1 * sinR + y1 * cosR;
+    const z2 = z1;
+
+    const denom = Math.max(focal * 0.35, focal - z2);
+    const persp = focal / denom;
+    return {
+      sx: cx + x2 * persp,
+      sy: cy + y2 * persp,
+      x3: x2,
+      y3: y2,
+      z: z2,
+      persp,
+    };
+  }
+
+  function projectOrbitPoint(theta, R, cx, cy, roll, pitch, focal) {
+    return projectPoint3D(R * Math.cos(theta), 0, R * Math.sin(theta), cx, cy, roll, pitch, focal);
   }
 
   function triggerOrbitShockwave() {
-    if (!nyCanvas || prefersReduced()) return;
-    const g = getSolarOrbitGeom(nyCanvas.width, nyCanvas.height);
+    if (!nyBackCanvas || prefersReduced()) return;
+    const tgt = getOrbitTarget(nyW, nyH, nyPanorama);
+    const cx = nyOrbitInit ? nyOrbitCx : tgt.cx;
+    const cy = nyOrbitInit ? nyOrbitCy : tgt.cy;
+    const R = nyOrbitInit ? nyOrbitR : tgt.R;
+    const focal = Math.max(180, R * 2.55);
+    const gw = projectOrbitPoint(ORBIT_START_THETA, R, cx, cy, tgt.roll, tgt.pitch, focal);
     nyOrbitShockwave = {
-      x: g.cx,
-      y: snap2(g.cy - g.ry),
+      x: snap2(gw.sx),
+      y: snap2(gw.sy),
       t: 0,
       dur: 0.95,
-      maxR: g.mobile ? 116 : 168,
+      maxR: nyW <= 900 ? 116 : 176,
     };
   }
 
   function drawPixelSun(ctx, cx, cy, alphaMult, reduced) {
+    const sx = snap2(cx);
+    const sy = snap2(cy);
     const sc = 2;
     const half = Math.floor((SUN_PIX.length * sc) / 2);
     const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(nyElapsed * 2.6);
@@ -1493,12 +1593,12 @@
     // Subtle stepped pixel corona halo (square rings, 0 arcs)
     ctx.globalAlpha = 0.1 * alphaMult * (0.85 + pulse * 0.3);
     ctx.fillStyle = "#f5a97f";
-    ctx.fillRect(cx - 22, cy - 16, 44, 32);
-    ctx.fillRect(cx - 16, cy - 22, 32, 44);
-    ctx.globalAlpha = 0.16 * alphaMult * (0.85 + pulse * 0.3);
+    ctx.fillRect(sx - 24, sy - 18, 48, 36);
+    ctx.fillRect(sx - 18, sy - 24, 36, 48);
+    ctx.globalAlpha = 0.17 * alphaMult * (0.85 + pulse * 0.3);
     ctx.fillStyle = "#eed49f";
-    ctx.fillRect(cx - 16, cy - 12, 32, 24);
-    ctx.fillRect(cx - 12, cy - 16, 24, 32);
+    ctx.fillRect(sx - 16, sy - 12, 32, 24);
+    ctx.fillRect(sx - 12, sy - 16, 24, 32);
 
     // 8 gently pulsing cardinal + diagonal pixel sunbeam rays
     const rayDirs = [
@@ -1518,16 +1618,16 @@
       const startD = 14;
       for (let s = 0; s < steps; s++) {
         const dist = startD + s * 4;
-        const rxp = snap2(cx + rayDirs[r][0] * dist);
-        const ryp = snap2(cy + rayDirs[r][1] * dist);
-        ctx.globalAlpha = alphaMult * (0.72 - s * 0.13) * (0.7 + wave * 0.3);
+        const rxp = snap2(sx + rayDirs[r][0] * dist);
+        const ryp = snap2(sy + rayDirs[r][1] * dist);
+        ctx.globalAlpha = alphaMult * (0.76 - s * 0.13) * (0.7 + wave * 0.3);
         ctx.fillStyle = s === 0 ? "#fff7d6" : s === 1 ? "#eed49f" : "#f5a97f";
         ctx.fillRect(rxp - 1, ryp - 1, 2, 2);
       }
     }
 
     // Crisp pixel Sun body
-    ctx.globalAlpha = 0.95 * alphaMult;
+    ctx.globalAlpha = 0.96 * alphaMult;
     for (let r = 0; r < SUN_PIX.length; r++) {
       const row = SUN_PIX[r];
       for (let c = 0; c < row.length; c++) {
@@ -1537,291 +1637,136 @@
         else if (ch === "Y") ctx.fillStyle = "#eed49f";
         else if (ch === "C") ctx.fillStyle = "#fff7d6";
         else ctx.fillStyle = "#ffffff";
-        ctx.fillRect(cx - half + c * sc, cy - half + r * sc, sc, sc);
+        ctx.fillRect(sx - half + c * sc, sy - half + r * sc, sc, sc);
       }
     }
     ctx.globalAlpha = 1;
   }
 
-  function drawPixelMoon(ctx, mx, my, alphaMult) {
-    const px = snap2(mx);
-    const py = snap2(my);
-    ctx.globalAlpha = 0.92 * alphaMult;
+  function drawPixelMoon3D(ctx, proj, alphaMult) {
+    const px = snap2(proj.sx);
+    const py = snap2(proj.sy);
+    const big = proj.persp > 1.22;
+    const sz = big ? 6 : 4;
+    const half = sz >> 1;
+    ctx.globalAlpha = Math.min(1, (0.76 + proj.persp * 0.16) * alphaMult);
     ctx.fillStyle = "#cad3f5";
-    ctx.fillRect(px - 2, py - 2, 4, 4);
+    ctx.fillRect(px - half, py - half, sz, sz);
     ctx.fillStyle = "#939ab7";
     ctx.fillRect(px, py, 2, 2);
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(px - 2, py - 2, 2, 2);
+    ctx.fillRect(px - half, py - half, 2, 2);
     ctx.globalAlpha = 1;
   }
 
-  function drawPixelEarth(ctx, ex, ey, sunX, sunY, spinPhase, alphaMult) {
-    const px = snap2(ex);
-    const py = snap2(ey);
-    const dxSun = sunX - ex;
-    const dySun = sunY - ey;
-    const dSun = Math.hypot(dxSun, dySun) || 1;
-    const sDirX = dxSun / dSun;
-    const sDirY = dySun / dSun;
+  function drawPixelEarth3D(ctx, proj, spinPhase, alphaMult) {
+    const px = snap2(proj.sx);
+    const py = snap2(proj.sy);
+    const persp = proj.persp;
+    // Perspective-scaled integer pixel radius: ~14px far -> ~18px mid -> ~30px near foreground!
+    const sc = 2;
+    const rad = Math.max(3, Math.min(7, Math.round(4.4 * persp)));
+    const r2 = (rad + 0.35) * (rad + 0.35);
+
+    // Real 3D unit light vector from Earth (x3, y3, z) toward Sun (0, 0, 0)
+    const dist3 = Math.hypot(proj.x3, proj.y3, proj.z) || 1;
+    const Lx = -proj.x3 / dist3;
+    const Ly = -proj.y3 / dist3;
+    const Lz = -proj.z / dist3; // >0 on far side (full daylight), <0 in foreground (backlit crescent!)
+    const backlit = Math.max(0, -Lz);
     const spinShift = Math.floor(spinPhase * 16) % 16;
 
-    // Subtle pixel atmospheric rim glow
-    ctx.globalAlpha = 0.22 * alphaMult;
-    ctx.fillStyle = "#8bd5ca";
-    ctx.fillRect(px - 10, py - 8, 20, 16);
-    ctx.fillRect(px - 8, py - 10, 16, 20);
+    // Glowing Catppuccin Sapphire / Teal atmosphere rim halo (brighter when backlit in foreground!)
+    const rimPx = (rad + 1) * sc;
+    ctx.globalAlpha = (0.18 + backlit * 0.28) * alphaMult;
+    ctx.fillStyle = backlit > 0.35 ? "#00f0ff" : "#8bd5ca";
+    ctx.fillRect(px - rimPx, py - (rimPx - 2), rimPx * 2, (rimPx - 2) * 2);
+    ctx.fillRect(px - (rimPx - 2), py - rimPx, (rimPx - 2) * 2, rimPx * 2);
 
-    // 9x9 pixel Earth at 2px per cell (18x18px crisp disk, 0 arcs!)
-    const sc = 2;
-    const rad = 4;
-    ctx.globalAlpha = 0.96 * alphaMult;
+    ctx.globalAlpha = Math.min(1, (0.9 + persp * 0.08) * alphaMult);
     for (let gy = -rad; gy <= rad; gy++) {
-      const landRow = EARTH_LAND_ROWS[gy + rad];
+      const ny = gy / rad;
+      const atlasRowIdx = Math.max(0, Math.min(8, Math.floor(((ny + 1) * 0.5) * 9)));
+      const landRow = EARTH_LAND_ROWS[atlasRowIdx];
       for (let gx = -rad; gx <= rad; gx++) {
-        if (gx * gx + gy * gy > 17.5) continue; // Crisp pixel circle mask
-        const lit = (gx * sDirX + gy * sDirY) / rad;
-        const isPolar = Math.abs(gy) >= 4 || (Math.abs(gy) === 3 && Math.abs(gx) <= 1);
-        const atlasX = ((gx + rad + spinShift) % 16 + 16) % 16;
+        const d2 = gx * gx + gy * gy;
+        if (d2 > r2) continue; // Crisp pixel circle mask, 0 arcs!
+        const nx = gx / rad;
+        const nz = Math.sqrt(Math.max(0.01, 1 - Math.min(0.99, nx * nx + ny * ny)));
+        const dot = nx * Lx + ny * Ly + nz * Lz;
+
+        const isRim = d2 >= (rad - 0.85) * (rad - 0.85);
+        const isPolar = Math.abs(ny) > 0.78;
+        const atlasX = ((Math.floor(((nx + 1) * 0.5) * 10) + spinShift) % 16 + 16) % 16;
         const isLand = !isPolar && landRow[atlasX] === "X";
 
-        if (lit < -0.22) {
-          // Night side facing AWAY from the Sun!
-          if (isLand && ((gx + gy + spinShift) & 3) === 0 && lit < -0.45) {
-            ctx.fillStyle = "#eed49f"; // Tiny warm pixel city glow on night-side land
-          } else if (isLand) {
-            ctx.fillStyle = "#2d4544";
-          } else if (isPolar) {
-            ctx.fillStyle = "#5b6078";
+        // Dramatic backlit Catppuccin Sapphire/Teal atmosphere crescent when swooping in front of Sun!
+        if (backlit > 0.25 && isRim) {
+          const sunRimBias = nx * Lx + ny * Ly;
+          if (sunRimBias > -0.25) {
+            ctx.fillStyle = backlit > 0.55 && sunRimBias > 0.1 ? "#00f0ff" : "#7dc4e4";
           } else {
-            ctx.fillStyle = "#1e2438";
+            ctx.fillStyle = "#8bd5ca";
+          }
+        } else if (dot < -0.14) {
+          // Night hemisphere facing away from the Sun
+          if (isLand && ((gx * 3 + gy * 5 + spinShift) & 7) === 0 && dot < -0.3) {
+            ctx.fillStyle = "#eed49f"; // Subtle warm pixel city lights on dark continents
+          } else if (isLand) {
+            ctx.fillStyle = "#263a3e";
+          } else if (isPolar) {
+            ctx.fillStyle = "#494d64";
+          } else {
+            ctx.fillStyle = "#181d30";
           }
         } else if (isPolar) {
-          ctx.fillStyle = lit > 0.25 ? "#eef4ff" : "#cad3f5";
+          ctx.fillStyle = dot > 0.35 ? "#eef4ff" : "#cad3f5";
         } else if (isLand) {
-          ctx.fillStyle = lit > 0.35 ? "#a6da95" : "#8bd5ca";
+          ctx.fillStyle = dot > 0.4 ? "#a6da95" : "#8bd5ca";
         } else {
-          ctx.fillStyle = lit > 0.3 ? "#7dc4e4" : "#8aadf4";
+          ctx.fillStyle = dot > 0.36 ? "#7dc4e4" : "#8aadf4";
         }
         ctx.fillRect(px + gx * sc - 1, py + gy * sc - 1, sc, sc);
       }
     }
 
-    // Sunlit specular glint pixel on limb facing the Sun
+    // Crisp sunlit specular pixel on the limb facing the Sun
     ctx.fillStyle = "#ffffff";
-    ctx.globalAlpha = 0.72 * alphaMult;
-    ctx.fillRect(snap2(px + sDirX * 6), snap2(py + sDirY * 6), 2, 2);
+    ctx.globalAlpha = (0.65 + backlit * 0.25) * alphaMult;
+    ctx.fillRect(snap2(px + Lx * (rad * sc - 2)), snap2(py + Ly * (rad * sc - 2)), 2, 2);
     ctx.globalAlpha = 1;
   }
 
-  function drawSolarOrbitSystem(ctx, w, h, stage, reduced) {
-    const { cx, cy, rx, ry, mobile } = getSolarOrbitGeom(w, h);
+  function drawOrbitHudTag(ctx, w, stage, deg, km, liveDeg, reduced) {
     const isFinale = stage === "finale";
-    const alphaMult = isFinale ? 0.68 : 0.94;
-    const startAngle = -Math.PI / 2; // Top of ellipse = 0° / 360° New Year Gateway
-
-    // Compute orbital progress & Earth angle
-    let progress = 1;
-    let earthAngle = startAngle;
-    let deg = 360;
-    let km = 940;
-    let liveDeg = 0;
-
-    if (reduced) {
-      progress = 1;
-      earthAngle = startAngle;
-      deg = 360;
-      km = 940;
-    } else if (isFinale) {
-      progress = 1;
-      earthAngle = startAngle + nyFinaleOrbitPhase * Math.PI * 2;
-      liveDeg = Math.floor((nyFinaleOrbitPhase % 1) * 360);
-    } else {
-      progress = Math.min(1, Math.max(0, (10 - nyCountVal + nySecFrac) / 10));
-      earthAngle = startAngle + progress * Math.PI * 2;
-      deg = Math.min(360, Math.round(progress * 360));
-      km = Math.min(940, Math.round(progress * 940));
-    }
-
-    // 1) Dotted Elliptical Pixel Orbit Track
-    const trackSteps = mobile ? 92 : 144;
-    for (let i = 0; i < trackSteps; i++) {
-      if (i % 2 === 1) continue;
-      const th = startAngle + (i / trackSteps) * Math.PI * 2;
-      const ox = snap2(cx + Math.cos(th) * rx);
-      const oy = snap2(cy + Math.sin(th) * ry);
-      ctx.globalAlpha = (isFinale ? 0.24 : 0.3) * alphaMult;
-      ctx.fillStyle = isFinale ? "#c6a0f6" : "#b7bdf8";
-      ctx.fillRect(ox, oy, 2, 2);
-    }
-
-    // 2) Glowing Catppuccin Orbital Progress Ribbon (Teal -> Mauve -> Sakura Pink)
-    if (isFinale || reduced) {
-      // Completed 360° Catppuccin ring + bright trailing wake behind Earth
-      const fullSteps = mobile ? 96 : 148;
-      for (let i = 0; i < fullSteps; i++) {
-        const u = i / fullSteps;
-        const th = startAngle + u * Math.PI * 2;
-        const ox = snap2(cx + Math.cos(th) * rx);
-        const oy = snap2(cy + Math.sin(th) * ry);
-        ctx.globalAlpha = (reduced ? 0.32 : 0.22) * alphaMult;
-        ctx.fillStyle = u < 0.34 ? "#8bd5ca" : u < 0.68 ? "#c6a0f6" : "#f5c2e7";
-        ctx.fillRect(ox, oy, 2, 2);
-      }
-      if (!reduced) {
-        const wakeSteps = mobile ? 26 : 40;
-        const wakeSpan = 0.22; // ~80° luminous ribbon behind Earth
-        for (let i = 0; i < wakeSteps; i++) {
-          const frac = i / wakeSteps; // 0 = tail, 1 = Earth head
-          const th = earthAngle - (1 - frac) * wakeSpan * Math.PI * 2;
-          const ox = snap2(cx + Math.cos(th) * rx);
-          const oy = snap2(cy + Math.sin(th) * ry);
-          ctx.globalAlpha = frac * 0.72 * alphaMult;
-          ctx.fillStyle = frac < 0.35 ? "#8bd5ca" : frac < 0.72 ? "#c6a0f6" : "#f5c2e7";
-          const sz = frac > 0.78 ? 4 : 2;
-          ctx.fillRect(ox, oy, sz, sz);
-        }
-      }
-    } else if (progress > 0.004) {
-      const trailSteps = Math.max(10, Math.floor(progress * (mobile ? 120 : 185)));
-      for (let i = 0; i <= trailSteps; i++) {
-        const u = (i / trailSteps) * progress;
-        const relTail = i / trailSteps; // 0 = 0° start, 1 = Earth head
-        const th = startAngle + u * Math.PI * 2;
-        const ox = snap2(cx + Math.cos(th) * rx);
-        const oy = snap2(cy + Math.sin(th) * ry);
-        const nearHead = relTail > 0.84;
-        ctx.globalAlpha = (0.28 + relTail * 0.68) * alphaMult;
-        ctx.fillStyle =
-          relTail > 0.95
-            ? "#ffffff"
-            : u < 0.34
-            ? "#8bd5ca"
-            : u < 0.68
-            ? "#c6a0f6"
-            : "#f5c2e7";
-        const sz = nearHead ? 4 : 2;
-        ctx.fillRect(ox, oy, sz, sz);
-      }
-    }
-
-    // 3) 4 Seasonal Quadrant Ticks (Q1 / Q2 / Q3 / Q4) + Glowing 00:00 Gateway
-    const quadLabels = ["", "Q1", "Q2", "Q3"];
-    ctx.font = '700 10px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (let q = 1; q <= 3; q++) {
-      const qAngle = startAngle + (q * Math.PI) / 2;
-      const qx = snap2(cx + Math.cos(qAngle) * rx);
-      const qy = snap2(cy + Math.sin(qAngle) * ry);
-      const passed = isFinale || progress >= q * 0.25;
-      ctx.globalAlpha = (passed ? 0.85 : 0.42) * alphaMult;
-      ctx.fillStyle = passed ? "#f5c2e7" : "#8bd5ca";
-      ctx.fillRect(qx - 2, qy - 2, 4, 4);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(qx, qy, 2, 2);
-      if (!mobile) {
-        ctx.globalAlpha = (passed ? 0.7 : 0.38) * alphaMult;
-        ctx.fillStyle = passed ? "#f5c2e7" : "#a5adcb";
-        const lx = q === 1 ? qx + 16 : q === 3 ? qx - 16 : qx;
-        const ly = q === 2 ? qy + 13 : qy;
-        ctx.fillText(quadLabels[q], lx, ly);
-      }
-    }
-
-    // Bright Glowing 360° / 0° New Year Gateway Beacon at top of ellipse
-    const gx = snap2(cx);
-    const gy = snap2(cy - ry);
-    const gwPulse = reduced ? 0.8 : 0.62 + 0.38 * Math.sin(nyElapsed * 4.5);
-    ctx.globalAlpha = 0.55 * gwPulse * alphaMult;
-    ctx.fillStyle = "#ff18b8";
-    ctx.fillRect(gx - 8, gy - 2, 4, 4);
-    ctx.fillStyle = "#00f0ff";
-    ctx.fillRect(gx + 4, gy - 2, 4, 4);
-    ctx.globalAlpha = 0.92 * gwPulse * alphaMult;
-    drawTinySprite(ctx, STAR_PIX, gx - 4, gy - 4, 2, "#f5c2e7", null, "#ffffff");
-
-    // Micro Gateway Label right above top portal
-    ctx.globalAlpha = (isFinale ? 0.72 : 0.88) * alphaMult;
-    ctx.fillStyle = "#00f0ff";
-    ctx.fillText(`00:00 ✦ ${nyTargetYear}`, gx + 1, gy - 12);
-    ctx.fillStyle = "#f5c2e7";
-    ctx.fillText(`00:00 ✦ ${nyTargetYear}`, gx, gy - 12);
-
-    // 4) Central Pixel Sun + Pulsing Corona
-    drawPixelSun(ctx, cx, cy, isFinale ? 0.55 : 0.88, reduced);
-
-    // 5) Pixel Earth + Orbiting Pixel Moon (with front/back orbital depth!)
-    const ex = cx + Math.cos(earthAngle) * rx;
-    const ey = cy + Math.sin(earthAngle) * ry;
-    const moonAngle = reduced
-      ? -0.65
-      : isFinale
-      ? nyElapsed * 2.8
-      : progress * Math.PI * 2 * 12;
-    const moonRx = mobile ? 15 : 19;
-    const moonRy = mobile ? 10 : 12;
-    const mx = ex + Math.cos(moonAngle) * moonRx;
-    const my = ey + Math.sin(moonAngle) * moonRy;
-    const moonBehind = Math.sin(moonAngle) < 0;
-    const spinPhase = reduced ? 0.25 : isFinale ? nyElapsed * 0.22 : progress * 3.5;
-
-    if (moonBehind) drawPixelMoon(ctx, mx, my, alphaMult);
-    drawPixelEarth(ctx, ex, ey, cx, cy, spinPhase, isFinale ? 0.86 : 1);
-    if (!moonBehind) {
-      // Subtle lunar wake dot
-      if (!reduced) {
-        const mtx = snap2(ex + Math.cos(moonAngle - 0.4) * moonRx);
-        const mty = snap2(ey + Math.sin(moonAngle - 0.4) * moonRy);
-        ctx.globalAlpha = 0.42 * alphaMult;
-        ctx.fillStyle = "#cad3f5";
-        ctx.fillRect(mtx, mty, 2, 2);
-      }
-      drawPixelMoon(ctx, mx, my, alphaMult);
-    }
-
-    // 6) Expanding 360° Gateway Pixel Shockwave Ring (0 arcs, pure square blocks!)
-    if (nyOrbitShockwave) {
-      const sw = nyOrbitShockwave;
-      const frac = Math.min(1, sw.t / sw.dur);
-      const ease = 1 - (1 - frac) * (1 - frac);
-      const curR = 10 + ease * sw.maxR;
-      const fade = Math.max(0, 1 - frac);
-      const pts = mobile ? 30 : 44;
-      for (let i = 0; i < pts; i++) {
-        const th = (i / pts) * Math.PI * 2;
-        const sxp = snap2(sw.x + Math.cos(th) * curR);
-        const syp = snap2(sw.y + Math.sin(th) * curR * 0.78);
-        ctx.globalAlpha = fade * 0.92;
-        ctx.fillStyle = i % 3 === 0 ? "#00f0ff" : i % 3 === 1 ? "#f5c2e7" : "#eed49f";
-        const sz = fade > 0.45 ? 4 : 2;
-        ctx.fillRect(sxp, syp, sz, sz);
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // 7) Subtle On-Canvas Monospace Orbit Telemetry HUD Micro-Tag (Top-Left, clear of .ny-top-controls!)
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    const hudNarrow = w <= 540;
-    if (hudNarrow) {
-      const line1 = isFinale ? `ORBIT: ${nyTargetYear} 360°` : `ORBIT: ${deg}°/360°`;
-      const line2 = isFinale ? (reduced ? "COMPLETE" : `COMPLETE · +${liveDeg}°`) : `${km}M KM`;
-      const boxW = 124;
-      const boxH = 30;
+    const mobileHud = w <= 640;
+    if (mobileHud) {
+      // Positioned cleanly at y = 54px right BELOW the 3-button .ny-top-controls on narrow phones!
+      const hudText = isFinale
+        ? reduced
+          ? `ORBIT: ${nyTargetYear} · 360° COMPLETE`
+          : `ORBIT: ${nyTargetYear} · 360° · +${liveDeg}°`
+        : `ORBIT: ${deg}° / 360° · ${km}M KM`;
+      ctx.font = '700 10px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+      const tw = Math.ceil(ctx.measureText(hudText).width);
       const bx = 12;
-      const by = 12;
-      ctx.globalAlpha = 0.92;
+      const by = 54;
+      const boxW = Math.min(w - 24, Math.max(168, tw + 20));
+      const boxH = 22;
+      ctx.globalAlpha = 0.88;
       ctx.fillStyle = "#11121c";
       ctx.fillRect(bx, by, boxW, boxH);
       ctx.globalAlpha = 0.95;
       ctx.fillStyle = isFinale ? "#f5c2e7" : "#8bd5ca";
       ctx.fillRect(bx, by, 2, boxH);
-      ctx.font = '700 10px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
-      ctx.fillStyle = isFinale ? "#f5c2e7" : "#8bd5ca";
-      ctx.fillText(line1, bx + 7, by + 10);
-      ctx.fillStyle = "#cad3f5";
-      ctx.fillText(line2, bx + 7, by + 22);
+      ctx.fillStyle = "#7dc4e4";
+      ctx.fillRect(bx + 6, by + 9, 4, 4);
+      ctx.fillStyle = "#a6da95";
+      ctx.fillRect(bx + 8, by + 9, 2, 2);
+      ctx.fillStyle = isFinale ? "#f5c2e7" : "#cad3f5";
+      ctx.fillText(hudText, bx + 14, by + 11);
     } else {
       const hudText = isFinale
         ? reduced
@@ -1832,15 +1777,14 @@
       const tw = Math.ceil(ctx.measureText(hudText).width);
       const bx = 16;
       const by = 16;
-      const boxW = Math.max(226, tw + 24);
+      const boxW = Math.max(228, tw + 24);
       const boxH = 24;
-      ctx.globalAlpha = 0.92;
+      ctx.globalAlpha = 0.9;
       ctx.fillStyle = "#11121c";
       ctx.fillRect(bx, by, boxW, boxH);
       ctx.globalAlpha = 0.95;
       ctx.fillStyle = isFinale ? "#f5c2e7" : "#8bd5ca";
       ctx.fillRect(bx, by, 2, boxH);
-      // Tiny Earth pixel dot indicator
       ctx.fillStyle = "#7dc4e4";
       ctx.fillRect(bx + 7, by + 10, 4, 4);
       ctx.fillStyle = "#a6da95";
@@ -1850,6 +1794,389 @@
     }
     ctx.globalAlpha = 1;
     ctx.textBaseline = "alphabetic";
+  }
+
+  function drawSolarOrbitDualLayer(backCtx, frontCtx, w, h, stage, reduced) {
+    const tgt = getOrbitTarget(w, h, nyPanorama);
+    const lerpAmt = reduced ? 1 : 0.08;
+    if (!nyOrbitInit) {
+      nyOrbitCx = tgt.cx;
+      nyOrbitCy = tgt.cy;
+      nyOrbitR = tgt.R;
+      nyOrbitInit = true;
+    } else {
+      nyOrbitCx += (tgt.cx - nyOrbitCx) * lerpAmt;
+      nyOrbitCy += (tgt.cy - nyOrbitCy) * lerpAmt;
+      nyOrbitR += (tgt.R - nyOrbitR) * lerpAmt;
+    }
+
+    const cx = nyOrbitCx;
+    const cy = nyOrbitCy;
+    const R = Math.max(90, nyOrbitR);
+    const focal = R * 2.55;
+    const roll = tgt.roll + (reduced ? 0 : nyCamTiltX * 0.035);
+    const pitch = tgt.pitch + (reduced ? 0 : nyCamTiltY * 0.05);
+    const mobile = w <= 900;
+    const isFinale = stage === "finale";
+    const alphaMult = isFinale ? (nyPanorama ? 0.95 : 0.82) : 0.96;
+
+    // Orbital sweep: starts at ORBIT_START_THETA (foreground-right) and sweeps counter-clockwise (-2π)
+    // -> crosses into back arc behind card & Sun -> zooms HUGE across foreground right into 00:00 gateway!
+    let progress = 1;
+    let earthTheta = ORBIT_START_THETA;
+    let deg = 360;
+    let km = 940;
+    let liveDeg = 0;
+
+    if (reduced) {
+      progress = 1;
+      earthTheta = ORBIT_START_THETA;
+    } else if (isFinale) {
+      progress = 1;
+      earthTheta = ORBIT_START_THETA - nyFinaleOrbitPhase * Math.PI * 2;
+      liveDeg = Math.floor((nyFinaleOrbitPhase % 1) * 360);
+    } else {
+      progress = Math.min(1, Math.max(0, (10 - nyCountVal + nySecFrac) / 10));
+      earthTheta = ORBIT_START_THETA - progress * Math.PI * 2;
+      deg = Math.min(360, Math.round(progress * 360));
+      km = Math.min(940, Math.round(progress * 940));
+    }
+
+    // 1) Dotted 3D Elliptical Pixel Orbit Track (split z < 0 -> backCtx, z >= 0 -> frontCtx!)
+    const trackSteps = mobile ? 96 : 152;
+    for (let i = 0; i < trackSteps; i++) {
+      if (i % 2 === 1) continue;
+      const th = ORBIT_START_THETA - (i / trackSteps) * Math.PI * 2;
+      const p = projectOrbitPoint(th, R, cx, cy, roll, pitch, focal);
+      const isFront = p.z >= 0;
+      const ctx = isFront ? frontCtx : backCtx;
+      if (!ctx) continue;
+      const sz = isFront ? (p.persp > 1.24 ? 4 : 3) : 2;
+      ctx.globalAlpha = (isFront ? 0.44 : 0.22) * alphaMult;
+      ctx.fillStyle = isFront ? (isFinale ? "#f5c2e7" : "#8bd5ca") : "#b7bdf8";
+      ctx.fillRect(snap2(p.sx), snap2(p.sy), sz, sz);
+    }
+
+    // 2) Luminous Catppuccin Orbital Progress Ribbon (Teal -> Mauve -> Sakura Pink, split front/back!)
+    if (isFinale || reduced) {
+      const fullSteps = mobile ? 96 : 150;
+      for (let i = 0; i < fullSteps; i++) {
+        const u = i / fullSteps;
+        const th = ORBIT_START_THETA - u * Math.PI * 2;
+        const p = projectOrbitPoint(th, R, cx, cy, roll, pitch, focal);
+        const isFront = p.z >= 0;
+        const ctx = isFront ? frontCtx : backCtx;
+        if (!ctx) continue;
+        ctx.globalAlpha = (isFront ? (reduced ? 0.42 : 0.3) : 0.18) * alphaMult;
+        ctx.fillStyle = u < 0.34 ? "#8bd5ca" : u < 0.68 ? "#c6a0f6" : "#f5c2e7";
+        ctx.fillRect(snap2(p.sx), snap2(p.sy), isFront ? 3 : 2, isFront ? 3 : 2);
+      }
+      if (!reduced) {
+        const wakeSteps = mobile ? 28 : 44;
+        const wakeSpan = 0.22;
+        for (let i = 0; i < wakeSteps; i++) {
+          const frac = i / wakeSteps; // 0 = tail, 1 = Earth head
+          const th = earthTheta + (1 - frac) * wakeSpan * Math.PI * 2;
+          const p = projectOrbitPoint(th, R, cx, cy, roll, pitch, focal);
+          const isFront = p.z >= 0;
+          const ctx = isFront ? frontCtx : backCtx;
+          if (!ctx) continue;
+          ctx.globalAlpha = frac * (isFront ? 0.85 : 0.52) * alphaMult;
+          ctx.fillStyle = frac < 0.35 ? "#8bd5ca" : frac < 0.72 ? "#c6a0f6" : "#f5c2e7";
+          const sz = isFront && frac > 0.65 ? 4 : frac > 0.75 ? 3 : 2;
+          ctx.fillRect(snap2(p.sx), snap2(p.sy), sz, sz);
+        }
+      }
+    } else if (progress > 0.004) {
+      const trailSteps = Math.max(12, Math.floor(progress * (mobile ? 124 : 196)));
+      for (let i = 0; i <= trailSteps; i++) {
+        const u = (i / trailSteps) * progress;
+        const relTail = i / trailSteps;
+        const th = ORBIT_START_THETA - u * Math.PI * 2;
+        const p = projectOrbitPoint(th, R, cx, cy, roll, pitch, focal);
+        const isFront = p.z >= 0;
+        const ctx = isFront ? frontCtx : backCtx;
+        if (!ctx) continue;
+        const nearHead = relTail > 0.84;
+        ctx.globalAlpha = (isFront ? 0.38 + relTail * 0.58 : 0.2 + relTail * 0.45) * alphaMult;
+        ctx.fillStyle =
+          relTail > 0.95
+            ? "#ffffff"
+            : u < 0.34
+            ? "#8bd5ca"
+            : u < 0.68
+            ? "#c6a0f6"
+            : "#f5c2e7";
+        const sz = nearHead ? (isFront ? 4 : 3) : isFront ? 3 : 2;
+        ctx.fillRect(snap2(p.sx), snap2(p.sy), sz, sz);
+      }
+    }
+
+    // 3) 3 Seasonal Quadrant Ticks (Q1 / Q2 / Q3, split by z) + Foreground 00:00 Gateway Beacon
+    const quadLabels = ["", "Q1", "Q2", "Q3"];
+    for (let q = 1; q <= 3; q++) {
+      const qTh = ORBIT_START_THETA - (q * Math.PI) / 2;
+      const qp = projectOrbitPoint(qTh, R, cx, cy, roll, pitch, focal);
+      const isFront = qp.z >= 0;
+      const ctx = isFront ? frontCtx : backCtx;
+      if (!ctx) continue;
+      const qx = snap2(qp.sx);
+      const qy = snap2(qp.sy);
+      const passed = isFinale || progress >= q * 0.25;
+      ctx.globalAlpha = (passed ? (isFront ? 0.92 : 0.68) : 0.38) * alphaMult;
+      ctx.fillStyle = passed ? "#f5c2e7" : "#8bd5ca";
+      ctx.fillRect(qx - 2, qy - 2, 4, 4);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(qx, qy, 2, 2);
+      if (!mobile) {
+        ctx.font = '700 10px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.globalAlpha = (passed ? 0.72 : 0.36) * alphaMult;
+        ctx.fillStyle = passed ? "#f5c2e7" : "#a5adcb";
+        ctx.fillText(quadLabels[q], qx, qy + (isFront ? 13 : -12));
+      }
+    }
+
+    // Glowing Foreground 00:00 ✦ YYYY Gateway at ORBIT_START_THETA (front canvas!)
+    const gwp = projectOrbitPoint(ORBIT_START_THETA, R, cx, cy, roll, pitch, focal);
+    const gwCtx = gwp.z >= 0 ? frontCtx : backCtx;
+    if (gwCtx) {
+      const gx = snap2(gwp.sx);
+      const gy = snap2(gwp.sy);
+      const gwPulse = reduced ? 0.85 : 0.62 + 0.38 * Math.sin(nyElapsed * 4.5);
+      gwCtx.globalAlpha = 0.62 * gwPulse * alphaMult;
+      gwCtx.fillStyle = "#ff18b8";
+      gwCtx.fillRect(gx - 8, gy - 2, 4, 4);
+      gwCtx.fillStyle = "#00f0ff";
+      gwCtx.fillRect(gx + 4, gy - 2, 4, 4);
+      gwCtx.globalAlpha = 0.95 * gwPulse * alphaMult;
+      drawTinySprite(gwCtx, STAR_PIX, gx - 4, gy - 4, 2, "#f5c2e7", null, "#ffffff");
+
+      gwCtx.font = '700 10px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+      gwCtx.textAlign = "center";
+      gwCtx.textBaseline = "middle";
+      const lblY = Math.min(h - 16, gy + 16);
+      gwCtx.globalAlpha = (isFinale ? 0.78 : 0.92) * alphaMult;
+      gwCtx.fillStyle = "#00f0ff";
+      gwCtx.fillText(`00:00 ✦ ${nyTargetYear}`, gx + 1, lblY);
+      gwCtx.fillStyle = "#f5c2e7";
+      gwCtx.fillText(`00:00 ✦ ${nyTargetYear}`, gx, lblY);
+      gwCtx.textAlign = "left";
+      gwCtx.textBaseline = "alphabetic";
+    }
+
+    // 4) Project Pixel Earth + 3D Orbiting Pixel Moon
+    const ex0 = R * Math.cos(earthTheta);
+    const ez0 = R * Math.sin(earthTheta);
+    const eProj = projectPoint3D(ex0, 0, ez0, cx, cy, roll, pitch, focal);
+    const moonAngle = reduced
+      ? -0.75
+      : isFinale
+      ? nyElapsed * 2.8
+      : progress * Math.PI * 2 * 12;
+    const moonOrbitR = R * (mobile ? 0.145 : 0.095);
+    const mx0 = ex0 + Math.cos(moonAngle) * moonOrbitR;
+    const my0 = Math.sin(moonAngle) * moonOrbitR * 0.28;
+    const mz0 = ez0 + Math.sin(moonAngle) * moonOrbitR;
+    const mProj = projectPoint3D(mx0, my0, mz0, cx, cy, roll, pitch, focal);
+
+    const spinPhase = reduced ? 0.25 : isFinale ? nyElapsed * 0.22 : progress * 3.5;
+    const earthAlpha = isFinale ? (nyPanorama ? 1 : 0.94) : 1;
+
+    // 5) Strict Depth-Layered Rendering Order:
+    //    Back Canvas (z < 0): Far Earth/Moon -> Central Pixel Sun (z = 0)
+    //    [Card sits cleanly in between at z-index: 3!]
+    //    Front Canvas (z >= 0): Near Enlarged Backlit Earth/Moon + Shockwave Ring!
+    if (eProj.z < 0) {
+      if (mProj.z < 0 && mProj.z < eProj.z) drawPixelMoon3D(backCtx, mProj, alphaMult);
+      drawPixelEarth3D(backCtx, eProj, spinPhase, earthAlpha * 0.92);
+      if (mProj.z < 0 && mProj.z >= eProj.z) drawPixelMoon3D(backCtx, mProj, alphaMult);
+    } else if (mProj.z < 0) {
+      drawPixelMoon3D(backCtx, mProj, alphaMult);
+    }
+
+    // Glowing Pixel Sun at z = 0 on back canvas (always behind foreground Earth/Moon & card!)
+    drawPixelSun(backCtx, cx, cy, isFinale ? (nyPanorama ? 0.95 : 0.78) : 0.94, reduced);
+
+    if (eProj.z >= 0 && frontCtx) {
+      if (mProj.z >= 0 && mProj.z < eProj.z) drawPixelMoon3D(frontCtx, mProj, alphaMult);
+      drawPixelEarth3D(frontCtx, eProj, spinPhase, earthAlpha);
+      if (mProj.z >= 0 && mProj.z >= eProj.z) {
+        if (!reduced) {
+          const mtProj = projectPoint3D(
+            ex0 + Math.cos(moonAngle - 0.38) * moonOrbitR,
+            Math.sin(moonAngle - 0.38) * moonOrbitR * 0.28,
+            ez0 + Math.sin(moonAngle - 0.38) * moonOrbitR,
+            cx,
+            cy,
+            roll,
+            pitch,
+            focal
+          );
+          frontCtx.globalAlpha = 0.45 * alphaMult;
+          frontCtx.fillStyle = "#cad3f5";
+          frontCtx.fillRect(snap2(mtProj.sx), snap2(mtProj.sy), 2, 2);
+        }
+        drawPixelMoon3D(frontCtx, mProj, alphaMult);
+      }
+    } else if (mProj.z >= 0 && frontCtx) {
+      drawPixelMoon3D(frontCtx, mProj, alphaMult);
+    }
+
+    // 6) Expanding Square-Pixel 360° Gateway Shockwave Ring on Front Canvas (0 arcs!)
+    if (nyOrbitShockwave && frontCtx) {
+      const sw = nyOrbitShockwave;
+      const frac = Math.min(1, sw.t / sw.dur);
+      const ease = 1 - (1 - frac) * (1 - frac);
+      const curR = 10 + ease * sw.maxR;
+      const fade = Math.max(0, 1 - frac);
+      const pts = mobile ? 32 : 48;
+      for (let i = 0; i < pts; i++) {
+        const th = (i / pts) * Math.PI * 2;
+        const sxp = snap2(sw.x + Math.cos(th) * curR);
+        const syp = snap2(sw.y + Math.sin(th) * curR * 0.72);
+        frontCtx.globalAlpha = fade * 0.95;
+        frontCtx.fillStyle = i % 3 === 0 ? "#00f0ff" : i % 3 === 1 ? "#f5c2e7" : "#eed49f";
+        const sz = fade > 0.45 ? 4 : 2;
+        frontCtx.fillRect(sxp, syp, sz, sz);
+      }
+      frontCtx.globalAlpha = 1;
+    }
+
+    // 7) Subtle On-Canvas Monospace Orbit Telemetry HUD on Back Canvas
+    drawOrbitHudTag(backCtx, w, stage, deg, km, liveDeg, reduced);
+    backCtx.globalAlpha = 1;
+    if (frontCtx) frontCtx.globalAlpha = 1;
+  }
+
+  function drawFireworkEntities(backCtx, frontCtx, dt) {
+    // 1) Pixel Meteor Barrage
+    for (let i = nyMeteors.length - 1; i >= 0; i--) {
+      const m = nyMeteors[i];
+      m.life -= dt;
+      if (m.life <= 0) {
+        nyMeteors.splice(i, 1);
+        continue;
+      }
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      const ctx = m.layer === "front" && frontCtx ? frontCtx : backCtx;
+      const frac = Math.max(0, m.life / m.maxLife);
+      for (let tIdx = 0; tIdx < 9; tIdx++) {
+        const tx = snap2(m.x - m.vx * tIdx * 0.014);
+        const ty = snap2(m.y - m.vy * tIdx * 0.014);
+        ctx.globalAlpha = frac * (1 - tIdx / 9) * 0.9;
+        ctx.fillStyle = tIdx === 0 ? "#ffffff" : m.color;
+        const sz = tIdx < 2 ? 4 : 2;
+        ctx.fillRect(tx, ty, sz, sz);
+      }
+    }
+
+    // 2) Pixel Rockets
+    for (let i = nyRockets.length - 1; i >= 0; i--) {
+      const r = nyRockets[i];
+      r.t += dt;
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+      r.trail.push({ x: r.x, y: r.y });
+      if (r.trail.length > 10) r.trail.shift();
+      const ctx = r.layer === "front" && frontCtx ? frontCtx : backCtx;
+
+      for (let k = 0; k < r.trail.length; k++) {
+        const tr = r.trail[k];
+        ctx.globalAlpha = (k / r.trail.length) * 0.85;
+        ctx.fillStyle = r.color;
+        const sz = k > 5 ? 4 : 2;
+        ctx.fillRect(snap2(tr.x), snap2(tr.y), sz, sz);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(snap2(r.x), snap2(r.y), 4, 4);
+
+      if (r.t >= r.dur) {
+        burstFirework(r.tx, r.ty, r.color, false, r.layer);
+        nyRockets.splice(i, 1);
+      }
+    }
+
+    // 3) Chunky Pixel-Art Sparks (split back & front so bright sparks pass right over the card!)
+    for (let i = nySparks.length - 1; i >= 0; i--) {
+      const sp = nySparks[i];
+      sp.life -= dt;
+      if (sp.life <= 0) {
+        nySparks.splice(i, 1);
+        continue;
+      }
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vx *= 0.984;
+      sp.vy = sp.vy * 0.984 + 112 * dt;
+
+      const ctx = sp.layer === "front" && frontCtx ? frontCtx : backCtx;
+      const frac = Math.max(0, sp.life / sp.maxLife);
+      const px = snap2(sp.x);
+      const py = snap2(sp.y);
+      ctx.globalAlpha = frac;
+
+      if (sp.shape === "cross") {
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(px - 4, py, 10, 2);
+        ctx.fillRect(px, py - 4, 2, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(px, py, 2, 2);
+      } else if (sp.shape === "heart") {
+        drawTinySprite(ctx, HEART_MINI_PIX, px, py, 2, sp.color);
+      } else {
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(px, py, sp.size, sp.size);
+      }
+    }
+
+    // 4) Floating Pixel ASCII Glyphs (2027, 喵, ✻, OK, 0x27) split across back & front!
+    if (nyGlyphs.length) {
+      const fontSpec = '800 13px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
+      backCtx.font = fontSpec;
+      backCtx.textAlign = "center";
+      backCtx.textBaseline = "middle";
+      if (frontCtx) {
+        frontCtx.font = fontSpec;
+        frontCtx.textAlign = "center";
+        frontCtx.textBaseline = "middle";
+      }
+      for (let i = nyGlyphs.length - 1; i >= 0; i--) {
+        const g = nyGlyphs[i];
+        g.life -= dt;
+        if (g.life <= 0) {
+          nyGlyphs.splice(i, 1);
+          continue;
+        }
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        g.vx *= 0.98;
+        g.vy += 42 * dt;
+        const ctx = g.layer === "front" && frontCtx ? frontCtx : backCtx;
+        const frac = Math.max(0, g.life / g.maxLife);
+        const gx = snap2(g.x);
+        const gy = snap2(g.y);
+        ctx.globalAlpha = frac * 0.5;
+        ctx.fillStyle = "#ff18b8";
+        ctx.fillText(g.text, gx - 2, gy);
+        ctx.fillStyle = "#00f0ff";
+        ctx.fillText(g.text, gx + 2, gy);
+        ctx.globalAlpha = frac;
+        ctx.fillStyle = g.color;
+        ctx.fillText(g.text, gx, gy);
+      }
+      backCtx.textAlign = "left";
+      backCtx.textBaseline = "alphabetic";
+      if (frontCtx) {
+        frontCtx.textAlign = "left";
+        frontCtx.textBaseline = "alphabetic";
+      }
+    }
+    backCtx.globalAlpha = 1;
+    if (frontCtx) frontCtx.globalAlpha = 1;
   }
 
   /* ---- Pixel Oscilloscope & CRT Grid Renderers ---- */
@@ -1932,7 +2259,7 @@
   }
 
   function drawNyCanvas(now) {
-    if (!nyOpen || !nyCtx || !nyCanvas || document.hidden) {
+    if (!nyOpen || !nyBackCtx || !nyBackCanvas || document.hidden) {
       nyRaf = null;
       return;
     }
@@ -1944,13 +2271,13 @@
     nyScopeSpike = Math.max(0, nyScopeSpike - dt * 2.2);
     nyTickFlash = Math.max(0, nyTickFlash - dt * 3.0);
 
-    const w = nyCanvas.width;
-    const h = nyCanvas.height;
-    const cx = w * 0.5;
-    const cy = h * 0.5;
+    const w = nyW;
+    const h = nyH;
     const reduced = prefersReduced();
 
     if (!reduced) {
+      nyCamTiltX += (nyMouseNx - nyCamTiltX) * 0.08;
+      nyCamTiltY += (nyMouseNy - nyCamTiltY) * 0.08;
       if (nyStage === "countdown") {
         nySecFrac = Math.min(0.995, nySecFrac + dt);
       } else if (nyStage === "finale") {
@@ -1960,21 +2287,32 @@
         nyOrbitShockwave.t += dt;
         if (nyOrbitShockwave.t >= nyOrbitShockwave.dur) nyOrbitShockwave = null;
       }
+    } else {
+      nyCamTiltX = 0;
+      nyCamTiltY = 0;
     }
 
-    nyCtx.imageSmoothingEnabled = false;
+    const bCtx = nyBackCtx;
+    const fCtx = nyFrontCtx;
+    bCtx.imageSmoothingEnabled = false;
+    if (fCtx) {
+      fCtx.imageSmoothingEnabled = false;
+      fCtx.clearRect(0, 0, w, h); // Front canvas is ALWAYS transparent over card!
+    }
 
-    // Deep #11121c backdrop with crisp trail persistence
-    nyCtx.fillStyle = nyStage === "countdown" ? "rgba(17, 18, 28, 0.52)" : "rgba(13, 14, 23, 0.34)";
-    nyCtx.fillRect(0, 0, w, h);
+    // Deep #0d0e17 / #11121c backdrop with crisp trail persistence on back canvas
+    bCtx.fillStyle = nyStage === "countdown" ? "rgba(13, 14, 23, 0.54)" : "rgba(13, 14, 23, 0.34)";
+    bCtx.fillRect(0, 0, w, h);
 
     if (nyStage === "countdown") {
-      drawCrtGrid(nyCtx, w, h);
+      drawCrtGrid(bCtx, w, h);
 
-      // Accelerating radial pixel hyperspace star streaks
-      const progress = (11 - Math.max(1, nyCountVal)) / 10; // 0.1 -> 1.0
+      // Accelerating radial pixel hyperspace star streaks radiating from solar focal center
+      const starCx = nyOrbitInit ? nyOrbitCx : w * 0.5;
+      const starCy = nyOrbitInit ? nyOrbitCy : h * 0.5;
+      const progress = (11 - Math.max(1, nyCountVal)) / 10;
       const warpMult = 0.9 + progress * progress * 4.4;
-      const maxDist = Math.hypot(cx, cy) + 28;
+      const maxDist = Math.hypot(w, h) * 0.8 + 28;
       for (let i = 0; i < nyStars.length; i++) {
         const s = nyStars[i];
         s.prevDist = s.dist;
@@ -1995,42 +2333,54 @@
         for (let k = 0; k < streakSteps; k++) {
           const frac = k / Math.max(1, streakSteps);
           const dPos = Math.max(4, s.dist - frac * trailLen);
-          const px = snap2(cx + cosA * dPos);
-          const py = snap2(cy + sinA * dPos);
-          nyCtx.globalAlpha = baseAlpha * (1 - frac * 0.72);
-          nyCtx.fillStyle = k === 0 ? "#ffffff" : nyCountVal <= 3 && k === 1 ? (i % 2 === 0 ? "#ff18b8" : "#00f0ff") : s.color;
+          const px = snap2(starCx + cosA * dPos);
+          const py = snap2(starCy + sinA * dPos);
+          bCtx.globalAlpha = baseAlpha * (1 - frac * 0.72);
+          bCtx.fillStyle =
+            k === 0
+              ? "#ffffff"
+              : nyCountVal <= 3 && k === 1
+              ? i % 2 === 0
+                ? "#ff18b8"
+                : "#00f0ff"
+              : s.color;
           const sz = k === 0 ? s.size : 2;
-          nyCtx.fillRect(px, py, sz, sz);
+          bCtx.fillRect(px, py, sz, sz);
         }
       }
-      nyCtx.globalAlpha = 1;
+      bCtx.globalAlpha = 1;
 
-      // Pixel Solar System & Earth completing 1 full 360° revolution during countdown
-      drawSolarOrbitSystem(nyCtx, w, h, "countdown", reduced);
+      // Pseudo-3D Dual-Layer Pixel Solar System & Earth completing 360° revolution!
+      drawSolarOrbitDualLayer(bCtx, fCtx, w, h, "countdown", reduced);
+
+      // Allow interactive fireworks clicked in Stage 1 Panorama Mode to animate cleanly too!
+      if (nySparks.length || nyGlyphs.length || nyRockets.length || nyMeteors.length) {
+        drawFireworkEntities(bCtx, fCtx, dt);
+      }
 
       // Intensifying Setari No Miu Webcore RGB glitch slices from T-05 to T-01
       if (!reduced && nyCountVal <= 5) {
-        const critLevel = (6 - nyCountVal) / 5; // 0.2 -> 1.0
+        const critLevel = (6 - nyCountVal) / 5;
         if (Math.random() < 0.14 + critLevel * 0.42 || nyTickFlash > 0.35) {
-          drawWebcoreGlitchBands(nyCtx, w, h, critLevel * 0.7 + nyTickFlash * 0.5);
+          drawWebcoreGlitchBands(bCtx, w, h, critLevel * 0.7 + nyTickFlash * 0.5);
         }
       }
 
-      // Live dual-trace Catppuccin pixel oscilloscope bar along the bottom
-      drawPixelOscilloscope(nyCtx, w, h);
+      // Live dual-trace Catppuccin pixel oscilloscope bar along the bottom of back canvas
+      drawPixelOscilloscope(bCtx, w, h);
       return;
     }
 
     if (nyStage === "glitch") {
       // Intense 0.32s chromatic tear bands on canvas
-      nyCtx.fillStyle = "#0d0e17";
-      nyCtx.fillRect(0, 0, w, h);
-      drawWebcoreGlitchBands(nyCtx, w, h, 1.2);
+      bCtx.fillStyle = "#0d0e17";
+      bCtx.fillRect(0, 0, w, h);
+      drawWebcoreGlitchBands(bCtx, w, h, 1.2);
       return;
     }
 
-    // ---- STAGE 2: Pure Pixel-Art Fireworks + Sakura Matrix Drips + Pixel Meteors + Solar Orbit ----
-    // 1) Subtle Catppuccin Sakura Matrix drip streaks
+    // ---- STAGE 2: Dual-Layer Pixel Fireworks + Sakura Matrix Drips + 3D Solar Orbit ----
+    // 1) Subtle Catppuccin Sakura Matrix drip streaks (back canvas)
     for (let i = 0; i < nyMatrixCols.length; i++) {
       const col = nyMatrixCols[i];
       if (!reduced) {
@@ -2043,130 +2393,31 @@
       for (let k = 0; k < col.len; k++) {
         const py = snap2(col.y - k * 8);
         if (py < -8 || py > h) continue;
-        nyCtx.globalAlpha = k === 0 ? 0.32 : Math.max(0.04, 0.18 * (1 - k / col.len));
-        nyCtx.fillStyle = k === 0 ? "#ffffff" : col.color;
-        nyCtx.fillRect(col.x, py, 2, 4);
+        bCtx.globalAlpha = k === 0 ? 0.32 : Math.max(0.04, 0.18 * (1 - k / col.len));
+        bCtx.fillStyle = k === 0 ? "#ffffff" : col.color;
+        bCtx.fillRect(col.x, py, 2, 4);
       }
     }
-    nyCtx.globalAlpha = 1;
+    bCtx.globalAlpha = 1;
 
-    // 1.5) Continuous Pixel Solar System & Earth cruising its fresh new-year orbit behind fireworks
-    drawSolarOrbitSystem(nyCtx, w, h, "finale", reduced);
+    // 2) Continuous Pseudo-3D Solar System & Earth orbiting BEHIND & IN FRONT OF the card!
+    drawSolarOrbitDualLayer(bCtx, fCtx, w, h, "finale", reduced);
 
-    // 2) Pixel Meteor Barrage
-    for (let i = nyMeteors.length - 1; i >= 0; i--) {
-      const m = nyMeteors[i];
-      m.life -= dt;
-      if (m.life <= 0) {
-        nyMeteors.splice(i, 1);
-        continue;
-      }
-      m.x += m.vx * dt;
-      m.y += m.vy * dt;
-      const frac = Math.max(0, m.life / m.maxLife);
-      for (let tIdx = 0; tIdx < 9; tIdx++) {
-        const tx = snap2(m.x - m.vx * tIdx * 0.014);
-        const ty = snap2(m.y - m.vy * tIdx * 0.014);
-        nyCtx.globalAlpha = frac * (1 - tIdx / 9) * 0.9;
-        nyCtx.fillStyle = tIdx === 0 ? "#ffffff" : m.color;
-        const sz = tIdx < 2 ? 4 : 2;
-        nyCtx.fillRect(tx, ty, sz, sz);
-      }
+    // 3) Depth-Layered Pixel Meteors, Rockets, Sparks & Floating ASCII Glyphs
+    drawFireworkEntities(bCtx, fCtx, dt);
+  }
+
+  function setNyPanorama(nextVal) {
+    nyPanorama = Boolean(nextVal);
+    if (!nyOverlay) return;
+    nyOverlay.classList.toggle("is-panorama", nyPanorama);
+    const wrap = nyOverlay.querySelector("#ny-stage-wrap");
+    if (wrap) wrap.inert = nyPanorama;
+    const panoBtn = nyOverlay.querySelector("#ny-pano-btn");
+    if (panoBtn) {
+      panoBtn.setAttribute("aria-pressed", nyPanorama ? "true" : "false");
     }
-    nyCtx.globalAlpha = 1;
-
-    // 3) Pixel Rockets
-    for (let i = nyRockets.length - 1; i >= 0; i--) {
-      const r = nyRockets[i];
-      r.t += dt;
-      r.x += r.vx * dt;
-      r.y += r.vy * dt;
-      r.trail.push({ x: r.x, y: r.y });
-      if (r.trail.length > 10) r.trail.shift();
-
-      for (let k = 0; k < r.trail.length; k++) {
-        const tr = r.trail[k];
-        nyCtx.globalAlpha = (k / r.trail.length) * 0.85;
-        nyCtx.fillStyle = r.color;
-        const sz = k > 5 ? 4 : 2;
-        nyCtx.fillRect(snap2(tr.x), snap2(tr.y), sz, sz);
-      }
-      nyCtx.globalAlpha = 1;
-      nyCtx.fillStyle = "#ffffff";
-      nyCtx.fillRect(snap2(r.x), snap2(r.y), 4, 4);
-
-      if (r.t >= r.dur) {
-        burstFirework(r.tx, r.ty, r.color, false);
-        nyRockets.splice(i, 1);
-      }
-    }
-
-    // 4) Chunky Pixel-Art Sparks (blocks, pixel cross-stars, mini pixel hearts)
-    for (let i = nySparks.length - 1; i >= 0; i--) {
-      const sp = nySparks[i];
-      sp.life -= dt;
-      if (sp.life <= 0) {
-        nySparks.splice(i, 1);
-        continue;
-      }
-      sp.x += sp.vx * dt;
-      sp.y += sp.vy * dt;
-      sp.vx *= 0.984;
-      sp.vy = sp.vy * 0.984 + 112 * dt;
-
-      const frac = Math.max(0, sp.life / sp.maxLife);
-      const px = snap2(sp.x);
-      const py = snap2(sp.y);
-      nyCtx.globalAlpha = frac;
-
-      if (sp.shape === "cross") {
-        nyCtx.fillStyle = sp.color;
-        nyCtx.fillRect(px - 4, py, 10, 2);
-        nyCtx.fillRect(px, py - 4, 2, 10);
-        nyCtx.fillStyle = "#ffffff";
-        nyCtx.fillRect(px, py, 2, 2);
-      } else if (sp.shape === "heart") {
-        drawTinySprite(nyCtx, HEART_MINI_PIX, px, py, 2, sp.color);
-      } else {
-        nyCtx.fillStyle = sp.color;
-        nyCtx.fillRect(px, py, sp.size, sp.size);
-      }
-    }
-    nyCtx.globalAlpha = 1;
-
-    // 5) Floating Pixel ASCII Glyphs (2027, 喵, ✻, OK, 0x27)
-    if (nyGlyphs.length) {
-      nyCtx.font = '800 13px "JetBrainsMono NF", "JetBrains Mono", Consolas, monospace';
-      nyCtx.textAlign = "center";
-      nyCtx.textBaseline = "middle";
-      for (let i = nyGlyphs.length - 1; i >= 0; i--) {
-        const g = nyGlyphs[i];
-        g.life -= dt;
-        if (g.life <= 0) {
-          nyGlyphs.splice(i, 1);
-          continue;
-        }
-        g.x += g.vx * dt;
-        g.y += g.vy * dt;
-        g.vx *= 0.98;
-        g.vy += 42 * dt;
-        const frac = Math.max(0, g.life / g.maxLife);
-        const gx = snap2(g.x);
-        const gy = snap2(g.y);
-        // Subtle Webcore chromatic edge on floating ASCII glyphs
-        nyCtx.globalAlpha = frac * 0.5;
-        nyCtx.fillStyle = "#ff18b8";
-        nyCtx.fillText(g.text, gx - 2, gy);
-        nyCtx.fillStyle = "#00f0ff";
-        nyCtx.fillText(g.text, gx + 2, gy);
-        nyCtx.globalAlpha = frac;
-        nyCtx.fillStyle = g.color;
-        nyCtx.fillText(g.text, gx, gy);
-      }
-      nyCtx.globalAlpha = 1;
-      nyCtx.textAlign = "left";
-      nyCtx.textBaseline = "alphabetic";
-    }
+    renderNyLabels();
   }
 
   /* ---- DOM Construction & Live Sync ---- */
@@ -2182,20 +2433,7 @@
     nyOverlay.inert = true;
 
     nyOverlay.innerHTML = `
-      <canvas id="ny-canvas" class="ny-canvas" aria-hidden="true"></canvas>
-      <div id="ny-glitch-flash" class="ny-glitch-flash" aria-hidden="true" hidden>
-        <div class="ny-glitch-slice ny-glitch-s1"></div>
-        <div class="ny-glitch-slice ny-glitch-s2"></div>
-        <div class="ny-glitch-core">
-          <div id="ny-glitch-code" class="ny-glitch-code" data-text="2026 // THIS YEAR CAN'T LOAD">2026 // THIS YEAR CAN'T LOAD</div>
-          <div id="ny-glitch-sub" class="ny-glitch-sub">SIGSEGV 0x2026 -&gt; MOUNTING /boot/vmlinuz-2027</div>
-        </div>
-      </div>
-
-      <div class="ny-top-controls">
-        <button type="button" class="ny-ctrl-btn" id="ny-mute-btn" data-ny-mute>🔊 8-BIT ON</button>
-        <button type="button" class="ny-ctrl-btn" id="ny-close-btn" data-ny-close>✕ [Esc]</button>
-      </div>
+      <canvas id="ny-canvas-back" class="ny-canvas ny-canvas-back" aria-hidden="true"></canvas>
 
       <div class="ny-stage-wrap" id="ny-stage-wrap">
         <div class="ny-stage-countdown" id="ny-stage-countdown">
@@ -2235,7 +2473,7 @@
 
             <div class="ny-omfetch-grid">
               <div class="ny-mascots">
-                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=38")}" alt="Miu-3250 v5" width="58" height="87">
+                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=39")}" alt="Miu-3250 v5" width="58" height="87">
                 <div class="ny-mascot-side">
                   <pre class="ny-ascii-cat" aria-hidden="true"> /\\_/\\
 ( ^ω^ )
@@ -2272,13 +2510,47 @@
           </div>
         </div>
       </div>
+
+      <canvas id="ny-canvas-front" class="ny-canvas ny-canvas-front" aria-hidden="true"></canvas>
+
+      <div class="ny-top-controls">
+        <button type="button" class="ny-ctrl-btn" id="ny-pano-btn" data-ny-pano aria-pressed="false">👁️ 隐藏卡片</button>
+        <button type="button" class="ny-ctrl-btn" id="ny-mute-btn" data-ny-mute>🔊 8-BIT 开</button>
+        <button type="button" class="ny-ctrl-btn" id="ny-close-btn" data-ny-close>✕ [Esc]</button>
+      </div>
+
+      <div id="ny-pano-hint" class="ny-pano-hint" aria-live="polite">✦ 全景模式 · 点击星空放像素烟花 · 按 H 或点右上角恢复卡片</div>
+
+      <div id="ny-glitch-flash" class="ny-glitch-flash" aria-hidden="true" hidden>
+        <div class="ny-glitch-slice ny-glitch-s1"></div>
+        <div class="ny-glitch-slice ny-glitch-s2"></div>
+        <div class="ny-glitch-core">
+          <div id="ny-glitch-code" class="ny-glitch-code" data-text="2026 // THIS YEAR CAN'T LOAD">2026 // THIS YEAR CAN'T LOAD</div>
+          <div id="ny-glitch-sub" class="ny-glitch-sub">SIGSEGV 0x2026 -&gt; MOUNTING /boot/vmlinuz-2027</div>
+        </div>
+      </div>
     `;
+
+    nyOverlay.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!nyOpen || prefersReduced()) return;
+        nyMouseNx = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, nyW) - 0.5) * 2));
+        nyMouseNy = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, nyH) - 0.5) * 2));
+      },
+      { passive: true }
+    );
 
     nyOverlay.addEventListener("click", (e) => {
       const target = e.target;
       if (target.closest && target.closest("[data-ny-close]")) {
         e.stopPropagation();
         closeNewYearShow();
+        return;
+      }
+      if (target.closest && target.closest("[data-ny-pano]")) {
+        e.stopPropagation();
+        setNyPanorama(!nyPanorama);
         return;
       }
       if (target.closest && target.closest("[data-ny-mute]")) {
@@ -2312,15 +2584,21 @@
         }
         return;
       }
-      // Click / tap anywhere on open sky in Stage 2 -> custom pixel burst + 8-bit arpeggio!
+      // Click / tap anywhere on open sky (or anywhere outside .ny-top-controls in Panorama Mode!) -> custom 3D-layered pixel burst!
+      if (nyPanorama && !(target.closest && target.closest(".ny-top-controls"))) {
+        burstFirework(e.clientX, e.clientY, null, true);
+        return;
+      }
       if (nyStage === "finale" && !(target.closest && target.closest(".ny-finale-card, .ny-top-controls"))) {
         burstFirework(e.clientX, e.clientY, null, true);
       }
     });
 
     document.body.appendChild(nyOverlay);
-    nyCanvas = nyOverlay.querySelector("#ny-canvas");
-    nyCtx = nyCanvas ? nyCanvas.getContext("2d") : null;
+    nyBackCanvas = nyOverlay.querySelector("#ny-canvas-back");
+    nyBackCtx = nyBackCanvas ? nyBackCanvas.getContext("2d") : null;
+    nyFrontCanvas = nyOverlay.querySelector("#ny-canvas-front");
+    nyFrontCtx = nyFrontCanvas ? nyFrontCanvas.getContext("2d") : null;
     return nyOverlay;
   }
 
@@ -2397,6 +2675,22 @@
   function renderNyLabels() {
     if (!nyOverlay) return;
     const prevYear = nyTargetYear - 1;
+
+    const panoBtn = nyOverlay.querySelector("#ny-pano-btn");
+    if (panoBtn) {
+      panoBtn.textContent = nyPanorama
+        ? t("📋 显示卡片", "📋 Show Card")
+        : t("👁️ 隐藏卡片", "👁️ Hide Card");
+      panoBtn.setAttribute("aria-pressed", nyPanorama ? "true" : "false");
+    }
+
+    const panoHint = nyOverlay.querySelector("#ny-pano-hint");
+    if (panoHint) {
+      panoHint.textContent = t(
+        "✦ 全景模式 · 点击星空放像素烟花 · 按 H 或点右上角恢复卡片",
+        "✦ Panorama · Click sky for pixel fireworks · Press H to restore card"
+      );
+    }
 
     const muteBtn = nyOverlay.querySelector("#ny-mute-btn");
     if (muteBtn) {
@@ -2588,10 +2882,10 @@
     }
 
     const salvoBtn = nyOverlay.querySelector("#ny-salvo-btn");
-    if (salvoBtn) {
+    if (salvoBtn && !nyPanorama) {
       requestAnimationFrame(() => {
         try {
-          salvoBtn.focus({ preventScroll: true });
+          if (!nyPanorama) salvoBtn.focus({ preventScroll: true });
         } catch (_) {}
       });
     }
@@ -2617,8 +2911,14 @@
     nySecFrac = 0;
     nyFinaleOrbitPhase = 0;
     nyOrbitShockwave = null;
+    nyOrbitInit = false;
+    nyMouseNx = 0;
+    nyMouseNy = 0;
+    nyCamTiltX = 0;
+    nyCamTiltY = 0;
     nyPrevFocus = document.activeElement;
     nyOpen = true;
+    setNyPanorama(false);
 
     const cdStage = nyOverlay.querySelector("#ny-stage-countdown");
     const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
@@ -2706,6 +3006,12 @@
     nyGlyphs = [];
     nyMeteors = [];
     nyOrbitShockwave = null;
+    nyOrbitInit = false;
+    nyMouseNx = 0;
+    nyMouseNy = 0;
+    nyCamTiltX = 0;
+    nyCamTiltY = 0;
+    setNyPanorama(false);
     const flashEl = nyOverlay.querySelector("#ny-glitch-flash");
     if (flashEl) {
       flashEl.classList.remove("is-active");
@@ -2713,7 +3019,8 @@
     }
     const finCard = nyOverlay.querySelector("#ny-stage-finale");
     if (finCard) finCard.classList.remove("is-overdrive-shake");
-    if (nyCtx && nyCanvas) nyCtx.clearRect(0, 0, nyCanvas.width, nyCanvas.height);
+    if (nyBackCtx && nyBackCanvas) nyBackCtx.clearRect(0, 0, nyW, nyH);
+    if (nyFrontCtx && nyFrontCanvas) nyFrontCtx.clearRect(0, 0, nyW, nyH);
     nyOverlay.classList.remove("open");
     nyOverlay.setAttribute("aria-hidden", "true");
     nyOverlay.inert = true;
@@ -2743,6 +3050,18 @@
           e.preventDefault();
           e.stopImmediatePropagation();
           closeNewYearShow();
+          return;
+        }
+        if (
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          e.key.toLowerCase() === "h" &&
+          !(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA"))
+        ) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setNyPanorama(!nyPanorama);
         }
         return;
       }
@@ -2790,7 +3109,7 @@
       }
     } else {
       syncAmbientLoop();
-      if (nyOpen && nyRaf === null && nyCtx && nyCanvas) {
+      if (nyOpen && nyRaf === null && nyBackCtx && nyBackCanvas) {
         nyLastTs = performance.now();
         nyRaf = requestAnimationFrame(drawNyCanvas);
       }
