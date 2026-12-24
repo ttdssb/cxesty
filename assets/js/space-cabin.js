@@ -38,6 +38,7 @@
     character: true,
     camera: true,
     graph: true,
+    festival: true,
     parallax: !reducedMotion,
     starIntensity: 1.0,
     meteorRate: 1.0,
@@ -692,7 +693,7 @@
     ctx.restore();
   }
 
-  function drawMidSpaceLayer(dt, t, midDx, midDy) {
+  function drawMidSpaceLayer(dt, t, midDx, midDy, activeFest) {
     if (config.cosmos && asteroidLeftImg && asteroidLeftImg.complete && asteroidLeftImg.naturalWidth > 0) {
       const astBobY = snap2(Math.sin(t * 1.15) * 2.5);
       ctx.save();
@@ -772,6 +773,11 @@
         ctx.drawImage(cf.bmp, dx, dy, 32, 32);
         ctx.restore();
       }
+    }
+
+    // Seasonal mid-space pixel effects (outside the glass, behind Miu & cabin frame)
+    if (activeFest) {
+      drawSeasonalMidLayer(activeFest, dt, t, midDx, midDy);
     }
 
     // Miu-3250 native pixel crossover sprite behind the center window glass
@@ -1259,6 +1265,792 @@
     }
   }
 
+  // --- Seasonal Cabin Window Pixel Effects (v36: Native html[data-festival] Reaction) ---
+  function getActiveFestival() {
+    return (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.festival) || "";
+  }
+
+  let lastFestivalId = "";
+
+  function drawFlatPixelSprite(sprite, palette, x, y, scale, flipX, alpha) {
+    const rows = sprite.length;
+    const cols = sprite[0].length;
+    const sx = snap2(x);
+    const sy = snap2(y);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (let r = 0; r < rows; r++) {
+      const line = sprite[r];
+      for (let c = 0; c < cols; c++) {
+        const ch = line[c];
+        if (ch === ".") continue;
+        const color = palette[ch];
+        if (!color) continue;
+        const dc = flipX ? cols - 1 - c : c;
+        ctx.fillStyle = color;
+        ctx.fillRect(sx + dc * scale, sy + r * scale, scale, scale);
+      }
+    }
+    ctx.restore();
+  }
+
+  // 1. Xmas: Draped Catppuccin pixel fairy lights (upper inside frame, y ~ 74..88) + outside snow
+  const XMAS_LIGHT_COLORS = [
+    { hex: "#f5c2e7", rgb: [245, 194, 231] }, // Sakura Pink
+    { hex: "#eed49f", rgb: [238, 212, 159] }, // Gold
+    { hex: "#8bd5ca", rgb: [139, 213, 202] }, // Teal
+    { hex: "#f5a97f", rgb: [245, 169, 127] }, // Peach
+  ];
+
+  const XMAS_WIRE_PIXELS = [];
+  const XMAS_BULBS = [];
+  (function initXmasFairyLights() {
+    const swags = [
+      [282, 432],
+      [432, 582],
+      [582, 732],
+    ];
+    let bulbIdx = 0;
+    for (let s = 0; s < swags.length; s++) {
+      const x0 = swags[s][0];
+      const x1 = swags[s][1];
+      const span = x1 - x0;
+      const endX = s === swags.length - 1 ? x1 : x1 - 2;
+      for (let x = x0; x <= endX; x += 2) {
+        const u = (x - x0) / span;
+        const y = snap2(74 + 48 * u * (1 - u));
+        XMAS_WIRE_PIXELS.push([x, y]);
+      }
+      const bulbFracs = [0.14, 0.32, 0.5, 0.68, 0.86];
+      for (let b = 0; b < bulbFracs.length; b++) {
+        const u = bulbFracs[b];
+        const bx = snap2(x0 + span * u);
+        const by = snap2(74 + 48 * u * (1 - u));
+        XMAS_BULBS.push({
+          x: bx,
+          y: by,
+          color: XMAS_LIGHT_COLORS[bulbIdx % XMAS_LIGHT_COLORS.length],
+          idx: bulbIdx,
+        });
+        bulbIdx++;
+      }
+    }
+  })();
+
+  const XMAS_SNOW = [];
+  for (let i = 0; i < 36; i++) {
+    const win = i < 10 ? "left" : "center";
+    XMAS_SNOW.push({
+      win,
+      x: win === "left" ? 10 + ((i * 37) % 170) : 266 + (((i - 10) * 61) % 478),
+      y: 78 + ((i * 43) % (win === "left" ? 286 : 326)),
+      vx: -2.2 + ((i * 19) % 45) * 0.1,
+      vy: 9.5 + ((i * 29) % 100) * 0.1,
+      swayAmp: 3.0 + (i % 5) * 0.9,
+      swayFreq: 0.75 + (i % 4) * 0.18,
+      phase: i * 1.13,
+      big: i % 5 === 0,
+      alpha: 0.45 + (i % 4) * 0.11,
+      tint: i % 3 === 0 ? [245, 224, 220] : i % 3 === 1 ? [202, 211, 245] : [239, 241, 245],
+    });
+  }
+
+  function drawXmasFairyLights(t) {
+    ctx.save();
+    clipCenterWindow(ctx);
+    ctx.imageSmoothingEnabled = false;
+
+    // Pixel cord draped along upper inside frame
+    ctx.fillStyle = "#494d64";
+    for (let i = 0; i < XMAS_WIRE_PIXELS.length; i++) {
+      ctx.fillRect(XMAS_WIRE_PIXELS[i][0], XMAS_WIRE_PIXELS[i][1], 2, 2);
+    }
+
+    // Pass 1: Soft alternating additive pixel-cross halos
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < XMAS_BULBS.length; i++) {
+      const b = XMAS_BULBS[i];
+      const [r, g, bl] = b.color.rgb;
+      const glow = reducedMotion
+        ? 0.82
+        : 0.40 + 0.60 * (0.5 + 0.5 * Math.sin(t * 2.15 + (b.idx % 2 === 0 ? 0 : Math.PI) + b.idx * 0.28));
+      b.glow = glow;
+
+      ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${(0.34 * glow).toFixed(3)})`;
+      ctx.fillRect(b.x - 2, b.y + 2, 2, 2);
+      ctx.fillRect(b.x + 2, b.y + 2, 2, 2);
+      ctx.fillRect(b.x, b.y + 6, 2, 2);
+      ctx.fillRect(b.x - 2, b.y + 4, 2, 2);
+      ctx.fillRect(b.x + 2, b.y + 4, 2, 2);
+      if (glow > 0.58) {
+        ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${(0.16 * glow).toFixed(3)})`;
+        ctx.fillRect(b.x - 4, b.y + 2, 2, 2);
+        ctx.fillRect(b.x + 4, b.y + 2, 2, 2);
+        ctx.fillRect(b.x, b.y + 8, 2, 2);
+      }
+    }
+
+    // Pass 2: Crisp bulb sockets, colored pixel bodies & filament highlights
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = 0; i < XMAS_BULBS.length; i++) {
+      const b = XMAS_BULBS[i];
+      const [r, g, bl] = b.color.rgb;
+      const glow = b.glow;
+      ctx.fillStyle = "#5b6078";
+      ctx.fillRect(b.x, b.y, 2, 2);
+      ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${(0.62 + 0.38 * glow).toFixed(3)})`;
+      ctx.fillRect(b.x, b.y + 2, 2, 4);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(0.45 + 0.45 * glow).toFixed(3)})`;
+      ctx.fillRect(b.x, b.y + 2, 2, 2);
+    }
+
+    ctx.restore();
+  }
+
+  function drawXmasSnow(dt, t, midDx, midDy) {
+    const drawBatch = (winName) => {
+      ctx.save();
+      if (winName === "left") clipLeftWindow(ctx);
+      else clipCenterWindow(ctx);
+      const maxY = winName === "left" ? 378 : 416;
+      for (let i = 0; i < XMAS_SNOW.length; i++) {
+        const s = XMAS_SNOW[i];
+        if (s.win !== winName) continue;
+        if (!reducedMotion) {
+          s.y += s.vy * dt;
+          s.x += s.vx * dt;
+          if (s.y > maxY) {
+            s.y = 74;
+            s.x = winName === "left" ? 8 + Math.random() * 174 : 264 + Math.random() * 482;
+          }
+          if (winName === "left") {
+            if (s.x < 4) s.x = 186;
+            if (s.x > 186) s.x = 4;
+          } else {
+            if (s.x < 260) s.x = 752;
+            if (s.x > 752) s.x = 260;
+          }
+        }
+        const sway = reducedMotion ? 0 : Math.sin(t * s.swayFreq + s.phase) * s.swayAmp;
+        const sx = snap2(s.x + sway + midDx);
+        const sy = snap2(s.y + midDy);
+        const [r, g, b] = s.tint;
+
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${s.alpha.toFixed(3)})`;
+        ctx.fillRect(sx, sy, 2, 2);
+        if (s.big) {
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(s.alpha * 0.45).toFixed(3)})`;
+          ctx.fillRect(sx - 2, sy, 2, 2);
+          ctx.fillRect(sx + 2, sy, 2, 2);
+          ctx.fillRect(sx, sy - 2, 2, 2);
+          ctx.fillRect(sx, sy + 2, 2, 2);
+        }
+      }
+      ctx.restore();
+    };
+    drawBatch("left");
+    drawBatch("center");
+  }
+
+  // 2. New Year: Periodic distant miniature pixel fireworks in deep space (~2.5s cadence)
+  const NY_FW_PALETTES = [
+    [[245, 194, 231], [238, 212, 159]], // Sakura + Gold
+    [[139, 213, 202], [198, 160, 246]], // Teal + Mauve
+    [[238, 212, 159], [245, 169, 127]], // Gold + Peach
+    [[145, 215, 227], [245, 194, 231]], // Sky + Sakura
+  ];
+  const nyFireworks = [];
+  let nextNyFireworkAt = 0.5;
+
+  function spawnNyFirework(t) {
+    const win = Math.random() < 0.28 ? "left" : "center";
+    let cx, cy;
+    if (win === "left") {
+      cx = 26 + Math.random() * 138;
+      cy = 96 + Math.random() * 144;
+    } else {
+      const pocket = Math.random();
+      if (pocket < 0.22) {
+        cx = 280 + Math.random() * 48;
+        cy = 114 + Math.random() * 94;
+      } else if (pocket < 0.78) {
+        cx = 314 + Math.random() * 296;
+        cy = 216 + Math.random() * 148;
+      } else {
+        cx = 668 + Math.random() * 64;
+        cy = 98 + Math.random() * 102;
+      }
+    }
+    const pair = NY_FW_PALETTES[Math.floor(Math.random() * NY_FW_PALETTES.length)];
+    const count = 8 + Math.floor(Math.random() * 5); // 8..12 glowing pixels
+    const sparks = [];
+    const baseAngle = Math.random() * Math.PI * 2;
+    for (let i = 0; i < count; i++) {
+      const ang = baseAngle + (i * Math.PI * 2) / count + (Math.random() - 0.5) * 0.24;
+      sparks.push({
+        cos: Math.cos(ang),
+        sin: Math.sin(ang),
+        maxR: 13 + Math.random() * 13,
+        rgb: i % 2 === 0 ? pair[0] : pair[1],
+        twinkle: Math.random() * Math.PI * 2,
+      });
+    }
+    if (nyFireworks.length >= 4) nyFireworks.shift();
+    nyFireworks.push({
+      win,
+      x: cx,
+      y: cy,
+      start: t,
+      duration: 1.25 + Math.random() * 0.35,
+      sparks,
+    });
+  }
+
+  function drawSingleNyBurst(fw, p, t, deepDx, deepDy) {
+    const alpha = p < 0.15 ? p / 0.15 : Math.max(0, 1 - (p - 0.15) / 0.85);
+    const ease = 1 - (1 - p) * (1 - p);
+    const grav = 4.2 * p * p;
+
+    ctx.save();
+    if (fw.win === "left") clipLeftWindow(ctx);
+    else clipCenterWindow(ctx);
+    ctx.globalCompositeOperation = "lighter";
+
+    if (p < 0.16) {
+      const flash = 1 - p / 0.16;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(flash * 0.9).toFixed(3)})`;
+      ctx.fillRect(snap2(fw.x + deepDx) - 2, snap2(fw.y + deepDy) - 2, 4, 4);
+    }
+
+    for (let i = 0; i < fw.sparks.length; i++) {
+      const sp = fw.sparks[i];
+      const dist = sp.maxR * ease;
+      const sx = snap2(fw.x + sp.cos * dist + deepDx);
+      const sy = snap2(fw.y + sp.sin * dist + grav + deepDy);
+      const twinkle = reducedMotion ? 1 : 0.72 + 0.28 * Math.sin(t * 14 + sp.twinkle);
+      const a = Math.min(0.95, alpha * twinkle);
+      const [r, g, b] = sp.rgb;
+
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+      ctx.fillRect(sx, sy, 2, 2);
+
+      if (p > 0.12 && p < 0.78) {
+        const tx = snap2(fw.x + sp.cos * dist * 0.72 + deepDx);
+        const ty = snap2(fw.y + sp.sin * dist * 0.72 + grav * 0.6 + deepDy);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(a * 0.42).toFixed(3)})`;
+        ctx.fillRect(tx, ty, 2, 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  const NY_STATIC_BURSTS = [
+    {
+      win: "center",
+      x: 478,
+      y: 272,
+      sparks: Array.from({ length: 10 }, (_, i) => {
+        const ang = (i * Math.PI * 2) / 10;
+        return {
+          cos: Math.cos(ang),
+          sin: Math.sin(ang),
+          maxR: 18 + (i % 2) * 4,
+          rgb: i % 2 === 0 ? [245, 194, 231] : [238, 212, 159],
+          twinkle: 0,
+        };
+      }),
+    },
+    {
+      win: "left",
+      x: 92,
+      y: 152,
+      sparks: Array.from({ length: 8 }, (_, i) => {
+        const ang = (i * Math.PI * 2) / 8 + 0.35;
+        return {
+          cos: Math.cos(ang),
+          sin: Math.sin(ang),
+          maxR: 15 + (i % 2) * 3,
+          rgb: i % 2 === 0 ? [139, 213, 202] : [198, 160, 246],
+          twinkle: 0,
+        };
+      }),
+    },
+  ];
+
+  function drawNewYearFireworks(t, deepDx, deepDy) {
+    if (reducedMotion) {
+      drawSingleNyBurst(NY_STATIC_BURSTS[0], 0.5, t, deepDx, deepDy);
+      drawSingleNyBurst(NY_STATIC_BURSTS[1], 0.5, t, deepDx, deepDy);
+      return;
+    }
+    if (t >= nextNyFireworkAt) {
+      spawnNyFirework(t);
+      nextNyFireworkAt = t + 2.2 + Math.random() * 0.6;
+    }
+    for (let i = nyFireworks.length - 1; i >= 0; i--) {
+      const fw = nyFireworks[i];
+      const p = (t - fw.start) / fw.duration;
+      if (p >= 1) {
+        nyFireworks.splice(i, 1);
+        continue;
+      }
+      if (p >= 0) {
+        drawSingleNyBurst(fw, p, t, deepDx, deepDy);
+      }
+    }
+  }
+
+  // 3. CNY: 5 warm golden-red pixel sky lanterns floating slowly upward outside the windows
+  const CNY_LANTERN_SPRITE = [
+    ".RRRR.",
+    "RROORR",
+    "ROGGOR",
+    "ROFFOR",
+    "ROGGOR",
+    ".DOOD.",
+    "..YY..",
+  ];
+  const CNY_LANTERN_PALETTE = {
+    R: "#d9535f",
+    O: "#f5a97f",
+    G: "#eed49f",
+    F: "#fff6d8",
+    D: "#7d454c",
+    Y: "#eed49f",
+  };
+  const CNY_LANTERNS = [
+    { win: "center", x: 314, y: 348, vy: -6.4, swayAmp: 6.5, swayFreq: 0.52, phase: 0.4 },
+    { win: "center", x: 446, y: 232, vy: -7.6, swayAmp: 7.5, swayFreq: 0.46, phase: 1.9 },
+    { win: "center", x: 574, y: 158, vy: -5.8, swayAmp: 6.0, swayFreq: 0.58, phase: 3.3 },
+    { win: "center", x: 688, y: 298, vy: -7.0, swayAmp: 7.0, swayFreq: 0.50, phase: 4.7 },
+    { win: "left",   x:  92, y: 244, vy: -6.2, swayAmp: 5.5, swayFreq: 0.54, phase: 2.5 },
+  ];
+
+  function drawCnyLanterns(dt, t, midDx, midDy) {
+    const drawBatch = (winName) => {
+      ctx.save();
+      if (winName === "left") clipLeftWindow(ctx);
+      else clipCenterWindow(ctx);
+      for (let i = 0; i < CNY_LANTERNS.length; i++) {
+        const ln = CNY_LANTERNS[i];
+        if (ln.win !== winName) continue;
+        if (!reducedMotion) {
+          ln.y += ln.vy * dt;
+          if (ln.y < 52) {
+            ln.y = winName === "left" ? 392 : 424;
+          }
+        }
+        const sway = reducedMotion ? 0 : Math.sin(t * ln.swayFreq + ln.phase) * ln.swayAmp;
+        const lx = snap2(ln.x + sway + midDx);
+        const ly = snap2(ln.y + midDy);
+        const flicker = reducedMotion ? 0.85 : 0.70 + 0.30 * Math.sin(t * 3.8 + ln.phase);
+
+        // Warm pixel aura behind lantern belly
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(245, 169, 127, ${(0.20 * flicker).toFixed(3)})`;
+        ctx.fillRect(lx - 2, ly + 2, 16, 10);
+        ctx.fillRect(lx + 2, ly - 2, 8, 16);
+        ctx.fillStyle = `rgba(238, 212, 159, ${(0.18 * flicker).toFixed(3)})`;
+        ctx.fillRect(lx, ly + 4, 12, 8);
+        ctx.globalCompositeOperation = "source-over";
+
+        drawFlatPixelSprite(CNY_LANTERN_SPRITE, CNY_LANTERN_PALETTE, lx, ly, 2, false, 0.94);
+
+        // Tiny warm flame glint at wick
+        ctx.fillStyle = `rgba(255, 248, 218, ${(0.65 + 0.35 * flicker).toFixed(3)})`;
+        ctx.fillRect(lx + 4, ly + 12, 4, 2);
+      }
+      ctx.restore();
+    };
+    drawBatch("left");
+    drawBatch("center");
+  }
+
+  // 4. Mid-Autumn: Luminous pixel full moon (#eed49f + subtle crater pixels + soft halo)
+  const MIDAUTUMN_MOON_SPRITE = [
+    ".....LLLLL.....",
+    "...LLMMMMMLL...",
+    "..LMMMMMMMMML..",
+    ".LMMHMMMMCMMML.",
+    ".LMHHMMMCCMMML.",
+    "LMMHHMMCCCMMMML",
+    "LMMMMMMCCMMMMML",
+    "LMMCMMMMMMMCMML",
+    "LMMCCMMMMMCCMML",
+    "LMMMCMMMMMCMMML",
+    ".LMMMMMMMMMMML.",
+    ".LMMMMCCMMMMML.",
+    "..LMMCCCMMMML..",
+    "...LLMMMMMLL...",
+    ".....LLLLL.....",
+  ];
+  const MIDAUTUMN_MOON_PALETTE = {
+    M: "#eed49f",
+    L: "#f5e4be",
+    H: "#fff8dc",
+    C: "#d8b779",
+  };
+  const MIDAUTUMN_MOTES = [
+    { ox: -22, oy: -12, phase: 0.4 },
+    { ox:  22, oy: -14, phase: 1.9 },
+    { ox: -20, oy:  16, phase: 3.1 },
+    { ox:  20, oy:  18, phase: 4.5 },
+  ];
+
+  function drawMidAutumnMoon(t, deepDx, deepDy) {
+    const mx = snap2(288 + deepDx);
+    const my = snap2(118 + deepDy);
+    const cx = mx + 15;
+    const cy = my + 15;
+    const haloPulse = reducedMotion ? 0.88 : 0.80 + 0.20 * Math.sin(t * 0.9);
+
+    ctx.save();
+    clipCenterWindow(ctx);
+    ctx.imageSmoothingEnabled = false;
+
+    // Soft serene moonlight halo centered precisely on the 30x30 pixel disc
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const mg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 38);
+    mg.addColorStop(0, `rgba(238, 212, 159, ${(0.28 * haloPulse).toFixed(3)})`);
+    mg.addColorStop(0.55, `rgba(238, 212, 159, ${(0.10 * haloPulse).toFixed(3)})`);
+    mg.addColorStop(1, "rgba(238, 212, 159, 0)");
+    ctx.fillStyle = mg;
+    ctx.fillRect(mx - 24, my - 24, 78, 78);
+    ctx.restore();
+
+    // 15x15 luminous pixel full moon (30x30 logical px)
+    drawFlatPixelSprite(MIDAUTUMN_MOON_SPRITE, MIDAUTUMN_MOON_PALETTE, mx, my, 2, false, 0.96);
+
+    // Subtle golden moonlit pixel motes
+    for (let i = 0; i < MIDAUTUMN_MOTES.length; i++) {
+      const m = MIDAUTUMN_MOTES[i];
+      const a = reducedMotion ? 0.48 : 0.22 + 0.44 * (0.5 + 0.5 * Math.sin(t * 1.4 + m.phase));
+      ctx.fillStyle = `rgba(238, 212, 159, ${a.toFixed(3)})`;
+      ctx.fillRect(snap2(cx + m.ox), snap2(cy + m.oy), 2, 2);
+    }
+    ctx.restore();
+  }
+
+  // 5. Halloween: Cute tiny 10x10 pixel ghost gently bobbing outside the glass
+  const HALLOWEEN_GHOST_A = [
+    "...WWWW...",
+    "..WWWWWW..",
+    ".WWWWWWWW.",
+    ".WWWKWKWW.",
+    ".WWPWWWPW.",
+    ".WWWWWWWW.",
+    ".WWWWWWWW.",
+    ".WWLLLLWW.",
+    ".WLWLLWLW.",
+    ".W..WW..W.",
+  ];
+  const HALLOWEEN_GHOST_B = [
+    "...WWWW...",
+    "..WWWWWW..",
+    ".WWWWWWWW.",
+    ".WWWKWKWW.",
+    ".WWPWWWPW.",
+    ".WWWWWWWW.",
+    ".WWWWWWWW.",
+    ".WWLLLLWW.",
+    ".LWWLLWWL.",
+    "..W.WW.W..",
+  ];
+  const HALLOWEEN_GHOST_PALETTE = {
+    W: "#eff1f5",
+    L: "#cad3f5",
+    K: "#24273a",
+    P: "#f5c2e7",
+  };
+  const halloweenGhost = { x: 392, dir: 1 };
+
+  function drawHalloweenGhost(dt, t, midDx, midDy) {
+    if (!reducedMotion) {
+      halloweenGhost.x += halloweenGhost.dir * 11.5 * dt;
+      if (halloweenGhost.x > 694) {
+        halloweenGhost.x = 694;
+        halloweenGhost.dir = -1;
+      } else if (halloweenGhost.x < 292) {
+        halloweenGhost.x = 292;
+        halloweenGhost.dir = 1;
+      }
+    }
+    const gx = snap2(halloweenGhost.x + midDx);
+    const bob = reducedMotion ? 0 : Math.sin(t * 1.65) * 14;
+    const gy = snap2(224 + bob + midDy);
+    const flipX = !reducedMotion && halloweenGhost.dir < 0;
+    const sprite = !reducedMotion && Math.floor(t * 2.6) % 2 === 1 ? HALLOWEEN_GHOST_B : HALLOWEEN_GHOST_A;
+
+    ctx.save();
+    clipCenterWindow(ctx);
+
+    // Subtle mauve-lavender pixel aura around ghost
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = "rgba(198, 160, 246, 0.16)";
+    ctx.fillRect(gx - 2, gy + 2, 24, 16);
+    ctx.fillRect(gx + 2, gy - 2, 16, 22);
+    ctx.restore();
+
+    drawFlatPixelSprite(sprite, HALLOWEEN_GHOST_PALETTE, gx, gy, 2, flipX, 0.94);
+
+    // 3 tiny floating spooky embers nearby
+    for (let k = 0; k < 3; k++) {
+      const ang = (reducedMotion ? 0.6 : t * 1.1) + k * 2.1;
+      const ex = snap2(gx + 10 + Math.cos(ang) * 18);
+      const ey = snap2(gy + 10 + Math.sin(ang * 1.2) * 14);
+      ctx.fillStyle = k % 2 === 0 ? "rgba(198, 160, 246, 0.62)" : "rgba(245, 169, 127, 0.62)";
+      ctx.fillRect(ex, ey, 2, 2);
+    }
+    ctx.restore();
+  }
+
+  // 6A. Sakura: Soft drifting pixel sakura petals outside both windows
+  const SAKURA_COLORS = ["#f5c2e7", "#f2cdcd", "#f5e0dc", "#ee99a0"];
+  const SAKURA_PETALS = [];
+  for (let i = 0; i < 22; i++) {
+    const win = i < 6 ? "left" : "center";
+    SAKURA_PETALS.push({
+      win,
+      x: win === "left" ? 10 + ((i * 29) % 168) : 266 + (((i - 6) * 53) % 476),
+      y: 80 + ((i * 47) % (win === "left" ? 282 : 322)),
+      vx: 6.0 + (i % 5) * 1.5,
+      vy: 7.5 + (i % 4) * 1.9,
+      swayAmp: 4.5 + (i % 4) * 1.2,
+      swayFreq: 0.9 + (i % 3) * 0.25,
+      phase: i * 1.27,
+      color: SAKURA_COLORS[i % SAKURA_COLORS.length],
+    });
+  }
+
+  function drawSakuraPetals(dt, t, midDx, midDy) {
+    const drawBatch = (winName) => {
+      ctx.save();
+      if (winName === "left") clipLeftWindow(ctx);
+      else clipCenterWindow(ctx);
+      for (let i = 0; i < SAKURA_PETALS.length; i++) {
+        const p = SAKURA_PETALS[i];
+        if (p.win !== winName) continue;
+        if (!reducedMotion) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (winName === "left") {
+            if (p.x > 192) p.x = -2;
+            if (p.y > 382) { p.y = 72; p.x = 6 + Math.random() * 140; }
+          } else {
+            if (p.x > 760) p.x = 258;
+            if (p.y > 418) { p.y = 72; p.x = 262 + Math.random() * 440; }
+          }
+        }
+        const sway = reducedMotion ? 0 : Math.sin(t * p.swayFreq + p.phase) * p.swayAmp;
+        const px = snap2(p.x + sway + midDx);
+        const py = snap2(p.y + midDy);
+        const flip = !reducedMotion && Math.floor(t * 2.1 + p.phase) % 2 === 1;
+
+        ctx.globalAlpha = 0.84;
+        ctx.fillStyle = p.color;
+        if (flip) {
+          ctx.fillRect(px, py + 2, 2, 2);
+          ctx.fillRect(px + 2, py, 2, 2);
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(px, py, 2, 2);
+        } else {
+          ctx.fillRect(px, py, 2, 2);
+          ctx.fillRect(px + 2, py + 2, 2, 2);
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(px + 2, py, 2, 2);
+        }
+      }
+      ctx.restore();
+    };
+    drawBatch("left");
+    drawBatch("center");
+  }
+
+  // 6B. Valentine: Tiny floating pixel hearts outside both windows
+  const VALENTINE_HEART_M = [
+    ".P.P.",
+    "PWPPP",
+    "PPPPP",
+    ".PPP.",
+    "..P..",
+  ];
+  const VALENTINE_HEART_S = [
+    "P.P",
+    "PPP",
+    ".P.",
+  ];
+  const VALENTINE_PALETTES = [
+    { P: "#f5c2e7", W: "#fff0f7" },
+    { P: "#ed8796", W: "#ffe5eb" },
+    { P: "#f0c6c6", W: "#fff4f4" },
+  ];
+  const VALENTINE_HEARTS = [];
+  for (let i = 0; i < 14; i++) {
+    const win = i < 4 ? "left" : "center";
+    VALENTINE_HEARTS.push({
+      win,
+      x: win === "left" ? 16 + ((i * 41) % 156) : 274 + (((i - 4) * 67) % 456),
+      y: 92 + ((i * 53) % (win === "left" ? 268 : 302)),
+      vy: -(7.2 + (i % 4) * 1.6),
+      swayAmp: 5.0 + (i % 3) * 1.5,
+      swayFreq: 0.95 + (i % 3) * 0.22,
+      phase: i * 1.41,
+      mini: i % 2 === 1,
+      palette: VALENTINE_PALETTES[i % VALENTINE_PALETTES.length],
+    });
+  }
+
+  function drawValentineHearts(dt, t, midDx, midDy) {
+    const drawBatch = (winName) => {
+      ctx.save();
+      if (winName === "left") clipLeftWindow(ctx);
+      else clipCenterWindow(ctx);
+      const maxY = winName === "left" ? 380 : 416;
+      for (let i = 0; i < VALENTINE_HEARTS.length; i++) {
+        const h = VALENTINE_HEARTS[i];
+        if (h.win !== winName) continue;
+        if (!reducedMotion) {
+          h.y += h.vy * dt;
+          if (h.y < 64) {
+            h.y = maxY;
+            h.x = winName === "left" ? 14 + Math.random() * 158 : 272 + Math.random() * 462;
+          }
+        }
+        const sway = reducedMotion ? 0 : Math.sin(t * h.swayFreq + h.phase) * h.swayAmp;
+        const hx = snap2(h.x + sway + midDx);
+        const hy = snap2(h.y + midDy);
+        const edgeFade = Math.min(1, Math.max(0.25, Math.min((h.y - 68) / 36, (maxY - h.y) / 36)));
+
+        drawFlatPixelSprite(
+          h.mini ? VALENTINE_HEART_S : VALENTINE_HEART_M,
+          h.palette,
+          hx,
+          hy,
+          2,
+          false,
+          0.86 * edgeFade
+        );
+      }
+      ctx.restore();
+    };
+    drawBatch("left");
+    drawBatch("center");
+  }
+
+  // 7. April Fools: Occasional playful RGB scan-bar glitch blink across distant stars
+  let aprilGlitchUntil = 0;
+  let nextAprilGlitchAt = 0.55;
+
+  function drawAprilFoolsGlitch(t, deepDx, deepDy) {
+    if (reducedMotion) {
+      // Static retro chromatic nod beside diamond stars (zero flashing)
+      ctx.save();
+      clipCenterWindow(ctx);
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < DIAMOND_STARS.length; i++) {
+        const ds = DIAMOND_STARS[i];
+        ctx.fillStyle = "rgba(85, 242, 232, 0.45)";
+        ctx.fillRect(snap2(ds.x + deepDx) - 6, snap2(ds.y + deepDy), 2, 2);
+        ctx.fillStyle = "rgba(255, 85, 153, 0.45)";
+        ctx.fillRect(snap2(ds.x + deepDx) + 6, snap2(ds.y + deepDy), 2, 2);
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (t >= nextAprilGlitchAt) {
+      const dur = 0.26 + Math.random() * 0.14;
+      aprilGlitchUntil = t + dur;
+      nextAprilGlitchAt = aprilGlitchUntil + 3.0 + Math.random() * 2.4;
+    }
+    if (t > aprilGlitchUntil) return;
+
+    const tick = Math.floor(t * 15);
+    const barColors = [
+      "rgba(255, 85, 153, 0.26)",
+      "rgba(85, 242, 232, 0.26)",
+      "rgba(238, 212, 159, 0.18)",
+    ];
+
+    // Center window distant-star RGB scan-bars
+    ctx.save();
+    clipCenterWindow(ctx);
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 4; i++) {
+      const y = snap2(86 + ((tick * 53 + i * 79) % 312));
+      const x = snap2(262 + ((tick * 37 + i * 97) % 140));
+      const w = snap2(160 + ((tick * 29 + i * 67) % 260));
+      ctx.fillStyle = barColors[i % barColors.length];
+      ctx.fillRect(x, y, w, 2);
+      ctx.fillStyle = barColors[(i + 1) % barColors.length];
+      ctx.fillRect(x + (i % 2 === 0 ? 4 : -4), y + 2, Math.max(48, w - 36), 2);
+    }
+    // Playful chromatic star shift pixels
+    for (let i = 0; i < 4; i++) {
+      const st = PINK_STARS[(tick + i * 3) % PINK_STARS.length];
+      if (st.win !== "center") continue;
+      const sx = snap2(st.x + deepDx);
+      const sy = snap2(st.y + deepDy);
+      ctx.fillStyle = "rgba(85, 242, 232, 0.65)";
+      ctx.fillRect(sx - 4, sy, 2, 2);
+      ctx.fillStyle = "rgba(255, 85, 153, 0.65)";
+      ctx.fillRect(sx + 4, sy, 2, 2);
+    }
+    ctx.restore();
+
+    // Left window subtle companion scan-bars
+    ctx.save();
+    clipLeftWindow(ctx);
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 2; i++) {
+      const y = snap2(92 + ((tick * 47 + i * 113) % 240));
+      ctx.fillStyle = barColors[(i + 1) % barColors.length];
+      ctx.fillRect(4, y, 184, 2);
+    }
+    ctx.restore();
+  }
+
+  function syncFestivalTransition(fest, t) {
+    if (fest === lastFestivalId) return;
+    lastFestivalId = fest;
+    nyFireworks.length = 0;
+    nextNyFireworkAt = t + 0.45;
+    aprilGlitchUntil = 0;
+    nextAprilGlitchAt = t + 0.55;
+  }
+
+  function drawSeasonalDeepLayer(fest, t, deepDx, deepDy) {
+    if (fest === "midautumn") {
+      drawMidAutumnMoon(t, deepDx, deepDy);
+    } else if (fest === "newyear") {
+      drawNewYearFireworks(t, deepDx, deepDy);
+    } else if (fest === "aprilfools") {
+      drawAprilFoolsGlitch(t, deepDx, deepDy);
+    }
+  }
+
+  function drawSeasonalMidLayer(fest, dt, t, midDx, midDy) {
+    if (fest === "xmas") {
+      drawXmasSnow(dt, t, midDx, midDy);
+    } else if (fest === "cny") {
+      drawCnyLanterns(dt, t, midDx, midDy);
+    } else if (fest === "halloween") {
+      drawHalloweenGhost(dt, t, midDx, midDy);
+    } else if (fest === "sakura") {
+      drawSakuraPetals(dt, t, midDx, midDy);
+    } else if (fest === "valentine") {
+      drawValentineHearts(dt, t, midDx, midDy);
+    }
+  }
+
+  function drawSeasonalCabinInterior(fest, t) {
+    if (fest === "xmas") {
+      drawXmasFairyLights(t);
+    }
+  }
+
   // --- Click Empty Sky / Windows to Launch Pixel Shooting Star ---
   document.addEventListener("click", (e) => {
     const tag = e.target && e.target.tagName;
@@ -1302,6 +2094,7 @@
     getMiuMode,
     cycleMiuMode,
     triggerMiuGlitch,
+    getActiveFestival,
   };
 
   // --- Main Render Loop with visibilitychange Power-Saving ---
@@ -1332,6 +2125,8 @@
       const deepDy = config.parallax ? Math.round(smoothY * 5) : 0;
       const midDx = config.parallax ? Math.round(smoothX * 4.5) : 0;
       const midDy = config.parallax ? Math.round(smoothY * 2.8) : 0;
+      const activeFest = config.festival ? getActiveFestival() : "";
+      syncFestivalTransition(activeFest, t);
 
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = "#04040a";
@@ -1382,6 +2177,9 @@
       if (config.meteors || meteors.length > 0 || spaceShip) {
         drawMeteorsAndShip(dt, t, deepDx, deepDy);
       }
+      if (activeFest) {
+        drawSeasonalDeepLayer(activeFest, t, deepDx, deepDy);
+      }
 
       // 3. Planet/Moon Foreground Occluders
       ctx.save();
@@ -1393,7 +2191,7 @@
       ctx.restore();
 
       // 4. Mid-Space Drifting Objects & Bobbing Left Asteroid
-      drawMidSpaceLayer(dt, t, midDx, midDy);
+      drawMidSpaceLayer(dt, t, midDx, midDy, activeFest);
 
       // 5. Dual-Trace Oscilloscope Monitor (masked seamlessly by cabin-fg.webp!)
       if (config.graph) {
@@ -1403,17 +2201,24 @@
       // 6. Stationary Cabin Foreground
       ctx.drawImage(cabinFgImg, 0, 0);
 
-      // 7. Cabin Interior Polishes (ONLY CCTV + Glasses Glint / Phone Glow)
+      // 7. Cabin Interior Polishes (CCTV + Glasses Glint / Phone Glow + Seasonal Frame Decor)
       if (config.camera) {
         drawCameraEffects(dt, t);
       }
       if (config.character) {
         drawCharacterEffects(t);
       }
+      if (activeFest) {
+        drawSeasonalCabinInterior(activeFest, t);
+      }
     } else if (posterImg.complete && posterImg.naturalWidth > 0) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(posterImg, 0, 0, BASE_W, BASE_H);
       if (meteors.length > 0) drawMeteorsAndShip(dt, t, 0, 0);
+      if (config.festival) {
+        const posterFest = getActiveFestival();
+        if (posterFest === "xmas") drawXmasFairyLights(t);
+      }
     }
   }
 

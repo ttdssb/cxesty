@@ -98,7 +98,7 @@
       nameZh: "元旦跨年",
       nameEn: "New Year",
       shortZh: "跨年",
-      shortEn: "New Year",
+      shortEn: "NYE",
       dateZh: "12月30日 – 1月3日",
       dateEn: "Dec 30 – Jan 3",
       descZh: "上升金粉樱花星火 · 12/31 23:59:50 自动倒计时",
@@ -628,7 +628,7 @@
         `Active Holiday: ${active.nameEn} (${override === "auto" ? "Auto" : "Manual"}) · Click to switch or preview NY Egg`
       );
     } else {
-      sbBtn.textContent = t("✨ 节日", "✨ Holiday");
+      sbBtn.textContent = t("✨ 节日", "✨ Fest");
       sbBtn.classList.remove("is-active");
       sbBtn.title = t(
         "8 大节日主题切换器 & 跨年像素烟花彩蛋 · 点击打开",
@@ -691,7 +691,7 @@
     if (pickerOpen) renderPickerBody();
     window.dispatchEvent(
       new CustomEvent("cxesty:festival-change", {
-        detail: { active, override: getOverride() },
+        detail: { id: nextId, active, override: getOverride() },
       })
     );
     if (!silent) {
@@ -955,7 +955,7 @@
   let nyTargetYear = 2027;
   let nyCountTimer = null;
   let nySalvoTimer = null;
-  let nySalvoTimeouts = [];
+  const nySalvoTimeouts = new Set();
   let nyRaf = null;
   let nyLastTs = 0;
   let nyAudioCtx = null;
@@ -1131,9 +1131,10 @@
     const n = count || 5;
     for (let i = 0; i < n; i++) {
       const tid = setTimeout(() => {
-        if (nyOpen && nyStage === "finale") launchRocket();
+        nySalvoTimeouts.delete(tid);
+        if (nyOpen && nyStage === "finale" && !document.hidden) launchRocket();
       }, i * 130);
-      nySalvoTimeouts.push(tid);
+      nySalvoTimeouts.add(tid);
     }
   }
 
@@ -1145,12 +1146,11 @@
   }
 
   function drawNyCanvas(now) {
-    if (!nyOpen || !nyCtx || !nyCanvas) {
+    if (!nyOpen || !nyCtx || !nyCanvas || document.hidden) {
       nyRaf = null;
       return;
     }
     nyRaf = requestAnimationFrame(drawNyCanvas);
-    if (document.hidden) return;
 
     const dt = Math.min(0.05, Math.max(0.001, (now - nyLastTs) / 1000));
     nyLastTs = now;
@@ -1411,9 +1411,9 @@
       clearInterval(nySalvoTimer);
       nySalvoTimer = null;
     }
-    if (nySalvoTimeouts.length) {
+    if (nySalvoTimeouts.size) {
       nySalvoTimeouts.forEach((id) => clearTimeout(id));
-      nySalvoTimeouts = [];
+      nySalvoTimeouts.clear();
     }
     if (nyRaf !== null) {
       cancelAnimationFrame(nyRaf);
@@ -1440,19 +1440,21 @@
     window.dispatchEvent(new CustomEvent("cxesty:ny-voyager", { detail: { year: nyTargetYear } }));
 
     playNyFanfare();
-    launchSalvo(6);
-
-    if (nySalvoTimer) clearInterval(nySalvoTimer);
-    nySalvoTimer = setInterval(() => {
-      if (!nyOpen || nyStage !== "finale" || document.hidden) return;
-      launchRocket();
-      if (Math.random() < 0.45) {
-        const tid = setTimeout(() => {
-          if (nyOpen && nyStage === "finale" && !document.hidden) launchRocket();
-        }, 240);
-        nySalvoTimeouts.push(tid);
-      }
-    }, 1050);
+    if (!prefersReduced()) {
+      launchSalvo(6);
+      if (nySalvoTimer) clearInterval(nySalvoTimer);
+      nySalvoTimer = setInterval(() => {
+        if (!nyOpen || nyStage !== "finale" || document.hidden) return;
+        launchRocket();
+        if (Math.random() < 0.45) {
+          const tid = setTimeout(() => {
+            nySalvoTimeouts.delete(tid);
+            if (nyOpen && nyStage === "finale" && !document.hidden) launchRocket();
+          }, 240);
+          nySalvoTimeouts.add(tid);
+        }
+      }, 1050);
+    }
   }
 
   function launchNewYearShow(fromUserGesture, startSeconds) {
@@ -1601,10 +1603,21 @@
   }
   setInterval(monitorBeijingClock, 1000);
 
-  // Pause/resume ambient canvas cleanly on visibilitychange, resize, or GRUB state transitions
+  // Pause/resume ambient & NY canvases cleanly on visibilitychange (0 rAF callbacks while hidden)
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopAmbientLoop(false);
-    else syncAmbientLoop();
+    if (document.hidden) {
+      stopAmbientLoop(false);
+      if (nyRaf !== null) {
+        cancelAnimationFrame(nyRaf);
+        nyRaf = null;
+      }
+    } else {
+      syncAmbientLoop();
+      if (nyOpen && nyRaf === null && nyCtx && nyCanvas) {
+        nyLastTs = performance.now();
+        nyRaf = requestAnimationFrame(drawNyCanvas);
+      }
+    }
   });
 
   window.addEventListener(

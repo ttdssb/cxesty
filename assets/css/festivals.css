@@ -33,9 +33,9 @@
 }
 
 html[data-mode="latte"] #sb-festival.is-active {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(30, 32, 48, 0.30);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 /* Clickable New Year Telemetry Card Accent */
@@ -44,13 +44,26 @@ html[data-mode="latte"] #sb-festival.is-active {
   box-shadow: 0 8px 24px rgba(238, 212, 159, 0.14);
 }
 
+.tele-card.tele-ny-card .tele-label {
+  gap: 4px;
+}
+
+.tele-card.tele-ny-card #ny-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tele-ny-badge {
   color: var(--yellow);
   font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 html[data-mode="latte"] .tele-ny-badge {
-  color: #df8e1d;
+  color: #9a5a05;
 }
 
 /* ==========================================================================
@@ -269,8 +282,8 @@ html[data-mode="latte"] .fest-mode-btn {
 
 html[data-mode="latte"] .fest-mode-btn.is-active {
   background: rgba(23, 146, 153, 0.14);
-  border-color: #179299;
-  color: #179299;
+  border-color: #0d696f;
+  color: #0d696f;
 }
 
 .fest-grid {
@@ -350,7 +363,7 @@ html[data-mode="latte"] .fest-card-badge {
 
 html[data-mode="latte"] .fest-card-badge.is-today {
   background: rgba(64, 160, 43, 0.16);
-  color: #40a02b;
+  color: #2b7a1b;
 }
 
 .fest-card-name {
@@ -411,7 +424,7 @@ html[data-mode="latte"] .fest-ny-cta-box {
 }
 
 html[data-mode="latte"] .fest-ny-cta-info strong {
-  color: #df8e1d;
+  color: #8f5300;
 }
 
 .fest-ny-cta-info span {
@@ -754,6 +767,19 @@ html[data-mode="latte"] #ny-egg-overlay.open {
     border-radius: 16px 16px 12px 12px;
     gap: 11px;
   }
+  .fest-close-btn {
+    min-height: 38px;
+  }
+  .fest-mode-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fest-mode-btn {
+    min-height: 40px;
+    padding: 7px 8px;
+    font-size: 11.5px;
+  }
   .fest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
@@ -767,6 +793,13 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   .fest-ny-cta-btn {
     width: 100%;
     min-height: 44px;
+  }
+  #ny-egg-overlay,
+  html[data-mode="latte"] #ny-egg-overlay {
+    padding-top: calc(56px + env(safe-area-inset-top, 0px));
+  }
+  .ny-ctrl-btn {
+    min-height: 38px;
   }
   .ny-finale-card {
     padding: 15px 14px;
@@ -785,7 +818,32 @@ html[data-mode="latte"] #ny-egg-overlay.open {
   }
 }
 
+@media (max-width: 480px) {
+  .statusbar {
+    padding-left: calc(6px + env(safe-area-inset-left, 0px));
+    padding-right: calc(6px + env(safe-area-inset-right, 0px));
+    gap: 3px;
+  }
+  .statusbar .sb-group {
+    gap: 3px;
+  }
+  .statusbar .sb-item {
+    font-size: 10.5px;
+    padding: 2px 4px;
+  }
+  .statusbar [data-open-diag] {
+    display: none;
+  }
+  #sb-festival {
+    font-size: 10.5px;
+    padding: 1px 5px;
+  }
+}
+
 @media (max-width: 420px) {
+  .tele-ny-badge {
+    font-size: 9.5px;
+  }
   .fest-modal-title {
     font-size: 14.5px;
   }
@@ -793,7 +851,8 @@ html[data-mode="latte"] #ny-egg-overlay.open {
     font-size: 12.5px;
   }
   .ny-finale-heading {
-    font-size: 17px;
+    font-size: clamp(14px, 3.9vw, 17px);
+    white-space: nowrap;
   }
   .ny-kitty-ascii {
     font-size: 10px;
