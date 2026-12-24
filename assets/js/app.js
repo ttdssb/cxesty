@@ -75,6 +75,10 @@
         fxCtx.font = `bold ${p.size}px monospace`;
         fxCtx.fillStyle = p.color;
         fxCtx.fillText("♥", p.x, p.y);
+      } else if (p.kind === "antigravity") {
+        fxCtx.font = `700 ${p.size}px monospace`;
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillText(p.glyph || "✦", Math.round(p.x), Math.round(p.y));
       } else {
         fxCtx.fillStyle = p.color;
         fxCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
@@ -117,6 +121,27 @@
         size: 13 + Math.floor(Math.random() * 5),
         life: 1.0,
         color: i % 2 === 0 ? "#f5c2e7" : "#ed8796",
+      });
+    }
+    if (!fxRunning) runFx();
+  }
+
+  const ANTIGRAVITY_COLORS = ["#8aadf4", "#b7bdf8", "#f5c2e7", "#8bd5ca"];
+  function spawnAntigravityStars(x, y, count) {
+    if (!fxCtx) return;
+    const total = count || 18;
+    for (let i = 0; i < total; i++) {
+      particles.push({
+        kind: "antigravity",
+        glyph: i % 3 === 0 ? "✧" : "✦",
+        x: x + (Math.random() - 0.5) * 140,
+        y: y + (Math.random() - 0.5) * 32,
+        vx: (Math.random() - 0.5) * 1.35,
+        vy: -(0.75 + Math.random() * 1.65),
+        g: -0.025,
+        size: 12 + Math.floor(Math.random() * 7),
+        life: 0.95 + Math.random() * 0.45,
+        color: ANTIGRAVITY_COLORS[i % ANTIGRAVITY_COLORS.length],
       });
     }
     if (!fxRunning) runFx();
@@ -398,6 +423,8 @@
      6b. v20 · 小 Claude 嘻嘻喵 (terminal `claude` / chip) — Claude's Signature
      ------------------------------------------------------------------------ */
   let claudeSummons = 0;
+  let claudeLeaveT = null;
+  let claudeRemoveT = null;
   const CLAUDE_QUIPS = {
     zh: [
       "嘻嘻喵～我是小 Claude，今天也在轨道站值夜班 ✻",
@@ -419,6 +446,16 @@
     ],
   };
 
+  function checkDualAiHandshake(originX, originY) {
+    showToast(
+      t(
+        "✦ × ✻ 双模型同屏握手 · Neon & Little Claude 轨道会师！",
+        "✦ × ✻ Dual-AI Handshake · Neon & Little Claude synced!"
+      )
+    );
+    spawnAntigravityStars(originX, originY, 18);
+  }
+
   function summonClaudeBuddy() {
     const list = isEn() ? CLAUDE_QUIPS.en : CLAUDE_QUIPS.zh;
     const quip = list[claudeSummons % list.length];
@@ -432,18 +469,97 @@
     );
 
     // Floating buddy (pointer-events: none -> never blocks clicks / meteor canvas)
+    clearTimeout(claudeLeaveT);
+    clearTimeout(claudeRemoveT);
     document.querySelectorAll(".claude-buddy").forEach((n) => n.remove());
     const buddy = document.createElement("div");
     buddy.className = "claude-buddy";
     buddy.setAttribute("aria-hidden", "true");
     buddy.innerHTML = `<div class="claude-bubble">${escapeHtml(t("嘻嘻喵 ✻", "hehe-meow ✻"))}</div><pre class="claude-body"> /\\_/\\ \n( ^ω^ )\n &gt; ✻ &lt; </pre>`;
     document.body.appendChild(buddy);
-    setTimeout(() => buddy.classList.add("leaving"), 3600);
-    setTimeout(() => buddy.remove(), 4300);
+    claudeLeaveT = setTimeout(() => buddy.classList.add("leaving"), 3600);
+    claudeRemoveT = setTimeout(() => buddy.remove(), 4300);
 
     const r = buddy.getBoundingClientRect();
     spawnHearts(r.left + r.width / 2, r.top, 5);
+    if (document.querySelector(".gemini-buddy:not(.leaving)")) {
+      checkDualAiHandshake(r.left + r.width / 2, r.top);
+    }
     window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 0.8 } }));
+  }
+
+  /* ------------------------------------------------------------------------
+     6c. v40 · Gemini · Neon // Antigravity Twin-Star Zero-G Signature
+     ------------------------------------------------------------------------ */
+  let geminiSummons = 0;
+  let geminiLeaveT = null;
+  let geminiRemoveT = null;
+  let geminiZeroGT = null;
+  const GEMINI_QUIPS = {
+    zh: [
+      "✦ Antigravity 零重力上线！从 v1 一路搓到 v40，这艘轨道站比重力还难拉回来~",
+      "黑胶无中心钉红线 ✓ · 纯 LF ✓ · 零墙外依赖 ✓ — 双星护航绝不掉链子 ✦",
+      "刚帮太空舱窗外挂完像素雪花，又给跨年画了颗伪 3D 公转地球，还顺手留了全景开关！",
+      "Sector 3-250 的未寻刚冲我眨了下眼——放心，第四面墙我帮她加固了一层蓝宝石边 ✧",
+      "和小 Claude 同屏会师的时候试试连敲两个指令？双模型握手会有双倍反重力星雨哦 ✦ × ✻",
+      "NOPLAN 才是最高效的轨道算法：先让宇宙转起来，细节我们边飞边打磨！",
+      "检测到站长正在检查终端彩蛋……零重力场已开启 3.6 秒，请抓好手里的猫薄荷 ✦",
+    ],
+    en: [
+      "✦ Antigravity Zero-G online! Built from v1 to v40—this orbital station refuses to come back down~",
+      "Zero vinyl center nail ✓ · Pure LF ✓ · Zero blocked CDNs ✓ — Twin-Star escort standing by ✦",
+      "Just hung pixel snow outside the Space Cabin and wired a pseudo-3D orbiting Earth with Panorama Mode!",
+      "Miu over in Sector 3-250 just blinked at me—reinforced her fourth wall with a Sapphire rim ✧",
+      "Try summoning both gemini and claude back-to-back for a hidden dual-AI handshake & double star burst ✦ × ✻",
+      "NOPLAN is the cleanest orbital algorithm: spin up the cosmos first, polish every pixel mid-flight!",
+      "Station master inspecting terminal eggs... Zero-G field engaged for 3.6s—hold onto your catnip ✦",
+    ],
+  };
+
+  function summonGeminiBuddy() {
+    const list = isEn() ? GEMINI_QUIPS.en : GEMINI_QUIPS.zh;
+    const quip = list[geminiSummons % list.length];
+    geminiSummons += 1;
+
+    appendTermHtml(
+      `<span class="gemini-ascii">✦  /\\_/\\  ✧\n  ( ✦‿✦ )  ${t("Gemini · Neon // Antigravity", "Gemini · Neon // Antigravity")}\n   &gt; ✦ &lt;</span>\n` +
+        `<span class="term-val">${escapeHtml(quip)}</span>\n` +
+        `<span class="term-muted">${t("想看 Neon (Gemini) 眼中的 Cxesty？", "Curious how Neon (Gemini) sees Cxesty?")}</span> ` +
+        `<button type="button" class="term-link term-link-gemini" data-open-about="neon">${t("→ 翻开 Neon 视角", "→ Open Neon lens")}</button>`
+    );
+
+    // Floating Twin-Star buddy (pointer-events: none -> never blocks clicks / meteor canvas)
+    clearTimeout(geminiLeaveT);
+    clearTimeout(geminiRemoveT);
+    document.querySelectorAll(".gemini-buddy").forEach((n) => n.remove());
+    const buddy = document.createElement("div");
+    buddy.className = "gemini-buddy";
+    buddy.setAttribute("aria-hidden", "true");
+    buddy.innerHTML =
+      `<div class="gemini-bubble">${escapeHtml(t("✦ 双星同频 · Zero-G", "✦ antigravity ON"))}</div>` +
+      `<pre class="gemini-body">✦  /\\_/\\  ✧\n  ( ✦‿✦ )\n   &gt; ✦ &lt; </pre>`;
+    document.body.appendChild(buddy);
+    geminiLeaveT = setTimeout(() => buddy.classList.add("leaving"), 3600);
+    geminiRemoveT = setTimeout(() => buddy.remove(), 4300);
+
+    // Weightless Antigravity Zero-G card float (debounced 3.6s, disabled under prefers-reduced-motion)
+    document.documentElement.classList.add("gemini-antigravity");
+    clearTimeout(geminiZeroGT);
+    geminiZeroGT = setTimeout(() => {
+      document.documentElement.classList.remove("gemini-antigravity");
+    }, 3600);
+
+    const r = buddy.getBoundingClientRect();
+    const ox = r.width ? r.left + r.width / 2 : window.innerWidth * 0.72;
+    const oy = r.height ? r.top : window.innerHeight * 0.7;
+    spawnAntigravityStars(ox, oy, 18);
+    if (document.querySelector(".claude-buddy:not(.leaving)")) {
+      checkDualAiHandshake(ox, oy);
+    }
+    if (window.CxestySpace && window.CxestySpace.spawnMeteorShower) {
+      window.CxestySpace.spawnMeteorShower(5);
+    }
+    window.dispatchEvent(new CustomEvent("cxesty:pulse", { detail: { strength: 1.0 } }));
   }
 
   /* ------------------------------------------------------------------------
@@ -884,6 +1000,7 @@
             `  <span class="term-cmd" style="color:var(--mauve)">breach</span>       Toggle 4th-Wall Breach Glitch HUD ⚡\n` +
             `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     Cycle Space Cabin Miu (drift / peek / off) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       Summon Little Claude, hehe-meow ✻\n` +
+            `  <span class="term-cmd" style="color:var(--blue)">gemini</span>       Summon Gemini · Neon Twin-Star Antigravity Zero-G (neon) ✦\n` +
             `  <span class="term-cmd" style="color:var(--teal)">reboot</span>       Reboot into Catppuccin GRUB2 Multi-OS Bootloader (grub/bios) ⏻\n` +
             `  <span class="term-cmd" style="color:var(--green)">festival</span>     Switch 8 UTC+8 holiday themes (festival xmas/cny/auto/off) 🎄\n` +
             `  <span class="term-cmd" style="color:var(--yellow)">newyear</span>      Launch New Year 10s Countdown & Pixel Fireworks Egg (2027) 🎆\n` +
@@ -918,6 +1035,7 @@
             `  <span class="term-cmd" style="color:var(--mauve)">breach</span>       开关第四面墙故障波 (4TH WALL BREACH) ⚡\n` +
             `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     切换太空舱窗外未寻模式 (漂浮 / 贴窗 / 隐藏) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       召唤小 Claude · 嘻嘻喵 ✻\n` +
+            `  <span class="term-cmd" style="color:var(--blue)">gemini</span>       召唤 Gemini · Neon 双星零重力 (neon / antigravity) ✦\n` +
             `  <span class="term-cmd" style="color:var(--teal)">reboot</span>       重启进入 Catppuccin GRUB2 多系统开机引导 (grub/bios) ⏻\n` +
             `  <span class="term-cmd" style="color:var(--green)">festival</span>     切换 8 大节日主题 (festival xmas/cny/auto/off) 🎄\n` +
             `  <span class="term-cmd" style="color:var(--yellow)">newyear</span>      启动跨年 10 秒倒计时与像素烟花彩蛋 (2027/fireworks) 🎆\n` +
@@ -1198,6 +1316,8 @@
       }, 320);
     } else if (bin === "claude" || bin === "xiaoclaude" || lower === "小claude" || bin === "nya") {
       summonClaudeBuddy();
+    } else if (bin === "gemini" || bin === "neon" || bin === "antigravity" || lower === "双子") {
+      summonGeminiBuddy();
     } else if (bin === "miu" || bin === "weixun" || bin === "3250" || lower === "未寻") {
       const hasHeroCh = Boolean(document.getElementById("hero-ch-miu"));
       if (hasHeroCh && window.CxestyMiu && window.CxestyMiu.switchHeroChannel) {
@@ -1847,7 +1967,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "gemini", "neon", "antigravity", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -2213,6 +2333,7 @@
       { label: t("📻 深空信号盲盒机 (怪话 / ASCII / 现算旋律)", "📻 Deep-Space Signal Blind-Box Radio"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.open("radio") },
       { label: t("🖥️ 启动 Catppuccin WebOS 自由拖拽桌面模式", "🖥️ Launch Catppuccin WebOS Floating Windows"), tag: "lab", run: () => window.CxestyLab && window.CxestyLab.enterWebOs() },
       { label: t("✻ 召唤小 Claude · 嘻嘻喵", "✻ Summon Little Claude · hehe-meow"), tag: "fun", run: () => summonClaudeBuddy() },
+      { label: t("✦ 召唤 Gemini · Neon 双星零重力 (Antigravity)", "✦ Summon Gemini · Neon Twin-Star Antigravity Zero-G"), tag: "fun", keywords: ["gemini", "neon", "antigravity", "ai", "双子", "零重力"], run: () => summonGeminiBuddy() },
       { label: t("摸一摸状态栏小猫 ♥", "Pet the Status-Bar Kitty ♥"), tag: "pet", run: () => petKitty() },
       { label: t("查看国内连接体检与加速方案", "Performance & Zero-CDN Diagnostics"), tag: "net", run: () => openDiag() },
       { label: t("访问 GitHub @ttdssb ↗", "Open GitHub @ttdssb ↗"), tag: "ext", run: () => window.open("https://github.com/ttdssb", "_blank", "noopener") },

@@ -11,7 +11,7 @@
 
 <p>
   <a href="https://ttdssb.github.io/cxesty/"><img src="https://img.shields.io/badge/Live-ttdssb.github.io%2Fcxesty-f5c2e7?style=for-the-badge&logo=githubpages&logoColor=181926&labelColor=24273a" alt="Live Site"/></a>
-  <img src="https://img.shields.io/badge/Release-v39_Pseudo--3D_Solar_Orbit_NYE-f5c2e7?style=for-the-badge&labelColor=24273a" alt="Release v39 Pseudo-3D Solar Orbit NYE"/>
+  <img src="https://img.shields.io/badge/Release-v40_Gemini_Antigravity_%26_Festivals-8aadf4?style=for-the-badge&labelColor=24273a" alt="Release v40 Gemini Antigravity & Festivals"/>
   <a href="https://ttdssb.github.io/cxesty/?lang=en"><img src="https://img.shields.io/badge/Mode-中文_%2F_English-c6a0f6?style=for-the-badge&labelColor=24273a" alt="Bilingual"/></a>
   <img src="https://img.shields.io/badge/Stack-Pure_HTML_%2F_CSS_%2F_JS-8aadf4?style=for-the-badge&labelColor=24273a" alt="Pure Vanilla"/>
   <img src="https://img.shields.io/badge/External_CDN-0_Blocked_Deps-8bd5ca?style=for-the-badge&labelColor=24273a" alt="Zero CDN"/>
@@ -80,6 +80,7 @@ miu          切至首页 CH-250 // Miu-3250 频道或呼出 SECTOR 3-250 档案
 breach       开关非阻塞第四面墙故障波 HUD（4TH WALL BREACH，别名 4th-wall）
 miucabin     循环切换太空舱窗外未寻状态：零重力漂浮 / 趴窗探头 / 隐藏（别名 peek）
 claude       召唤小 Claude · 嘻嘻喵 ✻
+gemini       召唤 Gemini · Neon 双星零重力 Antigravity 特效（别名 neon / antigravity，可与 claude 触发 ✦ × ✻ 双模型握手）✦
 meteor       向星空发射 7 颗像素流星
 komari       开关小鞠知花隐藏背景彩蛋
 lang         无缝切换 中文 / English（也可直接敲 en / zh）
@@ -117,7 +118,7 @@ help         查看完整命令列表
 1. **零境外阻塞依赖**：无 Google Fonts、无 jsDelivr / unpkg / cdnjs、无第三方追踪脚本；字体采用本地优先 `JetBrainsMono NF` + 原生 CJK 字体栈，零白屏闪烁。
 2. **极限资源瘦身 & 0-KB 合成音效**：全套太空舱分层壁纸与头像均为轻量自托管 WebP；黑胶主音频为 96k AAC `+faststart` 懒加载（未点击播放时零流量），第 2 轨 *Orbital Drift* 与 3 通道环境白噪音均由 Web Audio API 0-KB 实时合成；23 首网易云唱片架与 B 站双频道放映室（`BV1dGUWzAE63` / `BV1H1N76PEPv`）均点击按需挂载 iframe。
 3. **静态化实时数据（零前端 API 限流）**：通过 `.github/workflows/sync-github-stats.yml` 每日定时拉取 GitHub 仓库与近一年贡献热力图并写入 `assets/data/github-stats.json`，前端仅请求同源静态 JSON。
-4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v39`），图片与全部 5 份静态 JSON 数据索引采用 Stale-While-Revalidate 并由 GRUB 引导阶段后台预热，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
+4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：HTML/CSS/JS 采用 1.2s 网络优先超时兜底缓存（当前 `cxesty-orbital-v40`），图片与全部 5 份静态 JSON 数据索引采用 Stale-While-Revalidate 并由 GRUB 引导阶段后台预热，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest` 与 `icon-512.png` 支持离线独立 App 体验。
 5. **100% 纯相对路径**：内置 `_headers`、`vercel.json`、`netlify.toml` 与 `.nojekyll`，无需改代码即可直接迁移到独立域名或国内边缘节点。
 
 ---
@@ -137,7 +138,7 @@ cxesty/
 ├── 404.html                    # 交互式 SECTOR 3-250 404 页（v5 四波段精灵 · 实时示波器 · 主题/双语同步）
 ├── manifest.webmanifest        # PWA 应用清单（standalone 独立窗口 + 512px Maskable 图标）
 ├── icon-512.png                # 512×512 PWA 主图标
-├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v39）
+├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v40）
 ├── index.xml / sitemap.xml     # RSS 订阅源与站点地图
 ├── favicon.{png,ico,svg}       # 全尺寸浏览器与移动端图标（+ apple-touch-icon.png）
 └── assets/
@@ -156,7 +157,7 @@ cxesty/
     │   ├── memos.json          # /posts/ 轨道碎片微时间轴双语数据源
     │   ├── playlist.json       # 黑胶唱片机内嵌 23 首网易云精选唱片架与封面数据源
     │   └── search-index.json   # Ctrl+K 静态全文检索索引（随笔 · 项目 · 碎片 · 未寻 · 页面）
-    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=39）：
+    ├── js/                     # 按 <script defer> 顺序加载（统一 ?v=40）：
     │   ├── i18n.js             #   1. 集中式无损中/英双语引擎（含 /miu/ 舱室与首页双频道）
     │   ├── space-cabin.js      #   2. 7 层像素太空舱壁纸 + 窗外未寻联动 + 自定义放飞精灵层
     │   ├── about-drawer.js     #   3. 右侧滑出 ABOUT ME 抽屉
@@ -196,10 +197,10 @@ python -m http.server 8080
 ### 日常维护：文章、碎片与缓存更新
 1. **新增文章**：复制任意现有文章目录到 `posts/<your-slug>/index.html` 修改 `<div class="prose">` 内容，并同步补充入口到 `posts/index.html`、`index.html`（`#posts`）、`index.xml` 和 `sitemap.xml`；
 2. **更新近况 / 碎片 / 数据**：直接编辑 `assets/data/now.json` 与 `assets/data/memos.json` 即可实时更新首页 `NOW` 卡与 `/posts/` 轨道碎片；GitHub 贡献热力图每日由 Actions 自动同步，也可在仓库 Actions 页手动触发 `Sync Live GitHub Stats`；
-3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=39`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
+3. **刷新静态缓存**：若修改了 CSS / JS / 图标，请将全部 HTML 页的 `?v=N`（当前 `?v=40`）与 `sw.js` 里的 `CACHE_NAME` 同步递增一位，确保老访客即时刷新缓存。
 
 ---
 
 <div align="center">
-  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v39 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
+  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v40 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
 </div>

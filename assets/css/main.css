@@ -1013,14 +1013,134 @@ html {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -5px; }
 }
+/* v40 · Gemini · Neon // Antigravity Twin-Star Zero-G */
+.gemini-ascii {
+  color: var(--blue);
+  font-weight: 700;
+}
+.term-link.term-link-gemini {
+  color: var(--blue);
+}
+.term-link.term-link-gemini:hover {
+  color: var(--pink);
+}
+.term-chip.chip-gemini {
+  border-color: rgba(138, 173, 244, 0.48);
+  color: var(--blue);
+}
+.term-chip.chip-gemini:hover {
+  border-color: var(--blue);
+  background: rgba(138, 173, 244, 0.16);
+}
+html[data-mode="latte"] .gemini-ascii,
+html[data-mode="latte"] .term-link.term-link-gemini {
+  color: #1552cc;
+}
+html[data-mode="latte"] .term-chip.chip-gemini {
+  background: rgba(30, 102, 245, 0.08);
+  border-color: rgba(30, 102, 245, 0.45);
+  color: #1552cc;
+}
+html[data-mode="latte"] .term-chip.chip-gemini:hover {
+  background: rgba(30, 102, 245, 0.16);
+  border-color: #1552cc;
+  color: #0e3fa3;
+}
+.gemini-buddy {
+  position: fixed;
+  right: 156px;
+  bottom: calc(var(--statusbar-h) + 74px);
+  z-index: 66;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  animation: gemini-pop 0.48s cubic-bezier(0.22, 1.4, 0.36, 1), gemini-float 1.6s ease-in-out 0.48s infinite;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.gemini-buddy.leaving {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+.gemini-bubble {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(24, 27, 44, 0.94);
+  border: 1px solid rgba(138, 173, 244, 0.62);
+  color: #8aadf4;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(8, 9, 18, 0.55), 0 0 12px rgba(138, 173, 244, 0.24);
+}
+.gemini-body {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(30, 34, 56, 0.92);
+  border: 1px solid rgba(183, 189, 248, 0.46);
+  color: #b7bdf8;
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-shadow: 0 0 10px rgba(138, 173, 244, 0.52);
+}
+html[data-mode="latte"] .gemini-bubble,
+html[data-mode="latte"] .gemini-body {
+  background: rgba(239, 241, 245, 0.96);
+  border-color: rgba(30, 102, 245, 0.48);
+  color: #1552cc;
+  text-shadow: none;
+  box-shadow: 0 6px 18px rgba(76, 79, 105, 0.18);
+}
+html.gemini-antigravity .hero-card,
+html.gemini-antigravity .terminal-window {
+  animation: geminiZeroG 1.8s ease-in-out infinite;
+  border-color: rgba(138, 173, 244, 0.58);
+  box-shadow: 0 18px 46px rgba(138, 173, 244, 0.22), 0 0 0 1px rgba(183, 189, 248, 0.34) inset;
+}
+html[data-mode="latte"].gemini-antigravity .hero-card,
+html[data-mode="latte"].gemini-antigravity .terminal-window {
+  border-color: rgba(30, 102, 245, 0.5);
+  box-shadow: 0 14px 36px rgba(30, 102, 245, 0.18), 0 0 0 1px rgba(30, 102, 245, 0.24) inset;
+}
+@keyframes gemini-pop {
+  from { opacity: 0; transform: translateY(22px) scale(0.65); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes gemini-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@keyframes geminiZeroG {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
 @media (max-width: 680px) {
   .claude-buddy {
     right: 36px;
     bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
+  .gemini-buddy {
+    left: 14px;
+    right: auto;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .gemini-bubble {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+  .gemini-body {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .claude-buddy {
+  .claude-buddy,
+  .gemini-buddy,
+  html.gemini-antigravity .hero-card,
+  html.gemini-antigravity .terminal-window {
     animation: none;
   }
 }

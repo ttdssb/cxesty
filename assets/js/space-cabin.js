@@ -804,9 +804,9 @@
     img.decoding = "async";
     try {
       const root = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
-      img.src = new URL("assets/img/miu/miu_sprite.png?v=39", root).href;
+      img.src = new URL("assets/img/miu/miu_sprite.png?v=40", root).href;
     } catch (_) {
-      img.src = imgUrl("miu/miu_sprite.png?v=39");
+      img.src = imgUrl("miu/miu_sprite.png?v=40");
     }
     miuSpriteImg = img;
   }
@@ -2061,7 +2061,7 @@
       e.target &&
       e.target.closest &&
       e.target.closest(
-        "a, button, input, textarea, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .gb-composer, .gb-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock, .vinyl-screensaver, .pulse-card, .memos-box, .auto-toc, .egg-pet-cat, .egg-bsod, .shadow-overlay, .shadow-whisper-btn, .claude-buddy, .lab-overlay, .lab-wm-layer, .lab-wm-win, .lab-wm-dock, .miu-dock, .miu-modal, .miu-breach-hud, .miu-lightbox, .miu-pod, .miu-term-box, .miu-showcase, .miu-dossier-card, .miu-art-card, .pro-overlay, #cxesty-boot, #festival-modal, #ny-egg-overlay, #sb-festival"
+        "a, button, input, textarea, .hero-card, .terminal-window, .tele-card, .project-card, .post-item, .glass-panel, .article-card, .gb-composer, .gb-card, .modal-box, .cinema-frame, .topbar, .statusbar, .about-drawer, .drawer-backdrop, .about-edge-tab, .vinyl-dock, .vinyl-screensaver, .pulse-card, .memos-box, .auto-toc, .egg-pet-cat, .egg-bsod, .shadow-overlay, .shadow-whisper-btn, .claude-buddy, .gemini-buddy, .lab-overlay, .lab-wm-layer, .lab-wm-win, .lab-wm-dock, .miu-dock, .miu-modal, .miu-breach-hud, .miu-lightbox, .miu-pod, .miu-term-box, .miu-showcase, .miu-dossier-card, .miu-art-card, .pro-overlay, #cxesty-boot, #festival-modal, #ny-egg-overlay, #sb-festival"
       )
     ) {
       return;
