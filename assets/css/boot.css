@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v35)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v36)
    - Always dark BIOS-scoped even when html[data-mode="latte"] is active
    - Anti-FOUC boot-pending guard (cleared immediately by bootloader.js or
      1500ms inline safety timeout in index.html)
@@ -140,6 +140,27 @@ html[data-mode="latte"] #cxesty-boot {
   letter-spacing: 0.06em;
   color: var(--boot-pink);
   text-shadow: 0 0 12px rgba(245, 194, 231, 0.3);
+}
+
+.boot-uefi-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.boot-uefi-fest {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--boot-yellow);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(238, 212, 159, 0.42);
+  background: rgba(238, 212, 159, 0.12);
+}
+
+.boot-uefi-fest[hidden] {
+  display: none;
 }
 
 .boot-uefi-tag {

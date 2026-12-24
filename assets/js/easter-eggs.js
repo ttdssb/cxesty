@@ -383,6 +383,51 @@
     g.font = "700 20px Consolas, monospace";
     g.fillText(rank, 74, 265);
 
+    // New Year Fireworks Voyager stamp cleanly beside Rank pill (x:432..614, y:236..280)
+    // Clear of Rank pill (..416), ASCII Kitty (635..), ★ ARCADE ACE (y:314..368), slots & barcode
+    const nyVoyager =
+      (window.CxestyFestivals && window.CxestyFestivals.isNyVoyager && window.CxestyFestivals.isNyVoyager()) ||
+      (() => {
+        try {
+          return localStorage.getItem("cxesty_ny_voyager") === "1";
+        } catch (_) {
+          return false;
+        }
+      })();
+    if (nyVoyager) {
+      let nyYr = "2027";
+      try {
+        nyYr = localStorage.getItem("cxesty_ny_voyager_year") || "2027";
+      } catch (_) {}
+      const vx = 432;
+      const vy = 236;
+      const vw = 182;
+      const vh = 44;
+      g.save();
+      g.fillStyle = "rgba(198, 160, 246, 0.16)";
+      g.fillRect(vx, vy, vw, vh);
+      g.strokeStyle = "#f5c2e7";
+      g.lineWidth = 2;
+      g.strokeRect(vx, vy, vw, vh);
+      g.strokeStyle = "rgba(238, 212, 159, 0.42)";
+      g.lineWidth = 1;
+      g.strokeRect(vx + 3, vy + 3, vw - 6, vh - 6);
+      // 4px pixel celebration corners
+      g.fillStyle = "#eed49f";
+      g.fillRect(vx - 2, vy - 2, 4, 4);
+      g.fillRect(vx + vw - 2, vy - 2, 4, 4);
+      g.fillRect(vx - 2, vy + vh - 2, 4, 4);
+      g.fillRect(vx + vw - 2, vy + vh - 2, 4, 4);
+      g.textAlign = "center";
+      g.fillStyle = "#eed49f";
+      g.font = "800 14px Consolas, monospace";
+      g.fillText(`🎆 ${nyYr} VOYAGER`, vx + vw / 2, vy + 20, vw - 14);
+      g.fillStyle = "#f5c2e7";
+      g.font = "700 10px Consolas, monospace";
+      g.fillText("NEW YEAR FIREWORKS", vx + vw / 2, vy + 35, vw - 14);
+      g.restore();
+    }
+
     // ASCII Kitty seal on right
     g.fillStyle = accent2;
     g.font = "700 26px Consolas, monospace";
@@ -1019,6 +1064,13 @@
   };
 
   window.addEventListener("cxesty:arcade-ace", () => {
+    if (trophyModal && trophyModal.classList.contains("open")) {
+      const inp = document.getElementById("egg-pass-name");
+      drawOrbitalPass((inp && inp.value) || getSavedPassName());
+    }
+  });
+
+  window.addEventListener("cxesty:ny-voyager", () => {
     if (trophyModal && trophyModal.classList.contains("open")) {
       const inp = document.getElementById("egg-pass-name");
       drawOrbitalPass((inp && inp.value) || getSavedPassName());

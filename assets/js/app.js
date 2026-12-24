@@ -885,6 +885,8 @@
             `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     Cycle Space Cabin Miu (drift / peek / off) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       Summon Little Claude, hehe-meow ✻\n` +
             `  <span class="term-cmd" style="color:var(--teal)">reboot</span>       Reboot into Catppuccin GRUB2 Multi-OS Bootloader (grub/bios) ⏻\n` +
+            `  <span class="term-cmd" style="color:var(--green)">festival</span>     Switch 8 UTC+8 holiday themes (festival xmas/cny/auto/off) 🎄\n` +
+            `  <span class="term-cmd" style="color:var(--yellow)">newyear</span>      Launch New Year 10s Countdown & Pixel Fireworks Egg (2027) 🎆\n` +
             `  <span class="term-cmd">clear</span>        Clear terminal`
           : `<span class="term-key">可用命令:</span>\n` +
             `  <span class="term-cmd">omfetch</span>      显示系统名片与 Catppuccin 色板\n` +
@@ -917,6 +919,8 @@
             `  <span class="term-cmd" style="color:var(--teal)">miucabin</span>     切换太空舱窗外未寻模式 (漂浮 / 贴窗 / 隐藏) 🛸\n` +
             `  <span class="term-cmd" style="color:var(--peach)">claude</span>       召唤小 Claude · 嘻嘻喵 ✻\n` +
             `  <span class="term-cmd" style="color:var(--teal)">reboot</span>       重启进入 Catppuccin GRUB2 多系统开机引导 (grub/bios) ⏻\n` +
+            `  <span class="term-cmd" style="color:var(--green)">festival</span>     切换 8 大节日主题 (festival xmas/cny/auto/off) 🎄\n` +
+            `  <span class="term-cmd" style="color:var(--yellow)">newyear</span>      启动跨年 10 秒倒计时与像素烟花彩蛋 (2027/fireworks) 🎆\n` +
             `  <span class="term-cmd">clear</span>        清空终端屏幕`
       );
     } else if (bin === "lang" || bin === "en" || bin === "zh" || bin === "english" || lower === "中文") {
@@ -1143,6 +1147,42 @@
         appendTermHtml(`<span class="term-ok">${t("🌌 正在展开全站交互知识星图（可拖拽节点与 PJAX 跃迁）...", "🌌 Opening interactive Knowledge Constellation Graph...")}</span>`);
       } else {
         appendTermHtml(`<span class="term-muted">${t("知识星图模块尚未就绪。", "Knowledge Graph module is not ready yet.")}</span>`);
+      }
+    } else if (bin === "festival" || bin === "holiday") {
+      if (window.CxestyFestivals) {
+        const arg = parts[1] || "";
+        if (!arg) {
+          window.CxestyFestivals.openPicker();
+          appendTermHtml(`<span class="term-ok">${t("🎄 已打开 8 大节日主题切换器（北京时间 UTC+8 自动适配）。", "🎄 Opened Seasonal Holiday Theme Picker (UTC+8 auto-detect).")}</span>`);
+        } else if (window.CxestyFestivals.setTheme(arg, false)) {
+          const act = window.CxestyFestivals.getActive();
+          const ov = window.CxestyFestivals.getOverride();
+          appendTermHtml(
+            ov === "off"
+              ? `<span class="term-muted">${t("🚫 节日氛围特效已关闭。", "🚫 Holiday effects disabled.")}</span>`
+              : act
+              ? `<span class="term-ok">${act.icon} ${t("已激活节日主题：", "Active holiday theme: ")}${isEn() ? act.nameEn : act.nameZh} (${ov})</span>`
+              : `<span class="term-ok">${t("🤖 已恢复北京时间自动检测（今日无预设节日）。", "🤖 Restored auto UTC+8 detection (no active holiday today).")}</span>`
+          );
+        } else {
+          appendTermHtml(
+            `<span class="term-err">${t("未知节日参数：", "Unknown holiday: ")}${escapeHtml(arg)}</span> <span class="term-muted">(auto / off / xmas / newyear / cny / valentine / sakura / aprilfools / midautumn / halloween)</span>`
+          );
+        }
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("节日模块尚未就绪。", "Holiday module is not ready yet.")}</span>`);
+      }
+    } else if (bin === "xmas" || bin === "christmas") {
+      if (window.CxestyFestivals) {
+        window.CxestyFestivals.setTheme("xmas", false);
+        appendTermHtml(`<span class="term-ok">${t("🎄 圣诞像素飘雪与暖光星灯已激活！Merry Christmas ✦", "🎄 Christmas pixel snowfall & warm lights activated! Merry Christmas ✦")}</span>`);
+      }
+    } else if (bin === "newyear" || bin === "2027" || bin === "fireworks" || bin === "kuanian") {
+      if (window.CxestyFestivals && window.CxestyFestivals.launchNewYearShow) {
+        window.CxestyFestivals.launchNewYearShow(true);
+        appendTermHtml(`<span class="term-cmd">${t("🎆 正在启动跨年 10 秒全息倒计时与像素烟花交响乐！", "🎆 Launching New Year 10s Holographic Countdown & Pixel Fireworks!")}</span>`);
+      } else {
+        appendTermHtml(`<span class="term-muted">${t("跨年烟花模块尚未就绪。", "New Year fireworks module is not ready yet.")}</span>`);
       }
     } else if (bin === "reboot" || bin === "grub" || bin === "bios" || bin === "boot") {
       appendTermHtml(
@@ -1807,7 +1847,7 @@
   }
 
   function bindPageLocalInputs() {
-    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "reboot", "grub", "bios", "boot", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
     const termInput = document.getElementById("term-input");
     if (termInput && !termInput.dataset.bound) {
       termInput.dataset.bound = "1";
@@ -1902,6 +1942,9 @@
     }
     if (window.CxestyPro && window.CxestyPro.syncPage) {
       window.CxestyPro.syncPage();
+    }
+    if (window.CxestyFestivals && window.CxestyFestivals.syncPage) {
+      window.CxestyFestivals.syncPage();
     }
   }
 
@@ -2129,6 +2172,8 @@
       { label: t("🌌 交互知识星图 · Knowledge Constellation Graph", "🌌 Knowledge Constellation Graph"), tag: "graph", keywords: ["graph", "map", "constellation", "星图", "知识"], run: () => window.CxestyPro && window.CxestyPro.openGraph() },
       { label: t("🛰️ 3D 实时昼夜轨道地球仪 · Orbital Globe", "🛰️ 3D Real-Time Day/Night Orbital Globe"), tag: "globe", keywords: ["globe", "earth", "3d", "地球", "昼夜"], run: () => window.CxestyArcade && window.CxestyArcade.openGlobe() },
       { label: t("🔌 重启进入 GRUB 开机引导 (Reboot / BIOS)", "🔌 Reboot into GRUB2 Multi-OS Bootloader (BIOS)"), tag: "boot", keywords: ["reboot", "grub", "bios", "boot", "os", "重启", "开机", "系统"], run: () => window.CxestyBoot && window.CxestyBoot.reboot() },
+      { label: t("🎄 节日主题切换器 · 8 大节日 / 自动适配", "🎄 Holiday Theme Switcher · 8 Festivals / Auto (UTC+8)"), tag: "festival", keywords: ["festival", "holiday", "xmas", "christmas", "cny", "sakura", "midautumn", "halloween", "valentine", "节日", "圣诞", "春节", "樱花", "中秋", "万圣", "情人节"], run: () => window.CxestyFestivals && window.CxestyFestivals.openPicker() },
+      { label: t("🎆 跨年 10 秒倒计时与像素烟花彩蛋 (New Year Egg)", "🎆 New Year 10s Countdown & Pixel Fireworks Egg"), tag: "newyear", keywords: ["newyear", "2027", "fireworks", "kuanian", "countdown", "跨年", "烟花", "倒计时", "彩蛋"], run: () => window.CxestyFestivals && window.CxestyFestivals.launchNewYearShow(true) },
       { label: t("切换语言 · Switch to English (中 / EN)", "Switch Language · 切换回中文 (EN / 中)"), tag: "lang", run: () => window.CxestyI18n && window.CxestyI18n.toggle() },
       { label: t("返回首页 · Orbital Station", "Home · Orbital Station"), tag: "nav", run: () => softNavigate(rel("")) },
       { label: t("浏览开源项目 · Projects", "Browse Projects"), tag: "section", run: () => softNavigate(rel("#projects")) },
@@ -2341,12 +2386,12 @@
 
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      if (document.querySelector("#cxesty-boot.open")) return;
+      if (document.querySelector("#cxesty-boot.open, #ny-egg-overlay.open")) return;
       e.preventDefault();
       if (paletteModal && paletteModal.classList.contains("open")) closePalette();
       else openPalette();
     } else if (e.key === "Escape") {
-      if (document.querySelector(".pro-overlay.open, #cxesty-boot.open")) return;
+      if (document.querySelector(".pro-overlay.open, #cxesty-boot.open, #ny-egg-overlay.open, #festival-modal.open")) return;
       closePalette();
       closeDiag();
       if (document.documentElement.classList.contains("immersive-wallpaper")) {

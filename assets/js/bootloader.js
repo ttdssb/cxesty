@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v35)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v36)
    - Auto-shows ONLY on fresh session at homepage root (or ?boot=1)
    - Never blocks shared subpage deep links (/posts/..., /miu/, etc.)
    - Real non-blocking Tier 1 (13 core images/JSON) + Tier 2 per-OS speculative
@@ -97,11 +97,11 @@
     "assets/img/space-poster.webp",
     "assets/img/avatar-glitch.webp",
     "assets/img/perflite-cat.webp",
-    "assets/img/miu/miu_flat.png?v=35",
-    "assets/img/miu/miu_glitch.png?v=35",
-    "assets/img/miu/miu_dissoc.png?v=35",
-    "assets/img/miu/miu_breach.png?v=35",
-    "assets/img/miu/miu_avatar.png?v=35",
+    "assets/img/miu/miu_flat.png?v=36",
+    "assets/img/miu/miu_glitch.png?v=36",
+    "assets/img/miu/miu_dissoc.png?v=36",
+    "assets/img/miu/miu_breach.png?v=36",
+    "assets/img/miu/miu_avatar.png?v=36",
   ];
 
   const CORE_DATA = [
@@ -310,7 +310,7 @@
   }
 
   function fmtSwLogLine(stats) {
-    return `Service Worker cxesty-orbital-v35: ${stats.swActive ? "HIT (offline-ready)" : "REGISTERING"}.`;
+    return `Service Worker cxesty-orbital-v36: ${stats.swActive ? "HIT (offline-ready)" : "REGISTERING"}.`;
   }
 
   /* ------------------------------------------------------------------------
@@ -328,7 +328,7 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=macchiato cabin=7layer vinyl=25 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v35.img",
+        "initrd  /boot/initramfs-cxesty-v36.img",
       logs: [
         { tag: "OK", text: "Mounting Catppuccin Macchiato 24-bit palette..." },
         { tag: "OK", text: "Initializing 7-layer Space Cabin 1024x576 pixel canvas..." },
@@ -352,7 +352,7 @@
       params:
         "set root=(hd0,gpt1)\n" +
         "linux   /boot/vmlinuz-6.12-cxesty root=LABEL=ORBITAL_OS ro theme=latte contrast=high daylight=1 quiet\n" +
-        "initrd  /boot/initramfs-cxesty-v35.img",
+        "initrd  /boot/initramfs-cxesty-v36.img",
       logs: [
         { tag: "OK", text: "Loading Catppuccin Latte daylight color table (#EFF1F5)..." },
         { tag: "OK", text: "Calibrating high-contrast typography & sakura accents..." },
@@ -551,6 +551,7 @@
   let menuStageEl = null;
   let logStageEl = null;
   let menuFrameEl = null;
+  let uefiFestEl = null;
   let cacheTextEl = null;
   let cacheFillEl = null;
   let descTextEl = null;
@@ -593,6 +594,10 @@
     if (window.CxestyPro) {
       if (typeof window.CxestyPro.closeSequencer === "function") window.CxestyPro.closeSequencer();
       if (typeof window.CxestyPro.closeGraph === "function") window.CxestyPro.closeGraph();
+    }
+    if (window.CxestyFestivals) {
+      if (typeof window.CxestyFestivals.closePicker === "function") window.CxestyFestivals.closePicker();
+      if (typeof window.CxestyFestivals.closeNewYearShow === "function") window.CxestyFestivals.closeNewYearShow();
     }
     document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
     document.documentElement.classList.remove("immersive-wallpaper");
@@ -648,8 +653,11 @@
     overlay.innerHTML = `
       <div class="boot-shell" id="boot-panel" tabindex="-1">
         <div class="boot-uefi-top">
-          <span class="boot-uefi-brand">CXESTYLAPTOP UEFI BIOS v3.50 · ORBITAL FIRMWARE</span>
-          <span class="boot-uefi-tag">SECURE BOOT: CATPPUCCIN</span>
+          <span class="boot-uefi-brand">CXESTYLAPTOP UEFI BIOS v3.60 · ORBITAL FIRMWARE</span>
+          <span class="boot-uefi-tags">
+            <span class="boot-uefi-fest" id="boot-uefi-fest" hidden></span>
+            <span class="boot-uefi-tag">SECURE BOOT: CATPPUCCIN</span>
+          </span>
         </div>
         <div class="boot-post-line">
           <span>CPU: INTP-CORE @ 3.25GHz (NOPLAN)</span>
@@ -702,6 +710,7 @@
     menuStageEl = overlay.querySelector("#boot-menu-stage");
     logStageEl = overlay.querySelector("#boot-log-stage");
     menuFrameEl = overlay.querySelector("#boot-menu-frame");
+    uefiFestEl = overlay.querySelector("#boot-uefi-fest");
     cacheTextEl = overlay.querySelector("#boot-cache-text");
     cacheFillEl = overlay.querySelector("#boot-cache-fill");
     descTextEl = overlay.querySelector("#boot-desc-text");
@@ -857,6 +866,17 @@
         : `<kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>1-6</kbd> 直达 · <kbd>Enter</kbd> 启动 · <kbd>e</kbd> 核参 · <kbd>Esc</kbd> 默认`;
     }
     if (elSkipChk) elSkipChk.checked = getSkipPref();
+    if (uefiFestEl) {
+      const fest = window.CxestyFestivals && typeof window.CxestyFestivals.getActive === "function"
+        ? window.CxestyFestivals.getActive()
+        : null;
+      if (fest) {
+        uefiFestEl.hidden = false;
+        uefiFestEl.textContent = `${fest.icon} ${en ? fest.nameEn.toUpperCase() : fest.nameZh}`;
+      } else {
+        uefiFestEl.hidden = true;
+      }
+    }
     renderCountdownUi();
     renderCacheTelemetry();
   }
