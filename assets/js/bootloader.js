@@ -1,12 +1,13 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v41)
-   - Auto-shows ONLY on fresh session at homepage root (or ?boot=1)
-   - Never blocks shared subpage deep links (/posts/..., /miu/, etc.)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v43)
+   - Auto-shows once per 24-hour TTL at homepage root (or ?boot=1)
+   - Never blocks shared subpage deep links (/posts/..., /miu/, #beat=, #shadow, #0300)
    - Safe early execution right after core.js (paints immediately!)
    - Non-blocking Tier 1 (deduped core images/JSON) + Tier 2 per-OS prefetch
      respecting navigator.connection.saveData
    - 6 real bootable OS entries + live kernel-params inspector (`e`)
    - 15-second auto-boot countdown (pauses on any keyboard/click/touch action)
+   - 1-click Skip / Esc instant dismissal (no waiting)
    - Readable ~2.3s Linux systemd [ OK ] boot log with live cache/SW metrics
    - Dynamic statusbar ⏻ reboot button across all 11 pages
    - Pure LF, zero external CDNs, bilingual 中/EN, full inert a11y
@@ -18,7 +19,7 @@
   window.__cxestyBootLoaded = true;
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "41";
+  const VER = (core && core.version) || "43";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
@@ -29,8 +30,9 @@
     Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const nowMs = () => (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now());
 
-  const KEY_SEEN = "cxesty_boot_seen";
+  const KEY_LAST_TS = "cxesty_boot_last_ts";
   const KEY_SKIP = "cxesty_boot_skip";
+  const COOLDOWN_MS = 24 * 60 * 60 * 1000; // 86400000 ms (24 hours)
 
   function storageGet(store, key) {
     try {
@@ -43,7 +45,32 @@
   function storageSet(store, key, val) {
     try {
       store.setItem(key, val);
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getLastBootTs() {
+    let raw = storageGet(localStorage, KEY_LAST_TS);
+    if (raw === null) raw = storageGet(sessionStorage, KEY_LAST_TS);
+    if (!raw) return 0;
+    const ts = Number(raw);
+    return Number.isFinite(ts) && ts > 0 ? ts : 0;
+  }
+
+  function recordBootSeen() {
+    const now = String(Date.now());
+    if (!storageSet(localStorage, KEY_LAST_TS, now)) {
+      storageSet(sessionStorage, KEY_LAST_TS, now);
+    }
+  }
+
+  function isWithinCooldown() {
+    const ts = getLastBootTs();
+    if (!ts) return false;
+    const delta = Date.now() - ts;
+    return delta >= 0 && delta < COOLDOWN_MS;
   }
 
   function getSkipPref() {
@@ -95,8 +122,8 @@
     if (hasForceBootQuery()) return true;
     if (!isHomepageRoot()) return false;
     if (hasDeepLinkHash()) return false;
-    if (storageGet(sessionStorage, KEY_SEEN) === "1") return false;
     if (getSkipPref()) return false;
+    if (isWithinCooldown()) return false;
     return true;
   }
 
@@ -579,6 +606,7 @@
   let paramsPreEl = null;
   let timerTextEl = null;
   let progressFillEl = null;
+  let bootSkipNowBtn = null;
   let bootGoBtn = null;
   let keysHintEl = null;
   let skipTextEl = null;
@@ -713,6 +741,7 @@
               <div class="boot-timer-text" id="boot-timer-text"></div>
               <div class="boot-progress-track"><div class="boot-progress-fill" id="boot-progress-fill"></div></div>
             </div>
+            <button type="button" class="boot-tool-btn" id="boot-skip-now-btn" data-boot-skip="1" style="justify-content:center;min-height:38px;padding:6px 12px;">⏭ 跳过 [Esc]</button>
             <button type="button" class="boot-go-btn" id="boot-go-btn">⏎ 启动选中系统</button>
           </div>
           <div class="boot-footer">
@@ -749,6 +778,7 @@
     paramsPreEl = overlay.querySelector("#boot-params-pre");
     timerTextEl = overlay.querySelector("#boot-timer-text");
     progressFillEl = overlay.querySelector("#boot-progress-fill");
+    bootSkipNowBtn = overlay.querySelector("#boot-skip-now-btn");
     bootGoBtn = overlay.querySelector("#boot-go-btn");
     keysHintEl = overlay.querySelector("#boot-keys-hint");
     skipTextEl = overlay.querySelector("#boot-skip-text");
@@ -806,6 +836,13 @@
 
       return btn;
     });
+
+    if (bootSkipNowBtn) {
+      bootSkipNowBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        skipNow();
+      });
+    }
 
     bootGoBtn.addEventListener("click", (e) => {
       if (phase !== "menu") return;
@@ -889,13 +926,17 @@
       paramsBtn.classList.toggle("active", paramsVisible);
       paramsBtn.textContent = t("e 核参", "e Params");
     }
+    if (bootSkipNowBtn) {
+      bootSkipNowBtn.textContent = t("⏭ 跳过 [Esc]", "⏭ Skip [Esc]");
+      bootSkipNowBtn.setAttribute("aria-label", t("立即跳过开机引导", "Skip bootloader immediately"));
+    }
     if (bootGoBtn) bootGoBtn.textContent = t("⏎ 启动选中系统", "⏎ Boot Selected");
     if (skipTextEl) skipTextEl.textContent = t("下次跳过开机引导", "Skip on next visit");
     if (langBtn) langBtn.textContent = en ? "🌐 中文" : "🌐 EN";
     if (keysHintEl) {
       keysHintEl.innerHTML = en
-        ? `<kbd>↑</kbd><kbd>↓</kbd> Select · <kbd>1-6</kbd> Jump · <kbd>Enter</kbd> Boot · <kbd>e</kbd> Params · <kbd>Esc</kbd> Default`
-        : `<kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>1-6</kbd> 直达 · <kbd>Enter</kbd> 启动 · <kbd>e</kbd> 核参 · <kbd>Esc</kbd> 默认`;
+        ? `<kbd>↑</kbd><kbd>↓</kbd> Select · <kbd>1-6</kbd> Jump · <kbd>Enter</kbd> Boot · <kbd>e</kbd> Params · <kbd>Esc</kbd> Skip`
+        : `<kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>1-6</kbd> 直达 · <kbd>Enter</kbd> 启动 · <kbd>e</kbd> 核参 · <kbd>Esc</kbd> 跳过`;
     }
     if (elSkipChk) elSkipChk.checked = getSkipPref();
     if (uefiFestEl) {
@@ -980,11 +1021,18 @@
     prevFocus = null;
   }
 
+  function skipNow() {
+    if (!openState) return;
+    clearBootTimers();
+    recordBootSeen();
+    closeOverlay();
+  }
+
   function finishBoot(idx) {
     if (!openState) return;
     const entry = OS_ENTRIES[idx] || OS_ENTRIES[0];
     clearBootTimers();
-    storageSet(sessionStorage, KEY_SEEN, "1");
+    recordBootSeen();
     closeOverlay();
     try {
       if (typeof entry.boot === "function") entry.boot();
@@ -993,6 +1041,7 @@
 
   function triggerBoot(idx, fromUserGesture) {
     if (!openState || phase === "booting") return;
+    recordBootSeen();
     pendingBootIdx = OS_ENTRIES[idx] ? idx : 0;
     clearBootTimers();
     const entry = OS_ENTRIES[pendingBootIdx];
@@ -1049,6 +1098,7 @@
     ensureOverlay();
     clearBootTimers();
     closePeerOverlays();
+    recordBootSeen();
 
     prevFocus = document.activeElement;
     openState = true;
@@ -1151,7 +1201,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         pauseCountdown();
-        finishBoot(0);
+        skipNow();
       }
     },
     { capture: true }
@@ -1167,7 +1217,7 @@
           finishBoot(pendingBootIdx);
         } else {
           pauseCountdown();
-          finishBoot(0);
+          skipNow();
         }
       }
     );
@@ -1203,10 +1253,14 @@
   window.CxestyBoot = {
     open,
     reboot,
+    skip: skipNow,
     close: closeOverlay,
     isOpen: () => openState,
     getSkipPref,
     setSkipPref,
+    getLastBootTs,
+    isWithinCooldown,
+    COOLDOWN_MS,
     getPreloadStats,
   };
 

@@ -1,30 +1,30 @@
 /* ==========================================================================
-   CXESTY ON TOP — China-Resilient Service Worker (v42)
-   - Slim PRECACHE (<= 700 KB): core shell, 6 eager CSS, critical boot JS & icons
+   CXESTY ON TOP — China-Resilient Service Worker (v43)
+   - Slim PRECACHE (<= 700 KB): core shell, 6 eager CSS, critical boot JS, playlist.json & icons
    - Versioned static assets (?v=N): Cache-First (caches lazy modules on first use)
    - HTML navigations & unversioned JSON: Fast Network-First w/ AbortController
-     (2000ms HTML / 1500ms JSON, zero duplicate retry fetch, clean offline fallback)
+     (3000ms HTML / 4500ms JSON, zero duplicate retry fetch, clean offline fallback)
    - Unversioned images / manifest: Stale-While-Revalidate (with waitUntil)
    - REDLINE: Always bypasses .m4a / .mp3 and HTTP Range requests natively!
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v42";
+const CACHE_NAME = "cxesty-orbital-v43";
 const PRECACHE = [
   "./",
   "./manifest.webmanifest",
-  "./favicon.png?v=42",
-  "./icon-192.png?v=42",
-  "./assets/css/main.css?v=42",
-  "./assets/css/plus.css?v=42",
-  "./assets/css/miu.css?v=42",
-  "./assets/css/miu-v5-upgrade.css?v=42",
-  "./assets/css/boot.css?v=42",
-  "./assets/css/festivals.css?v=42",
-  "./assets/js/core.js?v=42",
-  "./assets/js/bootloader.js?v=42",
-  "./assets/js/i18n.js?v=42",
-  "./assets/js/station-plus.js?v=42",
-  "./assets/js/app.js?v=42",
-  "./assets/img/avatar-glitch.webp",
+  "./favicon.png?v=43",
+  "./icon-192.png?v=43",
+  "./assets/css/main.css?v=43",
+  "./assets/css/plus.css?v=43",
+  "./assets/css/miu.css?v=43",
+  "./assets/css/miu-v5-upgrade.css?v=43",
+  "./assets/css/boot.css?v=43",
+  "./assets/css/festivals.css?v=43",
+  "./assets/js/core.js?v=43",
+  "./assets/js/bootloader.js?v=43",
+  "./assets/js/i18n.js?v=43",
+  "./assets/js/station-plus.js?v=43",
+  "./assets/js/app.js?v=43",
+  "./assets/data/playlist.json",
 ];
 
 self.addEventListener("install", (event) => {
@@ -107,7 +107,7 @@ self.addEventListener("fetch", (event) => {
 
   // 2. HTML navigations & unversioned JSON: Fast Network-First w/ real AbortController timeout
   if (isHtmlNav || isDataJson) {
-    const timeoutMs = isDataJson ? 1500 : 2000;
+    const timeoutMs = isDataJson ? 4500 : 3000;
     event.respondWith(
       fetchWithAbortTimeout(req, timeoutMs)
         .then((res) => {

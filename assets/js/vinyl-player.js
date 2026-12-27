@@ -560,14 +560,21 @@
      Silent Local Preload of playlist.json -> Unified 25-Track Queue
      (Same-origin 4 KB precached JSON; ZERO external network calls on load!)
      ------------------------------------------------------------------------ */
+  function fetchPlaylistOnce() {
+    return fetch(rel("assets/data/playlist.json"), { cache: "default" }).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    });
+  }
+
   function loadPlaylistData() {
     if (ncmData) return Promise.resolve(ncmData);
     if (ncmFetchPromise) return ncmFetchPromise;
-    ncmFetchPromise = fetch(rel("assets/data/playlist.json"))
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
+    ncmFetchPromise = fetchPlaylistOnce()
+      .catch(
+        () =>
+          new Promise((resolve) => setTimeout(resolve, 350)).then(() => fetchPlaylistOnce())
+      )
       .then((data) => {
         const list = data && Array.isArray(data.tracks) ? data.tracks : [];
         ncmData = {

@@ -2483,7 +2483,7 @@
 
             <div class="ny-omfetch-grid">
               <div class="ny-mascots">
-                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=42")}" alt="Miu-3250 v5" width="58" height="87">
+                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=43")}" alt="Miu-3250 v5" width="58" height="87">
                 <div class="ny-mascot-side">
                   <pre class="ny-ascii-cat" aria-hidden="true"> /\\_/\\
 ( ^ω^ )

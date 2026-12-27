@@ -17,9 +17,9 @@
   <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=42">
-  <link rel="icon" href="./favicon.ico?v=42" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=42">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=43">
+  <link rel="icon" href="./favicon.ico?v=43" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=43">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,14 +28,14 @@
 
   <style>html{background:#131420;color:#cad3f5}body{background:transparent}</style>
   <script>
-    (function(){try{var p=location.pathname.replace(/index\.html$/,""),h=p==="/"||p==="/cxesty/"||p==="/cxesty"||location.protocol==="file:",f=/(?:^|[?&])boot=1(?:&|$)/.test(location.search);if(f||(h&&sessionStorage.getItem("cxesty_boot_seen")!=="1"&&localStorage.getItem("cxesty_boot_skip")!=="1")){document.documentElement.classList.add("boot-pending");setTimeout(function(){document.documentElement.classList.remove("boot-pending");},1500);}}catch(_){}})();
+    (function(){try{var p=location.pathname.replace(/index\.html$/,""),h=p==="/"||p==="/cxesty/"||p==="/cxesty"||location.protocol==="file:",f=/(?:^|[?&])boot=1(?:&|$)/.test(location.search),ts=Number(localStorage.getItem("cxesty_boot_last_ts")||0),cool=ts>0&&(Date.now()-ts)<86400000,dl=/^#(?:beat=|shadow$|0300$)/i.test(location.hash||"");if(f||(h&&!dl&&!cool&&localStorage.getItem("cxesty_boot_skip")!=="1")){document.documentElement.classList.add("boot-pending");setTimeout(function(){document.documentElement.classList.remove("boot-pending");},1500);}}catch(_){}})();
   </script>
-  <link rel="stylesheet" href="./assets/css/main.css?v=42">
-  <link rel="stylesheet" href="./assets/css/plus.css?v=42">
-  <link rel="stylesheet" href="./assets/css/miu.css?v=42">
-  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=42">
-  <link rel="stylesheet" href="./assets/css/boot.css?v=42">
-  <link rel="stylesheet" href="./assets/css/festivals.css?v=42">
+  <link rel="stylesheet" href="./assets/css/main.css?v=43">
+  <link rel="stylesheet" href="./assets/css/plus.css?v=43">
+  <link rel="stylesheet" href="./assets/css/miu.css?v=43">
+  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=43">
+  <link rel="stylesheet" href="./assets/css/boot.css?v=43">
+  <link rel="stylesheet" href="./assets/css/festivals.css?v=43">
 </head>
 <body data-base=".">
   <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
@@ -65,8 +65,6 @@
 
       <nav class="nav-tabs" aria-label="主导航">
         <a class="nav-tab active" href="./"><span class="tab-dot"></span>~/home</a>
-        <a class="nav-tab" href="#projects"><span class="tab-dot"></span>~/projects</a>
-        <a class="nav-tab" href="#cinema"><span class="tab-dot"></span>~/cinema</a>
         <a class="nav-tab" href="./posts/"><span class="tab-dot"></span>~/posts</a>
         <a class="nav-tab" href="./miu/"><span class="tab-dot"></span>~/miu</a>
         <a class="nav-tab" href="./about/"><span class="tab-dot"></span>~/about</a>
@@ -78,7 +76,7 @@
         </button>
         <button id="btn-crt" class="icon-btn" type="button" title="切换 CRT 扫描线">CRT</button>
         <button id="btn-lang" class="icon-btn btn-lang" type="button" title="Switch to English Mode">🌐 <span class="lang-code">EN</span></button>
-        <button id="btn-mode" class="icon-btn" type="button" title="切换配色模式">🎨 Macchiato</button>
+        <button id="btn-mode" class="icon-btn" type="button" title="切换配色模式" aria-label="切换配色模式: Macchiato"><span class="mode-ico">🌙</span><span class="mode-label">Macchiato</span></button>
       </div>
     </div>
   </header>
@@ -180,22 +178,23 @@
               <div class="term-chips">
                 <button class="term-chip" type="button" data-term-cmd="omfetch">omfetch</button>
                 <button class="term-chip" type="button" data-term-cmd="projects">projects</button>
-                <button class="term-chip" type="button" data-term-cmd="meteor">✦ meteor</button>
-                <button class="term-chip" type="button" data-term-cmd="meow">♥ meow</button>
-                <button class="term-chip" type="button" data-term-cmd="ping">⚡ ping</button>
-                <button class="term-chip" type="button" data-term-cmd="vinyl">♫ vinyl</button>
-                <button class="term-chip" type="button" data-term-cmd="komari">🌸 komari</button>
-                <button class="term-chip" type="button" data-term-cmd="eggs">🥚 eggs</button>
                 <button class="term-chip" type="button" data-term-cmd="lab">🧪 lab</button>
-                <button class="term-chip" type="button" data-term-cmd="arcade">🕹️ arcade</button>
-                <button class="term-chip" type="button" data-term-cmd="beat">🎛️ beat</button>
-                <button class="term-chip" type="button" data-term-cmd="graph">🌌 graph</button>
-                <button class="term-chip" type="button" data-term-cmd="globe">🛰️ globe</button>
                 <button class="term-chip chip-miu" type="button" data-term-cmd="miu" title="切换至未寻 Miu-3250 档案频道">🐾 miu</button>
-                <button class="term-chip chip-claude" type="button" data-term-cmd="claude" title="召唤小 Claude · 嘻嘻喵">✻ claude</button>
-                <button class="term-chip chip-gemini" type="button" data-term-cmd="gemini" title="召唤 Gemini · Neon 双星零重力">✦ gemini</button>
-                <button class="term-chip" type="button" data-term-cmd="lang">🌐 lang</button>
                 <button class="term-chip" type="button" data-term-cmd="help">help</button>
+                <button class="term-chip term-chip-more" type="button" data-toggle-more-chips aria-expanded="false">+13 更多</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="meteor">✦ meteor</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="meow">♥ meow</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="ping">⚡ ping</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="vinyl">♫ vinyl</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="komari">🌸 komari</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="eggs">🥚 eggs</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="arcade">🕹️ arcade</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="beat">🎛️ beat</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="graph">🌌 graph</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="globe">🛰️ globe</button>
+                <button class="term-chip term-chip-extra chip-claude" type="button" data-term-cmd="claude" title="召唤小 Claude · 嘻嘻喵">✻ claude</button>
+                <button class="term-chip term-chip-extra chip-gemini" type="button" data-term-cmd="gemini" title="召唤 Gemini · Neon 双星零重力">✦ gemini</button>
+                <button class="term-chip term-chip-extra" type="button" data-term-cmd="lang">🌐 lang</button>
               </div>
             </div>
 
@@ -513,68 +512,6 @@
       </div>
     </section>
 
-    <!-- Miu-3250 Compact OC Portal Banner -->
-    <section id="miu-showcase" class="section miu-showcase-sec">
-      <div class="container">
-        <div class="miu-showcase">
-          <div class="miu-showcase-media">
-            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=42" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
-            <img class="miu-showcase-art" src="./assets/img/miu/v3_5_master_anchor.webp" alt="未寻 Miu-3250 v3.5 立绘定稿锚点" loading="lazy">
-          </div>
-          <div class="miu-showcase-body">
-            <div class="miu-showcase-top">
-              <span class="section-kicker">SECTOR 3-250 · OC ARCHIVE</span>
-              <span id="miu-showcase-band" class="miu-band-pill">FLATLINE · 平线</span>
-            </div>
-            <h2 class="miu-showcase-title">未寻 / Miu-3250 · 网核档案舱</h2>
-            <p class="miu-showcase-desc">
-              驻留在 CX-ORBITAL 扇区 3-250 的低电量二次元观测者（250 KB）——支持左下角常驻看板娘、首页 CH-250 双频道终端、太空舱窗外零重力飘游与独立立绘画廊舱室。
-            </p>
-            <div class="miu-showcase-actions">
-              <button type="button" class="btn btn-primary" data-open-miu-modal>📡 打开 3-250 终端</button>
-              <button type="button" class="btn btn-ghost" data-open-miu-ch="miu">CH-250 切频道</button>
-              <a class="btn btn-ghost" href="./miu/">🏛️ 进入 /miu/ 舱室 →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Orbital Cinema: Multi-Channel Click-to-load Bilibili Player (CH-02 BV1dGUWzAE63 & CH-01 BV1H1N76PEPv) -->
-    <section id="cinema" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">ORBITAL CINEMA · CH-01 / CH-02</div>
-            <h2 class="section-title">太空舱放映室</h2>
-            <p class="section-sub">收录多频道 B 站视频信号源，升级为「点击按需加载」模式，切台零首屏阻塞。</p>
-          </div>
-          <a id="cinema-ext-link" class="btn btn-ghost" href="https://www.bilibili.com/video/BV1dGUWzAE63/" target="_blank" rel="noopener noreferrer">在 Bilibili 打开 ↗</a>
-        </div>
-
-        <div class="cinema-frame">
-          <div class="cinema-bar">
-            <span id="cinema-rec-label">● REC · BILIBILI STREAM // <strong id="cinema-bvid" style="color:var(--pink)">BV1dGUWzAE63</strong></span>
-            <span>LAZY-MOUNT · ZERO INITIAL BLOCKING</span>
-          </div>
-          <div class="cinema-channels" role="tablist" aria-label="放映室信号频道">
-            <button type="button" class="cinema-ch-btn active" role="tab" aria-selected="true" data-cinema-bvid="BV1dGUWzAE63" data-cinema-ch="CH-02" data-cinema-title="【jackzebra - 就是这种感觉】单人翻唱 DIY MV" data-cinema-title-en="[jackzebra - That's The Feeling] Solo Cover DIY MV"><span class="cinema-ch-tag">CH-02 · NEW</span><span class="cinema-ch-name">【jackzebra - 就是这种感觉】单人翻唱 DIY MV</span></button>
-            <button type="button" class="cinema-ch-btn" role="tab" aria-selected="false" data-cinema-bvid="BV1H1N76PEPv" data-cinema-ch="CH-01" data-cinema-title="空间站经典信号 · BV1H1N76PEPv" data-cinema-title-en="Station Classic Stream · BV1H1N76PEPv"><span class="cinema-ch-tag">CH-01</span><span class="cinema-ch-name">空间站经典信号 · BV1H1N76PEPv</span></button>
-          </div>
-          <div id="cinema-stage" class="cinema-stage">
-            <div class="cinema-facade">
-              <button id="btn-play-bili" class="cinema-play" type="button" data-bvid="BV1dGUWzAE63">
-                <span>▶</span><span id="cinema-play-text">接入 B 站高清信号 · 【jackzebra - 就是这种感觉】单人翻唱 DIY MV</span>
-              </button>
-              <p class="cinema-note">
-                国内直连 Bilibili CDN，点击后才加载播放器 iframe，首屏打开速度直接拉满。
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Posts / Transmissions -->
     <section id="posts" class="section">
       <div class="container">
@@ -630,45 +567,120 @@
       </div>
     </section>
 
-    <!-- Aesthetic DNA: VS Code Palette & Desktop Craft -->
-    <section id="setup" class="section">
+    <!-- Miu-3250 Compact OC Portal Banner -->
+    <section id="miu-showcase" class="section miu-showcase-sec">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">AESTHETIC DNA</div>
-            <h2 class="section-title">桌面美学与配色基因</h2>
-            <p class="section-sub">整站视觉直接提取自我的 VS Code Catppuccin Macchiato 自定义主题与 Wallpaper Engine 像素太空舱。</p>
+        <div class="miu-showcase">
+          <div class="miu-showcase-media">
+            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=43" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
+            <img class="miu-showcase-art" src="./assets/img/miu/v3_5_master_anchor.webp" alt="未寻 Miu-3250 v3.5 立绘定稿锚点" loading="lazy">
           </div>
-        </div>
-
-        <div class="dna-grid">
-          <div class="glass-panel">
-            <h3 style="font-size:16px;font-family:var(--font-mono);color:var(--pink);">Catppuccin Macchiato · 点击复制色值</h3>
-            <p style="font-size:13px;color:var(--subtext0);margin-top:4px;">状态栏 / 光标 / 活动标签顶线主色 <code>#F5C2E7</code>，辅以薰衣草紫与星河蓝。</p>
-            <div class="palette-grid">
-              <button class="swatch-btn" type="button" data-hex="#F5C2E7" style="--sw:#F5C2E7"><span class="swatch-chip"></span><span class="swatch-name">Sakura Pink</span><span class="swatch-hex">#F5C2E7</span></button>
-              <button class="swatch-btn" type="button" data-hex="#C6A0F6" style="--sw:#C6A0F6"><span class="swatch-chip"></span><span class="swatch-name">Mauve</span><span class="swatch-hex">#C6A0F6</span></button>
-              <button class="swatch-btn" type="button" data-hex="#8AADF4" style="--sw:#8AADF4"><span class="swatch-chip"></span><span class="swatch-name">Blue</span><span class="swatch-hex">#8AADF4</span></button>
-              <button class="swatch-btn" type="button" data-hex="#8BD5CA" style="--sw:#8BD5CA"><span class="swatch-chip"></span><span class="swatch-name">Teal</span><span class="swatch-hex">#8BD5CA</span></button>
-              <button class="swatch-btn" type="button" data-hex="#A6DA95" style="--sw:#A6DA95"><span class="swatch-chip"></span><span class="swatch-name">Green</span><span class="swatch-hex">#A6DA95</span></button>
-              <button class="swatch-btn" type="button" data-hex="#EED49F" style="--sw:#EED49F"><span class="swatch-chip"></span><span class="swatch-name">Yellow</span><span class="swatch-hex">#EED49F</span></button>
-              <button class="swatch-btn" type="button" data-hex="#F5A97F" style="--sw:#F5A97F"><span class="swatch-chip"></span><span class="swatch-name">Peach</span><span class="swatch-hex">#F5A97F</span></button>
-              <button class="swatch-btn" type="button" data-hex="#24273A" style="--sw:#24273A"><span class="swatch-chip"></span><span class="swatch-name">Base</span><span class="swatch-hex">#24273A</span></button>
+          <div class="miu-showcase-body">
+            <div class="miu-showcase-top">
+              <span class="section-kicker">SECTOR 3-250 · OC ARCHIVE</span>
+              <span id="miu-showcase-band" class="miu-band-pill">FLATLINE · 平线</span>
+            </div>
+            <h2 class="miu-showcase-title">未寻 / Miu-3250 · 网核档案舱</h2>
+            <p class="miu-showcase-desc">
+              驻留在 CX-ORBITAL 扇区 3-250 的低电量二次元观测者（250 KB）——支持左下角常驻看板娘、首页 CH-250 双频道终端、太空舱窗外零重力飘游与独立立绘画廊舱室。
+            </p>
+            <div class="miu-showcase-actions">
+              <button type="button" class="btn btn-primary" data-open-miu-modal>📡 打开 3-250 终端</button>
+              <button type="button" class="btn btn-ghost" data-open-miu-ch="miu">CH-250 切频道</button>
+              <a class="btn btn-ghost" href="./miu/">🏛️ 进入 /miu/ 舱室 →</a>
             </div>
           </div>
-
-          <div class="glass-panel">
-            <h3 style="font-size:16px;font-family:var(--font-mono);color:var(--mauve);">Cxesty's Rig &amp; Rice</h3>
-            <ul class="setup-list">
-              <li><span class="setup-k">VS CODE THEME</span><span class="setup-v">Catppuccin Macchiato + #F5C2E7</span></li>
-              <li><span class="setup-k">FONT FAMILY</span><span class="setup-v">JetBrainsMono NF (Ligatures)</span></li>
-              <li><span class="setup-k">EDITOR FUN</span><span class="setup-v">PowerMode + vscode-pets</span></li>
-              <li><span class="setup-k">SHELL</span><span class="setup-v">PowerShell catppuccin-shell</span></li>
-              <li><span class="setup-k">WALLPAPER</span><span class="setup-v">Space Cabin Pixel + ScreenFetch</span></li>
-              <li><span class="setup-k">CN SPEED</span><span class="setup-v" style="color:var(--teal)">零境外 CDN · WebP + SW 离线缓存</span></li>
-            </ul>
-          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Secondary Deck: Orbital Cinema & Catppuccin Visual DNA -->
+    <section class="section more-station-sec">
+      <div class="container">
+        <details id="more-station" class="more-station-drawer">
+          <summary class="more-station-summary">
+            <span class="more-station-summary-text">🎬 轨道放映室 &amp; 🎨 Catppuccin 视觉基因 · 点击展开</span>
+            <span class="more-station-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="more-station-body">
+            <!-- Orbital Cinema: Multi-Channel Click-to-load Bilibili Player (CH-02 BV1dGUWzAE63 & CH-01 BV1H1N76PEPv) -->
+            <section id="cinema" class="section">
+              <div class="container">
+                <div class="section-head">
+                  <div>
+                    <div class="section-kicker">ORBITAL CINEMA · CH-01 / CH-02</div>
+                    <h2 class="section-title">太空舱放映室</h2>
+                    <p class="section-sub">收录多频道 B 站视频信号源，升级为「点击按需加载」模式，切台零首屏阻塞。</p>
+                  </div>
+                  <a id="cinema-ext-link" class="btn btn-ghost" href="https://www.bilibili.com/video/BV1dGUWzAE63/" target="_blank" rel="noopener noreferrer">在 Bilibili 打开 ↗</a>
+                </div>
+
+                <div class="cinema-frame">
+                  <div class="cinema-bar">
+                    <span id="cinema-rec-label">● REC · BILIBILI STREAM // <strong id="cinema-bvid" style="color:var(--pink)">BV1dGUWzAE63</strong></span>
+                    <span>LAZY-MOUNT · ZERO INITIAL BLOCKING</span>
+                  </div>
+                  <div class="cinema-channels" role="tablist" aria-label="放映室信号频道">
+                    <button type="button" class="cinema-ch-btn active" role="tab" aria-selected="true" data-cinema-bvid="BV1dGUWzAE63" data-cinema-ch="CH-02" data-cinema-title="【jackzebra - 就是这种感觉】单人翻唱 DIY MV" data-cinema-title-en="[jackzebra - That's The Feeling] Solo Cover DIY MV"><span class="cinema-ch-tag">CH-02 · NEW</span><span class="cinema-ch-name">【jackzebra - 就是这种感觉】单人翻唱 DIY MV</span></button>
+                    <button type="button" class="cinema-ch-btn" role="tab" aria-selected="false" data-cinema-bvid="BV1H1N76PEPv" data-cinema-ch="CH-01" data-cinema-title="空间站经典信号 · BV1H1N76PEPv" data-cinema-title-en="Station Classic Stream · BV1H1N76PEPv"><span class="cinema-ch-tag">CH-01</span><span class="cinema-ch-name">空间站经典信号 · BV1H1N76PEPv</span></button>
+                  </div>
+                  <div id="cinema-stage" class="cinema-stage">
+                    <div class="cinema-facade">
+                      <button id="btn-play-bili" class="cinema-play" type="button" data-bvid="BV1dGUWzAE63">
+                        <span>▶</span><span id="cinema-play-text">接入 B 站高清信号 · 【jackzebra - 就是这种感觉】单人翻唱 DIY MV</span>
+                      </button>
+                      <p class="cinema-note">
+                        国内直连 Bilibili CDN，点击后才加载播放器 iframe，首屏打开速度直接拉满。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Aesthetic DNA: VS Code Palette & Desktop Craft -->
+            <section id="setup" class="section">
+              <div class="container">
+                <div class="section-head">
+                  <div>
+                    <div class="section-kicker">AESTHETIC DNA</div>
+                    <h2 class="section-title">桌面美学与配色基因</h2>
+                    <p class="section-sub">整站视觉直接提取自我的 VS Code Catppuccin Macchiato 自定义主题与 Wallpaper Engine 像素太空舱。</p>
+                  </div>
+                </div>
+
+                <div class="dna-grid">
+                  <div class="glass-panel">
+                    <h3 style="font-size:16px;font-family:var(--font-mono);color:var(--pink);">Catppuccin Macchiato · 点击复制色值</h3>
+                    <p style="font-size:13px;color:var(--subtext0);margin-top:4px;">状态栏 / 光标 / 活动标签顶线主色 <code>#F5C2E7</code>，辅以薰衣草紫与星河蓝。</p>
+                    <div class="palette-grid">
+                      <button class="swatch-btn" type="button" data-hex="#F5C2E7" style="--sw:#F5C2E7"><span class="swatch-chip"></span><span class="swatch-name">Sakura Pink</span><span class="swatch-hex">#F5C2E7</span></button>
+                      <button class="swatch-btn" type="button" data-hex="#C6A0F6" style="--sw:#C6A0F6"><span class="swatch-chip"></span><span class="swatch-name">Mauve</span><span class="swatch-hex">#C6A0F6</span></button>
+                      <button class="swatch-btn" type="button" data-hex="#8AADF4" style="--sw:#8AADF4"><span class="swatch-chip"></span><span class="swatch-name">Blue</span><span class="swatch-hex">#8AADF4</span></button>
+                      <button class="swatch-btn" type="button" data-hex="#8BD5CA" style="--sw:#8BD5CA"><span class="swatch-chip"></span><span class="swatch-name">Teal</span><span class="swatch-hex">#8BD5CA</span></button>
+                      <button class="swatch-btn" type="button" data-hex="#A6DA95" style="--sw:#A6DA95"><span class="swatch-chip"></span><span class="swatch-name">Green</span><span class="swatch-hex">#A6DA95</span></button>
+                      <button class="swatch-btn" type="button" data-hex="#EED49F" style="--sw:#EED49F"><span class="swatch-chip"></span><span class="swatch-name">Yellow</span><span class="swatch-hex">#EED49F</span></button>
+                      <button class="swatch-btn" type="button" data-hex="#F5A97F" style="--sw:#F5A97F"><span class="swatch-chip"></span><span class="swatch-name">Peach</span><span class="swatch-hex">#F5A97F</span></button>
+                      <button class="swatch-btn" type="button" data-hex="#24273A" style="--sw:#24273A"><span class="swatch-chip"></span><span class="swatch-name">Base</span><span class="swatch-hex">#24273A</span></button>
+                    </div>
+                  </div>
+
+                  <div class="glass-panel">
+                    <h3 style="font-size:16px;font-family:var(--font-mono);color:var(--mauve);">Cxesty's Rig &amp; Rice</h3>
+                    <ul class="setup-list">
+                      <li><span class="setup-k">VS CODE THEME</span><span class="setup-v">Catppuccin Macchiato + #F5C2E7</span></li>
+                      <li><span class="setup-k">FONT FAMILY</span><span class="setup-v">JetBrainsMono NF (Ligatures)</span></li>
+                      <li><span class="setup-k">EDITOR FUN</span><span class="setup-v">PowerMode + vscode-pets</span></li>
+                      <li><span class="setup-k">SHELL</span><span class="setup-v">PowerShell catppuccin-shell</span></li>
+                      <li><span class="setup-k">WALLPAPER</span><span class="setup-v">Space Cabin Pixel + ScreenFetch</span></li>
+                      <li><span class="setup-k">CN SPEED</span><span class="setup-v" style="color:var(--teal)">零境外 CDN · WebP + SW 离线缓存</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -736,17 +748,17 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/core.js?v=42" defer></script>
-  <script src="./assets/js/bootloader.js?v=42" defer></script>
-  <script src="./assets/js/i18n.js?v=42" defer></script>
-  <script src="./assets/js/space-cabin.js?v=42" defer></script>
-  <script src="./assets/js/about-drawer.js?v=42" defer></script>
-  <script src="./assets/js/vinyl-player.js?v=42" defer></script>
-  <script src="./assets/js/easter-eggs.js?v=42" defer></script>
-  <script src="./assets/js/station-plus.js?v=42" defer></script>
-  <script src="./assets/js/miu-companion.js?v=42" defer></script>
-  <script src="./assets/js/miu-v5-upgrade.js?v=42" defer></script>
-  <script src="./assets/js/app.js?v=42" defer></script>
-  <script src="./assets/js/festivals.js?v=42" defer></script>
+  <script src="./assets/js/core.js?v=43" defer></script>
+  <script src="./assets/js/bootloader.js?v=43" defer></script>
+  <script src="./assets/js/i18n.js?v=43" defer></script>
+  <script src="./assets/js/space-cabin.js?v=43" defer></script>
+  <script src="./assets/js/about-drawer.js?v=43" defer></script>
+  <script src="./assets/js/vinyl-player.js?v=43" defer></script>
+  <script src="./assets/js/easter-eggs.js?v=43" defer></script>
+  <script src="./assets/js/station-plus.js?v=43" defer></script>
+  <script src="./assets/js/miu-companion.js?v=43" defer></script>
+  <script src="./assets/js/miu-v5-upgrade.js?v=43" defer></script>
+  <script src="./assets/js/app.js?v=43" defer></script>
+  <script src="./assets/js/festivals.js?v=43" defer></script>
 </body>
 </html>

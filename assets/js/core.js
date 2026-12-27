@@ -26,7 +26,7 @@
 
   const coreSrc = detectScriptSrc();
   const verMatch = coreSrc.match(/[?&]v=([^&#]+)/);
-  const version = verMatch ? decodeURIComponent(verMatch[1]) : "42";
+  const version = verMatch ? decodeURIComponent(verMatch[1]) : "43";
 
   function resolveSiteRoot() {
     if (window.CxestyRoot) return window.CxestyRoot;

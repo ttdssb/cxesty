@@ -337,13 +337,7 @@
       .join("");
   }
 
-  // Mount floating right-edge trigger + slide-out drawer into DOM
-  const edgeBtn = document.createElement("button");
-  edgeBtn.id = "about-edge-tab";
-  edgeBtn.className = "about-edge-tab";
-  edgeBtn.type = "button";
-  edgeBtn.innerHTML = `<span class="edge-dot" aria-hidden="true"></span><span class="edge-text">ABOUT ME</span>`;
-
+  // Mount slide-out drawer + backdrop into DOM (no floating right-edge tab in v43)
   const backdrop = document.createElement("div");
   backdrop.id = "about-drawer-backdrop";
   backdrop.className = "drawer-backdrop";
@@ -378,7 +372,6 @@
     </div>
   `;
 
-  document.body.appendChild(edgeBtn);
   document.body.appendChild(backdrop);
   document.body.appendChild(drawer);
 
@@ -392,7 +385,6 @@
   const fullLink = document.getElementById("drawer-full-link");
 
   function syncDrawerChrome() {
-    edgeBtn.title = t("展开侧边栏：AI 眼中的 Cxesty (Neon / Claude / DeepSeek)", "Open About Me Sidebar: 3 AI Perspectives");
     drawer.setAttribute("aria-label", t("About Me — AI 眼中的 Cxesty", "About Me — Cxesty Through 3 AI Lenses"));
     if (titleEl) titleEl.textContent = t("ABOUT ME · 三重视角", "ABOUT ME · 3 AI LENSES");
     if (subEl) subEl.textContent = t("Neon · Claude · DeepSeek 眼中的 Cxesty", "Cxesty as seen by Neon · Claude · DeepSeek");
@@ -457,7 +449,6 @@
 
   selectAi(activeId);
 
-  edgeBtn.addEventListener("click", () => openDrawer());
   backdrop.addEventListener("click", closeDrawer);
   if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeDrawer);
 
@@ -467,10 +458,10 @@
       selectAi(tab.getAttribute("data-ai-tab"));
       return;
     }
-    const trigger = e.target && e.target.closest && e.target.closest("[data-open-about]");
+    const trigger = e.target && e.target.closest && e.target.closest("[data-open-about], [data-open-about-drawer]");
     if (trigger) {
-      const targetAi = trigger.getAttribute("data-open-about");
-      openDrawer(targetAi && targetAi !== "1" ? targetAi : undefined);
+      const targetAi = trigger.getAttribute("data-open-about") || trigger.getAttribute("data-open-about-drawer");
+      openDrawer(targetAi && targetAi !== "1" && targetAi !== "" ? targetAi : undefined);
     }
   });
 
@@ -510,4 +501,5 @@
     syncEmbed,
     perspectives: PERSPECTIVES_ZH,
   };
+  window.CxestyAbout = window.CxestyAboutDrawer;
 })();
