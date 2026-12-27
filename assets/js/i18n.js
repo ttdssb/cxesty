@@ -111,10 +111,6 @@
       setText(exitImm.querySelector("strong"), "Exit Wallpaper [Esc]");
     }
 
-    // Topbar nav aria-label (4-tab slim bar; resilient if older tabs absent)
-    const navTabs = document.querySelector(".topbar .nav-tabs");
-    if (navTabs) setAttr(navTabs, "aria-label", "Main Navigation");
-
     // Topbar Guestbook pill
     const gbPill = document.querySelector(".topbar .gb-top-pill");
     if (gbPill) {
@@ -263,39 +259,12 @@
 
     const miuSig = document.querySelector(".miu-signal-tag");
     if (miuSig) setAttr(miuSig, "title", "Switch Hero terminal to Miu-3250 CH-250");
-    const termWin = document.querySelector(".terminal-window");
-    if (termWin) setAttr(termWin, "aria-label", "Interactive Catppuccin Terminal");
-    const chTabs = document.querySelector(".term-ch-tabs");
-    if (chTabs) setAttr(chTabs, "aria-label", "Terminal channel switcher");
     const chCx = document.querySelector('.term-ch-tab[data-term-ch="cxesty"]');
     if (chCx) setAttr(chCx, "title", "Cxesty Orbital Station Main Shell");
     const chMiu = document.querySelector('.term-ch-tab[data-term-ch="miu"]');
     if (chMiu) setAttr(chMiu, "title", "Miu-3250 SECTOR 3-250 Webcore Archive Terminal");
     const miuChip = document.querySelector('.term-chip[data-term-cmd="miu"]');
     if (miuChip) setAttr(miuChip, "title", "Switch to Miu-3250 Archive Channel");
-    const claudeChip = document.querySelector('.term-chip[data-term-cmd="claude"]');
-    if (claudeChip) setAttr(claudeChip, "title", "Summon Little Claude · hehe-meow");
-    const geminiChip = document.querySelector('.term-chip[data-term-cmd="gemini"]');
-    if (geminiChip) setAttr(geminiChip, "title", "Summon Gemini · Neon Twin-Star Zero-G");
-
-    // Expandable terminal quick chips toggle (+13 更多 / 收起 <-> +13 more / Less)
-    const moreChipsBtn = document.querySelector("[data-toggle-more-chips]");
-    if (moreChipsBtn) {
-      const chipsWrap = moreChipsBtn.closest(".term-chips");
-      const expanded =
-        moreChipsBtn.getAttribute("aria-expanded") === "true" ||
-        Boolean(chipsWrap && chipsWrap.classList.contains("is-expanded"));
-      moreChipsBtn.textContent =
-        currentLang === "en"
-          ? expanded ? "Less" : "+13 more"
-          : expanded ? "收起" : "+13 更多";
-      moreChipsBtn.setAttribute(
-        "aria-label",
-        currentLang === "en"
-          ? expanded ? "Collapse extra terminal commands" : "Show 13 more terminal commands"
-          : expanded ? "收起更多终端快捷指令" : "展开其余 13 条终端快捷指令"
-      );
-    }
 
     // Terminal initial prompt hint & input placeholder (strictly target [data-term-intro], never user commands)
     const introCandidates = Array.from(document.querySelectorAll("#term-body > .term-line[data-term-intro]"));
@@ -321,10 +290,7 @@
       );
     }
     const termInput = document.getElementById("term-input");
-    if (termInput) {
-      setAttr(termInput, "placeholder", "Type a command & press Enter (Tab autocomplete / ↑↓ history)...");
-      setAttr(termInput, "aria-label", "Terminal command input");
-    }
+    if (termInput) setAttr(termInput, "placeholder", "Type a command & press Enter (Tab autocomplete / ↑↓ history)...");
 
     // Telemetry strip
     const teleCards = document.querySelectorAll(".telemetry-strip .tele-card");
@@ -471,14 +437,6 @@
       if (spImg) setAttr(spImg, "title", "Click to pat Miu-3250 ♥");
     }
 
-    // Collapsible secondary deck (#more-station > summary)
-    const moreStationSummary =
-      document.querySelector("#more-station > summary .more-station-summary-text") ||
-      document.querySelector("#more-station > summary");
-    if (moreStationSummary) {
-      setText(moreStationSummary, "🎬 Orbital Cinema & 🎨 Catppuccin Visual DNA · Expand");
-    }
-
     // Cinema section
     const cinSec = document.getElementById("cinema");
     if (cinSec) {
@@ -581,10 +539,8 @@
   function applyPostsArchive() {
     setText(document.querySelector("main .section-title"), "All Transmissions");
     setText(document.querySelector("main .section-sub"), "4 published posts · sorted newest first");
-    setText(document.querySelector('main .section-head a[href$="categories/"]'), "📂 Categories");
-    setText(document.querySelector('main .section-head a[href$="tags/"]'), "🏷️ Tags");
     setText(document.querySelector("main .section-head [data-open-graph]"), "🌌 Knowledge Graph");
-    setText(document.querySelector('main .section-head a[href$="index.xml"]'), "Subscribe RSS");
+    setText(document.querySelector("main .section-head a.btn"), "Subscribe RSS");
     translatePostCards(document.querySelector("main"));
   }
 
@@ -634,7 +590,7 @@
     if (ps[3]) {
       setHtml(
         ps[3],
-        'Below are three external profiles written by <strong>Neon</strong>, <strong>Claude</strong>, and <strong>DeepSeek</strong> from conversations, essays, and public repos (privacy-filtered — also accessible anytime via <code>Ctrl+K</code> or terminal <code>about</code>):'
+        'Below are three external profiles written by <strong>Neon</strong>, <strong>Claude</strong>, and <strong>DeepSeek</strong> from conversations, essays, and public repos (privacy-filtered — also accessible anytime via the right-edge <code>ABOUT ME</code> tab):'
       );
     }
 

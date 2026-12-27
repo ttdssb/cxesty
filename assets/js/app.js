@@ -7,7 +7,7 @@
   "use strict";
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "43";
+  const VER = (core && core.version) || "44";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
@@ -1170,8 +1170,6 @@
             `  <span class="term-cmd">ambient</span>      Toggle midnight cabin white-noise mixer 🌧️\n` +
             `  <span class="term-cmd">memos</span>        Open Orbital Memos micro-timeline\n` +
             `  <span class="term-cmd">guestbook</span>    Open Orbital Guestbook\n` +
-            `  <span class="term-cmd">cinema</span>       Expand & jump to Orbital Cinema (#cinema) 🎬\n` +
-            `  <span class="term-cmd">setup</span>        Expand & jump to Catppuccin Visual DNA (#setup) 🎨\n` +
             `  <span class="term-cmd">install</span>      Install as standalone Desktop/Mobile App (PWA)\n` +
             `  <span class="term-cmd">wallpaper</span>    Enter fullscreen Space Cabin wallpaper\n` +
             `  <span class="term-cmd">eggs</span>         Open 7-Egg Radar & Orbital Pass card 🥚\n` +
@@ -1207,8 +1205,6 @@
             `  <span class="term-cmd">ambient</span>      一键开关深夜黑胶白噪音混音 🌧️\n` +
             `  <span class="term-cmd">memos</span>        前往轨道碎片随手记时间轴\n` +
             `  <span class="term-cmd">guestbook</span>    前往轨道留言板留个脚印\n` +
-            `  <span class="term-cmd">cinema</span>       展开并跳转至太空舱放映室 (#cinema) 🎬\n` +
-            `  <span class="term-cmd">setup</span>        展开并跳转至 Catppuccin 视觉基因 (#setup) 🎨\n` +
             `  <span class="term-cmd">install</span>      安装为独立桌面/手机应用 (PWA)\n` +
             `  <span class="term-cmd">wallpaper</span>    进入全屏沉浸壁纸模式\n` +
             `  <span class="term-cmd">eggs</span>         查看 7 彩蛋雷达与登舱纪念卡 🥚\n` +
@@ -1399,8 +1395,7 @@
         `<span class="term-muted">${t("已为你展开侧边栏 About Me（Neon · Claude · DeepSeek 三重视角，已过滤隐私）。", "Opened About Me sidebar (3 AI lenses: Neon · Claude · DeepSeek, privacy-filtered).")}</span>\n` +
         `<span class="term-key">GitHub:</span> <a href="https://github.com/ttdssb" target="_blank" rel="noopener noreferrer">https://github.com/ttdssb</a>`
       );
-      const aboutApi = window.CxestyAbout || window.CxestyAboutDrawer;
-      if (aboutApi && aboutApi.open) aboutApi.open();
+      if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
     } else if (bin === "cat" && parts.length > 1) {
       const args = parseCmdArgs(cmd, bin);
       const targetArg = args[0] || "";
@@ -1412,8 +1407,7 @@
           body +
           `<span class="term-muted">${t("已为你展开侧边栏 About Me（Neon · Claude · DeepSeek 三重视角）。", "Opened About Me sidebar (3 AI lenses: Neon · Claude · DeepSeek).")}</span>`
         );
-        const aboutApi = window.CxestyAbout || window.CxestyAboutDrawer;
-        if (aboutApi && aboutApi.open) aboutApi.open();
+        if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.open();
       } else {
         const entry = getVfsNode(resolved);
         if (!entry) {
@@ -1598,18 +1592,6 @@
     } else if (bin === "guestbook" || bin === "gb") {
       appendTermHtml(`<span class="term-ok">${t("📡 正在跳转到轨道留言板...", "📡 Opening Orbital Guestbook...")}</span>`);
       softNavigate(rel("guestbook/"), true);
-    } else if (bin === "cinema" || bin === "bili" || bin === "bilibili") {
-      appendTermHtml(`<span class="term-ok">${t("🎬 已展开并跳转至太空舱放映室 (#cinema)！", "🎬 Expanded & jumping to Orbital Cinema (#cinema)!")}</span>`);
-      Promise.resolve(softNavigate(rel("#cinema"), true)).then(() => {
-        ensureDetailsOpenFor("#cinema");
-        safeHashScroll("#cinema", false);
-      });
-    } else if (bin === "setup" || bin === "dna" || bin === "palette") {
-      appendTermHtml(`<span class="term-ok">${t("🎨 已展开并跳转至 Catppuccin 视觉基因 (#setup)！", "🎨 Expanded & jumping to Catppuccin Visual DNA (#setup)!")}</span>`);
-      Promise.resolve(softNavigate(rel("#setup"), true)).then(() => {
-        ensureDetailsOpenFor("#setup");
-        safeHashScroll("#setup", false);
-      });
     } else if (bin === "bsod" || lower === "sudo rm -rf /") {
       if (window.CxestyEggs) window.CxestyEggs.bsod();
     } else if (bin === "catwalk" || bin === "petparty") {
@@ -1745,7 +1727,6 @@
   }
 
   function selectCinemaChannel(bvid, silent) {
-    ensureDetailsOpenFor("#cinema");
     const cinSec = document.getElementById("cinema");
     if (!cinSec) return;
     const btns = Array.from(cinSec.querySelectorAll(".cinema-ch-btn[data-cinema-bvid]"));
@@ -1793,31 +1774,12 @@
     }
   }
 
-  function syncMoreChipsButton(btn) {
-    if (!btn) return;
-    const chips = btn.closest(".term-chips");
-    const expanded = Boolean(chips && chips.classList.contains("is-expanded"));
-    const extraCount = chips ? chips.querySelectorAll(".term-chip-extra").length || 13 : 13;
-    btn.setAttribute("aria-expanded", expanded ? "true" : "false");
-    btn.textContent = expanded
-      ? t("收起", "Less")
-      : t(`+${extraCount} 更多`, `+${extraCount} more`);
-  }
-
   /* ------------------------------------------------------------------------
      9. Delegated Page Widget Click / Key Handlers (Work seamlessly across PJAX)
      ------------------------------------------------------------------------ */
   document.addEventListener("click", (e) => {
     const tEl = e.target;
     if (!tEl || !tEl.closest) return;
-
-    const moreChipsBtn = tEl.closest("[data-toggle-more-chips]");
-    if (moreChipsBtn) {
-      const chips = moreChipsBtn.closest(".term-chips");
-      if (chips) chips.classList.toggle("is-expanded");
-      syncMoreChipsButton(moreChipsBtn);
-      return;
-    }
 
     if (tEl.closest("[data-action='immersive']")) {
       toggleImmersive(true);
@@ -2292,10 +2254,7 @@
   }
 
   function bindPageLocalInputs(isInitialBoot) {
-    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "cinema", "setup", "dna", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "gemini", "neon", "antigravity", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
-
-    document.querySelectorAll("[data-toggle-more-chips]").forEach(syncMoreChipsButton);
-    renderModeBtn(document.documentElement.dataset.mode || "macchiato");
+    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "gemini", "neon", "antigravity", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
 
     // Mark initial hero terminal intro prompt cleanly for i18n.js (prevents overwriting user commands)
     const termBody = document.getElementById("term-body");
@@ -2445,19 +2404,15 @@
     if (rootPath && sub.startsWith(rootPath)) sub = sub.slice(rootPath.length);
     sub = sub.replace(/index\.html$/, "");
 
-    const tabs = Array.from(document.querySelectorAll(".topbar .nav-tab"));
-    const hasTab = (key) => tabs.some((tab) => (tab.textContent || "").toLowerCase().includes(key));
-
     let section = "home";
     if (sub.startsWith("/posts")) section = "posts";
     else if (sub.startsWith("/guestbook")) section = "guestbook";
     else if (sub.startsWith("/miu")) section = "miu";
     else if (sub.startsWith("/about")) section = "about";
-    else if (sub.startsWith("/categories") || sub.startsWith("/tags")) section = "posts";
-    else if (urlObj.hash === "#projects" && hasTab("~/projects")) section = "projects";
-    else if (urlObj.hash === "#cinema" && hasTab("~/cinema")) section = "cinema";
+    else if (urlObj.hash === "#projects") section = "projects";
+    else if (urlObj.hash === "#cinema") section = "cinema";
 
-    tabs.forEach((tab) => {
+    document.querySelectorAll(".topbar .nav-tab").forEach((tab) => {
       const text = (tab.textContent || "").toLowerCase();
       const match =
         (section === "home" && text.includes("~/home")) ||
@@ -2523,36 +2478,6 @@
     document.body.insertAdjacentElement("afterbegin", skip);
   })();
 
-  function ensureDetailsOpenFor(elOrHash) {
-    let targetEl = null;
-    let low = "";
-    if (typeof elOrHash === "string") {
-      low = elOrHash.toLowerCase();
-      let id = elOrHash.replace(/^#/, "");
-      try {
-        id = decodeURIComponent(id);
-      } catch (_) {}
-      if (id) targetEl = document.getElementById(id);
-    } else if (elOrHash && elOrHash.nodeType === 1) {
-      targetEl = elOrHash;
-    }
-    const moreStation = document.getElementById("more-station");
-    if (
-      moreStation &&
-      (low === "#cinema" ||
-        low === "#setup" ||
-        low === "#more-station" ||
-        (targetEl && moreStation.contains(targetEl)))
-    ) {
-      moreStation.open = true;
-    }
-    let cur = targetEl;
-    while (cur && cur !== document.body) {
-      if (cur.tagName === "DETAILS") cur.open = true;
-      cur = cur.parentElement;
-    }
-  }
-
   function safeHashScroll(hash, fallbackToTop) {
     if (!hash || hash === "#") return false;
     if (hash.startsWith("#beat=")) {
@@ -2570,7 +2495,6 @@
       }
       return true;
     }
-    ensureDetailsOpenFor(hash);
     let id = hash.slice(1);
     try {
       id = decodeURIComponent(id);
@@ -2584,7 +2508,6 @@
       }
     }
     if (targetEl) {
-      ensureDetailsOpenFor(targetEl);
       targetEl.scrollIntoView({ behavior: "smooth" });
       return true;
     }
@@ -2732,13 +2655,8 @@
       { label: t("切换语言 · Switch to English (中 / EN)", "Switch Language · 切换回中文 (EN / 中)"), tag: "lang", run: () => window.CxestyI18n && window.CxestyI18n.toggle() },
       { label: t("返回首页 · Orbital Station", "Home · Orbital Station"), tag: "nav", run: () => softNavigate(rel("")) },
       { label: t("浏览开源项目 · Projects (9)", "Browse Open-Source Projects (9)"), tag: "section", keywords: ["projects", "repo", "github", "rust", "perflite", "lan-bridge", "voice", "开源", "项目"], run: () => softNavigate(rel("#projects")) },
-      { label: t("🪪 AI 眼中的 Cxesty · About Me 侧边栏 (Neon / Claude / DeepSeek)", "🪪 Cxesty Through AI Lenses · About Me Drawer (3 AI Profiles)"), tag: "about", keywords: ["about", "ai", "neon", "claude", "deepseek", "profile", "drawer", "关于", "侧写", "视角"], run: () => { const api = window.CxestyAbout || window.CxestyAboutDrawer; if (api && api.open) api.open(); } },
-      { label: t("📂 站内分类索引 · ~/categories", "📂 Categories Index · ~/categories"), tag: "page", keywords: ["categories", "category", "tools", "essays", "分类", "归档"], run: () => softNavigate(rel("categories/")) },
-      { label: t("🏷️ 站内标签云 · ~/tags", "🏷️ Tags Cloud · ~/tags"), tag: "page", keywords: ["tags", "tag", "label", "标签"], run: () => softNavigate(rel("tags/")) },
-      { label: t("🎬 轨道放映室 (#cinema) · Bilibili 多频道", "🎬 Orbital Cinema (#cinema) · Bilibili Multi-Channel"), tag: "cinema", keywords: ["cinema", "bilibili", "video", "mv", "more-station", "放映", "放映室", "视频"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => { ensureDetailsOpenFor("#cinema"); safeHashScroll("#cinema", false); }) },
-      { label: t("🎬 放映厅 CH-02 · jackzebra - 就是这种感觉 (DIY MV)", "🎬 Cinema CH-02 · jackzebra - That's The Feeling (DIY MV)"), tag: "cinema", keywords: ["cinema", "bilibili", "jackzebra", "mv", "ch-02", "BV1dGUWzAE63", "放映", "翻唱"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => { ensureDetailsOpenFor("#cinema"); selectCinemaChannel("BV1dGUWzAE63", false); safeHashScroll("#cinema", false); }) },
-      { label: t("🎬 放映厅 CH-01 · 空间站经典信号 (BV1H1N76PEPv)", "🎬 Cinema CH-01 · Station Classic Stream (BV1H1N76PEPv)"), tag: "cinema", keywords: ["cinema", "bilibili", "ch-01", "BV1H1N76PEPv", "放映"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => { ensureDetailsOpenFor("#cinema"); selectCinemaChannel("BV1H1N76PEPv", false); safeHashScroll("#cinema", false); }) },
-      { label: t("🎨 Catppuccin 视觉基因与桌面配置 (#setup)", "🎨 Catppuccin Visual DNA & Setup (#setup)"), tag: "setup", keywords: ["setup", "dna", "palette", "colors", "catppuccin", "vscode", "more-station", "桌面", "配色", "视觉"], run: () => Promise.resolve(softNavigate(rel("#setup"))).then(() => { ensureDetailsOpenFor("#setup"); safeHashScroll("#setup", false); }) },
+      { label: t("🎬 放映厅 CH-02 · jackzebra - 就是这种感觉 (DIY MV)", "🎬 Cinema CH-02 · jackzebra - That's The Feeling (DIY MV)"), tag: "cinema", keywords: ["cinema", "bilibili", "jackzebra", "mv", "ch-02", "BV1dGUWzAE63", "放映", "翻唱"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => selectCinemaChannel("BV1dGUWzAE63", false)) },
+      { label: t("🎬 放映厅 CH-01 · 空间站经典信号 (BV1H1N76PEPv)", "🎬 Cinema CH-01 · Station Classic Stream (BV1H1N76PEPv)"), tag: "cinema", keywords: ["cinema", "bilibili", "ch-01", "BV1H1N76PEPv", "放映"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => selectCinemaChannel("BV1H1N76PEPv", false)) },
       { label: t("轨道留言板 · Guestbook (写留言/打卡)", "Orbital Guestbook · Leave a Note"), tag: "page", run: () => softNavigate(rel("guestbook/")) },
       { label: t("🐾 专属舱室 · 未寻 / Miu-3250 (/miu/)", "🐾 Miu-3250 Dedicated Cabin (/miu/)"), tag: "miu", run: () => softNavigate(rel("miu/")) },
       { label: t("📡 弹出 SECTOR 3-250 网核档案终端", "📡 Open SECTOR 3-250 Webcore Terminal"), tag: "miu", run: () => window.CxestyMiu && window.CxestyMiu.openModal() },
@@ -2748,9 +2666,9 @@
       { label: t("文章: 超越、退化与语言的重力 (2026-06-12)", "Essay: Beyond, Regression & Gravity of Language"), tag: "post", run: () => softNavigate(rel("posts/beyond-and-alienation/")) },
       { label: t("文章: 第一缕阳光与锚点 (2026-05-28)", "Essay: The First Ray of Sunlight & Anchors"), tag: "post", run: () => softNavigate(rel("posts/first-ray-and-anchor/")) },
       { label: t("文章: 学校教育、从众与“我是谁” (2026)", 'Essay: Schooling, Conformity & "Who Is You?"'), tag: "post", run: () => softNavigate(rel("posts/school-and-conformity/")) },
-      { label: t("侧边栏 About Me · Neon 视角", "About Me Drawer · Neon Profile"), tag: "about", run: () => { const api = window.CxestyAbout || window.CxestyAboutDrawer; if (api && api.open) api.open("neon"); } },
-      { label: t("侧边栏 About Me · Claude 视角", "About Me Drawer · Claude Profile"), tag: "about", run: () => { const api = window.CxestyAbout || window.CxestyAboutDrawer; if (api && api.open) api.open("claude"); } },
-      { label: t("侧边栏 About Me · DeepSeek 视角", "About Me Drawer · DeepSeek Lens"), tag: "about", run: () => { const api = window.CxestyAbout || window.CxestyAboutDrawer; if (api && api.open) api.open("deepseek"); } },
+      { label: t("侧边栏 About Me · Neon 视角", "About Me Drawer · Neon Profile"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("neon") },
+      { label: t("侧边栏 About Me · Claude 视角", "About Me Drawer · Claude Profile"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("claude") },
+      { label: t("侧边栏 About Me · DeepSeek 视角", "About Me Drawer · DeepSeek Lens"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("deepseek") },
       { label: t("关于我与桌面配置 · About & Setup", "About & Desktop Setup"), tag: "page", run: () => softNavigate(rel("about/")) },
       { label: t("黑胶唱片机 · 播放/暂停 Odiokasetto De Saisei", "Vinyl Player · Play/Pause Odiokasetto De Saisei"), tag: "music", run: () => { if (window.CxestyVinyl) { window.CxestyVinyl.expand(true); window.CxestyVinyl.toggle(); } } },
       { label: t("☁️ 网易云唱片架 · 站长精选 23 首 (含默认黑胶切换)", "☁️ NetEase Cloud Crate · 23 Curated Tracks (+ Default Vinyl)"), tag: "music", keywords: ["netease", "ncm", "playlist", "crate", "music", "rory", "jackzebra", "breakcore", "歌单", "网易云"], run: () => window.CxestyVinyl && window.CxestyVinyl.openCrate() },
@@ -3019,27 +2937,9 @@
   bindPageLocalInputs(true);
   updateActiveNavTab(new URL(location.href));
 
-  if (location.hash) {
-    const initLowHash = location.hash.toLowerCase();
-    if (initLowHash === "#cinema" || initLowHash === "#setup" || initLowHash === "#more-station") {
-      ensureDetailsOpenFor(location.hash);
-      requestAnimationFrame(() => safeHashScroll(location.hash, false));
-    }
-  }
-
-  window.addEventListener("hashchange", () => {
-    if (!location.hash) return;
-    const lowHash = location.hash.toLowerCase();
-    if (lowHash === "#cinema" || lowHash === "#setup" || lowHash === "#more-station") {
-      ensureDetailsOpenFor(location.hash);
-      safeHashScroll(location.hash, false);
-    }
-  });
-
   window.addEventListener("cxesty:lang-change", () => {
     const curMode = document.documentElement.dataset.mode || "macchiato";
     renderModeBtn(curMode);
-    document.querySelectorAll("[data-toggle-more-chips]").forEach(syncMoreChipsButton);
     const immBtn = document.getElementById("btn-exit-immersive");
     if (immBtn) {
       const sp = immBtn.querySelector("span");

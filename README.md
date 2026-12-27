@@ -11,7 +11,7 @@
 
 <p>
   <a href="https://ttdssb.github.io/cxesty/"><img src="https://img.shields.io/badge/Live-ttdssb.github.io%2Fcxesty-f5c2e7?style=for-the-badge&logo=githubpages&logoColor=181926&labelColor=24273a" alt="Live Site"/></a>
-  <img src="https://img.shields.io/badge/Release-v43_UX_Declutter_%26_Mobile_Polish-8bd5ca?style=for-the-badge&labelColor=24273a" alt="Release v43 · UX Declutter & Mobile Polish"/>
+  <img src="https://img.shields.io/badge/Release-v44_Reliability_%26_Mobile_Polish-8bd5ca?style=for-the-badge&labelColor=24273a" alt="Release v44 · Reliability & Mobile Polish"/>
   <a href="https://ttdssb.github.io/cxesty/?lang=en"><img src="https://img.shields.io/badge/Mode-中文_%2F_English-c6a0f6?style=for-the-badge&labelColor=24273a" alt="Bilingual"/></a>
   <img src="https://img.shields.io/badge/Stack-Pure_HTML_%2F_CSS_%2F_JS-8aadf4?style=for-the-badge&labelColor=24273a" alt="Pure Vanilla"/>
   <img src="https://img.shields.io/badge/External_CDN-0_Blocked_Deps-8bd5ca?style=for-the-badge&labelColor=24273a" alt="Zero CDN"/>
@@ -35,10 +35,9 @@
 
 | 模块 | 亮点说明 |
 | --- | --- |
-| **✨ UX 减负、项目优先层级 & 移动端顶栏精修（`v43`）** | 顶栏精简为 **4 个核心标签**（`~/home` · `~/posts` · `~/miu` · `~/about`，保留左上角 `📡 留言板` 胶囊与移动端纯图标主题切换，360px 零截断）；移除右侧边缘浮标保留简洁双角挂件，首页紧缩首屏直达 **9 大开源作品矩阵**，终端快捷芯片精简为 `5 + 可展开 13`，放映室与视觉基因折叠进按需展开舱；GRUB 引导升级为 **24 小时冷却 + 一键 Esc 跳过**，留言板新增 **5 秒超时降级提示**，23 首网易云 `playlist.json` 预缓存直出零失败。 |
 | **🧰 9 大开源作品矩阵（`v42`）** | 首页 9 卡 Bento 矩阵同步上线 **Rust** 原生双作（`perflite-rs` 14 模式单文件性能监视器、`lan-bridge` 双机局域网 WASAPI 音麦与文件桥）与 **本地 GPU 语音 AI** 双作（`voice-dictation` CUDA 亚秒级听写、`voice-action-router` `<10ms` 桌面与 Agent 语音路由器），连同 `galaxy-portal`、`light-translate` 桌面/Android 双端、`catppuccin-perf-monitor` 与 `dotfiles` 全面接入双语、Mini VFS、全文检索、知识星图与 3D 地球仪。 |
 | **🎄 8 大节日自动主题（UTC+8）& 🎆 伪 3D 双层像素地球公转跨年全景（`v39`）** | 按北京时间（`UTC+8`）自动识别 **8 大节日**（圣诞像素飘雪与暖灯、元旦星火、精确农历表 2026–2032 春节孔明灯 & 中秋桂花月华、情人节像素爱心、樱花季花瓣、愚人节故障彩纸、万圣节小幽灵），全站整数像素粒子与太空舱原生窗景联动 + 未寻 Miu-3250 双语反应；点击首页 `NEW YEAR` 倒计时卡或输入 `newyear` 启动 **双画布前后景深三明治（远轨绕行卡片背后 / 近轨放大背光大气蓝边掠过卡片前方）的伪 3D 像素太阳系地球公转一周（`0° → 360° · 940M KM` + 3D 绕地像素月球 + 非居中侧停终端卡 + 一键/`H` 键隐藏卡片看全景）+ `T-10s` LED 倒计时与 `2026 → 2027` 终端内核升级日志 → Webcore 故障撕裂 → 像素烟花/流星雨/ASCII 弹幕 + `omfetch --year 2027` 发布窗与 12 条 `git commit` Patch Notes**，盖章 **`🎆 2027 VOYAGER`** 到 `ORBITAL PASS`！ |
-| **🔌 Catppuccin GRUB2 / UEFI 多系统开机引导 & 后台缓存预热（`v35` / `v43`）** | 按 **24 小时冷却周期**在首次访问首页时自动弹出（不阻挡文章/子页与深链、支持 `Esc`/按钮一键跳过、勾选永久跳过与 `?boot=1` 强制触发），内置 **6 个真实可启动系统入口**（Macchiato 深空站 / Latte 樱花白昼 / `SECTOR 3-250` Miu-OS / WebOS 浮动桌面 / Orbital CRT 荧光终端 / `CH-00` 暗室恢复模式）、15 秒可暂停倒计时、`e` 键核参检查器、**非阻塞双层同源资产与 SW 缓存预热引擎**（13 项核心图/JSON 实时遥测条 + 按所选系统预测预取 + 省流模式兼容）、~2.3s 实时指标 Linux `systemd [  OK  ]` 引导日志、节日徽标与底栏一键 `⏻` 重启入口。 |
+| **🔌 Catppuccin GRUB2 / UEFI 多系统开机引导 & 后台缓存预热（`v35` / `v44`）** | 按 **24 小时冷却周期**在首次访问首页时自动弹出（不阻挡文章/子页与深链、支持 `Esc`/按钮一键跳过、勾选永久跳过与 `?boot=1` 强制触发），内置 **6 个真实可启动系统入口**（Macchiato 深空站 / Latte 樱花白昼 / `SECTOR 3-250` Miu-OS / WebOS 浮动桌面 / Orbital CRT 荧光终端 / `CH-00` 暗室恢复模式）、15 秒可暂停倒计时、`e` 键核参检查器、**非阻塞双层同源资产与 SW 缓存预热引擎**（13 项核心图/JSON 实时遥测条 + 按所选系统预测预取 + 省流模式兼容）、~2.3s 实时指标 Linux `systemd [  OK  ]` 引导日志、节日徽标与底栏一键 `⏻` 重启入口。 |
 | **🕹️ 轨道像素街机 · ORBITAL BREACH（`v26`）** | 60fps 原生 Canvas 像素弹幕躲避街机，内置自绘像素猫 / 未寻精灵双机师、桌面 `WASD` + `Space` 超载脉冲与移动端拖拽触控、404 故障块 / 扫描激光 / ~25 秒 `ERR_404` 核心 Boss 与 8-Bit Web Audio 音效；达成 ≥500 分或击破 Boss 即解锁金色 **`★ ARCADE ACE`** 勋章并印刻到 `ORBITAL PASS` 登舱纪念卡。 |
 | **🎛️ 16 步像素编曲机 · Chiptune Sequencer（`v26`）** | 8 轨 × 16 步五声音阶 + 鼓组像素鼓机（支持点按/拖拽涂写、3 套预设与 `75–145` BPM 独立时钟，可与黑胶叠放）；内置 `OfflineAudioContext` 离线渲染**真实 16-bit PCM `.wav` 下载**，以及可一键复制/导入的 `CXB-...` 分享码（`#beat=...` 链接自动载入）。 |
 | **🌌 知识星图 & `Ctrl+K` 全文检索（`v26`）** | 力导向物理星图（22 颗星体 + 53 条加权连线）串联全部随笔、9 个开源项目、未寻舱室、实验舱与概念枢纽，支持拖拽/缩放/分类筛选与 PJAX 无缝跳转；同时为全站 `Ctrl+K` 命令面板接入本地静态索引（`search-index.json`）实现毫秒级全文高亮检索。 |
@@ -51,7 +50,7 @@
 | **🧪 空间站实验舱（Orbital Lab · 6 大玩具）** | `🎨 16×16 像素画板`（画完直接发射进太空舱窗外图层飘浮）、`🎹 五声音阶 8-Bit 太空琴`、`🤖 Neon × Claude × DeepSeek 三模型互呛剧场`、`⏳ 宇宙尺度遥测仪`、`📻 深空信号盲盒调频机`、`🖥️ Catppuccin WebOS 自由拖拽桌面模式`。 |
 | **💻 交互式 `catppuccin-shell` & `Ctrl+K`** | 浏览器内可真实敲命令的 PowerShell 风格终端（PowerMode 打字火花 + Tab 补全 + 历史记录 + Mini VFS 持久化目录 + **小 Claude · 嘻嘻喵 ✻**），配升级版 VS Code 风格全局 `Ctrl+K` 命令面板，一键直达全文检索、街机、编曲机、星图、地球仪、主题与 PWA 安装。 |
 | **🎨 4 档配色 & 🌐 全站无损双语** | 支持 **Catppuccin Macchiato** / **Latte 樱花白昼**（`data-mode="latte"`）/ **Orbital CRT** / **小鞠知花彩蛋壁纸** 4 档即时切换；顶栏 `🌐 EN` / `🌐 中文`、终端 `lang` 或 URL `?lang=en` 零重载秒切，覆盖全部 11 页（含 `/miu/` 舱室）、4 篇随笔、轨道碎片、3 AI 侧写、留言板、彩蛋雷达、实验舱、未寻终端与暗室菜单。 |
-| **📡 轨道留言板 & `ABOUT ME` 三重视角** | 左上角胶囊直达留言板（GitHub Issues 实时驱动 + 5 秒超时优雅降级本地缓存 + 免登录便签）；随时通过 `Ctrl+K`、`/about/` 或终端 `about` 滑出 Neon / Claude / DeepSeek 三重视角侧写。 |
+| **📡 轨道留言板 & `ABOUT ME` 三重视角** | 左上角胶囊直达留言板（GitHub Issues 实时驱动 + 5 秒超时优雅降级本地缓存 + 免登录便签）；右侧悬浮签滑出 Neon / Claude / DeepSeek 三重视角侧写。 |
 | **🥚 7 彩蛋 · 登舱纪念卡 & 🌑 深夜 B-Side** | 底栏常驻 `🥚 X/7` 彩蛋雷达（谜语 → 明示攻略 / 一键试玩），内置 Canvas 本地生成的 **`ORBITAL PASS` 可下载 PNG 登舱纪念卡**（支持自定义代号，集齐 7/7 自动升级金色 `GOLD MASTER` 认证并直通 Latte 白昼主题）；全站还藏着独立暗室菜单 **CH-00（03:00 AM）**。 |
 | **📱 全栈移动端触控适配（`v25`）· PWA & ⌨️ 键盘无障碍** | 内置 `manifest.webmanifest` 与 512×512 Maskable 图标，支持桌面端与 iOS 独立 App；**`v25` 全面适配 360px–430px 手机、刘海安全区（`safe-area-inset`）与微信内置浏览器**：底部黑胶与未寻挂件双向互斥防撞（`cxesty:dock-open`）、原生底抽屉弹层、16px 防 iOS 误放大输入、像素画板/8-Bit 太空琴/示波器与画廊灯箱全手势触控、自适应粒子屏保与边界约束 WebOS，并保留 `Tab` 跳正文、`:focus-visible` 与浮层 `inert` 隔离。 |
 
@@ -120,7 +119,7 @@ help         查看完整命令列表
 1. **零境外阻塞依赖**：无 Google Fonts、无 jsDelivr / unpkg / cdnjs、无第三方追踪脚本；字体采用本地优先 `JetBrainsMono NF` + 原生 CJK 字体栈，零白屏闪烁。
 2. **极限资源瘦身 & 0-KB 合成音效**：全套太空舱分层壁纸与头像均为轻量自托管 WebP；黑胶主音频为 96k AAC `+faststart` 懒加载（未点击播放时零流量），第 2 轨 *Orbital Drift* 与 3 通道环境白噪音均由 Web Audio API 0-KB 实时合成；23 首网易云唱片架与 B 站双频道放映室（`BV1dGUWzAE63` / `BV1H1N76PEPv`）均点击按需挂载 iframe。
 3. **静态化实时数据（零前端 API 限流）**：通过 `.github/workflows/sync-github-stats.yml` 每日定时拉取 GitHub 仓库与近一年贡献热力图并写入 `assets/data/github-stats.json`，前端仅请求同源静态 JSON。
-4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：按需拆分懒加载重型模块（`shadow-menu`/`orbital-lab`/`orbital-arcade`/`orbital-pro` + `lab.css`/`pro.css` 均点击时按需加载）；`sw.js` 预缓存瘦身至 **≤ 700 KB**（`cxesty-orbital-v43`，含 `playlist.json` 保障 23 首网易云歌单离线秒开），带 `?v=43` 版本号静态资源走 **Cache-First** 秒级命中，HTML（`3000ms`）与未带版本 JSON（`4500ms`）走带 `AbortController` 超时的快速 Network-First，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest`、`icon-192.png` 与 `icon-512.png` 支持离线独立 App 体验。
+4. **网络优先离线缓存 & 可安装 PWA（`sw.js`）**：按需拆分懒加载重型模块（`shadow-menu`/`orbital-lab`/`orbital-arcade`/`orbital-pro` + `lab.css`/`pro.css` 均点击时按需加载）；`sw.js` 预缓存瘦身至 **≤ 700 KB**（`cxesty-orbital-v44`，含 `playlist.json` 保障 23 首网易云歌单离线秒开），带 `?v=44` 版本号静态资源走 **Cache-First** 秒级命中，HTML（`3000ms`）与未带版本 JSON（`4500ms`）走带 `AbortController` 超时的快速 Network-First，自动放行 `.m4a` 与 HTTP `Range` 请求，配合 `manifest.webmanifest`、`icon-192.png` 与 `icon-512.png` 支持离线独立 App 体验。
 5. **100% 纯相对路径**：内置 `_headers`、`vercel.json`、`netlify.toml` 与 `.nojekyll`，无需改代码即可直接迁移到独立域名或国内边缘节点。
 
 ---
@@ -140,7 +139,7 @@ cxesty/
 ├── 404.html                    # 交互式 SECTOR 3-250 404 页（v5 四波段精灵 · 实时示波器 · 主题/双语同步）
 ├── manifest.webmanifest        # PWA 应用清单（standalone 独立窗口 + 192/512px Any & Maskable 图标）
 ├── icon-192.png / icon-512.png # 192×192 与 512×512 轻量化 PWA 图标
-├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v43，精简 ≤700 KB 预缓存 + Cache-First）
+├── sw.js                       # Service Worker 离线缓存引擎（cxesty-orbital-v44，精简 ≤700 KB 预缓存 + Cache-First）
 ├── robots.txt                  # 搜索引擎抓取规则与 Sitemap 入口
 ├── index.xml / sitemap.xml     # RSS 订阅源与站点地图
 ├── favicon.{png,ico}           # 浏览器与移动端图标（+ apple-touch-icon.png）
@@ -160,7 +159,7 @@ cxesty/
     │   ├── memos.json          # /posts/ 轨道碎片微时间轴双语数据源
     │   ├── playlist.json       # 黑胶唱片机内嵌 23 首网易云精选唱片架与封面数据源
     │   └── search-index.json   # Ctrl+K 静态全文检索索引（随笔 · 项目 · 碎片 · 未寻 · 页面）
-    ├── js/                     # 核心 12 份 <script defer> + 4 份按需懒加载模块（统一 ?v=43）：
+    ├── js/                     # 核心 12 份 <script defer> + 4 份按需懒加载模块（统一 ?v=44）：
     │   ├── core.js             #   1. 公共运行时（统一捕获期 Esc 栈 · 浮层协调 · 共享 WebAudio · 按需懒加载代理）
     │   ├── bootloader.js       #   2. Catppuccin GRUB2 / UEFI 多系统开机引导（提前执行 · 6 OS · 后台预热 · ⏻ 重启）
     │   ├── i18n.js             #   3. 集中式无损中/英双语引擎（含 /miu/ 舱室 4 档案与画廊灯箱）
@@ -201,10 +200,10 @@ python -m http.server 8080
 ### 日常维护：文章、碎片与缓存更新
 1. **新增文章**：复制任意现有文章目录到 `posts/<your-slug>/index.html` 修改 `<div class="prose">` 内容，并同步补充入口到 `posts/index.html`、`index.html`（`#posts`）、`index.xml` 和 `sitemap.xml`；
 2. **更新近况 / 碎片 / 数据**：直接编辑 `assets/data/now.json` 与 `assets/data/memos.json` 即可实时更新首页 `NOW` 卡与 `/posts/` 轨道碎片；GitHub 贡献热力图每日由 Actions 自动同步，也可在仓库 Actions 页手动触发 `Sync Live GitHub Stats`；
-3. **刷新静态缓存**：若修改了 CSS / JS / 图标，运行 `python ../cxesty-dev-tools/bump_version.py <旧版本> <新版本>` 同步更新全部 HTML、JS、`sw.js`（当前 `cxesty-orbital-v43` / `?v=43`）、`manifest.webmanifest`、`now.json` 与 `README.md`，并用 `--check` 与 `sync_shell.py --check` 自检。
+3. **刷新静态缓存**：若修改了 CSS / JS / 图标，运行 `python ../cxesty-dev-tools/bump_version.py <旧版本> <新版本>` 同步更新全部 HTML、JS、`sw.js`（当前 `cxesty-orbital-v44` / `?v=44`）、`manifest.webmanifest`、`now.json` 与 `README.md`，并用 `--check` 与 `sync_shell.py --check` 自检。
 
 ---
 
 <div align="center">
-  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v43 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
+  <sub>Crafted with <strong>Catppuccin Macchiato &amp; Latte</strong> &amp; late-night curiosity · v44 · <a href="https://github.com/ttdssb">@ttdssb</a></sub>
 </div>

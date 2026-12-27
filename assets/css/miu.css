@@ -57,17 +57,17 @@ html.miu-overlay-open body {
 }
 
 /* --------------------------------------------------------------------------
-   1. 4-Tab Topbar Comfort Fit (1280px / 1440px / Wide) & Dock Anti-Collision
+   1. 6-Tab Topbar Comfort Fit (1280px / 1440px / Wide) & Dock Anti-Collision
    -------------------------------------------------------------------------- */
 .topbar .nav-tab {
-  padding: 0 16px;
+  padding: 0 14px;
 }
 
 /* Move existing .vinyl-dock cleanly to bottom-right so bottom-left #miu-dock
    and bottom-right .vinyl-dock stay strictly opposite with ZERO overlap. */
 .vinyl-dock {
   left: auto;
-  right: 16px;
+  right: 18px;
   align-items: flex-end;
 }
 
@@ -314,8 +314,8 @@ html[data-mode="latte"] .term-chip.chip-miu:hover {
    -------------------------------------------------------------------------- */
 .miu-dock {
   position: fixed;
-  left: 16px;
-  bottom: 46px;
+  left: 14px;
+  bottom: 44px;
   z-index: 67;
   display: flex;
   flex-direction: column;
@@ -327,20 +327,6 @@ html[data-mode="latte"] .term-chip.chip-miu:hover {
 
 .miu-dock > * {
   pointer-events: auto;
-}
-
-.miu-dock.is-collapsed:not(.force-expand),
-.miu-dock.is-miu-page:not(.force-expand) {
-  opacity: 0.86;
-}
-
-.miu-dock.is-collapsed:not(.force-expand):hover,
-.miu-dock.is-collapsed:not(.force-expand):focus-within,
-.miu-dock.is-miu-page:not(.force-expand):hover,
-.miu-dock.is-miu-page:not(.force-expand):focus-within,
-.miu-dock.force-expand,
-.miu-dock.expanded {
-  opacity: 1;
 }
 
 html.immersive-wallpaper .miu-dock {
@@ -419,7 +405,7 @@ html.immersive-wallpaper .miu-dock:hover {
 }
 
 .miu-dock-sprite {
-  width: 84px;
+  width: 92px;
   height: auto;
   position: relative;
   z-index: 2;
@@ -1906,13 +1892,13 @@ html[data-mode="latte"] .miu-quote-tag {
    -------------------------------------------------------------------------- */
 @media (min-width: 1241px) and (max-width: 1480px) {
   .topbar-inner {
-    padding: 0 20px;
-    gap: 16px;
+    padding: 0 14px;
+    gap: 8px;
   }
   .topbar .nav-tab {
-    padding: 0 15px;
-    font-size: 14.5px;
-    gap: 6px;
+    padding: 0 9px;
+    font-size: 13.5px;
+    gap: 5px;
   }
 }
 
@@ -2051,7 +2037,7 @@ html[data-mode="latte"] .miu-quote-tag {
 
 @media (max-width: 680px) {
   .article-wrap.miu-cabin-wrap {
-    padding: 20px 14px calc(132px + env(safe-area-inset-bottom, 0px));
+    padding: 20px 14px calc(126px + env(safe-area-inset-bottom, 0px));
   }
   .miu-gallery-grid {
     grid-template-columns: 1fr;
@@ -2181,21 +2167,12 @@ html[data-mode="latte"] .miu-quote-tag {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  /* Bottom-Left #miu-dock & Bottom-Right .vinyl-dock Zero-Collision Ultra-Compact 38px Corner Pills */
+  /* Bottom-Left #miu-dock & Bottom-Right .vinyl-dock Zero-Collision Equalized 42px Pills */
   .miu-dock {
     left: 10px;
     right: auto;
     bottom: calc(44px + env(safe-area-inset-bottom, 0px));
     max-width: calc(50vw - 16px);
-  }
-  .miu-dock:not(.force-expand) {
-    opacity: 0.86;
-  }
-  .miu-dock:not(.force-expand):hover,
-  .miu-dock:not(.force-expand):focus-within,
-  .miu-dock.force-expand,
-  .miu-dock.expanded {
-    opacity: 1;
   }
   .miu-dock:not(.force-expand) .miu-dock-expanded {
     display: none;
@@ -2204,14 +2181,14 @@ html[data-mode="latte"] .miu-quote-tag {
     display: inline-flex;
     align-items: center;
     max-width: 100%;
-    height: 38px;
-    min-height: 38px;
-    padding: 3px 7px 3px 4px;
+    height: 42px;
+    min-height: 42px;
+    padding: 4px 8px 4px 5px;
     gap: 4px;
   }
   .miu-dock-pill-avatar {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
   .miu-dock-pill-label {
     font-size: 11px;
@@ -2220,8 +2197,8 @@ html[data-mode="latte"] .miu-quote-tag {
     text-overflow: ellipsis;
   }
   .miu-dock-pill-btn {
-    padding: 2px 6px;
-    min-height: 26px;
+    padding: 3px 6px;
+    min-height: 28px;
     flex-shrink: 0;
   }
   .miu-dock.force-expand {
@@ -2270,35 +2247,25 @@ html[data-mode="latte"] .miu-quote-tag {
   .vinyl-dock:not(.expanded) {
     max-width: calc(50vw - 16px);
   }
-  .vinyl-dock:not(.expanded):not(.is-playing):not(.playing) {
-    opacity: 0.86;
-  }
-  .vinyl-dock:hover,
-  .vinyl-dock:focus-within,
-  .vinyl-dock.is-playing,
-  .vinyl-dock.playing,
-  .vinyl-dock.expanded {
-    opacity: 1;
-  }
   .vinyl-dock:not(.expanded) .vinyl-mini {
     max-width: 100%;
-    height: 38px;
-    min-height: 38px;
-    padding: 3px 6px 3px 4px;
-    gap: 4px;
+    height: 42px;
+    min-height: 42px;
+    padding: 4px 6px 4px 5px;
+    gap: 5px;
     align-items: center;
   }
   .vinyl-dock:not(.expanded) .vinyl-mini-disc {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
   .vinyl-dock:not(.expanded) .vinyl-mini-disc img {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
   }
   .vinyl-dock:not(.expanded) .vinyl-mini-btn {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
   .vinyl-dock.expanded {
     left: 10px;
@@ -2612,9 +2579,9 @@ html[data-mode="latte"] .miu-quote-tag {
     max-height: 134px;
   }
   .miu-dock:not(.force-expand) .miu-dock-pill {
-    height: 38px;
-    min-height: 38px;
-    padding: 3px 6px 3px 4px;
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 6px 4px 4px;
     gap: 3px;
   }
   .miu-dock-pill-avatar {
@@ -2622,14 +2589,14 @@ html[data-mode="latte"] .miu-quote-tag {
     height: 26px;
   }
   .vinyl-dock:not(.expanded) .vinyl-mini {
-    height: 38px;
-    min-height: 38px;
-    padding: 3px 5px 3px 4px;
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 5px 4px 4px;
     gap: 4px;
   }
   .vinyl-dock:not(.expanded) .vinyl-mini-disc {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
   .vinyl-dock:not(.expanded) .vinyl-mini-disc img {
     width: 18px;

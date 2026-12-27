@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — China-Resilient Service Worker (v43)
+   CXESTY ON TOP — China-Resilient Service Worker (v44)
    - Slim PRECACHE (<= 700 KB): core shell, 6 eager CSS, critical boot JS, playlist.json & icons
    - Versioned static assets (?v=N): Cache-First (caches lazy modules on first use)
    - HTML navigations & unversioned JSON: Fast Network-First w/ AbortController
@@ -7,23 +7,23 @@
    - Unversioned images / manifest: Stale-While-Revalidate (with waitUntil)
    - REDLINE: Always bypasses .m4a / .mp3 and HTTP Range requests natively!
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v43";
+const CACHE_NAME = "cxesty-orbital-v44";
 const PRECACHE = [
   "./",
   "./manifest.webmanifest",
-  "./favicon.png?v=43",
-  "./icon-192.png?v=43",
-  "./assets/css/main.css?v=43",
-  "./assets/css/plus.css?v=43",
-  "./assets/css/miu.css?v=43",
-  "./assets/css/miu-v5-upgrade.css?v=43",
-  "./assets/css/boot.css?v=43",
-  "./assets/css/festivals.css?v=43",
-  "./assets/js/core.js?v=43",
-  "./assets/js/bootloader.js?v=43",
-  "./assets/js/i18n.js?v=43",
-  "./assets/js/station-plus.js?v=43",
-  "./assets/js/app.js?v=43",
+  "./favicon.png?v=44",
+  "./icon-192.png?v=44",
+  "./assets/css/main.css?v=44",
+  "./assets/css/plus.css?v=44",
+  "./assets/css/miu.css?v=44",
+  "./assets/css/miu-v5-upgrade.css?v=44",
+  "./assets/css/boot.css?v=44",
+  "./assets/css/festivals.css?v=44",
+  "./assets/js/core.js?v=44",
+  "./assets/js/bootloader.js?v=44",
+  "./assets/js/i18n.js?v=44",
+  "./assets/js/station-plus.js?v=44",
+  "./assets/js/app.js?v=44",
   "./assets/data/playlist.json",
 ];
 

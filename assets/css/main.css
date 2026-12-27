@@ -347,11 +347,11 @@ main,
   max-width: 100%;
   height: 100%;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
 }
 
 .topbar-left {
@@ -359,7 +359,6 @@ main,
   align-items: center;
   gap: 14px;
   min-width: 0;
-  flex-shrink: 0;
 }
 
 .gb-top-pill {
@@ -562,36 +561,17 @@ html {
 }
 
 #btn-mode {
-  gap: 6px;
+  gap: 5px;
 }
 
 #btn-mode .mode-ico {
   line-height: 1;
-  font-size: 14px;
+  font-size: 13px;
   flex-shrink: 0;
 }
 
 #btn-mode .mode-label {
-  white-space: nowrap;
-}
-
-.posts-head-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.posts-tax-pill {
-  border-color: rgba(198, 160, 246, 0.34);
-  background: rgba(198, 160, 246, 0.1);
-  color: var(--lavender);
-}
-
-.posts-tax-pill:hover {
-  border-color: var(--pink);
-  background: rgba(245, 194, 231, 0.16);
-  color: var(--pink);
+  line-height: 1;
 }
 
 .kbd {
@@ -614,11 +594,7 @@ html {
 }
 
 .section {
-  padding: 46px 0;
-}
-
-#projects.section {
-  padding-top: 30px;
+  padding: 64px 0;
 }
 
 /* Defer offscreen layout/paint for below-the-fold heavy sections safely */
@@ -637,7 +613,7 @@ html {
   align-items: flex-end;
   justify-content: space-between;
   gap: 18px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
   flex-wrap: wrap;
 }
 
@@ -680,20 +656,20 @@ html {
    ========================================================================== */
 .hero {
   position: relative;
-  padding: 26px 0 20px;
+  padding: 54px 0 34px;
 }
 
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr);
-  gap: 26px;
+  gap: 32px;
   align-items: center;
 }
 
 .hero-card {
   position: relative;
   min-width: 0;
-  padding: 26px 28px;
+  padding: 36px;
   border-radius: var(--radius-lg);
   background: linear-gradient(160deg, rgba(30, 32, 48, 0.84), rgba(24, 25, 38, 0.78));
   backdrop-filter: blur(16px);
@@ -716,8 +692,8 @@ html {
 .identity-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .identity-row > div {
@@ -726,10 +702,10 @@ html {
 
 .avatar-wrap {
   position: relative;
-  width: 74px;
-  height: 74px;
+  width: 86px;
+  height: 86px;
   flex-shrink: 0;
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 2.5px;
   background: linear-gradient(135deg, var(--pink), var(--mauve), var(--blue));
   box-shadow: 0 0 24px rgba(245, 194, 231, 0.28);
@@ -800,11 +776,11 @@ html {
 .hero-title {
   position: relative;
   font-family: var(--font-mono);
-  font-size: clamp(34px, 4.4vw, 50px);
+  font-size: clamp(38px, 4.8vw, 56px);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   background: linear-gradient(100deg, #ffffff 8%, var(--pink) 42%, var(--mauve) 72%, var(--blue) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -824,18 +800,18 @@ html {
 }
 
 .hero-desc {
-  font-size: 16px;
-  line-height: 1.68;
+  font-size: 17px;
+  line-height: 1.75;
   color: var(--subtext1);
-  margin-bottom: 14px;
+  margin-bottom: 20px;
   max-width: 52ch;
 }
 
 .pixel-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 9px;
+  margin-bottom: 24px;
 }
 
 .pixel-tag {
@@ -906,59 +882,31 @@ html {
 }
 
 .sky-hint {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed rgba(183, 189, 248, 0.18);
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(183, 189, 248, 0.16);
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
   font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--subtext0);
-}
-
-.sky-hint > span {
-  flex: 1 0 100%;
-  color: var(--subtext0);
+  font-size: 13.5px;
+  color: var(--overlay2);
 }
 
 .sky-hint button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: rgba(36, 39, 58, 0.72);
-  border: 1px solid rgba(183, 189, 248, 0.22);
-  color: #8bd5ca;
+  background: none;
+  border: none;
+  color: var(--teal);
   font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13.5px;
   cursor: pointer;
-  padding: 5px 10px;
-  border-radius: 999px;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  padding: 4px 8px;
+  border-radius: 6px;
 }
-
 .sky-hint button:hover {
-  background: rgba(54, 58, 79, 0.88);
-  border-color: rgba(139, 213, 202, 0.56);
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.sky-hint .sky-egg-btn,
-.sky-hint [data-cycle-miu-cabin] {
-  color: #f5c2e7;
-  border-color: rgba(245, 194, 231, 0.34);
-}
-
-.sky-hint .sky-egg-btn:hover,
-.sky-hint [data-cycle-miu-cabin]:hover {
-  background: rgba(245, 194, 231, 0.18);
-  border-color: rgba(245, 194, 231, 0.64);
-  color: #ffffff;
+  background: rgba(139, 213, 202, 0.14);
 }
 
 /* ==========================================================================
@@ -1005,11 +953,11 @@ html {
 }
 
 .terminal-body {
-  padding: 15px 18px 12px;
+  padding: 18px 20px 14px;
   font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 1.58;
-  height: 318px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  height: 382px;
   overflow-y: auto;
   cursor: text;
 }
@@ -1321,14 +1269,10 @@ html[data-mode="latte"].gemini-antigravity .terminal-window {
 .term-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  padding: 9px 14px 11px;
+  gap: 8px;
+  padding: 10px 16px 12px;
   background: rgba(24, 25, 38, 0.85);
   border-top: 1px solid rgba(183, 189, 248, 0.08);
-}
-
-.term-chips:not(.is-expanded) .term-chip-extra {
-  display: none;
 }
 
 .term-chip {
@@ -1349,35 +1293,19 @@ html[data-mode="latte"].gemini-antigravity .terminal-window {
   background: rgba(245, 194, 231, 0.12);
 }
 
-.term-chip-more {
-  border-style: dashed;
-  border-color: rgba(245, 194, 231, 0.44);
-  background: rgba(245, 194, 231, 0.1);
-  color: var(--pink);
-  font-weight: 600;
-}
-
-.term-chip-more:hover,
-.term-chips.is-expanded .term-chip-more {
-  border-style: solid;
-  border-color: var(--pink);
-  background: rgba(245, 194, 231, 0.2);
-  color: #ffffff;
-}
-
 /* ==========================================================================
    Live Telemetry Strip (ScreenFetch Clock + Countdown + CN Latency + Scope)
    ========================================================================== */
 .telemetry-strip {
-  margin-top: 16px;
+  margin-top: 24px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .tele-card {
   min-width: 0;
-  padding: 13px 16px;
+  padding: 18px 20px;
   border-radius: var(--radius-md);
   background: var(--bg-glass);
   backdrop-filter: blur(14px);
@@ -1385,8 +1313,8 @@ html[data-mode="latte"].gemini-antigravity .terminal-window {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
-  min-height: 78px;
+  gap: 6px;
+  min-height: 98px;
 }
 
 .tele-label {
@@ -1413,7 +1341,7 @@ html[data-mode="latte"].gemini-antigravity .terminal-window {
 
 .tele-val {
   font-family: var(--font-mono);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--text);
   letter-spacing: 0.02em;
@@ -1422,7 +1350,7 @@ html[data-mode="latte"].gemini-antigravity .terminal-window {
 
 .tele-sub {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--subtext0);
 }
 
@@ -1437,7 +1365,7 @@ html[data-mode="latte"].gemini-antigravity .terminal-window {
 
 #mini-scope {
   width: 100%;
-  height: 30px;
+  height: 36px;
   display: block;
 }
 
@@ -2051,106 +1979,58 @@ html[data-mode="crt"] .proj-new-badge {
 }
 
 /* ==========================================================================
-   Collapsible Secondary Deck (#more-station wrapping #cinema & #setup)
-   ========================================================================== */
-.more-station-sec {
-  padding-top: 14px;
-  padding-bottom: 52px;
-}
-
-.more-station-drawer {
-  border-radius: var(--radius-lg);
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.more-station-drawer:hover,
-.more-station-drawer[open] {
-  border-color: rgba(245, 194, 231, 0.36);
-}
-
-.more-station-summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px 24px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-  background: linear-gradient(135deg, rgba(245, 194, 231, 0.08), rgba(198, 160, 246, 0.08));
-  user-select: none;
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.more-station-summary::-webkit-details-marker {
-  display: none;
-}
-
-.more-station-summary:hover {
-  color: var(--pink);
-  background: linear-gradient(135deg, rgba(245, 194, 231, 0.14), rgba(198, 160, 246, 0.14));
-}
-
-.more-station-chevron {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background: rgba(24, 25, 38, 0.65);
-  color: var(--pink);
-  font-size: 14px;
-  flex-shrink: 0;
-  transition: transform 0.22s ease, border-color 0.18s ease;
-}
-
-.more-station-drawer[open] > .more-station-summary {
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.more-station-drawer[open] > .more-station-summary .more-station-chevron {
-  transform: rotate(180deg);
-  border-color: var(--pink);
-}
-
-.more-station-body {
-  padding: 6px 24px 24px;
-}
-
-.more-station-body .section {
-  padding: 28px 0 8px;
-}
-
-.more-station-body .section + .section {
-  border-top: 1px dashed rgba(183, 189, 248, 0.14);
-  margin-top: 18px;
-}
-
-.more-station-body .container {
-  max-width: 100%;
-  padding: 0;
-}
-
-/* ==========================================================================
    Slide-Out Right Side Drawer: About Me (DeepSeek / Claude / Neon)
-   (v43: Floating right-edge tab removed to cut floating layers from 4 -> 2)
    ========================================================================== */
-.about-edge-tab,
-#about-edge-tab,
-.about-fab,
-#about-fab {
-  display: none !important;
+.about-edge-tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 65;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 11px;
+  border-radius: 16px 0 0 16px;
+  background: rgba(30, 32, 48, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 194, 231, 0.36);
+  border-right: none;
+  color: var(--pink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: -8px 8px 28px rgba(8, 9, 18, 0.55);
+  transition: padding-right 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.3s ease, transform 0.2s ease;
+}
+
+.about-edge-tab:hover {
+  padding-right: 14px;
+  background: rgba(36, 39, 58, 0.96);
+  border-color: var(--pink);
+  color: #ffffff;
+}
+
+.about-edge-tab .edge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 10px var(--pink);
+}
+
+.about-edge-tab .edge-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+html.immersive-wallpaper .about-edge-tab {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .drawer-backdrop {
@@ -2428,28 +2308,15 @@ html[data-mode="crt"] .proj-new-badge {
    ========================================================================== */
 .vinyl-dock {
   position: fixed;
-  left: auto;
-  right: 16px;
-  bottom: 46px;
+  left: 18px;
+  bottom: 48px;
   z-index: 68;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 12px;
   font-family: var(--font-mono);
-  transition: opacity 0.25s ease;
-}
-
-.vinyl-dock:not(.expanded):not(.is-playing):not(.playing) {
-  opacity: 0.86;
-}
-
-.vinyl-dock:hover,
-.vinyl-dock:focus-within,
-.vinyl-dock.is-playing,
-.vinyl-dock.playing,
-.vinyl-dock.expanded {
-  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 
 html.immersive-wallpaper .vinyl-dock {
@@ -2463,32 +2330,32 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 .vinyl-mini {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 12px 6px 7px;
+  gap: 12px;
+  padding: 8px 15px 8px 9px;
   border-radius: 999px;
   background: rgba(24, 25, 38, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(245, 194, 231, 0.34);
-  box-shadow: 0 10px 26px rgba(6, 7, 15, 0.56);
+  box-shadow: 0 12px 32px rgba(6, 7, 15, 0.62);
   color: var(--text);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .vinyl-mini:hover {
   border-color: var(--pink);
-  box-shadow: 0 14px 32px rgba(6, 7, 15, 0.68), 0 0 20px rgba(245, 194, 231, 0.2);
+  box-shadow: 0 14px 36px rgba(6, 7, 15, 0.72), 0 0 22px rgba(245, 194, 231, 0.2);
 }
 
 .vinyl-dock.is-playing .vinyl-mini {
   border-color: rgba(245, 194, 231, 0.65);
-  box-shadow: 0 12px 30px rgba(6, 7, 15, 0.62), 0 0 22px rgba(245, 194, 231, 0.24);
+  box-shadow: 0 12px 32px rgba(6, 7, 15, 0.65), 0 0 24px rgba(245, 194, 231, 0.24);
 }
 
 .vinyl-mini-disc {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   flex-shrink: 0;
   cursor: pointer;
@@ -2507,8 +2374,8 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 }
 
 .vinyl-mini-disc img {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   object-fit: cover;
   pointer-events: none;
@@ -2517,14 +2384,14 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 .vinyl-mini-meta {
   display: flex;
   flex-direction: column;
-  line-height: 1.28;
+  line-height: 1.3;
   cursor: pointer;
   min-width: 0;
-  max-width: 168px;
+  max-width: 196px;
 }
 
 .vinyl-mini-title {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
@@ -2533,7 +2400,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 }
 
 .vinyl-mini-artist {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--overlay2);
   white-space: nowrap;
   overflow: hidden;
@@ -2541,8 +2408,8 @@ html.immersive-wallpaper .vinyl-dock.expanded {
 }
 
 .vinyl-mini-btn {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 1px solid rgba(245, 194, 231, 0.35);
   background: rgba(245, 194, 231, 0.14);
@@ -2550,7 +2417,7 @@ html.immersive-wallpaper .vinyl-dock.expanded {
   display: grid;
   place-items: center;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
@@ -3831,6 +3698,14 @@ html.egg-glitch main {
   color: var(--teal-text, var(--teal));
 }
 
+.sky-hint [data-cycle-miu-cabin] {
+  color: var(--pink-text, var(--pink));
+}
+
+.sky-hint [data-cycle-miu-cabin]:hover {
+  background: rgba(245, 194, 231, 0.14);
+}
+
 .sb-egg-radar.has-unfound {
   background: rgba(24, 25, 38, 0.14);
   border-radius: 6px;
@@ -3901,24 +3776,24 @@ html.egg-glitch main {
    Responsive Breakpoints (Tablet & Mobile Native-Grade Adaptation)
    ========================================================================== */
 @media (min-width: 1241px) and (max-width: 1480px) {
-  /* v43: 4-tab topbar with generous breathing room between .gb-top-pill and ~/home */
+  /* v20: compact single-row topbar for laptop widths (prevents ~/about being clipped) */
   .topbar-inner {
-    padding: 0 20px;
-    gap: 16px;
+    padding: 0 16px;
+    gap: 10px;
   }
   .topbar-left {
-    gap: 12px;
+    gap: 10px;
   }
   .nav-tab {
-    padding: 0 15px;
-    font-size: 14.5px;
-    gap: 7px;
+    padding: 0 11px;
+    font-size: 14px;
+    gap: 6px;
   }
   .topbar-actions {
-    gap: 7px;
+    gap: 6px;
   }
   .topbar-actions .icon-btn {
-    padding: 0 11px;
+    padding: 0 10px;
   }
   .topbar-actions .hide-sm {
     display: none;
@@ -3992,31 +3867,13 @@ html.egg-glitch main {
     padding-top: calc(84px + env(safe-area-inset-top, 0px));
     padding-bottom: 0;
   }
-  main:not(.article-wrap) {
-    padding-bottom: 18px;
-  }
   main.article-wrap,
   main.article-wrap.miu-cabin-wrap,
   footer.site-footer {
-    padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(126px + env(safe-area-inset-bottom, 0px));
   }
   footer.site-footer {
     padding-top: 22px;
-  }
-  .more-station-sec {
-    padding-top: 8px;
-    padding-bottom: 24px;
-  }
-  .more-station-summary {
-    padding: 14px 15px;
-    font-size: 13px;
-    gap: 10px;
-  }
-  .more-station-body {
-    padding: 4px 12px 14px;
-  }
-  .more-station-body .section {
-    padding: 18px 0 6px;
   }
   .footer-inner {
     flex-direction: column;
@@ -4086,10 +3943,7 @@ html.egg-glitch main {
     justify-content: center;
   }
   #btn-mode {
-    min-width: 32px;
     padding: 0 8px;
-    max-width: none;
-    overflow: visible;
   }
   #btn-mode .mode-label {
     display: none;
@@ -4102,16 +3956,12 @@ html.egg-glitch main {
     height: 36px;
     margin: 0 -12px;
     padding: 0 8px;
-    justify-content: space-between;
     -webkit-overflow-scrolling: touch;
   }
   .topbar .nav-tabs .nav-tab {
-    flex: 1 1 auto;
-    justify-content: center;
-    padding: 0 8px;
+    padding: 0 10px;
     font-size: 12.5px;
     min-height: 36px;
-    gap: 5px;
   }
 
   /* Hero & Terminal mobile rhythm */
@@ -4190,14 +4040,14 @@ html.egg-glitch main {
   .sky-hint > span {
     grid-column: 1 / -1;
     font-size: 11px;
-    opacity: 0.9;
+    opacity: 0.85;
   }
   .sky-hint button {
     min-height: 32px;
     padding: 4px 8px;
-    border-radius: 999px;
-    background: rgba(36, 39, 58, 0.72);
-    border: 1px solid rgba(183, 189, 248, 0.22);
+    border-radius: 8px;
+    background: rgba(36, 39, 58, 0.55);
+    border: 1px solid var(--border-subtle);
     font-size: 11px;
     text-align: center;
     white-space: nowrap;
@@ -4213,7 +4063,7 @@ html.egg-glitch main {
     gap: 6px;
   }
   .terminal-body {
-    height: 224px;
+    height: 236px;
     padding: 11px 12px;
     font-size: 12.5px;
   }
@@ -4250,10 +4100,6 @@ html.egg-glitch main {
     -webkit-overflow-scrolling: touch;
     padding: 8px 10px;
     gap: 6px;
-  }
-  .term-chips.is-expanded {
-    flex-wrap: wrap;
-    overflow-x: visible;
   }
   .term-chips::-webkit-scrollbar {
     display: none;
@@ -4517,7 +4363,31 @@ html.egg-glitch main {
     flex: 1 1 auto;
   }
 
-  /* About Drawer mobile sheet (floating right-edge tab removed in v43) */
+  /* Right-edge About Me tab stays mid-right -> ZERO collision with bottom Vinyl Dock */
+  .about-edge-tab {
+    top: 56%;
+    right: 0;
+    transform: translateY(-50%);
+    padding: 11px 5px;
+    font-size: 10.5px;
+    gap: 5px;
+    border-radius: 10px 0 0 10px;
+    opacity: 0.88;
+  }
+  /* invisible extended hit area to the left -> easier to tap without triggering
+     the system edge-swipe-back gesture */
+  .about-edge-tab::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    left: -14px;
+    right: 0;
+  }
+  .about-edge-tab .edge-dot {
+    width: 5px;
+    height: 5px;
+  }
   .about-drawer {
     width: 100vw;
     max-width: 100vw;
@@ -6010,9 +5880,7 @@ html.shadow-active body {
     font-size: 10.5px;
   }
   #btn-mode {
-    min-width: 30px;
-    max-width: none;
-    padding: 0 6px;
+    padding: 0 7px;
     font-size: 12px;
   }
   .nav-tabs {
@@ -6020,14 +5888,12 @@ html.shadow-active body {
     padding: 0 6px;
   }
   .topbar .nav-tabs .nav-tab {
-    flex: 1 1 auto;
-    justify-content: center;
-    padding: 0 5px;
-    font-size: 11.5px;
-    gap: 4px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 5px;
   }
   .article-wrap {
-    padding: 16px 10px calc(128px + env(safe-area-inset-bottom, 0px));
+    padding: 16px 10px calc(116px + env(safe-area-inset-bottom, 0px));
   }
   .hero-card,
   .article-card {

@@ -135,92 +135,6 @@ html[data-mode="latte"] .term-chip:hover {
   color: #8839ef;
 }
 
-html[data-mode="latte"] .term-chip-more {
-  background: rgba(136, 57, 239, 0.09);
-  border-color: rgba(136, 57, 239, 0.44);
-  color: var(--mauve-text);
-}
-
-html[data-mode="latte"] .term-chip-more:hover,
-html[data-mode="latte"] .term-chips.is-expanded .term-chip-more {
-  background: rgba(136, 57, 239, 0.18);
-  border-color: #8839ef;
-  color: #4c4f69;
-}
-
-html[data-mode="latte"] .posts-tax-pill {
-  background: rgba(136, 57, 239, 0.08);
-  border-color: rgba(136, 57, 239, 0.36);
-  color: var(--mauve-text);
-}
-
-html[data-mode="latte"] .posts-tax-pill:hover {
-  background: rgba(136, 57, 239, 0.16);
-  border-color: #8839ef;
-  color: #4c4f69;
-}
-
-html[data-mode="latte"] .sky-hint {
-  border-top-color: rgba(76, 79, 105, 0.18);
-  color: #5c5f77;
-}
-
-html[data-mode="latte"] .sky-hint > span {
-  color: #5c5f77;
-}
-
-html[data-mode="latte"] .sky-hint button {
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(76, 79, 105, 0.22);
-  color: #0b5d63;
-}
-
-html[data-mode="latte"] .sky-hint button:hover {
-  background: rgba(230, 233, 239, 0.96);
-  border-color: #0b5d63;
-  color: #08484d;
-}
-
-html[data-mode="latte"] .sky-hint .sky-egg-btn,
-html[data-mode="latte"] .sky-hint [data-cycle-miu-cabin] {
-  background: rgba(255, 255, 255, 0.84);
-  border-color: rgba(158, 23, 118, 0.34);
-  color: #9e1776;
-}
-
-html[data-mode="latte"] .sky-hint .sky-egg-btn:hover,
-html[data-mode="latte"] .sky-hint [data-cycle-miu-cabin]:hover {
-  background: rgba(234, 118, 203, 0.16);
-  border-color: #9e1776;
-  color: #7c105c;
-}
-
-html[data-mode="latte"] .more-station-drawer {
-  background: rgba(239, 241, 245, 0.9);
-  border-color: rgba(76, 79, 105, 0.18);
-}
-
-html[data-mode="latte"] .more-station-drawer:hover,
-html[data-mode="latte"] .more-station-drawer[open] {
-  border-color: rgba(136, 57, 239, 0.42);
-}
-
-html[data-mode="latte"] .more-station-summary {
-  color: #4c4f69;
-  background: linear-gradient(135deg, rgba(234, 118, 203, 0.12), rgba(136, 57, 239, 0.1));
-}
-
-html[data-mode="latte"] .more-station-summary:hover {
-  color: var(--mauve-text);
-  background: linear-gradient(135deg, rgba(234, 118, 203, 0.18), rgba(136, 57, 239, 0.16));
-}
-
-html[data-mode="latte"] .more-station-chevron {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(136, 57, 239, 0.3);
-  color: var(--mauve-text);
-}
-
 html[data-mode="latte"] .omfetch-grid {
   background: rgba(220, 224, 232, 0.72);
   border-color: rgba(76, 79, 105, 0.14);
@@ -341,7 +255,9 @@ html[data-mode="latte"] .gb-msg code,
 html[data-mode="latte"] .meow-box,
 html[data-mode="latte"] .egg-speech,
 html[data-mode="latte"] .egg-trophy-item.unlocked strong,
+html[data-mode="latte"] .sky-hint .sky-egg-btn,
 html[data-mode="latte"] .sky-egg-btn,
+html[data-mode="latte"] .sky-hint [data-cycle-miu-cabin],
 html[data-mode="latte"] .vinyl-mini-btn,
 html[data-mode="latte"] .vinyl-deck-top strong,
 html[data-mode="latte"] .vinyl-expand-btn:hover,
@@ -352,6 +268,10 @@ html[data-mode="latte"] .auto-toc a:hover,
 html[data-mode="latte"] .project-card[style*="--pink"] .project-lang,
 html[data-mode="latte"] .project-card[style*="--pink"] .project-link {
   color: var(--pink-text);
+}
+
+html[data-mode="latte"] .sky-hint [data-cycle-miu-cabin]:hover {
+  background: rgba(181, 31, 137, 0.12);
 }
 
 html[data-mode="latte"] .terminal-pill {
@@ -370,6 +290,8 @@ html[data-mode="latte"] .project-card[style*="--peach"] .project-link {
 }
 
 html[data-mode="latte"] .pixel-tag.teal,
+html[data-mode="latte"] .sky-hint button,
+html[data-mode="latte"] .sky-hint .sky-lab-btn,
 html[data-mode="latte"] .sky-lab-btn,
 html[data-mode="latte"] .post-date,
 html[data-mode="latte"] .gb-badge.local,
@@ -1804,15 +1726,9 @@ html[data-mode="latte"] .cinema-ch-btn.active .cinema-ch-tag {
 
 @media (max-width: 680px) {
   html[data-mode="latte"] .sky-hint button {
-    background: rgba(255, 255, 255, 0.84);
-    color: #0b5d63;
-    border-color: rgba(76, 79, 105, 0.22);
-  }
-  html[data-mode="latte"] .sky-hint .sky-egg-btn,
-  html[data-mode="latte"] .sky-hint [data-cycle-miu-cabin] {
-    background: rgba(255, 255, 255, 0.86);
-    color: #9e1776;
-    border-color: rgba(158, 23, 118, 0.34);
+    background: rgba(230, 233, 239, 0.85);
+    color: #4c4f69;
+    border-color: rgba(76, 79, 105, 0.18);
   }
   .pulse-grid {
     gap: 12px;
