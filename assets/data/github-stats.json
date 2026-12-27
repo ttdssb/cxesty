@@ -5,6 +5,30 @@
   "followers": 0,
   "totalStars": 0,
   "repos": {
+    "perflite-rs": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Rust",
+      "pushedAt": "2026-12-25"
+    },
+    "lan-bridge": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Rust",
+      "pushedAt": "2026-12-25"
+    },
+    "voice-dictation": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Python",
+      "pushedAt": "2026-12-26"
+    },
+    "voice-action-router": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Python",
+      "pushedAt": "2026-12-26"
+    },
     "dotfiles": {
       "stars": 0,
       "forks": 0,

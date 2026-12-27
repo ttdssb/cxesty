@@ -36,13 +36,49 @@
     "text": "2026 早期随笔。讨论长期服从性教育与内化焦虑、抑郁、社恐等心理负担；学校除了知识外反复强化的课程是从众与集体表演。作文沦为套模板、好词好句与强行升华而非真实情感交流，阅读理解强求唯一标准答案。握住旧价值观会带来人生地图与安全感，抛弃固有路径后会重新面对核心追问：who is you? 审视单一标尺、倾听不同声音同样重要。Exam-driven schooling, obedience, conformity, standardized essays and reading comprehension, standard answers, life map, questioning who is you."
   },
   {
+    "id": "proj-perflite-rs",
+    "type": "project",
+    "titleZh": "PerfLite-RS · Rust 原生性能监视器",
+    "titleEn": "PerfLite-RS · Native Rust Telemetry Monitor",
+    "url": "#projects",
+    "tags": ["Rust", "egui", "Win11", "NVML", "PDH", "14 UI Modes"],
+    "text": "ttdssb/perflite-rs 纯 Rust eframe egui 单文件便携 .exe Windows 10/11 性能监视器，无需 Python 运行时。内置 14 套可切换 UI（4 套 Pro Minimal Dense Spec/Ledger/Rail/TTY + 4 套 Ultra-Minimal Ribbon/Swiss/Rings/Pulse + 6 套 Classic 含太空站像素 CRT 与可摸头萌猫灵动岛 Kitty Dynamic Island）、8 套主题与中英实时切换；零管理员权限直读 P/E 混合架构 CPU、双显卡 NVML/PDH、NVMe IOPS 与电池状态，支持 8 边矢量缩放与鼠标穿透。Native Rust portable telemetry monitor with 14 UI modes, 8 themes, click-through overlay."
+  },
+  {
+    "id": "proj-lan-bridge",
+    "type": "project",
+    "titleZh": "LanBridge · 双机局域网音麦与文件桥",
+    "titleEn": "LanBridge · Dual-Windows LAN Audio & File Bridge",
+    "url": "#projects",
+    "tags": ["Rust", "WASAPI", "LAN", "P2P", "Audio", "Clipboard"],
+    "text": "ttdssb/lan-bridge 单文件便携 .exe 100% 私有局域网 P2P 双机互联工具（零云端）。基于 Win32 WASAPI Process Loopback 实现无回声双向系统音频串流（UDP 48kHz 16-bit PCM），Shared Mode + VB-Cable 实现一支麦供双机使用；内置 4 通道独立增益（0%–200%）、60fps VU 表、15ms/30ms/60ms 抖动缓冲档位与 TCP 拖拽递归传文件/剪贴板同步。Dual-Windows private-LAN P2P audio, shared mic, and recursive file/clipboard bridge."
+  },
+  {
+    "id": "proj-voice-dictation",
+    "type": "project",
+    "titleZh": "Voice Dictation · 本地 GPU AI 语音输入",
+    "titleEn": "Voice Dictation · Local GPU AI Dictation",
+    "url": "#projects",
+    "tags": ["Python", "CUDA", "ASR", "Fun-ASR", "Whisper", "Silero VAD"],
+    "text": "ttdssb/voice-dictation 100% 离线本地 NVIDIA CUDA GPU AI 语音输入听写工具（Win10/11，推荐 8GB VRAM）。内置 Fun-ASR-Nano (~350ms 亚秒级) / Qwen3-ASR-1.7B / faster-whisper 三引擎，支持按住说话 Push-to-Talk (Right Alt) 与 Silero VAD 自动感应 (F9, 350ms pre-roll)；~1.5ms Win32 UIA 输入焦点防误触、不抢焦磨砂黑曜石 HUD (WS_EX_NOACTIVATE)、OpenCC 繁简转换与无损剪贴板恢复。100% offline local GPU speech-to-text dictation with Silero VAD and Win32 UIA focus guard."
+  },
+  {
+    "id": "proj-voice-action-router",
+    "type": "project",
+    "titleZh": "Voice Action Router · 语音指令路由器",
+    "titleEn": "Voice Action Router · Post-STT Desktop & Agent Router",
+    "url": "#projects",
+    "tags": ["Python", "Agent", "Voice Router", "Vibe Coding", "Function Calling"],
+    "text": "ttdssb/voice-action-router 零耦合后置语音动作路由守护进程（127.0.0.1:18765，离线时静默透传）。采用 <10ms 本地确定性快路径（ASR 同音字规整 + 开始菜单模糊应用匹配）叠加 OpenAI 兼容多工具 LLM 兜底（Gemini/DeepSeek/Qwen/OpenAI）；内置 7 项原子 Windows 工具（send_to_agent、media_control、volume_control、launch_app、window_control、open_web、system_action）与 Vibe Coding Agent 桥接（Antigravity / Cursor / VS Code / Windsurf），完美搭配 voice-dictation。Zero-coupling post-STT voice command router with 7 atomic Windows tools and Vibe Coding Agent bridge."
+  },
+  {
     "id": "proj-perflite",
     "type": "project",
-    "titleZh": "PerfLite · Catppuccin Macchiato 桌面性能监视器",
-    "titleEn": "PerfLite · Catppuccin Macchiato Telemetry Monitor",
+    "titleZh": "PerfLite (Python) · Catppuccin Macchiato 性能监视器",
+    "titleEn": "PerfLite (Python) · Catppuccin Macchiato Classic Monitor",
     "url": "#projects",
-    "tags": ["Python", "Win11", "Catppuccin", "NVML", "PDH"],
-    "text": "ttdssb/catppuccin-perf-monitor 轻量级 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换：Macchiato 全能侧栏、太空站像素 CRT、VS Code 樱花粉抽屉、霓虹环形仪表舱、战术角标 HUD、可摸头冒爱心的萌猫灵动岛 Kitty Dynamic Island。零管理员权限直读 P/E 混合架构、双显卡 NVML、Win32 PDH、磁盘 IOPS 与电池状态，支持 DWM 原生圆角拖动。Lightweight Win11 telemetry monitor with 6 UI modes."
+    "tags": ["Python", "PySide6", "Win11", "Catppuccin", "NVML", "PDH"],
+    "text": "ttdssb/catppuccin-perf-monitor 经典 PySide6 初代 6-UI 版本（对应 Rust 重写版 PerfLite-RS）：轻量级 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换：Macchiato 全能侧栏、太空站像素 CRT、VS Code 樱花粉抽屉、霓虹环形仪表舱、战术角标 HUD、可摸头冒爱心的萌猫灵动岛 Kitty Dynamic Island。零管理员权限直读 P/E 混合架构、双显卡 NVML、Win32 PDH、磁盘 IOPS 与电池状态，支持 DWM 原生圆角拖动。Classic PySide6 Win11 telemetry monitor with 6 UI modes."
   },
   {
     "id": "proj-galaxy-portal",
@@ -149,8 +185,8 @@
     "titleZh": "关于我 · About Cxesty (AI 三重视角与技术栈)",
     "titleEn": "About Cxesty · 3 AI Lenses & Tech Stack",
     "url": "about/",
-    "tags": ["About", "INTP", "NOPLAN", "Neon", "Claude", "DeepSeek"],
-    "text": "你好！我是 TTDSSB / Cxesty，INTP、NOPLAN、UTC+8 Beijing。技术栈涵盖 C / STM32 嵌入式、Python / PySide6 桌面工具、Kotlin / Android One UI 离线 AI 应用、On-Device AI / ONNX / OCR、PowerShell Windows Rice 与 Pixel Canvas Web 开发。包含 Neon 外部侧写、Claude 深度侧写与 DeepSeek 工程画像三重视角（隐私内容已脱敏过滤），以及 Catppuccin Macchiato、JetBrainsMono NF、PowerMode、vscode-pets 完整桌面配置。"
+    "tags": ["About", "INTP", "NOPLAN", "Rust", "CUDA", "Neon", "Claude", "DeepSeek"],
+    "text": "你好！我是 TTDSSB / Cxesty，INTP、NOPLAN、UTC+8 Beijing。技术栈涵盖 Rust / egui / WASAPI 原生桌面工具、Local Voice AI / CUDA 本地语音与 Agent 路由、Python / PySide6 桌面工具、Kotlin / Android One UI 离线 AI 应用、C / STM32 嵌入式、On-Device AI / ONNX / OCR、PowerShell Windows Rice 与 Pixel Canvas Web 开发。包含 Neon 外部侧写、Claude 深度侧写与 DeepSeek 工程画像三重视角（隐私内容已脱敏过滤），以及 Catppuccin Macchiato、JetBrainsMono NF、PowerMode、vscode-pets 完整桌面配置。"
   },
   {
     "id": "page-guestbook",

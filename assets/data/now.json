@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-24",
-  "battery": 74,
+  "updated": "2026-12-27",
+  "battery": 78,
   "status": {
-    "zh": "给空间站加装实验舱与离线功能 · 顺便摸猫",
-    "en": "Upgrading the Orbital Station & petting pixel cats"
+    "zh": "给空间站上新 4 个开源工具 · 折腾 Rust 桌面与本地语音 AI",
+    "en": "Shipping 4 new open-source tools · Rust desktop & local Voice AI"
   },
   "building": {
-    "zh": "CXESTY ON TOP (v41 PWA) · 离线端侧 AI 小工具",
-    "en": "CXESTY ON TOP (v41 PWA) · On-device offline AI tools"
+    "zh": "CXESTY ON TOP (v42 PWA) · Rust 桌面工具 (perflite-rs / lan-bridge) & 本地 GPU 语音 AI (voice-dictation / voice-action-router)",
+    "en": "CXESTY ON TOP (v42 PWA) · Rust desktop tools (perflite-rs / lan-bridge) & local GPU Voice AI (voice-dictation / voice-action-router)"
   },
   "listening": "Odiokasetto De Saisei — Rory in early 20s",
   "thinking": {

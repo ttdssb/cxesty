@@ -704,24 +704,49 @@
       "about.md":
         "# CXESTY ON TOP · About Me\n" +
         "Hi! I'm TTDSSB / Cxesty — INTP · NOPLAN · Catppuccin Macchiato.\n" +
-        "Building lightweight 100% offline tools (C / STM32 / Python / Kotlin / Web).\n\n" +
+        "Building lightweight 100% offline tools (Rust · Python · Kotlin · C · STM32).\n\n" +
         "Tip: `cat about.md` opens the 3-AI-Lens About Drawer (Neon · Claude · DeepSeek).",
       projects: vfsDir({
-        "perflite.txt":
-          "PerfLite · Catppuccin Macchiato (ttdssb/catppuccin-perf-monitor)\n" +
-          "Stack : Python · Win11 · Win32 PDH + NVML · Native DWM\n" +
-          "Notes : 6 switchable desktop telemetry UIs incl. Kitty Dynamic Island.\n" +
-          "Repo  : https://github.com/ttdssb/catppuccin-perf-monitor",
+        "perflite-rs.txt":
+          "PerfLite-RS · Native Rust Telemetry Monitor (ttdssb/perflite-rs)\n" +
+          "Stack : Rust (Ed. 2021) · eframe::egui · OpenGL (glow) · Win32 PDH / DWM / nvml.dll\n" +
+          "Notes : Single portable .exe for Win10/11 (no Python runtime / no console); 14 switchable UI modes (4 Pro Minimal Dense + 4 Ultra-Minimal + 6 Classic incl. Orbital Pixel-CRT & pettable Kitty Dynamic Island), 8 themes, live EN/ZH, zero-admin P/E CPU + dual GPU NVML/PDH + RAM + NVMe IOPS + battery telemetry, 8-edge resize (65%-180%) & click-through overlay.\n" +
+          "Repo  : https://github.com/ttdssb/perflite-rs",
+        "lan-bridge.txt":
+          "LanBridge · Dual-Windows LAN Audio & File Bridge (ttdssb/lan-bridge)\n" +
+          "Stack : Rust · Win32 WASAPI (Process Loopback & Shared Mode) · egui · UDP 45800/45801 · TCP 45802\n" +
+          "Notes : Single portable .exe, 100% local private-LAN P2P (zero cloud/telemetry); echo-free bidirectional system audio via WASAPI Process Loopback; one-mic-for-two-PCs via Shared Mode + optional VB-Cable; 4-channel gain (0%-200%)/mute + 60fps VU bars + 15/30/60ms jitter presets; drag-and-drop recursive file/folder transfer & manual clipboard sharing.\n" +
+          "Repo  : https://github.com/ttdssb/lan-bridge",
+        "voice-dictation.txt":
+          "Voice Dictation · Local GPU AI Dictation (ttdssb/voice-dictation)\n" +
+          "Stack : Python 3.12 (uv) · NVIDIA CUDA (bfloat16/CUDAGraph) · Fun-ASR-Nano / Qwen3-ASR-1.7B / Whisper · Silero VAD ONNX · Win32 UIA\n" +
+          "Notes : 100% offline local GPU ASR (~350ms Fun-ASR-Nano default + Qwen3-ASR-1.7B + Whisper large-v3-turbo); Push-to-Talk (Right Alt) & Silero VAD Auto-Sense (F9, 350ms pre-roll); ~1.5ms UIA input-focus guard; non-activating matte-obsidian HUD (WS_EX_NOACTIVATE), OpenCC t2s + custom_terms + lossless clipboard restore.\n" +
+          "Repo  : https://github.com/ttdssb/voice-dictation",
+        "voice-action-router.txt":
+          "Voice Action Router · Post-STT Desktop & Agent Router (ttdssb/voice-action-router)\n" +
+          "Stack : Python 3.12 (uv) · Loopback HTTP JSON (127.0.0.1:18765) · Local Fast-Path · OpenAI-Compatible Function Calling\n" +
+          "Notes : Zero-coupling post-STT router for Win11 separating desktop/Agent commands from dictation (silent passthrough if offline); <10ms local fast-path + multi-tool LLM fallback; 7 atomic Windows tools (send_to_agent, media, volume, launch_app, window, open_web, system_action) & Vibe Coding Agent bridge (Antigravity / Cursor / VS Code / Windsurf).\n" +
+          "Repo  : https://github.com/ttdssb/voice-action-router",
         "galaxy-portal.txt":
           "Galaxy Portal · Edge Panel (ttdssb/galaxy-portal)\n" +
           "Stack : Kotlin · Android 11+ · Samsung One UI · ML Kit OCR\n" +
           "Notes : Rootless Mi Portal recreation with Big Bang text split & Edge Panel trigger.\n" +
           "Repo  : https://github.com/ttdssb/galaxy-portal",
+        "light-translate-android.txt":
+          "LightTranslate Android · Offline Translator (ttdssb/light-translate-android)\n" +
+          "Stack : Kotlin · Android · HY-MT1.5-1.8B LLM · Opus-MT ONNX · Zero-GMS\n" +
+          "Notes : 100% GMS-free offline Android translator with dual on-device engines across 33+ languages & CN mirror support.\n" +
+          "Repo  : https://github.com/ttdssb/light-translate-android",
         "light-translate.txt":
-          "LightTranslate · Desktop & Android (ttdssb/light-translate)\n" +
-          "Stack : Python (PySide6 + Argos NMT + RapidOCR) / Kotlin (HY-MT 1.8B + Opus ONNX)\n" +
-          "Notes : 100% offline-first, zero-GMS translation suite with CN mirror support.\n" +
+          "LightTranslate · Desktop Offline Translator (ttdssb/light-translate)\n" +
+          "Stack : Python · PySide6 (Qt6) · Argos NMT (30ms) · Ollama Qwen · RapidOCR\n" +
+          "Notes : 100% offline-first Windows desktop selection + screenshot OCR translator with CN mirror support.\n" +
           "Repo  : https://github.com/ttdssb/light-translate",
+        "perflite.txt":
+          "PerfLite (Python) · Catppuccin Macchiato (ttdssb/catppuccin-perf-monitor)\n" +
+          "Stack : Python · PySide6 · Win11 · Win32 PDH + NVML · Native DWM\n" +
+          "Notes : Classic Python edition with 6 switchable desktop telemetry UIs incl. Kitty Dynamic Island (see perflite-rs.txt for the native Rust rewrite).\n" +
+          "Repo  : https://github.com/ttdssb/catppuccin-perf-monitor",
         "dotfiles.txt":
           "Win11 Catppuccin Dotfiles (ttdssb/dotfiles)\n" +
           "Stack : PowerShell · Windows Terminal · VS Code · JetBrainsMono NF\n" +
@@ -795,6 +820,29 @@
           ["projects", "essays", "secrets"].forEach((d) => {
             if (!clean[d] || typeof clean[d] !== "object") clean[d] = def[d];
           });
+          if (!localStorage.getItem("cxesty_vfs_v42")) {
+            [
+              "perflite-rs.txt",
+              "lan-bridge.txt",
+              "voice-dictation.txt",
+              "voice-action-router.txt",
+              "light-translate-android.txt",
+            ].forEach((f) => {
+              if (!Object.prototype.hasOwnProperty.call(clean.projects, f)) {
+                clean.projects[f] = def.projects[f];
+              }
+            });
+            if (typeof clean["about.md"] === "string" && clean["about.md"].includes("(C / STM32 / Python / Kotlin / Web)")) {
+              clean["about.md"] = clean["about.md"].replace(
+                "(C / STM32 / Python / Kotlin / Web)",
+                "(Rust · Python · Kotlin · C · STM32)"
+              );
+            }
+            try {
+              localStorage.setItem(VFS_KEY, JSON.stringify(clean));
+              localStorage.setItem("cxesty_vfs_v42", "1");
+            } catch (_) {}
+          }
           return clean;
         }
       }
@@ -1025,7 +1073,7 @@
           <div><span class="term-key">Host</span>     <span class="term-val">CXESTYLAPTOP → ${escapeHtml(location.host || "local")}</span></div>
           <div><span class="term-key">Theme</span>    <span class="term-val">Macchiato (#F5C2E7 × #C6A0F6)</span></div>
           <div><span class="term-key">Font</span>     <span class="term-val">JetBrainsMono NF · Local-First</span></div>
-          <div><span class="term-key">Stack</span>    <span class="term-val">C · STM32 · Python · Kotlin · Web</span></div>
+          <div><span class="term-key">Stack</span>    <span class="term-val">Rust · Python · Kotlin · C · STM32</span></div>
           <div><span class="term-key">Status</span>   <span class="term-val">INTP · NOPLAN · 眠る</span></div>
           <div class="swatch-strip">
             <i style="background:#f5c2e7"></i><i style="background:#c6a0f6"></i>
@@ -1079,7 +1127,7 @@
         isEn()
           ? `<span class="term-key">Available commands:</span>\n` +
             `  <span class="term-cmd">omfetch</span>      System card & Catppuccin palette\n` +
-            `  <span class="term-cmd">projects</span>     List open-source repositories\n` +
+            `  <span class="term-cmd">projects</span>     List 9 open-source repositories\n` +
             `  <span class="term-cmd">pwd / cd / ls</span> Browse mini VFS (cat / tree / touch / echo > / rm)\n` +
             `  <span class="term-cmd">cat about.md</span> Open About Me sidebar (3 AI lenses)\n` +
             `  <span class="term-cmd" style="color:var(--pink)">arcade</span>       Play ORBITAL BREACH 60fps pixel arcade (game) 🕹️\n` +
@@ -1114,7 +1162,7 @@
             `  <span class="term-cmd">clear</span>        Clear terminal`
           : `<span class="term-key">可用命令:</span>\n` +
             `  <span class="term-cmd">omfetch</span>      显示系统名片与 Catppuccin 色板\n` +
-            `  <span class="term-cmd">projects</span>     列出我的开源项目卡片\n` +
+            `  <span class="term-cmd">projects</span>     列出 9 个开源项目仓库\n` +
             `  <span class="term-cmd">pwd / cd / ls</span> 迷你虚拟文件系统 (cat / tree / touch / echo > / rm)\n` +
             `  <span class="term-cmd">cat about.md</span> 展开侧边栏 About Me（AI 三重视角）\n` +
             `  <span class="term-cmd" style="color:var(--pink)">arcade</span>       启动《ORBITAL BREACH》像素弹幕街机 (game) 🕹️\n` +
@@ -1163,12 +1211,16 @@
       appendTermHtml(renderOmfetchHtml());
     } else if (bin === "projects") {
       appendTermHtml(
-        `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">catppuccin-perf-monitor/</span>  ${t("Win11 6模式桌面性能监视器 (Python)", "Win11 6-Mode Telemetry Monitor (Python)")}\n` +
-        `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">galaxy-portal/</span>            ${t("三星 One UI 全屏传送门 (Kotlin)", "Samsung One UI Portal (Kotlin)")}\n` +
-        `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">light-translate-android/</span>  ${t("混元1.8B+Opus离线翻译App (Kotlin)", "HY-MT 1.8B + Opus Offline Translator (Kotlin)")}\n` +
-        `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">light-translate/</span>          ${t("本地离线划词+OCR桌面翻译 (Python)", "Offline Selection + OCR Translator (Python)")}\n` +
-        `<span class="term-ok">drwxr-xr-x</span>  <span class="term-cmd">dotfiles/</span>                 ${t("Win11 Catppuccin Macchiato 配置", "Win11 Catppuccin Macchiato Rice")}\n` +
-        `<span class="term-muted">${t("输入 Ctrl+K 可快速跳转到任意项目。", "Press Ctrl+K to jump to any project.")}</span>`
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/perflite-rs" target="_blank" rel="noopener noreferrer">perflite-rs/</a>              ${t("Rust 单文件 14 模式原生性能监视器 (Rust · egui) [NEW]", "Single-.exe 14-Mode Native Telemetry Monitor (Rust · egui) [NEW]")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/lan-bridge" target="_blank" rel="noopener noreferrer">lan-bridge/</a>               ${t("双 Windows 局域网 P2P 音麦与文件桥 (Rust · WASAPI) [NEW]", "Dual-Windows LAN Audio, Mic & File Bridge (Rust · WASAPI) [NEW]")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/voice-dictation" target="_blank" rel="noopener noreferrer">voice-dictation/</a>          ${t("100% 离线本地 GPU AI 语音输入 (Python · CUDA) [NEW]", "100% Offline Local GPU AI Dictation (Python · CUDA) [NEW]")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/voice-action-router" target="_blank" rel="noopener noreferrer">voice-action-router/</a>      ${t("零耦合后置语音桌面与 Agent 路由器 (Python · Agent) [NEW]", "Zero-Coupling Post-STT Desktop & Agent Router (Python) [NEW]")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/galaxy-portal" target="_blank" rel="noopener noreferrer">galaxy-portal/</a>            ${t("三星 One UI 免 Root 全屏传送门 (Kotlin)", "Rootless Samsung One UI Edge Portal (Kotlin)")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/light-translate-android" target="_blank" rel="noopener noreferrer">light-translate-android/</a>  ${t("零 GMS 混元 1.8B + Opus 离线翻译 App (Kotlin)", "GMS-Free HY-MT 1.8B + Opus Offline Translator (Kotlin)")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/light-translate" target="_blank" rel="noopener noreferrer">light-translate/</a>          ${t("本地离线划词 + RapidOCR 桌面翻译 (Python)", "Offline Selection + RapidOCR Desktop Translator (Python)")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/catppuccin-perf-monitor" target="_blank" rel="noopener noreferrer">catppuccin-perf-monitor/</a>  ${t("Win11 经典 6 模式桌面性能监视器 (Python · PySide6)", "Classic Win11 6-Mode Telemetry Monitor (Python · PySide6)")}\n` +
+        `<span class="term-ok">drwxr-xr-x</span>  <a class="term-cmd" href="https://github.com/ttdssb/dotfiles" target="_blank" rel="noopener noreferrer">dotfiles/</a>                 ${t("Win11 Catppuccin Macchiato 终端与编辑器配置", "Win11 Catppuccin Macchiato Terminal & Editor Rice")}\n` +
+        `<span class="term-muted">${t("共 9 个开源项目 · 点击仓库名直达 GitHub，或输入 cat projects/perflite-rs.txt / 按 Ctrl+K 检索。", "9 open-source repos · Click any repo for GitHub, run cat projects/perflite-rs.txt, or press Ctrl+K.")}</span>`
       );
     } else if (bin === "pwd") {
       appendTermHtml(`<span class="term-val">${escapeHtml(vfsCwd)}</span>`);
@@ -2560,7 +2612,7 @@
       { label: t("🎆 跨年 10 秒倒计时与像素烟花彩蛋 (New Year Egg)", "🎆 New Year 10s Countdown & Pixel Fireworks Egg"), tag: "newyear", keywords: ["newyear", "2027", "fireworks", "kuanian", "countdown", "跨年", "烟花", "倒计时", "彩蛋"], run: () => window.CxestyFestivals && window.CxestyFestivals.launchNewYearShow(true) },
       { label: t("切换语言 · Switch to English (中 / EN)", "Switch Language · 切换回中文 (EN / 中)"), tag: "lang", run: () => window.CxestyI18n && window.CxestyI18n.toggle() },
       { label: t("返回首页 · Orbital Station", "Home · Orbital Station"), tag: "nav", run: () => softNavigate(rel("")) },
-      { label: t("浏览开源项目 · Projects", "Browse Projects"), tag: "section", run: () => softNavigate(rel("#projects")) },
+      { label: t("浏览开源项目 · Projects (9)", "Browse Open-Source Projects (9)"), tag: "section", keywords: ["projects", "repo", "github", "rust", "perflite", "lan-bridge", "voice", "开源", "项目"], run: () => softNavigate(rel("#projects")) },
       { label: t("🎬 放映厅 CH-02 · jackzebra - 就是这种感觉 (DIY MV)", "🎬 Cinema CH-02 · jackzebra - That's The Feeling (DIY MV)"), tag: "cinema", keywords: ["cinema", "bilibili", "jackzebra", "mv", "ch-02", "BV1dGUWzAE63", "放映", "翻唱"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => selectCinemaChannel("BV1dGUWzAE63", false)) },
       { label: t("🎬 放映厅 CH-01 · 空间站经典信号 (BV1H1N76PEPv)", "🎬 Cinema CH-01 · Station Classic Stream (BV1H1N76PEPv)"), tag: "cinema", keywords: ["cinema", "bilibili", "ch-01", "BV1H1N76PEPv", "放映"], run: () => Promise.resolve(softNavigate(rel("#cinema"))).then(() => selectCinemaChannel("BV1H1N76PEPv", false)) },
       { label: t("轨道留言板 · Guestbook (写留言/打卡)", "Orbital Guestbook · Leave a Note"), tag: "page", run: () => softNavigate(rel("guestbook/")) },

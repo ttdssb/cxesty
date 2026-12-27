@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — China-Resilient Service Worker (v41)
+   CXESTY ON TOP — China-Resilient Service Worker (v42)
    - Slim PRECACHE (<= 700 KB): core shell, 6 eager CSS, critical boot JS & icons
    - Versioned static assets (?v=N): Cache-First (caches lazy modules on first use)
    - HTML navigations & unversioned JSON: Fast Network-First w/ AbortController
@@ -7,25 +7,24 @@
    - Unversioned images / manifest: Stale-While-Revalidate (with waitUntil)
    - REDLINE: Always bypasses .m4a / .mp3 and HTTP Range requests natively!
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v41";
+const CACHE_NAME = "cxesty-orbital-v42";
 const PRECACHE = [
   "./",
   "./manifest.webmanifest",
-  "./favicon.png?v=41",
-  "./icon-192.png?v=41",
-  "./assets/css/main.css?v=41",
-  "./assets/css/plus.css?v=41",
-  "./assets/css/miu.css?v=41",
-  "./assets/css/miu-v5-upgrade.css?v=41",
-  "./assets/css/boot.css?v=41",
-  "./assets/css/festivals.css?v=41",
-  "./assets/js/core.js?v=41",
-  "./assets/js/bootloader.js?v=41",
-  "./assets/js/i18n.js?v=41",
-  "./assets/js/station-plus.js?v=41",
-  "./assets/js/app.js?v=41",
+  "./favicon.png?v=42",
+  "./icon-192.png?v=42",
+  "./assets/css/main.css?v=42",
+  "./assets/css/plus.css?v=42",
+  "./assets/css/miu.css?v=42",
+  "./assets/css/miu-v5-upgrade.css?v=42",
+  "./assets/css/boot.css?v=42",
+  "./assets/css/festivals.css?v=42",
+  "./assets/js/core.js?v=42",
+  "./assets/js/bootloader.js?v=42",
+  "./assets/js/i18n.js?v=42",
+  "./assets/js/station-plus.js?v=42",
+  "./assets/js/app.js?v=42",
   "./assets/img/avatar-glitch.webp",
-  "./assets/img/miu/miu_flat.png?v=41",
 ];
 
 self.addEventListener("install", (event) => {

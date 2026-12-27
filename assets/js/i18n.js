@@ -302,47 +302,90 @@
       setText(projSec.querySelector(".section-head .btn"), "All Repos ↗");
 
       const cards = projSec.querySelectorAll(".project-card");
-      const projData = [
-        {
-          desc: "Lightweight Windows 11 desktop telemetry monitor featuring 6 distinct switchable UIs (Macchiato sidebar, CRT pixel station, Sakura Pink drawer, neon rings, tactical HUD, and a pettable Kitty Dynamic Island). Zero-admin P/E core, dual-GPU NVML, disk IOPS & battery telemetry.",
-          tags: ["6 UI Modes", "Win32 PDH + NVML", "Native DWM Rounded Drag", "Kitty Dynamic Island"],
-          foot: "★ Inspiration behind this site's UI",
+      const projByRepo = {
+        "ttdssb/perflite-rs": {
+          name: "PerfLite-RS · Native Rust Telemetry Monitor",
+          lang: "Rust · Win11",
+          desc: "Pure Rust (eframe/egui) single-executable portable telemetry monitor with zero Python runtime. Features 14 switchable UI modes (4 Pro Minimal Dense + 4 Ultra-Minimal + 6 Classic incl. Orbital Pixel-CRT & pettable Kitty Dynamic Island), 8 curated themes, and live EN/ZH toggle; zero-admin P/E hybrid CPU, dual-GPU NVML/PDH, NVMe IOPS & battery telemetry, 8-edge resize, and click-through overlay.",
+          tags: ["14 UI Modes", "Rust · egui", "Single .exe", "NVML + PDH", "Click-Through"],
+          footerMeta: "★ Native Rust Rewrite · Win10/11",
           link: "Source Code ↗",
         },
-        {
+        "ttdssb/lan-bridge": {
+          name: "LanBridge · Dual-Windows LAN Audio & File Bridge",
+          lang: "Rust · LAN",
+          desc: "Single-exe 100% private-LAN P2P bridge with zero cloud. Echo-free bidirectional system audio via WASAPI Process Loopback, one-mic-for-two-PCs via Shared Mode + VB-Cable, 4-channel gain (0%–200%), jitter buffer presets, and drag-and-drop recursive file & clipboard transfer.",
+          tags: ["WASAPI Loopback", "4ch Gain", "UDP 48kHz PCM", "Files & Clipboard"],
+          footerMeta: "Dual Win10/11 Private LAN",
+          link: "Source Code ↗",
+        },
+        "ttdssb/voice-dictation": {
+          name: "Voice Dictation · Local GPU AI Dictation",
+          lang: "Python · CUDA",
+          desc: "100% offline local NVIDIA CUDA speech-to-text supporting Fun-ASR-Nano (~350ms), Qwen3-ASR-1.7B & Whisper. Dual Push-to-Talk (Right Alt) + Silero VAD Auto-Sense (F9), ~1.5ms Win32 UIA focus guard, and non-activating matte-obsidian HUD.",
+          tags: ["Fun-ASR ~350ms", "Silero VAD", "Win32 UIA Guard", "Offline CUDA"],
+          footerMeta: "Win10/11 · 8 GB VRAM Rec.",
+          link: "Source Code ↗",
+        },
+        "ttdssb/voice-action-router": {
+          name: "Voice Action Router · Post-STT Desktop & Agent Router",
+          lang: "Python · Agent",
+          desc: "Zero-coupling post-STT voice action daemon (127.0.0.1:18765, silent passthrough when offline): <10ms deterministic local fast-path plus OpenAI-compatible multi-tool LLM fallback. Ships 7 atomic Windows tools (send_to_agent, media, volume, app launch, window, web, system) and a Vibe Coding Agent bridge for Antigravity, Cursor, VS Code & Windsurf.",
+          tags: ["<10ms Fast-Path", "7 Atomic Tools", "Vibe Coding Bridge", "127.0.0.1 Daemon", "Function Calling"],
+          footerMeta: "Pairs with Voice Dictation · Win11",
+          link: "Source Code ↗",
+        },
+        "ttdssb/galaxy-portal": {
           name: "Galaxy Portal · Edge Panel",
+          lang: "Kotlin · One UI",
           desc: "Rootless Mi Portal recreation crafted for Samsung One UI. Combines Accessibility view trees with offline ML Kit OCR for Big Bang word tokenization, image extraction, and zero-overlay Edge Panel triggers.",
           tags: ["Offline OCR", "Big Bang Text Split", "Edge Panel"],
-          foot: "Android 11+",
+          footerMeta: "Android 11+",
           link: "Source Code ↗",
         },
-        {
+        "ttdssb/light-translate-android": {
           name: "LightTranslate Android",
+          lang: "Kotlin · Edge AI",
           desc: "100% GMS-free on-device offline translator: dual-engine Tencent HY-MT1.5-1.8B edge LLM + Opus-MT ONNX covering 33+ languages with fast China mirror downloads.",
           tags: ["HY-MT 1.8B", "ONNX Runtime", "Mirror Direct"],
-          foot: "Zero GMS · System Selection",
+          footerMeta: "Zero GMS · System Selection",
           link: "Source Code ↗",
         },
-        {
+        "ttdssb/light-translate": {
           name: "LightTranslate Desktop",
+          lang: "Python · Qt6",
           desc: "Fast & minimal Windows offline translator: Argos 30ms NMT + local Ollama Qwen LLM dual switch, clipboard-safe text selection, and RapidOCR in-place screenshot translation.",
           tags: ["PySide6", "30ms Offline NMT", "Screenshot OCR"],
-          foot: "100% Offline Ready",
+          footerMeta: "100% Offline Ready",
           link: "Source Code ↗",
         },
-        {
-          desc: "Complete Windows 11 Catppuccin Macchiato terminal & editor setup: custom ASCII cat <code>omfetch</code>, gradient prompt, acrylic Windows Terminal, and Sakura Pink VS Code theme.",
-          foot: "✦ Fullscreen Wallpaper",
+        "ttdssb/catppuccin-perf-monitor": {
+          name: "PerfLite (Python) · Catppuccin Macchiato",
+          lang: "Python · PySide6",
+          desc: "Classic PySide6 6-UI edition alongside the PerfLite-RS Rust rewrite: includes pixel CRT station & pettable Kitty Dynamic Island with zero-admin P/E core, dual-GPU NVML, disk IOPS & battery telemetry.",
+          tags: ["PySide6 · 6 UI", "Win32 PDH + NVML", "Kitty Dynamic Island"],
+          footerMeta: "★ Classic Edition · Site UI Inspiration",
+          link: "Source Code ↗",
+        },
+        "ttdssb/dotfiles": {
+          name: "Win11 Catppuccin Dotfiles",
+          lang: "PowerShell · Rice",
+          descHtml: "Complete Windows 11 Catppuccin Macchiato terminal & editor setup: custom ASCII cat <code>omfetch</code>, gradient prompt, acrylic Windows Terminal, and Sakura Pink VS Code theme.",
+          tags: ["omfetch", "JetBrainsMono NF", "Space Cabin", "Catppuccin Macchiato"],
+          footerMeta: "✦ Fullscreen Wallpaper",
           link: "View Config ↗",
         },
-      ];
+      };
 
-      cards.forEach((card, i) => {
-        const d = projData[i];
+      cards.forEach((card) => {
+        const repoEl = card.querySelector(".project-repo");
+        const repoKey = repoEl ? repoEl.textContent.trim() : "";
+        const d = projByRepo[repoKey];
         if (!d) return;
         if (d.name) setText(card.querySelector(".project-name"), d.name);
-        if (i === 4) setHtml(card.querySelector(".project-desc"), d.desc);
-        else setText(card.querySelector(".project-desc"), d.desc);
+        if (d.lang) setText(card.querySelector(".project-lang"), d.lang);
+        if (d.descHtml) setHtml(card.querySelector(".project-desc"), d.descHtml);
+        else if (d.desc) setText(card.querySelector(".project-desc"), d.desc);
         if (d.tags) {
           const pills = card.querySelectorAll(".mini-pill");
           d.tags.forEach((tg, j) => {
@@ -350,7 +393,7 @@
           });
         }
         const footFirst = card.querySelector(".project-footer > :first-child");
-        if (footFirst && d.foot) setText(footFirst, d.foot);
+        if (footFirst && d.footerMeta) setText(footFirst, d.footerMeta);
         const link = card.querySelector(".project-link");
         if (link && d.link) setText(link, d.link);
       });
@@ -523,7 +566,7 @@
     if (ps[1]) {
       setHtml(
         ps[1],
-        "Started out with <code>C</code> and embedded systems, then branched into <code>Python</code> desktop utilities, <code>Kotlin / Android</code> offline edge-AI apps, and Windows 11 <strong>Catppuccin Macchiato</strong> desktop ricing."
+        "Started out with <code>C</code> and embedded systems, then branched into <code>Rust</code> native desktop utilities, <code>Python</code> local GPU voice &amp; productivity apps, <code>Kotlin / Android</code> offline edge-AI tools, and Windows 11 <strong>Catppuccin Macchiato</strong> desktop ricing."
       );
     }
     if (ps[2]) {
@@ -718,7 +761,7 @@
     setText(card.querySelector("h1"), "Categories");
     setText(card.querySelector("p"), "Station content organized by topic.");
     const tags = card.querySelectorAll(".pixel-tag");
-    const enTags = ["# Essays & Logs (4)", "# Open-Source Tools (5)", "# Desktop Rice (Catppuccin)", "# Bilibili Cinema"];
+    const enTags = ["# Essays & Logs (4)", "# Open-Source Tools (9)", "# Desktop Rice (Catppuccin)", "# Bilibili Cinema"];
     tags.forEach((el, i) => {
       if (enTags[i]) setText(el, enTags[i]);
     });

@@ -46,7 +46,7 @@ jobs:
 
           user = rest(f"users/{username}")
           all_repos = rest(f"users/{username}/repos?per_page=100&sort=updated")
-          wanted = {"catppuccin-perf-monitor", "galaxy-portal", "light-translate-android", "light-translate", "dotfiles", "cxesty"}
+          wanted = {"perflite-rs", "lan-bridge", "voice-dictation", "voice-action-router", "catppuccin-perf-monitor", "galaxy-portal", "light-translate-android", "light-translate", "dotfiles", "cxesty"}
 
           stats = {
               "username": username,

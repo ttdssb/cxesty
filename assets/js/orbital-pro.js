@@ -1169,8 +1169,12 @@
     { id: "post-school", cat: "post", r: 9.5, labelZh: "教育、从众与我是谁", labelEn: "School & Conformity", descZh: "服从性教育、模板化表达与抛开固有地图后的 who is you?", descEn: "Obedience schooling, standardized answers & questioning who is you?", url: "posts/school-and-conformity/" },
     { id: "post-first", cat: "post", r: 8, labelZh: "My First Post", labelEn: "My First Post", descZh: "轨道空间站的第一条喵星测试广播信号", descEn: "First feline test broadcast from the Orbital Station", url: "posts/my-first-post/" },
 
-    // 5 Open-Source Projects
-    { id: "proj-perflite", cat: "project", r: 9.5, labelZh: "PerfLite 监控", labelEn: "PerfLite Monitor", descZh: "Win11 6 模式 Catppuccin 性能监视器 + 萌猫灵动岛", descEn: "Win11 6-Mode Catppuccin telemetry monitor & Kitty Island", url: "#projects", extUrl: "https://github.com/ttdssb/catppuccin-perf-monitor" },
+    // 9 Open-Source Projects
+    { id: "proj-perflite-rs", cat: "project", r: 9.8, labelZh: "PerfLite-RS (Rust)", labelEn: "PerfLite-RS (Rust)", descZh: "Rust/egui 单文件 14 模式原生性能监视器、8 套主题与萌猫灵动岛", descEn: "Single-.exe Rust/egui 14-mode native telemetry monitor, 8 themes & Kitty Island", url: "#projects", extUrl: "https://github.com/ttdssb/perflite-rs" },
+    { id: "proj-lan-bridge", cat: "project", r: 9.2, labelZh: "LanBridge 局域网桥", labelEn: "LanBridge (Rust)", descZh: "Rust 双机局域网 WASAPI 无回声双向音麦共享与拖拽文件/剪贴板桥", descEn: "Rust dual-Windows LAN WASAPI echo-free audio/mic & drag-drop file bridge", url: "#projects", extUrl: "https://github.com/ttdssb/lan-bridge" },
+    { id: "proj-voice-dictation", cat: "project", r: 9.2, labelZh: "Voice Dictation 语音", labelEn: "Voice Dictation", descZh: "100% 离线 NVIDIA CUDA GPU 语音输入（Fun-ASR-Nano / Qwen3-ASR / Silero VAD）", descEn: "100% offline NVIDIA CUDA GPU dictation (Fun-ASR-Nano / Qwen3-ASR / Silero VAD)", url: "#projects", extUrl: "https://github.com/ttdssb/voice-dictation" },
+    { id: "proj-voice-action-router", cat: "project", r: 9.2, labelZh: "Voice Action Router", labelEn: "Voice Action Router", descZh: "零耦合后置语音路由器：<10ms 快路径 + 7 原子工具 + Vibe Coding Agent 桥", descEn: "Zero-coupling post-STT router: <10ms fast-path, 7 Win11 tools & Coding Agent bridge", url: "#projects", extUrl: "https://github.com/ttdssb/voice-action-router" },
+    { id: "proj-perflite", cat: "project", r: 8.8, labelZh: "PerfLite (Python)", labelEn: "PerfLite (Python)", descZh: "经典 PySide6 Win11 6 模式 Catppuccin 性能监视器 + 萌猫灵动岛", descEn: "Classic PySide6 Win11 6-Mode Catppuccin telemetry monitor & Kitty Island", url: "#projects", extUrl: "https://github.com/ttdssb/catppuccin-perf-monitor" },
     { id: "proj-galaxy", cat: "project", r: 8.5, labelZh: "星门 Galaxy Portal", labelEn: "Galaxy Portal", descZh: "三星 One UI 免 Root 离线 OCR 炸词与侧屏传送门", descEn: "Rootless Samsung One UI offline OCR & Edge Panel portal", url: "#projects", extUrl: "https://github.com/ttdssb/galaxy-portal" },
     { id: "proj-lt-android", cat: "project", r: 9, labelZh: "轻译 Android", labelEn: "LightTranslate Mobile", descZh: "零 GMS 混元 HY-MT 1.8B + Opus ONNX 端侧离线翻译", descEn: "GMS-free HY-MT 1.8B + Opus ONNX offline Android translator", url: "#projects", extUrl: "https://github.com/ttdssb/light-translate-android" },
     { id: "proj-lt-desktop", cat: "project", r: 8.5, labelZh: "轻译桌面版", labelEn: "LightTranslate Desktop", descZh: "Argos 30ms + Ollama Qwen + RapidOCR 截屏原位译图", descEn: "PySide6 Argos NMT + Ollama Qwen + RapidOCR screenshot tool", url: "#projects", extUrl: "https://github.com/ttdssb/light-translate" },
@@ -1190,12 +1194,17 @@
     ["hub-sector3250", "hub-philosophy", 0.7],
     ["hub-catppuccin", "hub-offline", 0.6],
     // #Catppuccin
-    ["hub-catppuccin", "proj-perflite", 1.0],
+    ["hub-catppuccin", "proj-perflite-rs", 1.0],
+    ["hub-catppuccin", "proj-perflite", 0.9],
     ["hub-catppuccin", "proj-dotfiles", 1.0],
     ["hub-catppuccin", "st-about", 0.8],
     ["hub-catppuccin", "st-miu", 0.8],
     ["hub-catppuccin", "st-lab", 0.7],
     // #Offline-First
+    ["hub-offline", "proj-perflite-rs", 0.9],
+    ["hub-offline", "proj-lan-bridge", 1.0],
+    ["hub-offline", "proj-voice-dictation", 1.0],
+    ["hub-offline", "proj-voice-action-router", 0.8],
     ["hub-offline", "proj-perflite", 0.8],
     ["hub-offline", "proj-galaxy", 1.0],
     ["hub-offline", "proj-lt-android", 1.0],
@@ -1215,6 +1224,7 @@
     ["hub-sector3250", "st-guestbook", 0.7],
     ["hub-sector3250", "post-school", 0.6],
     // #Pixel-Space
+    ["hub-pixelspace", "proj-perflite-rs", 0.9],
     ["hub-pixelspace", "proj-dotfiles", 0.9],
     ["hub-pixelspace", "proj-perflite", 0.8],
     ["hub-pixelspace", "st-lab", 1.0],
@@ -1222,6 +1232,16 @@
     ["hub-pixelspace", "post-first", 0.8],
     ["hub-pixelspace", "st-miu", 0.8],
     // Peer relationships
+    ["proj-perflite-rs", "proj-perflite", 1.0],
+    ["proj-perflite-rs", "proj-lan-bridge", 0.9],
+    ["proj-perflite-rs", "st-about", 0.7],
+    ["proj-lan-bridge", "st-about", 0.7],
+    ["proj-lan-bridge", "proj-dotfiles", 0.6],
+    ["proj-voice-dictation", "proj-voice-action-router", 1.0],
+    ["proj-voice-dictation", "proj-lt-desktop", 0.8],
+    ["proj-voice-dictation", "st-about", 0.7],
+    ["proj-voice-action-router", "st-about", 0.8],
+    ["proj-voice-action-router", "st-lab", 0.7],
     ["proj-lt-android", "proj-lt-desktop", 0.9],
     ["proj-galaxy", "proj-lt-android", 0.7],
     ["post-beyond", "post-school", 0.8],
@@ -1282,7 +1302,7 @@
 
   function computeDefaultGraphZoom() {
     const minSide = Math.min(graphW || 640, graphH || 460);
-    return Math.max(0.58, Math.min(1, minSide / 540));
+    return Math.max(0.55, Math.min(1, minSide / 590));
   }
 
   function initGraphSimulation() {
@@ -1439,9 +1459,9 @@
       n.y += n.vy;
       // Soft radial boundary so stars stay inside constellation arena
       const r = Math.hypot(n.x, n.y);
-      if (r > 320) {
-        n.x *= 320 / r;
-        n.y *= 320 / r;
+      if (r > 345) {
+        n.x *= 345 / r;
+        n.y *= 345 / r;
       }
       const sp = Math.hypot(n.vx, n.vy);
       if (sp > maxSpeed) maxSpeed = sp;
@@ -1759,7 +1779,7 @@
       <div class="pro-card">
         <div class="pro-header">
           <div class="pro-title-wrap">
-            <span class="pro-badge">CONSTELLATION · 18 STARS</span>
+            <span class="pro-badge">CONSTELLATION · ${GRAPH_NODES_DEF.length} STARS</span>
             <div>
               <h2 class="pro-title">🌌 ${escapeHtml(t("轨道知识星图", "Knowledge Constellation Graph"))}</h2>
               <p class="pro-sub">${escapeHtml(t("物理弹簧星轨 · 拖拽星辰探索关联 · 点击直达任意舱室（音乐不断流）", "Force-directed constellation · Drag stars to explore · Click to PJAX-jump"))}</p>
@@ -1848,8 +1868,8 @@
         e.preventDefault();
         if (Math.hypot(pt.x - graphDownX, pt.y - graphDownY) > 6) graphMoved = true;
         const wpt = screenToWorld(pt.x, pt.y);
-        graphDragNode.x = Math.max(-320, Math.min(320, wpt.x));
-        graphDragNode.y = Math.max(-320, Math.min(320, wpt.y));
+        graphDragNode.x = Math.max(-345, Math.min(345, wpt.x));
+        graphDragNode.y = Math.max(-345, Math.min(345, wpt.y));
         wakeGraph(0.35);
         return;
       }

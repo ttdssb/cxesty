@@ -17,9 +17,9 @@
   <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=41">
-  <link rel="icon" href="./favicon.ico?v=41" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=41">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=42">
+  <link rel="icon" href="./favicon.ico?v=42" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=42">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,12 +30,12 @@
   <script>
     (function(){try{var p=location.pathname.replace(/index\.html$/,""),h=p==="/"||p==="/cxesty/"||p==="/cxesty"||location.protocol==="file:",f=/(?:^|[?&])boot=1(?:&|$)/.test(location.search);if(f||(h&&sessionStorage.getItem("cxesty_boot_seen")!=="1"&&localStorage.getItem("cxesty_boot_skip")!=="1")){document.documentElement.classList.add("boot-pending");setTimeout(function(){document.documentElement.classList.remove("boot-pending");},1500);}}catch(_){}})();
   </script>
-  <link rel="stylesheet" href="./assets/css/main.css?v=41">
-  <link rel="stylesheet" href="./assets/css/plus.css?v=41">
-  <link rel="stylesheet" href="./assets/css/miu.css?v=41">
-  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=41">
-  <link rel="stylesheet" href="./assets/css/boot.css?v=41">
-  <link rel="stylesheet" href="./assets/css/festivals.css?v=41">
+  <link rel="stylesheet" href="./assets/css/main.css?v=42">
+  <link rel="stylesheet" href="./assets/css/plus.css?v=42">
+  <link rel="stylesheet" href="./assets/css/miu.css?v=42">
+  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=42">
+  <link rel="stylesheet" href="./assets/css/boot.css?v=42">
+  <link rel="stylesheet" href="./assets/css/festivals.css?v=42">
 </head>
 <body data-base=".">
   <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
@@ -158,7 +158,7 @@
                       <div><span class="term-key">OS</span>       <span class="term-val">Catppuccin WebOS · Orbital</span></div>
                       <div><span class="term-key">Theme</span>    <span class="term-val">Macchiato (#F5C2E7 × #C6A0F6)</span></div>
                       <div><span class="term-key">Editor</span>   <span class="term-val">VS Code · JetBrainsMono NF</span></div>
-                      <div><span class="term-key">Stack</span>    <span class="term-val">C · STM32 · Python · Kotlin</span></div>
+                      <div><span class="term-key">Stack</span>    <span class="term-val">Rust · Python · Kotlin · C · STM32</span></div>
                       <div><span class="term-key">Status</span>   <span class="term-val">INTP · NOPLAN · 眠る</span></div>
                       <div class="swatch-strip">
                         <i style="background:#f5c2e7"></i><i style="background:#c6a0f6"></i>
@@ -247,36 +247,127 @@
         </div>
 
         <div class="bento-grid">
-          <!-- Featured Span-2: PerfLite -->
+          <!-- 1. Featured Span-2: PerfLite-RS (Rust) -->
           <article class="project-card span-2" style="--card-accent: var(--pink);">
             <div class="project-top">
               <div style="display:flex;gap:14px;align-items:center;">
                 <div class="project-icon">
-                  <img src="./assets/img/perflite-cat.webp" alt="PerfLite Cat" width="48" height="48" loading="lazy">
+                  <img src="./assets/img/perflite-cat.webp" alt="PerfLite-RS Cat" width="48" height="48" loading="lazy">
                 </div>
                 <div>
-                  <h3 class="project-name">PerfLite · Catppuccin Macchiato</h3>
-                  <div class="project-repo">ttdssb/catppuccin-perf-monitor</div>
+                  <h3 class="project-name">PerfLite-RS · Rust 原生性能监视器</h3>
+                  <div class="project-repo">ttdssb/perflite-rs</div>
                 </div>
               </div>
-              <span class="project-lang">Python · Win11</span>
+              <div class="project-top-meta">
+                <span class="proj-new-badge">NEW</span>
+                <span class="project-lang">Rust · Win11</span>
+              </div>
             </div>
             <p class="project-desc">
-              轻量级 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换（Macchiato 全能侧栏、太空站像素 CRT、VS Code 樱花粉抽屉、霓虹环形仪表舱、战术角标 HUD、可摸头冒爱心的萌猫灵动岛）。零管理员权限直读 P/E 混合架构、双显卡 NVML、磁盘 IOPS 与电池状态。
+              纯 Rust（eframe/egui）重写的单文件便携 .exe 性能监视器，零 Python 运行时依赖。内置 14 套可切换 UI（4 套 Pro Minimal Dense + 4 套极简模式 + 6 套经典样式，含太空站像素 CRT 与可摸头萌猫灵动岛）、8 套精选主题与中英实时切换；零管理员权限直读 P/E 混合架构 CPU、双显卡 NVML/PDH、NVMe IOPS 与电池状态，支持 8 边矢量缩放与鼠标穿透。
             </p>
             <div class="tag-row">
-              <span class="mini-pill">6 UI Modes</span>
-              <span class="mini-pill">Win32 PDH + NVML</span>
-              <span class="mini-pill">DWM 原生圆角拖动</span>
-              <span class="mini-pill">Kitty Dynamic Island</span>
+              <span class="mini-pill">14 UI Modes</span>
+              <span class="mini-pill">Rust · egui</span>
+              <span class="mini-pill">单文件 .exe</span>
+              <span class="mini-pill">NVML + PDH</span>
+              <span class="mini-pill">鼠标穿透</span>
             </div>
             <div class="project-footer">
-              <span style="color:var(--overlay2)">★ 站点交互灵感来源之一</span>
-              <a class="project-link" href="https://github.com/ttdssb/catppuccin-perf-monitor" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
+              <span style="color:var(--overlay2)">★ Rust 原生重写 · Win10/11</span>
+              <a class="project-link" href="https://github.com/ttdssb/perflite-rs" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
             </div>
           </article>
 
-          <!-- Galaxy Portal -->
+          <!-- 2. Span-1: LanBridge (Rust) -->
+          <article class="project-card" style="--card-accent: var(--green);">
+            <div class="project-top">
+              <div class="project-icon" style="color:var(--green);">⇄</div>
+              <div class="project-top-meta">
+                <span class="proj-new-badge">NEW</span>
+                <span class="project-lang">Rust · LAN</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="project-name">LanBridge · 双机局域网音麦与文件桥</h3>
+              <div class="project-repo">ttdssb/lan-bridge</div>
+            </div>
+            <p class="project-desc">
+              单文件 .exe 100% 私有局域网 P2P 互联工具（零云端）：基于 WASAPI Process Loopback 实现无回声双向系统音频串流，Shared Mode 一支麦供双机使用；内置 4 通道独立增益、抖动缓冲档位与拖拽递归传文件及剪贴板同步。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">WASAPI Loopback</span>
+              <span class="mini-pill">4ch 增益</span>
+              <span class="mini-pill">UDP 48kHz PCM</span>
+              <span class="mini-pill">文件/剪贴板</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">双 Win10/11 私有局域网</span>
+              <a class="project-link" href="https://github.com/ttdssb/lan-bridge" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- 3. Span-1: Voice Dictation (Python CUDA) -->
+          <article class="project-card" style="--card-accent: var(--teal);">
+            <div class="project-top">
+              <div class="project-icon" style="color:var(--teal);">∿</div>
+              <div class="project-top-meta">
+                <span class="proj-new-badge">NEW</span>
+                <span class="project-lang">Python · CUDA</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="project-name">Voice Dictation · 本地 GPU AI 语音输入</h3>
+              <div class="project-repo">ttdssb/voice-dictation</div>
+            </div>
+            <p class="project-desc">
+              100% 离线本地 GPU ASR 听写工具（Fun-ASR-Nano ~350ms / Qwen3-ASR-1.7B / Whisper），支持按住说话（Right Alt）与 Silero VAD 自动感应（F9）；~1.5ms Win32 UIA 输入焦点防误触与不抢焦磨砂黑曜石 HUD。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">Fun-ASR ~350ms</span>
+              <span class="mini-pill">Silero VAD</span>
+              <span class="mini-pill">Win32 UIA Guard</span>
+              <span class="mini-pill">CUDA 离线</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">Win10/11 · 8GB VRAM 推荐</span>
+              <a class="project-link" href="https://github.com/ttdssb/voice-dictation" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- 4. Featured Span-2: Voice Action Router (Python Agent) -->
+          <article class="project-card span-2" style="--card-accent: var(--yellow);">
+            <div class="project-top">
+              <div style="display:flex;gap:14px;align-items:center;">
+                <div class="project-icon" style="color:var(--yellow);">⟐</div>
+                <div>
+                  <h3 class="project-name">Voice Action Router · 语音指令路由器</h3>
+                  <div class="project-repo">ttdssb/voice-action-router</div>
+                </div>
+              </div>
+              <div class="project-top-meta">
+                <span class="proj-new-badge">NEW</span>
+                <span class="project-lang">Python · Agent</span>
+              </div>
+            </div>
+            <p class="project-desc">
+              零耦合后置语音动作路由守护进程（127.0.0.1:18765，离线时静默透传）：&lt;10ms 本地确定性快路径叠加 OpenAI 兼容多工具 LLM 兜底，内置 7 项原子 Windows 工具（send_to_agent、媒体、音量、应用启动、窗口、网页、系统控制）与 Vibe Coding Agent 桥接（Antigravity / Cursor / VS Code / Windsurf）。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">&lt;10ms 快路径</span>
+              <span class="mini-pill">7 Atomic Tools</span>
+              <span class="mini-pill">Vibe Coding Bridge</span>
+              <span class="mini-pill">127.0.0.1 Daemon</span>
+              <span class="mini-pill">Function Calling</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">无缝搭配 Voice Dictation · Win11</span>
+              <a class="project-link" href="https://github.com/ttdssb/voice-action-router" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- 5. Span-1: Galaxy Portal -->
           <article class="project-card" style="--card-accent: var(--mauve);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--mauve);">✦</div>
@@ -300,7 +391,7 @@
             </div>
           </article>
 
-          <!-- LightTranslate Android -->
+          <!-- 6. Span-1: LightTranslate Android -->
           <article class="project-card" style="--card-accent: var(--teal);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--teal);">译</div>
@@ -324,7 +415,7 @@
             </div>
           </article>
 
-          <!-- LightTranslate Desktop -->
+          <!-- 7. Span-1: LightTranslate Desktop -->
           <article class="project-card" style="--card-accent: var(--blue);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--blue);">文</div>
@@ -348,15 +439,43 @@
             </div>
           </article>
 
-          <!-- Dotfiles + Space Cabin -->
-          <article class="project-card" style="--card-accent: var(--peach);">
+          <!-- 8. Span-1: PerfLite (Python Classic Edition) -->
+          <article class="project-card" style="--card-accent: var(--pink);">
             <div class="project-top">
-              <div class="project-icon" style="color:var(--peach);">&gt;_</div>
-              <span class="project-lang">PowerShell · Rice</span>
+              <div class="project-icon">
+                <img src="./assets/img/perflite-cat.webp" alt="PerfLite Python Cat" width="48" height="48" loading="lazy">
+              </div>
+              <span class="project-lang">Python · PySide6</span>
             </div>
             <div>
-              <h3 class="project-name">Win11 Catppuccin Dotfiles</h3>
-              <div class="project-repo">ttdssb/dotfiles</div>
+              <h3 class="project-name">PerfLite (Python) · Catppuccin Macchiato</h3>
+              <div class="project-repo">ttdssb/catppuccin-perf-monitor</div>
+            </div>
+            <p class="project-desc">
+              经典 PySide6 初代 6-UI 版本（对应上方 Rust 重写版 PerfLite-RS）：内置太空站像素 CRT 与可摸头萌猫灵动岛等 6 套样式，零管理员权限直读 P/E 混合架构、双显卡 NVML、磁盘 IOPS 与电池状态。
+            </p>
+            <div class="tag-row">
+              <span class="mini-pill">PySide6 · 6 UI</span>
+              <span class="mini-pill">Win32 PDH + NVML</span>
+              <span class="mini-pill">Kitty Dynamic Island</span>
+            </div>
+            <div class="project-footer">
+              <span style="color:var(--overlay2)">★ 经典初代版 · 站点灵感来源</span>
+              <a class="project-link" href="https://github.com/ttdssb/catppuccin-perf-monitor" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
+            </div>
+          </article>
+
+          <!-- 9. Featured Span-2: Win11 Catppuccin Dotfiles -->
+          <article class="project-card span-2" style="--card-accent: var(--peach);">
+            <div class="project-top">
+              <div style="display:flex;gap:14px;align-items:center;">
+                <div class="project-icon" style="color:var(--peach);">&gt;_</div>
+                <div>
+                  <h3 class="project-name">Win11 Catppuccin Dotfiles</h3>
+                  <div class="project-repo">ttdssb/dotfiles</div>
+                </div>
+              </div>
+              <span class="project-lang">PowerShell · Rice</span>
             </div>
             <p class="project-desc">
               一套完整的 Windows 11 Catppuccin Macchiato 终端与编辑器配置：含自写 ASCII 小猫 <code>omfetch</code>、渐变 Prompt、亚克力终端与 VS Code 樱花粉深度配色。
@@ -365,6 +484,7 @@
               <span class="mini-pill">omfetch</span>
               <span class="mini-pill">JetBrainsMono NF</span>
               <span class="mini-pill">Space Cabin</span>
+              <span class="mini-pill">Catppuccin Macchiato</span>
             </div>
             <div class="project-footer">
               <button type="button" data-action="immersive" style="background:none;border:none;color:var(--teal);font-family:var(--font-mono);font-size:12px;cursor:pointer;padding:0;">✦ 全屏预览壁纸</button>
@@ -398,7 +518,7 @@
       <div class="container">
         <div class="miu-showcase">
           <div class="miu-showcase-media">
-            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=41" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
+            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=42" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
             <img class="miu-showcase-art" src="./assets/img/miu/v3_5_master_anchor.webp" alt="未寻 Miu-3250 v3.5 立绘定稿锚点" loading="lazy">
           </div>
           <div class="miu-showcase-body">
@@ -616,17 +736,17 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/core.js?v=41" defer></script>
-  <script src="./assets/js/bootloader.js?v=41" defer></script>
-  <script src="./assets/js/i18n.js?v=41" defer></script>
-  <script src="./assets/js/space-cabin.js?v=41" defer></script>
-  <script src="./assets/js/about-drawer.js?v=41" defer></script>
-  <script src="./assets/js/vinyl-player.js?v=41" defer></script>
-  <script src="./assets/js/easter-eggs.js?v=41" defer></script>
-  <script src="./assets/js/station-plus.js?v=41" defer></script>
-  <script src="./assets/js/miu-companion.js?v=41" defer></script>
-  <script src="./assets/js/miu-v5-upgrade.js?v=41" defer></script>
-  <script src="./assets/js/app.js?v=41" defer></script>
-  <script src="./assets/js/festivals.js?v=41" defer></script>
+  <script src="./assets/js/core.js?v=42" defer></script>
+  <script src="./assets/js/bootloader.js?v=42" defer></script>
+  <script src="./assets/js/i18n.js?v=42" defer></script>
+  <script src="./assets/js/space-cabin.js?v=42" defer></script>
+  <script src="./assets/js/about-drawer.js?v=42" defer></script>
+  <script src="./assets/js/vinyl-player.js?v=42" defer></script>
+  <script src="./assets/js/easter-eggs.js?v=42" defer></script>
+  <script src="./assets/js/station-plus.js?v=42" defer></script>
+  <script src="./assets/js/miu-companion.js?v=42" defer></script>
+  <script src="./assets/js/miu-v5-upgrade.js?v=42" defer></script>
+  <script src="./assets/js/app.js?v=42" defer></script>
+  <script src="./assets/js/festivals.js?v=42" defer></script>
 </body>
 </html>

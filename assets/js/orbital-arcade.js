@@ -15,7 +15,7 @@
       - Real-time UTC Solar Terminator (subsolar lat/lon, night shading, glowing
         city lights, crisp twilight terminator arc, live Beijing solar elevation)
       - Pulsing Beijing ground station (39.9N, 116.4E), orbiting CXESTY-SAT &
-        MIU-3250 with 3D orbital rings, & 5 clickable orbiting project nodes
+        MIU-3250 with 3D orbital rings, & 9 clickable orbiting project nodes
       - Smooth mouse/touch drag with inertia, zoom +/-, auto-spin, jump-to-Beijing
    Pure LF, zero external CDNs, bilingual 中 / EN, full inert a11y & Latte-safe.
    ========================================================================== */
@@ -1892,7 +1892,7 @@
     [-12.0, -77.0, 0], [4.7, -74.1, 0], [-6.2, 106.8, 1], [14.6, 121.0, 0],
   ];
 
-  // 5 clickable orbiting project nodes + 2 station satellites
+  // 9 clickable orbiting project nodes + 2 station satellites (11 orbiting satellites + 1 ground beacon)
   const GLOBE_NODES = [
     {
       id: "beijing",
@@ -1947,31 +1947,85 @@
       internal: true,
     },
     {
-      id: "perflite",
+      id: "perflite-rs",
       kind: "project",
-      alt: 1.35,
-      incl: 26 * DEG,
-      raan: 65 * DEG,
-      speed: 0.13,
-      phase0: 0.2,
+      alt: 1.33,
+      incl: 32 * DEG,
+      raan: 52 * DEG,
+      speed: 0.14,
+      phase0: 0.95,
       color: "#f5c2e7",
-      label: "PerfLite",
-      titleZh: "PerfLite · Catppuccin Macchiato",
-      titleEn: "PerfLite · Catppuccin Macchiato",
-      repo: "ttdssb/catppuccin-perf-monitor",
-      descZh: "轻量级 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换与可摸头萌猫灵动岛，零管理员权限直读 P/E 核与双显卡 NVML。",
-      descEn: "Lightweight Windows 11 performance monitor with 6 switchable UI modes, interactive Kitty Dynamic Island, and admin-free PDH + NVML telemetry.",
-      tags: ["Python", "Win11", "6 UI Modes"],
-      url: "https://github.com/ttdssb/catppuccin-perf-monitor",
+      label: "PERFLITE-RS",
+      titleZh: "PerfLite-RS · Rust 原生性能监视器",
+      titleEn: "PerfLite-RS · Native Rust Telemetry Monitor",
+      repo: "ttdssb/perflite-rs",
+      descZh: "单文件便携 .exe（Rust + eframe/egui），内置 14 套可切换 UI（4 专业极简 + 4 超极简 + 6 经典含像素 CRT 与萌猫灵动岛）、8 套主题与中英切换，零管理员权限直读 P/E 核、双显卡 NVML/PDH 与 NVMe IOPS。",
+      descEn: "Single portable .exe (Rust + eframe/egui) with 14 switchable UI modes (4 Pro Minimal Dense + 4 Ultra-Minimal + 6 Classic incl. Orbital Pixel-CRT & pettable Kitty Dynamic Island), 8 themes, live EN/ZH, and admin-free P/E CPU + dual GPU NVML/PDH + NVMe telemetry.",
+      tags: ["Rust", "egui", "14 UI Modes"],
+      url: "https://github.com/ttdssb/perflite-rs",
+    },
+    {
+      id: "lan-bridge",
+      kind: "project",
+      alt: 1.38,
+      incl: -44 * DEG,
+      raan: 92 * DEG,
+      speed: -0.125,
+      phase0: 1.65,
+      color: "#a6da95",
+      label: "LAN-BRIDGE",
+      titleZh: "LanBridge · 双机局域网音麦与文件桥",
+      titleEn: "LanBridge · Dual-Windows LAN Audio & File Bridge",
+      repo: "ttdssb/lan-bridge",
+      descZh: "Rust 单文件 100% 本地私网 P2P 工具（零云端零遥测）：基于 WASAPI Process Loopback 实现无回声双向系统音频互通，Shared Mode + VB-Cable 一麦双机共享，支持 4 通道增益、15/30/60ms 抖动缓冲与拖拽文件/剪贴板传输。",
+      descEn: "Single-.exe 100% private-LAN P2P bridge in Rust (zero cloud/telemetry): echo-free bidirectional system audio via WASAPI Process Loopback, one-mic-for-two-PCs via Shared Mode + VB-Cable, 4-channel gain + jitter buffer presets & drag-drop file/clipboard sync.",
+      tags: ["Rust", "WASAPI", "LAN P2P"],
+      url: "https://github.com/ttdssb/lan-bridge",
+    },
+    {
+      id: "voice-dictation",
+      kind: "project",
+      alt: 1.43,
+      incl: 62 * DEG,
+      raan: 164 * DEG,
+      speed: 0.115,
+      phase0: 2.35,
+      color: "#8bd5ca",
+      label: "VOICE-STT",
+      titleZh: "Voice Dictation · 本地 GPU AI 语音输入",
+      titleEn: "Voice Dictation · Local GPU AI Dictation",
+      repo: "ttdssb/voice-dictation",
+      descZh: "100% 离线本地 NVIDIA CUDA GPU 语音输入（默认 Fun-ASR-Nano ~350ms，可选 Qwen3-ASR-1.7B / Whisper），支持 Right Alt 按住说与 F9 Silero VAD 自动感应、~1.5ms Win32 UIA 焦点守卫及不抢焦点磨砂灵动岛 HUD。",
+      descEn: "100% offline local NVIDIA CUDA GPU dictation (~350ms Fun-ASR-Nano + Qwen3-ASR-1.7B + Whisper), Push-to-Talk (Right Alt) & Silero VAD Auto-Sense (F9), ~1.5ms Win32 UIA focus guard & non-activating matte-obsidian HUD.",
+      tags: ["Python", "CUDA", "Silero VAD"],
+      url: "https://github.com/ttdssb/voice-dictation",
+    },
+    {
+      id: "voice-action-router",
+      kind: "project",
+      alt: 1.34,
+      incl: -24 * DEG,
+      raan: 214 * DEG,
+      speed: 0.132,
+      phase0: 3.05,
+      color: "#eed49f",
+      label: "VOICE-ROUTER",
+      titleZh: "Voice Action Router · 语音指令路由器",
+      titleEn: "Voice Action Router · Post-STT Desktop & Agent Router",
+      repo: "ttdssb/voice-action-router",
+      descZh: "零耦合后置语音指令路由器（127.0.0.1:18765，离线静默透传）：<10ms 本地快路径 + OpenAI 兼容多工具 LLM 兜底，内置 7 大 Win11 原子工具并支持直连 Antigravity / Cursor / VS Code / Windsurf Vibe Coding Agent。",
+      descEn: "Zero-coupling post-STT voice action router (127.0.0.1:18765, silent passthrough if offline): <10ms local fast-path + OpenAI-compatible multi-tool LLM fallback, 7 atomic Win11 tools & Vibe Coding Agent bridge (Antigravity / Cursor / VS Code / Windsurf).",
+      tags: ["Python", "Agent", "7 Win11 Tools"],
+      url: "https://github.com/ttdssb/voice-action-router",
     },
     {
       id: "galaxy-portal",
       kind: "project",
-      alt: 1.38,
-      incl: -28 * DEG,
-      raan: 185 * DEG,
+      alt: 1.39,
+      incl: -34 * DEG,
+      raan: 256 * DEG,
       speed: 0.11,
-      phase0: 1.45,
+      phase0: 4.25,
       color: "#c6a0f6",
       label: "Galaxy Portal",
       titleZh: "星门 · Galaxy Portal",
@@ -1985,11 +2039,11 @@
     {
       id: "lt-android",
       kind: "project",
-      alt: 1.34,
+      alt: 1.35,
       incl: 56 * DEG,
-      raan: 255 * DEG,
-      speed: 0.12,
-      phase0: 2.8,
+      raan: 300 * DEG,
+      speed: 0.122,
+      phase0: 4.95,
       color: "#8bd5ca",
       label: "LightTranslate Android",
       titleZh: "轻译 Android 版",
@@ -2003,11 +2057,11 @@
     {
       id: "lt-desktop",
       kind: "project",
-      alt: 1.4,
-      incl: -52 * DEG,
-      raan: 325 * DEG,
-      speed: 0.1,
-      phase0: 4.1,
+      alt: 1.44,
+      incl: -58 * DEG,
+      raan: 342 * DEG,
+      speed: 0.098,
+      phase0: 0.85,
       color: "#8aadf4",
       label: "LightTranslate Desktop",
       titleZh: "轻译桌面版 · LightTranslate",
@@ -2019,13 +2073,31 @@
       url: "https://github.com/ttdssb/light-translate",
     },
     {
+      id: "perflite",
+      kind: "project",
+      alt: 1.41,
+      incl: 20 * DEG,
+      raan: 12 * DEG,
+      speed: -0.108,
+      phase0: 6.05,
+      color: "#f5c2e7",
+      label: "PerfLite (Py)",
+      titleZh: "PerfLite (Python) · Catppuccin Macchiato",
+      titleEn: "PerfLite (Python) · Catppuccin Macchiato",
+      repo: "ttdssb/catppuccin-perf-monitor",
+      descZh: "经典 PySide6 版 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换与可摸头萌猫灵动岛，零管理员权限直读 P/E 核与双显卡 NVML。",
+      descEn: "Classic PySide6 Windows 11 performance monitor with 6 switchable UI modes, interactive Kitty Dynamic Island, and admin-free PDH + NVML telemetry.",
+      tags: ["Python", "PySide6", "6 UI Modes"],
+      url: "https://github.com/ttdssb/catppuccin-perf-monitor",
+    },
+    {
       id: "dotfiles",
       kind: "project",
       alt: 1.36,
       incl: 14 * DEG,
-      raan: 115 * DEG,
-      speed: -0.115,
-      phase0: 5.2,
+      raan: 126 * DEG,
+      speed: -0.116,
+      phase0: 0.25,
       color: "#f5a97f",
       label: "Dotfiles",
       titleZh: "Win11 Catppuccin Dotfiles",
@@ -2208,7 +2280,7 @@
       const n = orbitNodes[i];
       ctx.strokeStyle = n.color;
       ctx.lineWidth = n.id === globe.selectedId ? 1.8 : 0.95;
-      ctx.globalAlpha = n.id === globe.selectedId ? 0.55 : n.kind === "sat" ? 0.3 : 0.16;
+      ctx.globalAlpha = n.id === globe.selectedId ? 0.55 : n.kind === "sat" ? 0.28 : 0.13;
       ctx.beginPath();
       let started = false;
       for (let s = 0; s <= 64; s++) {
@@ -2440,7 +2512,7 @@
       const n = orbitNodes[i];
       ctx.strokeStyle = n.color;
       ctx.lineWidth = n.id === globe.selectedId ? 2.1 : 1.1;
-      ctx.globalAlpha = n.id === globe.selectedId ? 0.78 : n.kind === "sat" ? 0.45 : 0.25;
+      ctx.globalAlpha = n.id === globe.selectedId ? 0.78 : n.kind === "sat" ? 0.42 : 0.21;
       ctx.beginPath();
       let started = false;
       for (let s = 0; s <= 64; s++) {
@@ -2462,7 +2534,7 @@
     }
     ctx.globalAlpha = 1;
 
-    // 9. Compute & draw Beijing Ground Beacon + Satellites + 5 Project Nodes
+    // 9. Compute & draw Beijing Ground Beacon + 2 Station Satellites + 9 Project Nodes
     globeHitTargets = [];
     const drawList = [];
 
@@ -2650,7 +2722,7 @@
     const tipEl = globeOverlay.querySelector("[data-glb-tip]");
 
     if (titleEl) titleEl.textContent = t("3D 实时昼夜轨道地球仪 · ORBITAL GLOBE", "3D Real-Time Day/Night Orbital Globe");
-    if (subEl) subEl.textContent = t("纯数学球面投影 · 实时 UTC 晨昏线 · 点击卫星查看开源遥测", "Pure 3D Sphere Math · Live UTC Solar Terminator · Tap Orbiting Nodes");
+    if (subEl) subEl.textContent = t("纯数学球面投影 · 实时 UTC 晨昏线 · 9 颗开源项目卫星 + 2 颗轨道中继", "Pure 3D Sphere Math · Live UTC Solar Terminator · 9 Project Sats + 2 Station Relays");
     if (spinBtn) {
       spinBtn.textContent = globe.autoSpin ? t("⟳ 自转: 开", "⟳ Spin: ON") : t("⏸ 自转: 关", "⏸ Spin: OFF");
       spinBtn.classList.toggle("active", globe.autoSpin);
