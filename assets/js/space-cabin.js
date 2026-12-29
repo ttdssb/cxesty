@@ -903,9 +903,9 @@
     img.addEventListener("load", onAssetLoaded, { once: true });
     try {
       const root = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
-      img.src = new URL("assets/img/miu/miu_sprite.png?v=45", root).href;
+      img.src = new URL("assets/img/miu/miu_sprite.png?v=46", root).href;
     } catch (_) {
-      img.src = imgUrl("miu/miu_sprite.png?v=45");
+      img.src = imgUrl("miu/miu_sprite.png?v=46");
     }
     miuSpriteImg = img;
   }
