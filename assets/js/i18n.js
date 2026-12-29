@@ -485,7 +485,73 @@
       translatePostCards(postsSec);
     }
 
-    // Setup / Aesthetic DNA section
+    // 3D ASCII Logo Morph Orbital Core (Deck 02 left core)
+    const asciiCard = document.getElementById("ascii-morph-card");
+    if (asciiCard) {
+      setAttr(asciiCard, "aria-label", "3D ASCII Logo Morph WebGL2 interactive particle core");
+      const asciiCanvas = asciiCard.querySelector("#ascii-morph-canvas");
+      if (asciiCanvas) setAttr(asciiCanvas, "aria-label", "3D ASCII Logo Morph WebGL2 interactive particle canvas");
+
+      const palGroup = asciiCard.querySelector(".ascii-pal-group");
+      if (palGroup) setAttr(palGroup, "aria-label", "Color palette");
+
+      const palLabels = {
+        brand: "Brand",
+        catppuccin: "Catppuccin",
+        mono: "Mono",
+        matrix: "Matrix",
+      };
+      Object.keys(palLabels).forEach((k) => {
+        const btn = asciiCard.querySelector(`button[data-ascii-palette="${k}"]`);
+        if (btn) setText(btn, palLabels[k]);
+      });
+
+      const nextBtn = asciiCard.querySelector("[data-ascii-next]");
+      if (nextBtn) {
+        setText(nextBtn, "↻ Next");
+        setAttr(nextBtn, "title", "Morph to next 3D logo");
+      }
+
+      const fsBtn = asciiCard.querySelector("[data-ascii-fs]");
+      if (fsBtn) {
+        setAttr(fsBtn, "title", "Toggle fullscreen 3D ASCII stage (Esc to exit)");
+        const fsEnter = fsBtn.querySelector(".ascii-fs-enter");
+        const fsExit = fsBtn.querySelector(".ascii-fs-exit");
+        if (fsEnter && fsExit) {
+          setText(fsEnter, "⛶ Fullscreen");
+          setHtml(fsExit, '✕ Exit <kbd class="ascii-kbd">Esc</kbd>');
+        } else {
+          const isFs = asciiCard.classList.contains("is-fullscreen");
+          fsBtn.textContent = isFs
+            ? currentLang === "en"
+              ? "✕ Exit [Esc]"
+              : "✕ 退出全屏"
+            : currentLang === "en"
+            ? "⛶ Fullscreen"
+            : "⛶ 全屏";
+        }
+      }
+
+      const logoStrip = asciiCard.querySelector(".ascii-logo-strip");
+      if (logoStrip) setAttr(logoStrip, "aria-label", "Quick-jump 3D logo selector");
+
+      const hintEl = asciiCard.querySelector(".ascii-morph-hint");
+      if (hintEl) setText(hintEl, "Sweep to scatter · Click to morph");
+    }
+
+    // Orbit arc, mobile rail bridge & spotlight panel labels
+    const orbitRailLbl = document.querySelector("#projects .proj-orbit-rail-lbl");
+    if (orbitRailLbl) setText(orbitRailLbl, "◎ ORBITAL RAIL · SWIPE TO SELECT");
+    const orbitArc = document.querySelector("#projects .proj-orbit-arc");
+    if (orbitArc) setAttr(orbitArc, "aria-label", "Open-source projects orbital list");
+    const spotPanel = document.getElementById("proj-spotlight");
+    if (spotPanel) {
+      setAttr(spotPanel, "aria-label", "Selected open-source project details");
+      const spotNav = spotPanel.querySelector(".proj-spot-nav");
+      if (spotNav) setAttr(spotNav, "aria-label", "Switch project");
+    }
+
+    // Setup / Aesthetic DNA section (restored compact Deck 07)
     const setupSec = document.getElementById("setup");
     if (setupSec) {
       setText(setupSec.querySelector(".section-title"), "Desktop Aesthetics & Palette DNA");
@@ -493,6 +559,7 @@
         setupSec.querySelector(".section-sub"),
         "Visual theme extracted straight from my custom VS Code Catppuccin Macchiato config and Wallpaper Engine pixel space cabin."
       );
+
       const panels = setupSec.querySelectorAll(".glass-panel");
       if (panels[0]) {
         setText(panels[0].querySelector("h3"), "Catppuccin Macchiato · Click to Copy Hex");

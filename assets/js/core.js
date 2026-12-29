@@ -26,7 +26,7 @@
 
   const coreSrc = detectScriptSrc();
   const verMatch = coreSrc.match(/[?&]v=([^&#]+)/);
-  const version = verMatch ? decodeURIComponent(verMatch[1]) : "46";
+  const version = verMatch ? decodeURIComponent(verMatch[1]) : "47";
 
   function resolveSiteRoot() {
     if (window.CxestyRoot) return window.CxestyRoot;
@@ -169,9 +169,9 @@
   /* ------------------------------------------------------------------------
      5. Unified Capture-Phase Escape Stack & Overlay State Coordinator
         Priority ladder:
-        bsod:200, boot:160, ny-egg:155, vinyl-spec:150, lightbox:145,
-        festival:130, shadow:125, arcade:122, pro:121, lab:120,
-        miu-modal:115, egg-radar:112, diag:102, palette:100,
+        bsod:200, boot:160, ny-egg:155, vinyl-spec:150, ascii-fs:148,
+        lightbox:145, festival:130, shadow:125, arcade:122, pro:121,
+        lab:120, miu-modal:115, egg-radar:112, diag:102, palette:100,
         about-drawer:95, lab-wm:92, immersive:90
      ------------------------------------------------------------------------ */
   const escEntries = [];
@@ -220,6 +220,7 @@
     { id: "boot", sel: "#cxesty-boot.open, #cxesty-boot:not(.boot-done)" },
     { id: "ny-egg", sel: "#ny-egg-overlay.open" },
     { id: "vinyl-spec", sel: "#vinyl-screensaver.open, #vinyl-spec-overlay.open" },
+    { id: "ascii-fs", sel: "#ascii-morph-card.is-fullscreen" },
     { id: "lightbox", sel: "#miu-lightbox.open" },
     { id: "festival", sel: "#festival-modal.open" },
     { id: "shadow", sel: "#shadow-overlay.open" },
@@ -254,33 +255,34 @@
     return false;
   }
 
-  const FULLSCREEN_OPAQUE_SELECTOR = [
-    ".egg-bsod",
-    "#cxesty-boot.open",
-    "#cxesty-boot:not(.boot-done)",
-    "#ny-egg-overlay.open",
-    "#vinyl-screensaver.open",
-    "#vinyl-spec-overlay.open",
-    "#shadow-overlay.open",
-    "#lab-overlay.open",
-    "#arcade-overlay.open",
-    "#globe-overlay.open",
-    "#seq-overlay.open",
-    "#graph-overlay.open",
-    "#pro-overlay.open",
-    ".pro-overlay.open",
-    "#miu-lightbox.open",
-  ].join(", ");
+  const FULLSCREEN_OPAQUE_CHECKS = [
+    { id: "bsod", sel: ".egg-bsod" },
+    { id: "boot", sel: "#cxesty-boot.open, #cxesty-boot:not(.boot-done)" },
+    { id: "ny-egg", sel: "#ny-egg-overlay.open" },
+    { id: "vinyl-spec", sel: "#vinyl-screensaver.open, #vinyl-spec-overlay.open" },
+    { id: "ascii-fs", sel: "#ascii-morph-card.is-fullscreen" },
+    { id: "shadow", sel: "#shadow-overlay.open" },
+    { id: "lab", sel: "#lab-overlay.open" },
+    { id: "arcade", sel: "#arcade-overlay.open, #globe-overlay.open" },
+    { id: "pro", sel: "#seq-overlay.open, #graph-overlay.open, #pro-overlay.open, .pro-overlay.open" },
+    { id: "lightbox", sel: "#miu-lightbox.open" },
+  ];
 
-  function isFullscreenOpaqueOpen() {
+  function isFullscreenOpaqueOpen(excludeId) {
     if (
+      excludeId !== "boot" &&
       document.documentElement &&
       (document.documentElement.classList.contains("boot-pending") ||
         document.documentElement.classList.contains("boot-open"))
     ) {
       return true;
     }
-    return Boolean(document.querySelector(FULLSCREEN_OPAQUE_SELECTOR));
+    for (let i = 0; i < FULLSCREEN_OPAQUE_CHECKS.length; i++) {
+      const chk = FULLSCREEN_OPAQUE_CHECKS[i];
+      if (chk.id === excludeId) continue;
+      if (document.querySelector(chk.sel)) return true;
+    }
+    return false;
   }
 
   function notifyOverlayChange() {
@@ -295,7 +297,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. On-Demand Lazy Module Loader (shadow | lab | arcade | pro)
+     6. On-Demand Lazy Module Loader (shadow | lab | arcade | pro | ascii)
         + Thin Synchronous-Safe Proxy Stubs on window
      ------------------------------------------------------------------------ */
   const MODULE_SPECS = {
@@ -318,6 +320,11 @@
       js: "assets/js/orbital-pro.js",
       css: "assets/css/pro.css",
       globalName: "CxestyPro",
+    },
+    ascii: {
+      js: "assets/js/ascii-morph.js",
+      css: null,
+      globalName: "CxestyAscii",
     },
   };
 
@@ -525,6 +532,44 @@
           .catch(() => false);
       },
       syncPage() {},
+    };
+  }
+
+  if (!window.CxestyAscii) {
+    window.CxestyAscii = {
+      __isProxy: true,
+      mount() {
+        return loadModule("ascii")
+          .then((m) => m.mount && m.mount())
+          .catch(() => {});
+      },
+      unmount() {},
+      next() {
+        return loadModule("ascii")
+          .then((m) => m.next && m.next())
+          .catch(() => {});
+      },
+      selectLogo(idx) {
+        return loadModule("ascii")
+          .then((m) => m.selectLogo && m.selectLogo(idx))
+          .catch(() => {});
+      },
+      setPalette(mode) {
+        return loadModule("ascii")
+          .then((m) => m.setPalette && m.setPalette(mode))
+          .catch(() => {});
+      },
+      pulse() {},
+      openFullscreen() {
+        return loadModule("ascii")
+          .then((m) => m.openFullscreen && m.openFullscreen())
+          .catch(() => {});
+      },
+      closeFullscreen() {},
+      syncLang() {},
+      isOpen() {
+        return false;
+      },
     };
   }
 

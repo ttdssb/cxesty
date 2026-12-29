@@ -7,7 +7,7 @@
   "use strict";
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "46";
+  const VER = (core && core.version) || "47";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
@@ -1175,6 +1175,7 @@
             `  <span class="term-cmd" style="color:var(--mauve)">seq</span>          16-step chiptune sequencer & .wav export (beat/daw) 🎛️\n` +
             `  <span class="term-cmd" style="color:var(--blue)">graph</span>        Interactive Knowledge Constellation Graph (map) 🌌\n` +
             `  <span class="term-cmd" style="color:var(--teal)">globe</span>        3D real-time day/night Orbital Globe (earth) 🛰️\n` +
+            `  <span class="term-cmd" style="color:var(--pink)">ascii</span>        3D WebGL2 ASCII Logo Morph (ascii full / totem) ✦\n` +
             `  <span class="term-cmd">meteor</span>       Launch a pixel meteor shower ✦\n` +
             `  <span class="term-cmd">meow</span>         Meow broadcast + floating hearts\n` +
             `  <span class="term-cmd">ping</span>         Check latency & zero-CDN optimization\n` +
@@ -1210,6 +1211,7 @@
             `  <span class="term-cmd" style="color:var(--mauve)">seq</span>          打开 16 步像素编曲机并导出 .wav (beat/daw) 🎛️\n` +
             `  <span class="term-cmd" style="color:var(--blue)">graph</span>        展开全站交互知识星图 (map) 🌌\n` +
             `  <span class="term-cmd" style="color:var(--teal)">globe</span>        打开 3D 实时昼夜轨道地球仪 (earth) 🛰️\n` +
+            `  <span class="term-cmd" style="color:var(--pink)">ascii</span>        前往 Deck 02 3D ASCII 轨道核心 (ascii full 全屏 / totem) ✦\n` +
             `  <span class="term-cmd">meteor</span>       发射一波像素流星雨 ✦\n` +
             `  <span class="term-cmd">meow</span>         喵喵喵喵喵 + 召唤爱心\n` +
             `  <span class="term-cmd">ping</span>         查看当前节点延迟与国内连接优化状态\n` +
@@ -1451,6 +1453,45 @@
         appendTermHtml(`<span class="term-ok">${t("🛰️ 已展开 3D 实时昼夜轨道地球仪（实时 UTC 晨昏线）。", "🛰️ Opened 3D Real-Time Day/Night Orbital Globe.")}</span>`);
       } else {
         appendTermHtml(`<span class="term-muted">${t("轨道地球仪模块尚未就绪。", "Orbital Globe module is not ready yet.")}</span>`);
+      }
+    } else if (bin === "ascii" || bin === "totem") {
+      const subArg = parts[1] || "";
+      const ensureAsciiStage = () =>
+        document.getElementById("ascii-morph-card")
+          ? Promise.resolve(true)
+          : Promise.resolve(softNavigate(rel("#projects"), true));
+      if (subArg === "full" || subArg === "fs" || subArg === "fullscreen") {
+        ensureAsciiStage().then(() => {
+          if (window.CxestyAscii && typeof window.CxestyAscii.openFullscreen === "function") {
+            window.CxestyAscii.openFullscreen();
+          }
+        });
+        appendTermHtml(`<span class="term-cmd">${t("✦ 正在全屏展开 WebGL2 3D ASCII Logo Morph 图腾（2100 粒子 · 按 Esc 退出）...", "✦ Opening fullscreen WebGL2 3D ASCII Logo Morph (2100 particles · Esc to exit)...")}</span>`);
+      } else if (subArg === "next") {
+        ensureAsciiStage().then(() => {
+          safeHashScroll("#projects", false);
+          if (window.CxestyAscii && typeof window.CxestyAscii.next === "function") {
+            window.CxestyAscii.next();
+          }
+        });
+        appendTermHtml(`<span class="term-ok">${t("✦ 3D ASCII 图腾已切换至下一个 Logo！", "✦ Morphed 3D ASCII Totem to next logo!")}</span>`);
+      } else if (["brand", "catppuccin", "mono", "matrix"].includes(subArg)) {
+        ensureAsciiStage().then(() => {
+          safeHashScroll("#projects", false);
+          if (window.CxestyAscii) {
+            if (typeof window.CxestyAscii.mount === "function") window.CxestyAscii.mount();
+            if (typeof window.CxestyAscii.setPalette === "function") window.CxestyAscii.setPalette(subArg);
+          }
+        });
+        appendTermHtml(`<span class="term-ok">${t("✦ 3D ASCII 图腾配色已切换 -> ", "✦ 3D ASCII Totem palette switched -> ")}${escapeHtml(subArg)}</span>`);
+      } else {
+        ensureAsciiStage().then(() => {
+          safeHashScroll("#projects", false);
+          if (window.CxestyAscii && typeof window.CxestyAscii.mount === "function") {
+            window.CxestyAscii.mount();
+          }
+        });
+        appendTermHtml(`<span class="term-ok">${t("✦ 已跳转至 Deck 02 · 3D ASCII Logo Morph 轨道核心（输入 ascii full 可直接全屏展开）。", "✦ Jumped to Deck 02 · 3D ASCII Logo Morph orbital core (run 'ascii full' for fullscreen stage).")}</span>`);
       }
     } else if (bin === "seq" || bin === "beat" || bin === "daw") {
       if (window.CxestyPro && window.CxestyPro.openSequencer) {
@@ -2272,7 +2313,7 @@
   }
 
   function bindPageLocalInputs(isInitialBoot) {
-    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "gemini", "neon", "antigravity", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
+    const KNOWN = ["help", "omfetch", "projects", "pwd", "cd", "ls", "cat about.md", "cat", "tree", "touch", "echo", "rm", "arcade", "game", "globe", "earth", "ascii", "totem", "seq", "beat", "daw", "graph", "map", "meow", "meteor", "ping", "lang", "en", "zh", "theme", "latte", "crt", "komari", "vinyl", "play", "playlist", "netease", "ncm", "crate", "pause", "viz", "screensaver", "ambient", "rain", "memos", "guestbook", "install", "pwa", "wallpaper", "eggs", "lab", "paint", "synth", "debate", "cosmos", "radio", "wm", "shark", "catwalk", "matrix", "bsod", "pet", "date", "miu", "breach", "miucabin", "claude", "gemini", "neon", "antigravity", "festival", "holiday", "xmas", "christmas", "newyear", "2027", "fireworks", "kuanian", "reboot", "grub", "bios", "boot", "clear"];
 
     // Mark initial hero terminal intro prompt cleanly for i18n.js (prevents overwriting user commands)
     const termBody = document.getElementById("term-body");
@@ -2667,6 +2708,7 @@
       { label: t("🎛️ 16 步像素编曲机 · Chiptune Sequencer (.wav)", "🎛️ 16-Step Chiptune Sequencer (.wav Export)"), tag: "seq", keywords: ["seq", "beat", "daw", "chiptune", "wav", "编曲", "节奏"], run: () => window.CxestyPro && window.CxestyPro.openSequencer() },
       { label: t("🌌 交互知识星图 · Knowledge Constellation Graph", "🌌 Knowledge Constellation Graph"), tag: "graph", keywords: ["graph", "map", "constellation", "星图", "知识"], run: () => window.CxestyPro && window.CxestyPro.openGraph() },
       { label: t("🛰️ 3D 实时昼夜轨道地球仪 · Orbital Globe", "🛰️ 3D Real-Time Day/Night Orbital Globe"), tag: "globe", keywords: ["globe", "earth", "3d", "地球", "昼夜"], run: () => window.CxestyArcade && window.CxestyArcade.openGlobe() },
+      { label: t("✦ 3D ASCII Logo Morph · WebGL2 图腾", "✦ 3D ASCII Logo Morph · WebGL2 Totem"), tag: "ascii", keywords: ["ascii", "totem", "webgl", "webgl2", "logo", "morph", "3d", "arch", "gemini", "claude", "nixos", "图腾", "粒子"], run: () => Promise.resolve(softNavigate(rel("#projects"))).then(() => window.CxestyAscii && window.CxestyAscii.mount && window.CxestyAscii.mount()) },
       { label: t("🔌 重启进入 GRUB 开机引导 (Reboot / BIOS)", "🔌 Reboot into GRUB2 Multi-OS Bootloader (BIOS)"), tag: "boot", keywords: ["reboot", "grub", "bios", "boot", "os", "重启", "开机", "系统"], run: () => window.CxestyBoot && window.CxestyBoot.reboot() },
       { label: t("🎄 节日主题切换器 · 8 大节日 / 自动适配", "🎄 Holiday Theme Switcher · 8 Festivals / Auto (UTC+8)"), tag: "festival", keywords: ["festival", "holiday", "xmas", "christmas", "cny", "sakura", "midautumn", "halloween", "valentine", "节日", "圣诞", "春节", "樱花", "中秋", "万圣", "情人节"], run: () => window.CxestyFestivals && window.CxestyFestivals.openPicker() },
       { label: t("🎆 跨年 10 秒倒计时与像素烟花彩蛋 (New Year Egg)", "🎆 New Year 10s Countdown & Pixel Fireworks Egg"), tag: "newyear", keywords: ["newyear", "2027", "fireworks", "kuanian", "countdown", "跨年", "烟花", "倒计时", "彩蛋"], run: () => window.CxestyFestivals && window.CxestyFestivals.launchNewYearShow(true) },

@@ -48,6 +48,7 @@
     if (togBtn) {
       togBtn.title = en ? "Expand/collapse island details" : "展开/收起灵动岛详情";
     }
+    syncProjectSpotlight();
     renderHudDom();
   }
 
@@ -58,13 +59,14 @@
     ".hero-card",
     ".terminal-window",
     ".project-card",
+    ".proj-spotlight",
     ".pulse-card",
     ".glass-panel",
     ".cinema-frame",
     ".post-item",
   ].join(",");
 
-  const TILT_SEL = ".hero-card, .terminal-window, .project-flagship, .post-featured-card";
+  const TILT_SEL = ".hero-card, .terminal-window, .post-featured-card";
   const tiltStates = new Map();
   let tiltRaf = 0;
 
@@ -696,7 +698,9 @@
   }
 
   function syncHudRunning() {
-    const shouldRun = Boolean(hudStageEl && hudStageEl.isConnected && hudVisible && !document.hidden);
+    const hudWrap = hudStageEl && hudStageEl.closest("[data-spot-hud]");
+    const hudNotHidden = !hudWrap || !hudWrap.hidden;
+    const shouldRun = Boolean(hudStageEl && hudStageEl.isConnected && hudVisible && hudNotHidden && !document.hidden);
     const liveTag = hudStageEl && hudStageEl.querySelector("[data-pf-sim-state]");
 
     if (shouldRun) {
@@ -849,7 +853,404 @@
   if ("MutationObserver" in window) {
     new MutationObserver(() => {
       renderHudDom();
+      drawOrbitTethers();
     }).observe(root, { attributes: true, attributeFilter: ["data-mode"] });
+  }
+
+  /* ------------------------------------------------------------------------
+     4.5. Deck 02 Semicircular Project Orbit + SVG Radial Tethers + Spotlight
+     ------------------------------------------------------------------------ */
+  let orbitStageEl = null;
+  let orbitCards = [];
+  let orbitActiveIdx = 0;
+  let orbitRo = null;
+  let orbitStatsMo = null;
+  let orbitTetherRaf = 0;
+
+  function resolveAccentColor(card) {
+    if (!card) return "#f5c2e7";
+    const raw = (card.style.getPropertyValue("--card-accent") || "").trim();
+    const m = raw.match(/^var\((--[^,)]+)/);
+    if (m) {
+      const resolved = getComputedStyle(root).getPropertyValue(m[1]).trim();
+      if (resolved) return resolved;
+    }
+    if (raw) return raw;
+    return getComputedStyle(root).getPropertyValue("--pink").trim() || "#f5c2e7";
+  }
+
+  function syncProjectSpotlight() {
+    const spot = document.getElementById("proj-spotlight");
+    if (!spot || !orbitCards.length) return;
+    const card = orbitCards[orbitActiveIdx] || orbitCards[0];
+    if (!card) return;
+
+    const en = isEn();
+    const projId = card.getAttribute("data-proj") || "";
+    const isPerflite = projId === "perflite-rs";
+    const accentRaw = (card.style.getPropertyValue("--card-accent") || "var(--pink)").trim();
+
+    spot.dataset.activeProj = projId;
+    spot.style.setProperty("--spot-accent", accentRaw);
+    spot.classList.toggle("has-hud", isPerflite);
+
+    const idxStr = String(orbitActiveIdx + 1).padStart(2, "0") + " / " + String(orbitCards.length).padStart(2, "0");
+    const mobileCnt = orbitStageEl && orbitStageEl.querySelector("[data-orbit-mobile-count]");
+    if (mobileCnt) mobileCnt.textContent = idxStr;
+
+    const badgeEl = spot.querySelector("[data-spot-badge]");
+    if (badgeEl) {
+      const suffix = isPerflite
+        ? " · ★ FLAGSHIP · RUST SINGLE-EXE"
+        : en
+        ? " · ORBITAL ARTIFACT"
+        : " · 轨道造物详情";
+      badgeEl.innerHTML = '<i class="flagship-dot"></i>' + idxStr + suffix;
+    }
+
+    const metaHost = spot.querySelector("[data-spot-meta]");
+    const cardMeta = card.querySelector(".project-top-meta");
+    if (metaHost && cardMeta) {
+      metaHost.innerHTML = "";
+      Array.from(cardMeta.children).forEach((node) => {
+        metaHost.appendChild(node.cloneNode(true));
+      });
+    }
+
+    const iconHost = spot.querySelector("[data-spot-icon]");
+    const cardIcon = card.querySelector(".project-icon");
+    if (iconHost && cardIcon) {
+      iconHost.innerHTML = cardIcon.innerHTML;
+      iconHost.style.color = cardIcon.style.color || "";
+    }
+
+    const nameEl = spot.querySelector("[data-spot-name]");
+    const cardName = card.querySelector(".project-name");
+    if (nameEl && cardName) nameEl.textContent = cardName.textContent;
+
+    const repoEl = spot.querySelector("[data-spot-repo]");
+    const cardRepo = card.querySelector(".project-repo");
+    if (repoEl && cardRepo) repoEl.textContent = cardRepo.textContent;
+
+    const descEl = spot.querySelector("[data-spot-desc]");
+    const cardDesc = card.querySelector(".project-desc");
+    if (descEl && cardDesc) descEl.innerHTML = cardDesc.innerHTML;
+
+    const tagsHost = spot.querySelector("[data-spot-tags]");
+    const cardTags = card.querySelector(".tag-row");
+    if (tagsHost && cardTags) tagsHost.innerHTML = cardTags.innerHTML;
+
+    const footLeft = spot.querySelector("[data-spot-foot-left]");
+    const cardFoot = card.querySelector(".project-footer");
+    if (footLeft && cardFoot) {
+      footLeft.innerHTML = "";
+      const immBtn = cardFoot.querySelector("[data-action='immersive']");
+      if (immBtn) {
+        const cloneBtn = document.createElement("button");
+        cloneBtn.type = "button";
+        cloneBtn.className = "btn btn-ghost proj-spot-imm";
+        cloneBtn.setAttribute("data-action", "immersive");
+        cloneBtn.textContent = immBtn.textContent;
+        footLeft.appendChild(cloneBtn);
+      } else {
+        const metaFirst = cardFoot.firstElementChild;
+        if (metaFirst) {
+          const sp = document.createElement("span");
+          sp.className = "proj-spot-note";
+          sp.textContent = metaFirst.textContent;
+          footLeft.appendChild(sp);
+        }
+      }
+    }
+
+    const ctaLink = spot.querySelector("[data-spot-link]");
+    const cardLink = card.querySelector(".project-link");
+    if (ctaLink && cardLink) {
+      ctaLink.href = cardLink.getAttribute("href") || "#";
+      ctaLink.textContent = cardLink.textContent;
+    }
+
+    const prevBtn = spot.querySelector("[data-spot-prev]");
+    const nextBtn = spot.querySelector("[data-spot-next]");
+    if (prevBtn) {
+      prevBtn.title = en ? "Previous project" : "上一个项目";
+      prevBtn.setAttribute("aria-label", prevBtn.title);
+    }
+    if (nextBtn) {
+      nextBtn.title = en ? "Next project" : "下一个项目";
+      nextBtn.setAttribute("aria-label", nextBtn.title);
+    }
+
+    const hudHost = spot.querySelector("[data-spot-hud]");
+    if (hudHost) {
+      hudHost.hidden = !isPerflite;
+      syncHudRunning();
+    }
+  }
+
+  function drawOrbitTethers() {
+    if (!orbitStageEl || !orbitStageEl.isConnected || !orbitCards.length) return;
+    const svg = orbitStageEl.querySelector(".proj-orbit-tethers");
+    if (!svg) return;
+    if (window.innerWidth < 1080) {
+      svg.innerHTML = "";
+      return;
+    }
+    const orbEl = orbitStageEl.querySelector(".ascii-morph-viewport");
+    if (!orbEl) return;
+
+    const stRect = orbitStageEl.getBoundingClientRect();
+    const orbRect = orbEl.getBoundingClientRect();
+    if (!stRect.width || !stRect.height || !orbRect.width) return;
+
+    const w = Math.round(stRect.width);
+    const h = Math.round(stRect.height);
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+    const cx = orbRect.left - stRect.left + orbRect.width * 0.5;
+    const cy = orbRect.top - stRect.top + orbRect.height * 0.5;
+    const orbR = orbRect.width * 0.5 + 5;
+
+    const isLatte = root.getAttribute("data-mode") === "latte";
+    const activeAccent = isLatte ? "#6e28b5" : resolveAccentColor(orbitCards[orbitActiveIdx]);
+
+    const paths = [];
+    const anchors = [];
+
+    for (let i = 0; i < orbitCards.length; i++) {
+      const card = orbitCards[i];
+      const cr = card.getBoundingClientRect();
+      const tx = cr.left - stRect.left - 3;
+      const ty = cr.top - stRect.top + cr.height * 0.5;
+      anchors.push([tx, ty]);
+
+      const ang = Math.atan2(ty - cy, tx - cx);
+      const ox = cx + Math.cos(ang) * orbR;
+      const oy = cy + Math.sin(ang) * orbR;
+      const span = Math.max(24, tx - ox);
+      const c1x = ox + Math.cos(ang) * Math.min(54, span * 0.45);
+      const c1y = oy + Math.sin(ang) * Math.min(54, span * 0.45);
+      const c2x = tx - Math.min(56, span * 0.42);
+      const c2y = ty;
+      const d = `M ${ox.toFixed(1)} ${oy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+      const isAct = i === orbitActiveIdx;
+      paths.push({ d, ox, oy, tx, ty, isAct });
+    }
+
+    // Subtle dashed spline connecting the 9 card docking ports along the semicircle arc
+    let guideSvg = "";
+    if (anchors.length >= 2) {
+      let gd = `M ${(anchors[0][0] - 12).toFixed(1)} ${anchors[0][1].toFixed(1)}`;
+      for (let i = 1; i < anchors.length; i++) {
+        const px = anchors[i - 1][0] - 12;
+        const py = anchors[i - 1][1];
+        const nx = anchors[i][0] - 12;
+        const ny = anchors[i][1];
+        const mx = (px + nx) * 0.5;
+        const my = (py + ny) * 0.5;
+        gd += ` Q ${px.toFixed(1)} ${py.toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)}`;
+        if (i === anchors.length - 1) gd += ` T ${nx.toFixed(1)} ${ny.toFixed(1)}`;
+      }
+      guideSvg = `<path class="proj-tether-guide" d="${gd}" />`;
+    }
+
+    // Concentric orbital rings mathematically centered on the circular 3D ASCII orb
+    const ringsSvg =
+      `<circle class="proj-tether-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(orbR + 14).toFixed(1)}" />` +
+      `<circle class="proj-tether-ring is-dashed" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(orbR + 58).toFixed(1)}" />` +
+      `<circle class="proj-tether-ring is-outer" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(orbR + 116).toFixed(1)}" />`;
+
+    // Draw concentric orbital rings + guide arc + inactive paths first, then active glowing path on top
+    const inactiveHtml = paths
+      .filter((p) => !p.isAct)
+      .map((p) => `<path class="proj-tether-line" d="${p.d}" />`)
+      .join("");
+
+    const activeItem = paths.find((p) => p.isAct);
+    const activeHtml = activeItem
+      ? `<path class="proj-tether-line is-active" d="${activeItem.d}" style="stroke:${activeAccent};color:${activeAccent};" />` +
+        `<circle class="proj-tether-dot" cx="${activeItem.ox.toFixed(1)}" cy="${activeItem.oy.toFixed(1)}" r="3.4" fill="${activeAccent}" />` +
+        `<circle class="proj-tether-dot" cx="${activeItem.tx.toFixed(1)}" cy="${activeItem.ty.toFixed(1)}" r="3.4" fill="${activeAccent}" />`
+      : "";
+
+    svg.innerHTML = ringsSvg + guideSvg + inactiveHtml + activeHtml;
+  }
+
+  function scheduleOrbitTethers() {
+    if (orbitTetherRaf) return;
+    orbitTetherRaf = requestAnimationFrame(() => {
+      orbitTetherRaf = 0;
+      drawOrbitTethers();
+    });
+  }
+
+  function selectOrbitProject(idx, triggerPulse) {
+    if (!orbitCards.length) return;
+    const nextIdx = ((idx % orbitCards.length) + orbitCards.length) % orbitCards.length;
+    orbitActiveIdx = nextIdx;
+    orbitCards.forEach((card, i) => {
+      const on = i === nextIdx;
+      card.classList.toggle("is-selected", on);
+      if (on) card.setAttribute("aria-current", "true");
+      else card.removeAttribute("aria-current");
+    });
+
+    if (window.innerWidth <= 680 && orbitCards[nextIdx]) {
+      const arcEl = orbitStageEl && orbitStageEl.querySelector(".proj-orbit-arc");
+      const cardEl = orbitCards[nextIdx];
+      if (arcEl && arcEl.scrollWidth > arcEl.clientWidth + 2) {
+        const left = Math.max(0, cardEl.offsetLeft - (arcEl.clientWidth - cardEl.offsetWidth) * 0.5);
+        try {
+          arcEl.scrollTo({ left, behavior: reducedMotionMq.matches ? "auto" : "smooth" });
+        } catch (_) {
+          arcEl.scrollLeft = left;
+        }
+      }
+    }
+
+    syncProjectSpotlight();
+    scheduleOrbitTethers();
+
+    if (triggerPulse && window.CxestyAscii && !window.CxestyAscii.__isProxy && typeof window.CxestyAscii.pulse === "function") {
+      try {
+        window.CxestyAscii.pulse(resolveAccentColor(orbitCards[nextIdx]));
+      } catch (_) {}
+    }
+  }
+
+  function mountProjectOrbit() {
+    if (orbitRo) {
+      orbitRo.disconnect();
+      orbitRo = null;
+    }
+    if (orbitStatsMo) {
+      orbitStatsMo.disconnect();
+      orbitStatsMo = null;
+    }
+
+    orbitStageEl = document.querySelector("#projects .proj-orbit-stage");
+    const arcEl = orbitStageEl && orbitStageEl.querySelector(".proj-orbit-arc");
+    orbitCards = arcEl ? Array.from(arcEl.querySelectorAll(".project-card")) : [];
+    if (!orbitStageEl || !arcEl || !orbitCards.length) return;
+
+    const preSel = orbitCards.findIndex((c) => c.classList.contains("is-selected"));
+    orbitActiveIdx = preSel >= 0 ? preSel : 0;
+
+    if (!arcEl.dataset.v45OrbitBound) {
+      arcEl.dataset.v45OrbitBound = "1";
+      arcEl.addEventListener("click", (e) => {
+        if (e.target.closest("a.proj-arc-ext, a.project-link")) return;
+        const card = e.target.closest(".project-card");
+        if (!card) return;
+        const idx = orbitCards.indexOf(card);
+        if (idx >= 0) selectOrbitProject(idx, true);
+      });
+      arcEl.addEventListener("keydown", (e) => {
+        if (e.target.closest("a")) return;
+        const card = e.target.closest(".project-card");
+        if (!card) return;
+        const idx = orbitCards.indexOf(card);
+        if (idx < 0) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectOrbitProject(idx, true);
+        } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const ni = (idx + 1) % orbitCards.length;
+          selectOrbitProject(ni, true);
+          orbitCards[ni].focus();
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const pi = (idx - 1 + orbitCards.length) % orbitCards.length;
+          selectOrbitProject(pi, true);
+          orbitCards[pi].focus();
+        }
+      });
+    }
+
+    const spot = document.getElementById("proj-spotlight");
+    if (spot && !spot.dataset.v45SpotNavBound) {
+      spot.dataset.v45SpotNavBound = "1";
+      spot.addEventListener("click", (e) => {
+        if (e.target.closest("[data-spot-prev]")) {
+          selectOrbitProject(orbitActiveIdx - 1, true);
+        } else if (e.target.closest("[data-spot-next]")) {
+          selectOrbitProject(orbitActiveIdx + 1, true);
+        }
+      });
+
+      const spotInfo = spot.querySelector(".proj-spot-info");
+      if (spotInfo) {
+        let swipeActive = false;
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+
+        spotInfo.addEventListener(
+          "touchstart",
+          (e) => {
+            if (!e.touches || e.touches.length !== 1) {
+              swipeActive = false;
+              return;
+            }
+            const t = e.target;
+            if (t && t.closest && t.closest("button, a, input, textarea, select, .perflite-hud-stage")) {
+              swipeActive = false;
+              return;
+            }
+            let cur = t && t.nodeType === 1 ? t : t && t.parentElement;
+            while (cur && cur !== spotInfo) {
+              if (cur.scrollWidth > cur.clientWidth + 4) {
+                swipeActive = false;
+                return;
+              }
+              cur = cur.parentElement;
+            }
+            swipeActive = true;
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+          },
+          { passive: true }
+        );
+
+        spotInfo.addEventListener(
+          "touchend",
+          (e) => {
+            if (!swipeActive || !e.changedTouches || !e.changedTouches.length) return;
+            swipeActive = false;
+            const dx = e.changedTouches[0].clientX - swipeStartX;
+            const dy = e.changedTouches[0].clientY - swipeStartY;
+            if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+              selectOrbitProject(dx < 0 ? orbitActiveIdx + 1 : orbitActiveIdx - 1, true);
+            }
+          },
+          { passive: true }
+        );
+
+        spotInfo.addEventListener(
+          "touchcancel",
+          () => {
+            swipeActive = false;
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    // Watch for async station-plus.js GitHub star badge injection
+    if ("MutationObserver" in window) {
+      orbitStatsMo = new MutationObserver(() => {
+        syncProjectSpotlight();
+      });
+      orbitStatsMo.observe(arcEl, { childList: true, subtree: true });
+    }
+
+    if ("ResizeObserver" in window) {
+      orbitRo = new ResizeObserver(scheduleOrbitTethers);
+      orbitRo.observe(orbitStageEl);
+    }
+
+    syncProjectSpotlight();
+    scheduleOrbitTethers();
   }
 
   /* ------------------------------------------------------------------------
@@ -877,7 +1278,7 @@
 
     decks.forEach((sec) => {
       const items = sec.querySelectorAll(
-        ".section-head, .project-card, .pulse-card, .miu-showcase, .cinema-frame, .post-item, .glass-panel"
+        ".section-head, .proj-spotlight, .pulse-card, .miu-showcase, .cinema-frame, .post-item, .glass-panel"
       );
       items.forEach((el, idx) => {
         el.classList.add("v45-reveal", "is-revealing");
@@ -1019,16 +1420,201 @@
   }
 
   window.addEventListener("scroll", onScrollOrResize, { passive: true });
-  window.addEventListener("resize", onScrollOrResize, { passive: true });
+  window.addEventListener("resize", () => {
+    onScrollOrResize();
+    scheduleOrbitTethers();
+  }, { passive: true });
+
+  /* ------------------------------------------------------------------------
+     6.5. Deck 02 3D ASCII Core Lazy-Load Observer + Click Fallback
+     ------------------------------------------------------------------------ */
+  let asciiIo = null;
+  let asciiFsMo = null;
+  let asciiScrollKick = null;
+  let asciiLoadPromise = null;
+  let asciiMountedCard = null;
+
+  function syncAsciiFsChrome(card) {
+    const isFs = Boolean(card && card.isConnected && card.classList.contains("is-fullscreen"));
+    root.classList.toggle("ascii-fs-open", isFs);
+    if (card) {
+      const fsBtn = card.querySelector("[data-ascii-fs]");
+      if (fsBtn) fsBtn.setAttribute("aria-pressed", isFs ? "true" : "false");
+    }
+  }
+
+  function clearAsciiScrollKick() {
+    if (asciiScrollKick) {
+      window.removeEventListener("scroll", asciiScrollKick);
+      asciiScrollKick = null;
+    }
+  }
+
+  function loadAndMountAscii() {
+    const card = document.getElementById("ascii-morph-card");
+    if (!card || !card.isConnected) return Promise.resolve(null);
+    clearAsciiScrollKick();
+    if (asciiIo) {
+      asciiIo.disconnect();
+      asciiIo = null;
+    }
+    if (asciiMountedCard === card && window.CxestyAscii && !window.CxestyAscii.__isProxy) {
+      return Promise.resolve(window.CxestyAscii);
+    }
+    if (asciiLoadPromise) return asciiLoadPromise;
+
+    const core = window.CxestyCore;
+    const loader =
+      core && typeof core.loadModule === "function"
+        ? core.loadModule("ascii")
+        : Promise.resolve(window.CxestyAscii || null);
+
+    asciiLoadPromise = loader
+      .then((loaded) => {
+        const mod = (window.CxestyAscii && !window.CxestyAscii.__isProxy ? window.CxestyAscii : loaded) || null;
+        const liveCard = document.getElementById("ascii-morph-card");
+        if (mod && liveCard && liveCard.isConnected) {
+          if (typeof mod.mount === "function") mod.mount();
+          asciiMountedCard = liveCard;
+          if (typeof mod.syncLang === "function") mod.syncLang();
+          syncAsciiFsChrome(liveCard);
+        }
+        return mod;
+      })
+      .catch(() => null)
+      .finally(() => {
+        asciiLoadPromise = null;
+      });
+    return asciiLoadPromise;
+  }
+
+  function mountAsciiStage() {
+    if (asciiIo) {
+      asciiIo.disconnect();
+      asciiIo = null;
+    }
+    if (asciiFsMo) {
+      asciiFsMo.disconnect();
+      asciiFsMo = null;
+    }
+    clearAsciiScrollKick();
+
+    const card = document.getElementById("ascii-morph-card");
+    if (!card) {
+      root.classList.remove("ascii-fs-open");
+      if (asciiMountedCard && window.CxestyAscii && !window.CxestyAscii.__isProxy) {
+        try {
+          if (typeof window.CxestyAscii.unmount === "function") window.CxestyAscii.unmount();
+        } catch (_) {}
+      }
+      asciiMountedCard = null;
+      return;
+    }
+
+    syncAsciiFsChrome(card);
+    if ("MutationObserver" in window) {
+      asciiFsMo = new MutationObserver(() => syncAsciiFsChrome(card));
+      asciiFsMo.observe(card, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    // Delegated click fallback before IntersectionObserver fires (never double-fires once loaded)
+    if (!card.dataset.v45AsciiBound) {
+      card.dataset.v45AsciiBound = "1";
+      card.addEventListener("click", (e) => {
+        if (window.CxestyAscii && !window.CxestyAscii.__isProxy) {
+          asciiMountedCard = card;
+          return;
+        }
+        const target = e.target;
+        if (!target || !target.closest) return;
+        const palBtn = target.closest("button[data-ascii-palette]");
+        const nextBtn = target.closest("button[data-ascii-next]");
+        const logoBtn = target.closest("button[data-ascii-logo]");
+        const fsBtn = target.closest("button[data-ascii-fs]");
+        const canvasEl = target.closest("#ascii-morph-canvas");
+        if (!palBtn && !nextBtn && !logoBtn && !fsBtn && !canvasEl) return;
+
+        const palVal = palBtn && palBtn !== card ? palBtn.getAttribute("data-ascii-palette") : null;
+        const logoIdx = logoBtn ? Number(logoBtn.getAttribute("data-ascii-logo")) : NaN;
+        const wantsNext = Boolean(nextBtn || canvasEl);
+        const wantsFs = Boolean(fsBtn);
+
+        loadAndMountAscii().then((mod) => {
+          if (!mod) return;
+          if (palVal && typeof mod.setPalette === "function") {
+            mod.setPalette(palVal);
+          } else if (Number.isFinite(logoIdx) && typeof mod.selectLogo === "function") {
+            mod.selectLogo(logoIdx);
+          } else if (wantsFs) {
+            const open = typeof mod.isOpen === "function" ? mod.isOpen() : card.classList.contains("is-fullscreen");
+            if (open && typeof mod.closeFullscreen === "function") mod.closeFullscreen();
+            else if (!open && typeof mod.openFullscreen === "function") mod.openFullscreen();
+          } else if (wantsNext && typeof mod.next === "function") {
+            mod.next();
+          }
+        });
+      });
+    }
+
+    // If ascii-morph.js is already loaded (e.g. PJAX return), remount immediately (0 network cost)
+    if (window.CxestyAscii && !window.CxestyAscii.__isProxy) {
+      loadAndMountAscii();
+      return;
+    }
+
+    const rect = card.getBoundingClientRect();
+    const inViewportNow = rect.top < window.innerHeight && rect.bottom > 0;
+    const hashHit = /^#(?:projects|ascii|totem)$/i.test(location.hash || "");
+
+    if (inViewportNow || hashHit || !("IntersectionObserver" in window)) {
+      loadAndMountAscii();
+      return;
+    }
+
+    // Keep cold y=0 Hero load at 0 requests when card is below the fold; arm 200px IO + scroll preload
+    asciiIo = new IntersectionObserver(
+      (entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          const en = entries[i];
+          if (!en.isIntersecting) continue;
+          if (window.scrollY === 0 && en.boundingClientRect.top >= window.innerHeight) {
+            if (!asciiScrollKick) {
+              asciiScrollKick = () => {
+                if (window.scrollY <= 0) return;
+                const r = card.getBoundingClientRect();
+                if (r.top < window.innerHeight + 200 && r.bottom > -200) {
+                  loadAndMountAscii();
+                }
+              };
+              window.addEventListener("scroll", asciiScrollKick, { passive: true });
+            }
+            return;
+          }
+          loadAndMountAscii();
+          return;
+        }
+      },
+      { rootMargin: "200px 0px", threshold: 0.01 }
+    );
+    asciiIo.observe(card);
+  }
+
+  window.addEventListener("hashchange", () => {
+    if (/^#(?:projects|ascii|totem)$/i.test(location.hash || "") && document.getElementById("ascii-morph-card")) {
+      loadAndMountAscii();
+    }
+  });
 
   /* ------------------------------------------------------------------------
      7. Lifecycle Boot & PJAX Soft-Navigation Re-sync
      ------------------------------------------------------------------------ */
   function syncPage() {
     ensureDepthClasses();
+    mountProjectOrbit();
     syncV45I18n();
     bindMaterialInteractions();
     mountPerfLiteHud();
+    mountAsciiStage();
     setupScrollReveals();
     ensureDeckRail();
   }
@@ -1046,5 +1632,6 @@
   window.CxestyDepthV45 = {
     syncPage,
     setHudMode,
+    selectOrbitProject,
   };
 })();
