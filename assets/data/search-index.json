@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-subjectivity-and-negentropy",
+    "type": "post",
+    "titleZh": "主体性的光辉：在热寂中逆熵而行",
+    "titleEn": "The Radiance of Subjectivity: Going Negentropic Against Heat Death",
+    "url": "posts/subjectivity-and-negentropy/",
+    "tags": ["#主体性", "#逆熵", "#思考", "#随笔", "subjectivity", "negentropy", "philosophy"],
+    "text": "2026-12-01 人生不只是一条路线，它有很多的分支，甚至不是一个平面。摒弃掉外部的规训，我们甚至连一个能精准描绘我们的形容词都没有。人生的路径不是静止的，可以是动态的。靠外部的目标只会让我们心力憔悴，当我们开始觉察、涌现对生命的思考，我们有了主体性，用认知构建自己的价值观和逻辑，纵使为外部压力所妥协，那颗种子依然埋在内心之中。靠自己做一些事比如减肥从 180 到 130 斤，那种由内向外的自豪不是外部规训，而是主体性的光辉。我思故我在。即使我的意识消亡，我在此刻的化学反应也是客观世界发生的；我的力量尽管很小，但仍能在热寂中逆熵而行。Subjectivity, negentropy, heat death, cogito ergo sum, shedding external discipline, dynamic life paths, inner pride."
+  },
+  {
     "id": "post-my-first-post",
     "type": "post",
     "titleZh": "My First Post · 第一条喵星广播",
@@ -33,7 +42,7 @@
     "titleEn": "Schooling, Conformity & \"Who Is You?\"",
     "url": "posts/school-and-conformity/",
     "tags": ["#随笔", "#反思", "#教育", "conformity", "identity"],
-    "text": "2026 早期随笔。讨论长期服从性教育与内化焦虑、抑郁、社恐等心理负担；学校除了知识外反复强化的课程是从众与集体表演。作文沦为套模板、好词好句与强行升华而非真实情感交流，阅读理解强求唯一标准答案。握住旧价值观会带来人生地图与安全感，抛弃固有路径后会重新面对核心追问：who is you? 审视单一标尺、倾听不同声音同样重要。Exam-driven schooling, obedience, conformity, standardized essays and reading comprehension, standard answers, life map, questioning who is you."
+    "text": "2025-05-02 早期随笔。讨论长期服从性教育与内化焦虑、抑郁、社恐等心理负担；学校除了知识外反复强化的课程是从众与集体表演。作文沦为套模板、好词好句与强行升华而非真实情感交流，阅读理解强求唯一标准答案。握住旧价值观会带来人生地图与安全感，抛弃固有路径后会重新面对核心追问：who is you? 审视单一标尺、倾听不同声音同样重要。Exam-driven schooling, obedience, conformity, standardized essays and reading comprehension, standard answers, life map, questioning who is you."
   },
   {
     "id": "proj-perflite-rs",
@@ -213,6 +222,6 @@
     "titleEn": "All Transmissions & Orbital Memos Archive",
     "url": "posts/",
     "tags": ["Posts", "Essays", "RSS", "Memos", "Archive"],
-    "text": "CXESTY ON TOP 全部已发布随笔与日志归档（共 4 篇）及轨道碎片随手记时间轴，支持标签筛选、阅读进度条、字数统计、代码块一键复制、知识星图跳转与 RSS 订阅。Archive of all 4 essays, Orbital Memos micro-timeline, RSS feed, and knowledge constellation."
+    "text": "CXESTY ON TOP 全部已发布随笔与日志归档（共 5 篇）及轨道碎片随手记时间轴，支持标签筛选、阅读进度条、字数统计、代码块一键复制、知识星图跳转与 RSS 订阅。Archive of all 5 essays, Orbital Memos micro-timeline, RSS feed, and knowledge constellation."
   }
 ]

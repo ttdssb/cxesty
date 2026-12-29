@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-27",
-  "battery": 78,
+  "updated": "2026-12-29",
+  "battery": 82,
   "status": {
-    "zh": "给空间站上新 4 个开源工具 · 折腾 Rust 桌面与本地语音 AI",
-    "en": "Shipping 4 new open-source tools · Rust desktop & local Voice AI"
+    "zh": "上线 v45 空间景深与 4 模式 PerfLite-RS 实机展台 · 写下第 5 篇随笔",
+    "en": "Shipped v45 Spatial Depth & live 4-mode PerfLite-RS stage · Published 5th essay"
   },
   "building": {
-    "zh": "CXESTY ON TOP (v44 PWA) · Rust 桌面工具 (perflite-rs / lan-bridge) & 本地 GPU 语音 AI (voice-dictation / voice-action-router)",
-    "en": "CXESTY ON TOP (v44 PWA) · Rust desktop tools (perflite-rs / lan-bridge) & local GPU Voice AI (voice-dictation / voice-action-router)"
+    "zh": "CXESTY ON TOP (v45 PWA) · Rust 桌面工具 (perflite-rs / lan-bridge) & 本地 GPU 语音 AI (voice-dictation / voice-action-router)",
+    "en": "CXESTY ON TOP (v45 PWA) · Rust desktop tools (perflite-rs / lan-bridge) & local GPU Voice AI (voice-dictation / voice-action-router)"
   },
   "listening": "Odiokasetto De Saisei — Rory in early 20s",
   "thinking": {

@@ -7,7 +7,7 @@
   "use strict";
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "44";
+  const VER = (core && core.version) || "45";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
@@ -777,6 +777,12 @@
           "Repo  : https://github.com/ttdssb/dotfiles",
       }),
       essays: vfsDir({
+        "subjectivity-and-negentropy.txt":
+          "[2026-12-01] 主体性的光辉：在热寂中逆熵而行\n" +
+          "The Radiance of Subjectivity: Going Negentropic Against Heat Death\n\n" +
+          "\"我思故我在。即使我的意识消亡，我在此刻的化学反应也是客观世界发生的；\n" +
+          "我的力量尽管很小，但仍能在热寂中逆熵而行。\"\n" +
+          "Route : /posts/subjectivity-and-negentropy/",
         "beyond.txt":
           "[2026-06-12] 超越、退化与语言的重力：谈异化与理想主义\n" +
           "Beyond, Regression & the Gravity of Language\n\n" +
@@ -790,7 +796,7 @@
           "but reactions to relationships. Most distress comes from a shifted anchor.\"\n" +
           "Route : /posts/first-ray-and-anchor/",
         "conformity.txt":
-          "[2026] 学校教育、从众与“我是谁”\n" +
+          "[2025-05-02] 学校教育、从众与“我是谁”\n" +
           "Schooling, Conformity & \"Who Is You?\"\n\n" +
           "\"Hold onto the map and you feel safe; let go, and in that blank space:\n" +
           "who is you?\"\n" +
@@ -864,6 +870,18 @@
             try {
               localStorage.setItem(VFS_KEY, JSON.stringify(clean));
               localStorage.setItem("cxesty_vfs_v42", "1");
+            } catch (_) {}
+          }
+          if (!localStorage.getItem("cxesty_vfs_v45")) {
+            if (!Object.prototype.hasOwnProperty.call(clean.essays, "subjectivity-and-negentropy.txt")) {
+              clean.essays["subjectivity-and-negentropy.txt"] = def.essays["subjectivity-and-negentropy.txt"];
+            }
+            if (typeof clean.essays["conformity.txt"] === "string" && clean.essays["conformity.txt"].startsWith("[2026] ")) {
+              clean.essays["conformity.txt"] = clean.essays["conformity.txt"].replace("[2026] ", "[2025-05-02] ");
+            }
+            try {
+              localStorage.setItem(VFS_KEY, JSON.stringify(clean));
+              localStorage.setItem("cxesty_vfs_v45", "1");
             } catch (_) {}
           }
           return clean;
@@ -2662,10 +2680,11 @@
       { label: t("📡 弹出 SECTOR 3-250 网核档案终端", "📡 Open SECTOR 3-250 Webcore Terminal"), tag: "miu", run: () => window.CxestyMiu && window.CxestyMiu.openModal() },
       { label: t("🛸 切换太空舱窗外未寻 (漂浮 / 贴窗 / 隐藏)", "🛸 Cycle Space Cabin Miu (Drift / Peek / Off)"), tag: "miu", run: () => { if (window.CxestySpace && window.CxestySpace.cycleMiuMode) { const m = window.CxestySpace.cycleMiuMode(); showToast(t("🛸 窗外未寻模式: ", "🛸 Cabin Miu mode: ") + m); } } },
       { label: t("⚡ 开关第四面墙故障波 (4TH WALL BREACH)", "⚡ Toggle 4th-Wall Breach Glitch HUD"), tag: "miu", run: () => window.CxestyMiu && window.CxestyMiu.toggleBreach() },
-      { label: t("阅读全部日志 · Posts (4)", "All Transmissions · Posts (4)"), tag: "page", run: () => softNavigate(rel("posts/")) },
+      { label: t("阅读全部日志 · Posts (5)", "All Transmissions · Posts (5)"), tag: "page", run: () => softNavigate(rel("posts/")) },
+      { label: t("文章: 主体性的光辉：在热寂中逆熵而行 (2026-12-01)", "Essay: The Radiance of Subjectivity: Going Negentropic (2026-12-01)"), tag: "post", run: () => softNavigate(rel("posts/subjectivity-and-negentropy/")) },
       { label: t("文章: 超越、退化与语言的重力 (2026-06-12)", "Essay: Beyond, Regression & Gravity of Language"), tag: "post", run: () => softNavigate(rel("posts/beyond-and-alienation/")) },
       { label: t("文章: 第一缕阳光与锚点 (2026-05-28)", "Essay: The First Ray of Sunlight & Anchors"), tag: "post", run: () => softNavigate(rel("posts/first-ray-and-anchor/")) },
-      { label: t("文章: 学校教育、从众与“我是谁” (2026)", 'Essay: Schooling, Conformity & "Who Is You?"'), tag: "post", run: () => softNavigate(rel("posts/school-and-conformity/")) },
+      { label: t("文章: 学校教育、从众与“我是谁” (2025-05-02)", 'Essay: Schooling, Conformity & "Who Is You?" (2025-05-02)'), tag: "post", run: () => softNavigate(rel("posts/school-and-conformity/")) },
       { label: t("侧边栏 About Me · Neon 视角", "About Me Drawer · Neon Profile"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("neon") },
       { label: t("侧边栏 About Me · Claude 视角", "About Me Drawer · Claude Profile"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("claude") },
       { label: t("侧边栏 About Me · DeepSeek 视角", "About Me Drawer · DeepSeek Lens"), tag: "about", run: () => window.CxestyAboutDrawer && window.CxestyAboutDrawer.open("deepseek") },

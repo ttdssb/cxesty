@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="macchiato">
+<html lang="zh-CN" data-mode="macchiato" class="v45-depth v45-materials v45-stage v45-rhythm v45-motion">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,9 +17,9 @@
   <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=44">
-  <link rel="icon" href="./favicon.ico?v=44" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=44">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=45">
+  <link rel="icon" href="./favicon.ico?v=45" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=45">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,12 +30,13 @@
   <script>
     (function(){try{var p=location.pathname.replace(/index\.html$/,""),h=p==="/"||p==="/cxesty/"||p==="/cxesty"||location.protocol==="file:",f=/(?:^|[?&])boot=1(?:&|$)/.test(location.search),ts=Number(localStorage.getItem("cxesty_boot_last_ts")||0),cool=ts>0&&(Date.now()-ts)<86400000,dl=/^#(?:beat=|shadow$|0300$)/i.test(location.hash||"");if(f||(h&&!dl&&!cool&&localStorage.getItem("cxesty_boot_skip")!=="1")){document.documentElement.classList.add("boot-pending");setTimeout(function(){document.documentElement.classList.remove("boot-pending");},1500);}}catch(_){}})();
   </script>
-  <link rel="stylesheet" href="./assets/css/main.css?v=44">
-  <link rel="stylesheet" href="./assets/css/plus.css?v=44">
-  <link rel="stylesheet" href="./assets/css/miu.css?v=44">
-  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=44">
-  <link rel="stylesheet" href="./assets/css/boot.css?v=44">
-  <link rel="stylesheet" href="./assets/css/festivals.css?v=44">
+  <link rel="stylesheet" href="./assets/css/main.css?v=45">
+  <link rel="stylesheet" href="./assets/css/plus.css?v=45">
+  <link rel="stylesheet" href="./assets/css/miu.css?v=45">
+  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=45">
+  <link rel="stylesheet" href="./assets/css/boot.css?v=45">
+  <link rel="stylesheet" href="./assets/css/festivals.css?v=45">
+  <link rel="stylesheet" href="./assets/css/depth-v45.css?v=45">
 </head>
 <body data-base=".">
   <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
@@ -85,7 +86,7 @@
 
   <main>
     <!-- Hero: Identity Deck + Interactive Catppuccin Shell -->
-    <section class="hero">
+    <section class="hero" data-deck="01">
       <div class="container">
         <div class="hero-grid">
           <!-- Left: Identity Card -->
@@ -234,8 +235,20 @@
       </div>
     </section>
 
+    <!-- Deck Bulkhead 02: Shipped Artifacts -->
+    <div class="deck-bulkhead" data-deck-id="02" style="--deck-c1:var(--teal);--deck-c2:var(--lavender);" aria-hidden="true">
+      <div class="deck-bulkhead-inner">
+        <div class="deck-bh-left">
+          <span class="deck-pill"><i class="deck-pill-dot"></i>02 ARTIFACTS</span>
+          <span class="deck-sub" data-v45-en="Offline Tools &amp; Open-Source Craft">开源工具与本地造物</span>
+        </div>
+        <span class="deck-trace"></span>
+        <span class="deck-coord">SEC-02 // RUST · PYTHON · KOTLIN</span>
+      </div>
+    </div>
+
     <!-- Featured Projects Bento Grid -->
-    <section id="projects" class="section">
+    <section id="projects" class="section" data-deck="02">
       <div class="container">
         <div class="section-head">
           <div>
@@ -247,41 +260,315 @@
         </div>
 
         <div class="bento-grid">
-          <!-- 1. Featured Span-2: PerfLite-RS (Rust) -->
-          <article class="project-card span-2" style="--card-accent: var(--pink);">
-            <div class="project-top">
-              <div style="display:flex;gap:14px;align-items:center;">
-                <div class="project-icon">
-                  <img src="./assets/img/perflite-cat.webp" alt="PerfLite-RS Cat" width="48" height="48" loading="lazy">
+          <!-- 1. Flagship Stage: PerfLite-RS (Rust) -->
+          <article class="project-card span-2 project-flagship" data-proj="perflite-rs" style="--card-accent: var(--pink);">
+            <div class="project-flagship-info">
+              <div class="flagship-eyebrow">
+                <span class="flagship-pill"><i class="flagship-dot"></i>★ FLAGSHIP · RUST SINGLE-EXE</span>
+                <span class="flagship-meta-note" data-v45-en="0 PYTHON RUNTIME · INTERACTIVE MINI-HUD">零运行时依赖 · 交互式实时展台</span>
+              </div>
+              <div class="project-top">
+                <div style="display:flex;gap:14px;align-items:center;">
+                  <div class="project-icon">
+                    <img src="./assets/img/perflite-cat.webp" alt="PerfLite-RS Cat" width="48" height="48" loading="lazy">
+                  </div>
+                  <div>
+                    <h3 class="project-name">PerfLite-RS · Rust 原生性能监视器</h3>
+                    <div class="project-repo">ttdssb/perflite-rs</div>
+                  </div>
                 </div>
-                <div>
-                  <h3 class="project-name">PerfLite-RS · Rust 原生性能监视器</h3>
-                  <div class="project-repo">ttdssb/perflite-rs</div>
+                <div class="project-top-meta">
+                  <span class="proj-new-badge">NEW</span>
+                  <span class="project-lang">Rust · Win11</span>
                 </div>
               </div>
-              <div class="project-top-meta">
-                <span class="proj-new-badge">NEW</span>
-                <span class="project-lang">Rust · Win11</span>
+              <p class="project-desc">
+                纯 Rust（eframe/egui）重写的单文件便携 .exe 性能监视器，零 Python 运行时依赖。内置 14 套可切换 UI（4 套 Pro Minimal Dense + 4 套极简模式 + 6 套经典样式，含太空站像素 CRT 与可摸头萌猫灵动岛）、8 套精选主题与中英实时切换；零管理员权限直读 P/E 混合架构 CPU、双显卡 NVML/PDH、NVMe IOPS 与电池状态，支持 8 边矢量缩放与鼠标穿透。
+              </p>
+              <div class="tag-row">
+                <span class="mini-pill">14 UI Modes</span>
+                <span class="mini-pill">Rust · egui</span>
+                <span class="mini-pill">单文件 .exe</span>
+                <span class="mini-pill">NVML + PDH</span>
+                <span class="mini-pill">鼠标穿透</span>
+              </div>
+              <div class="project-footer">
+                <span style="color:var(--overlay2)">★ Rust 原生重写 · Win10/11</span>
+                <a class="project-link" href="https://github.com/ttdssb/perflite-rs" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
               </div>
             </div>
-            <p class="project-desc">
-              纯 Rust（eframe/egui）重写的单文件便携 .exe 性能监视器，零 Python 运行时依赖。内置 14 套可切换 UI（4 套 Pro Minimal Dense + 4 套极简模式 + 6 套经典样式，含太空站像素 CRT 与可摸头萌猫灵动岛）、8 套精选主题与中英实时切换；零管理员权限直读 P/E 混合架构 CPU、双显卡 NVML/PDH、NVMe IOPS 与电池状态，支持 8 边矢量缩放与鼠标穿透。
-            </p>
-            <div class="tag-row">
-              <span class="mini-pill">14 UI Modes</span>
-              <span class="mini-pill">Rust · egui</span>
-              <span class="mini-pill">单文件 .exe</span>
-              <span class="mini-pill">NVML + PDH</span>
-              <span class="mini-pill">鼠标穿透</span>
-            </div>
-            <div class="project-footer">
-              <span style="color:var(--overlay2)">★ Rust 原生重写 · Win10/11</span>
-              <a class="project-link" href="https://github.com/ttdssb/perflite-rs" target="_blank" rel="noopener noreferrer">查看源码 ↗</a>
+
+            <!-- Interactive Live PerfLite-RS Mini-HUD (Authentic 4-Mode Reproduction) -->
+            <div class="perflite-hud-stage" data-hud-active="ledger" role="region" aria-label="PerfLite-RS 实时交互式 Mini-HUD">
+              <div class="pf-hud-bar">
+                <div class="pf-hud-id">
+                  <span class="pf-hud-led" aria-hidden="true"></span>
+                  <span class="pf-hud-title">PERFLITE-RS</span>
+                  <span class="pf-hud-mode-code" data-pf-mode-code>L · LEDGER</span>
+                </div>
+                <div class="pf-hud-tabs" role="tablist" aria-label="PerfLite-RS UI 模式">
+                  <button type="button" class="pf-hud-tab active" role="tab" aria-selected="true" data-hud-mode="ledger">Ledger</button>
+                  <button type="button" class="pf-hud-tab" role="tab" aria-selected="false" data-hud-mode="spec">Spec</button>
+                  <button type="button" class="pf-hud-tab" role="tab" aria-selected="false" data-hud-mode="orbital">Orbital</button>
+                  <button type="button" class="pf-hud-tab" role="tab" aria-selected="false" data-hud-mode="island">Island</button>
+                </div>
+              </div>
+
+              <!-- Mode 1 (Default): Mode L · Observability Ledger (Linear / Vercel style) -->
+              <div class="pf-hud-pane active" data-hud-pane="ledger">
+                <div class="pf-ledger-shell">
+                  <div class="pf-kpi-strip">
+                    <div class="pf-kpi-cell">
+                      <div class="pf-kpi-top"><span>CPU</span><span class="pf-temp" data-pf-l-ctemp>54°C</span></div>
+                      <div class="pf-kpi-bot"><strong class="pf-kpi-big" data-pf-l-cpu>24%</strong><span class="pf-kpi-sub" data-pf-l-clk>4.6/3.4G</span></div>
+                    </div>
+                    <div class="pf-kpi-cell">
+                      <div class="pf-kpi-top"><span>GPU</span><span class="pf-kpi-meta"><span class="pf-temp" data-pf-l-gtemp>58°</span><span data-pf-l-gpwr> · 32W</span></span></div>
+                      <div class="pf-kpi-bot"><strong class="pf-kpi-big" data-pf-l-gpu>36%</strong><span class="pf-kpi-sub" data-pf-l-vram>3.8/8G</span></div>
+                    </div>
+                    <div class="pf-kpi-cell">
+                      <div class="pf-kpi-top"><span>RAM</span><span class="pf-kpi-meta" data-pf-l-stby>缓存 6.2G</span></div>
+                      <div class="pf-kpi-bot"><strong class="pf-kpi-big" data-pf-l-ram>45%</strong><span class="pf-kpi-sub" data-pf-l-ramgb>14.4/32G</span></div>
+                    </div>
+                    <div class="pf-kpi-cell">
+                      <div class="pf-kpi-top"><span>NET</span><span class="pf-kpi-meta" data-pf-l-ping>14ms</span></div>
+                      <div class="pf-kpi-bot"><strong class="pf-kpi-net" data-pf-l-down>↓1.4M</strong><span class="pf-kpi-sub" data-pf-l-up>↑280K</span></div>
+                    </div>
+                  </div>
+
+                  <div class="pf-ledger-body">
+                    <div class="pf-ledger-left">
+                      <div class="pf-ledger-hdr">
+                        <span data-v45-en="SYNCED TREND">同步趋势</span>
+                        <span class="pf-wave-legend">
+                          <i class="pf-leg-sw is-cpu"></i>CPU
+                          <i class="pf-leg-sw is-gpu"></i>GPU
+                          <i class="pf-leg-sw is-ram"></i>RAM
+                        </span>
+                      </div>
+                      <canvas class="pf-ledger-wave" width="320" height="74" aria-hidden="true"></canvas>
+                      <div class="pf-thread-cap">
+                        <span data-pf-l-pe>32T · P均 31% · E均 14%</span>
+                        <span class="pf-thread-tip" data-pf-tip="ledger" aria-live="polite"></span>
+                      </div>
+                      <div class="pf-thread-strip" data-pf-threads="ledger" aria-label="32-Thread Load Strip"></div>
+                      <div class="pf-ledger-subfoot">
+                        <span data-pf-l-sub1>GPU 2130/8001M · P0</span>
+                        <span data-pf-l-sub2>CTX 48k · IRQ 19k</span>
+                      </div>
+                    </div>
+
+                    <div class="pf-ledger-right">
+                      <div class="pf-ledger-hdr">
+                        <span>TOP 4</span>
+                        <div class="pf-sort-tabs" role="group" aria-label="Sort processes">
+                          <button type="button" class="pf-sort-tab active" data-pf-sort="cpu">CPU</button>
+                          <button type="button" class="pf-sort-tab" data-pf-sort="mem">MEM</button>
+                          <button type="button" class="pf-sort-tab" data-pf-sort="gpu">GPU</button>
+                        </div>
+                      </div>
+                      <div class="pf-proc-list" data-pf-procs></div>
+                      <div class="pf-ledger-subfoot">
+                        <span data-pf-l-pcount>218 进程 · 3412T</span>
+                        <span data-pf-uptime>04:12:08</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode 2: Mode K · Spec Sheet -->
+              <div class="pf-hud-pane" data-hud-pane="spec" hidden>
+                <div class="pf-spec-sheet">
+                  <div class="pf-spec-band is-hdr">
+                    <div class="pf-spec-brand"><span class="pf-tracked">P E R F L I T E</span><span class="pf-spec-muted"> · 8P+16E/32T</span></div>
+                    <span class="pf-spec-muted" data-pf-s-up>UP 04:12:08 · AC</span>
+                  </div>
+
+                  <div class="pf-spec-band">
+                    <div class="pf-spec-row">
+                      <div class="pf-spec-lead">
+                        <span class="pf-spec-k">CPU</span>
+                        <strong class="pf-spec-big" data-pf-s-cpu>24%</strong>
+                        <span class="pf-temp" data-pf-s-ctemp>54°C</span>
+                      </div>
+                      <span class="pf-spec-muted" data-pf-s-clk>P 4.65 · E 3.40G</span>
+                    </div>
+                    <div class="pf-thread-strip is-tall" data-pf-threads="spec" aria-label="32-Thread Spec Strip"></div>
+                    <div class="pf-spec-meta">
+                      <span data-pf-s-pe>P均 31% · E均 14%</span>
+                      <span class="pf-thread-tip" data-pf-tip="spec"></span>
+                      <span data-pf-s-ctx>CTX 48k/s · IRQ 19k/s</span>
+                    </div>
+                  </div>
+
+                  <div class="pf-spec-band">
+                    <div class="pf-spec-row">
+                      <div class="pf-spec-lead">
+                        <span class="pf-spec-k">GPU</span>
+                        <strong class="pf-spec-big" data-pf-s-gpu>36%</strong>
+                        <span class="pf-temp" data-pf-s-gtemp>58°C</span>
+                      </div>
+                      <span class="pf-spec-muted" data-pf-s-gmeta>32W · P0 · iGPU 4%</span>
+                    </div>
+                    <div class="pf-spec-meta">
+                      <span>VRAM</span>
+                      <span class="pf-spec-val" data-pf-s-vram>3.8 / 8.0 GB (48%)</span>
+                    </div>
+                    <div class="pf-flat-bar"><i class="pf-flat-seg is-mauve" data-pf-s-vbar style="width:48%"></i></div>
+                  </div>
+
+                  <div class="pf-spec-band is-last">
+                    <div class="pf-spec-row">
+                      <div class="pf-spec-lead">
+                        <span class="pf-spec-k">RAM</span>
+                        <strong class="pf-spec-mid" data-pf-s-ram>45%</strong>
+                      </div>
+                      <span class="pf-spec-val" data-pf-s-ramgb>14.4 / 32.0 GB</span>
+                    </div>
+                    <div class="pf-flat-bar">
+                      <i class="pf-flat-seg is-pink" data-pf-s-ram-act style="width:45%"></i>
+                      <i class="pf-flat-seg is-mauve" data-pf-s-ram-stby style="width:19%"></i>
+                      <i class="pf-flat-seg is-teal" data-pf-s-ram-mod style="width:4%"></i>
+                    </div>
+                    <div class="pf-spec-meta">
+                      <span data-pf-s-ram-l>活跃 14.4G · 缓存 6.2G</span>
+                      <span data-pf-s-ram-r>已修改 1.2G · 分页 0.4G</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode 3: Mode B · Orbital Pixel-CRT Console -->
+              <div class="pf-hud-pane" data-hud-pane="orbital" hidden>
+                <div class="pf-orb-shell is-crt-on" data-pf-orb-shell>
+                  <div class="pf-orb-hdr">
+                    <pre class="pf-orb-cat" data-pf-orb-cat> /\_/\
+( o.o )</pre>
+                    <div class="pf-orb-id">
+                      <div class="pf-orb-host">
+                        <span class="pf-c-pink">CXESTY</span><span class="pf-c-muted">@</span><span class="pf-c-blue">CXESTYLAPTOP</span><span class="pf-c-mauve"> · ORBITAL MONITOR</span>
+                      </div>
+                      <div class="pf-orb-stat" data-pf-orb-sub>UP 04:12:08 · PROCS 218 · THREADS 3412 · AC</div>
+                    </div>
+                    <div class="pf-orb-pills">
+                      <span class="pf-orb-thermal" data-pf-orb-thermal>THERMAL OK</span>
+                      <button type="button" class="pf-orb-crt-btn is-on" data-pf-toggle-crt aria-pressed="true">CRT ON</button>
+                    </div>
+                  </div>
+
+                  <div class="pf-orb-grid">
+                    <div class="pf-orb-box is-pink">
+                      <div class="pf-orb-box-title" data-pf-orb-cpu-hdr>CPU · i9-14900HX [24% · 54.0°C]</div>
+                      <canvas class="pf-orb-hist" width="240" height="86" aria-hidden="true"></canvas>
+                      <div class="pf-orb-box-foot" data-pf-orb-cpu-foot>P:4.65 E:3.40G · CTX 48k · IRQ 19k</div>
+                    </div>
+
+                    <div class="pf-orb-box is-blue">
+                      <div class="pf-orb-pe-head is-p" data-pf-orb-plbl>P-Cores (16T) · avg 31%</div>
+                      <div class="pf-orb-bars" data-pf-orb-pbars></div>
+                      <div class="pf-orb-pe-head is-e" data-pf-orb-elbl>E-Cores (16T) · avg 14%</div>
+                      <div class="pf-orb-bars" data-pf-orb-ebars></div>
+                      <div class="pf-orb-box-foot pf-orb-io" data-pf-orb-gpu-foot>GPU 36% · 58°C · VRAM 3.8/8G · RAM 45%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode 4: Mode F · Kitty Dynamic Island -->
+              <div class="pf-hud-pane" data-hud-pane="island" hidden>
+                <div class="pf-isl-wrap" data-pf-isl-wrap>
+                  <div class="pf-isl-capsule">
+                    <button type="button" class="pf-isl-kitty-btn" data-pf-pet-kitty title="点我摸摸小猫 (=^･ω･^=)">
+                      <svg class="pf-chibi-svg" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="pfKitFur" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="var(--pf-kit-top)"/>
+                            <stop offset="100%" stop-color="var(--pf-kit-bot)"/>
+                          </linearGradient>
+                        </defs>
+                        <circle class="pf-kit-aura" cx="32" cy="34" r="25" />
+                        <g class="pf-kit-bob">
+                          <path class="pf-kit-outline" d="M 14 30 Q 11 11 18 10 Q 25 10 29 21 Z"/>
+                          <path class="pf-kit-outline" d="M 50 30 Q 53 11 46 10 Q 39 10 35 21 Z"/>
+                          <ellipse class="pf-kit-outline" cx="32" cy="35" rx="20" ry="17"/>
+                          <path fill="url(#pfKitFur)" d="M 14 30 Q 11 11 18 10 Q 25 10 29 21 Z"/>
+                          <path fill="url(#pfKitFur)" d="M 50 30 Q 53 11 46 10 Q 39 10 35 21 Z"/>
+                          <ellipse fill="url(#pfKitFur)" cx="32" cy="35" rx="20" ry="17"/>
+                          <path class="pf-kit-ear" d="M 17 25 Q 16 15 20 14 Q 23 14 25 21 Z"/>
+                          <path class="pf-kit-ear" d="M 47 25 Q 48 15 44 14 Q 41 14 39 21 Z"/>
+                          <ellipse class="pf-kit-cheek" cx="19.5" cy="38" rx="3.5" ry="2.0"/>
+                          <ellipse class="pf-kit-cheek" cx="44.5" cy="38" rx="3.5" ry="2.0"/>
+                          <g class="pf-kit-eyes-normal">
+                            <ellipse class="pf-kit-eye" cx="23" cy="33" rx="4.0" ry="4.4"/>
+                            <ellipse cx="21.7" cy="31.3" rx="1.5" ry="1.6" fill="#ffffff"/>
+                            <circle cx="24.3" cy="34.6" r="0.8" fill="#ffffff"/>
+                            <ellipse class="pf-kit-eye" cx="41" cy="33" rx="4.0" ry="4.4"/>
+                            <ellipse cx="39.7" cy="31.3" rx="1.5" ry="1.6" fill="#ffffff"/>
+                            <circle cx="42.3" cy="34.6" r="0.8" fill="#ffffff"/>
+                          </g>
+                          <g class="pf-kit-eyes-happy">
+                            <path class="pf-kit-eye-arc" d="M 19 34 Q 23 28 27 34"/>
+                            <path class="pf-kit-eye-arc" d="M 37 34 Q 41 28 45 34"/>
+                          </g>
+                          <path class="pf-kit-mouth" d="M 28 39.5 Q 30 42.5 32 39.5 Q 34 42.5 36 39.5"/>
+                          <g class="pf-kit-star">
+                            <polygon points="54,6.1 55.3,10.5 54,14.9 52.7,10.5"/>
+                            <polygon points="49.6,10.5 54,9.2 58.4,10.5 54,11.8"/>
+                          </g>
+                          <g class="pf-kit-heart-icon">
+                            <circle cx="50.9" cy="12.8" r="2.3"/>
+                            <circle cx="55.1" cy="12.8" r="2.3"/>
+                            <polygon points="48.8,13.7 57.2,13.7 53,18.5"/>
+                          </g>
+                        </g>
+                      </svg>
+                      <span class="pf-kitty-fx" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="pf-isl-mid">
+                      <div class="pf-isl-mood" data-pf-isl-mood>轻快运转中 · 4.6 GHz</div>
+                      <div class="pf-isl-row">
+                        <span><em class="pf-c-pink">CPU</em> <strong data-pf-isl-cpu>24%</strong> <span class="pf-temp" data-pf-isl-ctemp>54°C</span></span>
+                        <span class="pf-isl-pipe">|</span>
+                        <span><em class="pf-c-mauve">GPU</em> <strong data-pf-isl-gpu>36%</strong> <span class="pf-temp" data-pf-isl-gtemp>58°C</span></span>
+                      </div>
+                      <div class="pf-isl-row is-row2">
+                        <span><em class="pf-c-teal">RAM</em> <strong data-pf-isl-ram>45%</strong></span>
+                        <span class="pf-isl-pipe">|</span>
+                        <span class="pf-c-blue" data-pf-isl-net>↓1.4M</span>
+                        <canvas class="pf-isl-spark" width="60" height="14" aria-hidden="true"></canvas>
+                      </div>
+                    </div>
+
+                    <button type="button" class="pf-isl-toggle" data-pf-isl-toggle aria-expanded="false" title="展开/收起灵动岛详情">▾</button>
+                  </div>
+
+                  <div class="pf-isl-details" data-pf-isl-details hidden>
+                    <div class="pf-isl-det-row">
+                      <span class="pf-c-teal" data-v45-en="RAM">内存</span>
+                      <span data-pf-isl-ram-det>14.4 / 32.0 GB (45%)</span>
+                    </div>
+                    <div class="pf-isl-bar"><i class="pf-isl-seg is-teal" data-pf-isl-rbar1 style="width:45%"></i><i class="pf-isl-seg is-blue" data-pf-isl-rbar2 style="width:19%"></i></div>
+                    <div class="pf-isl-det-row">
+                      <span class="pf-c-mauve" data-v45-en="VRAM">显存</span>
+                      <span data-pf-isl-vram-det>3.8 / 8.0 GB · 32W</span>
+                    </div>
+                    <div class="pf-isl-bar"><i class="pf-isl-seg is-grad" data-pf-isl-vbar style="width:48%"></i></div>
+                    <div class="pf-isl-io" data-pf-isl-io>SSD 184M/s · NET ↓1.4M ↑280K · 14ms</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pf-hud-foot">
+                <span data-v45-en="14 NATIVE RUST MODES · ZERO-ADMIN PDH + NVML">14 套原生 Rust 形态 · 零权限 PDH + NVML</span>
+                <span class="pf-hud-live-tag" data-pf-sim-state>● SIM LIVE</span>
+              </div>
             </div>
           </article>
 
           <!-- 2. Span-1: LanBridge (Rust) -->
-          <article class="project-card" style="--card-accent: var(--green);">
+          <article class="project-card" data-proj="lan-bridge" style="--card-accent: var(--green);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--green);">⇄</div>
               <div class="project-top-meta">
@@ -309,7 +596,7 @@
           </article>
 
           <!-- 3. Span-1: Voice Dictation (Python CUDA) -->
-          <article class="project-card" style="--card-accent: var(--teal);">
+          <article class="project-card" data-proj="voice-dictation" style="--card-accent: var(--teal);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--teal);">∿</div>
               <div class="project-top-meta">
@@ -337,7 +624,7 @@
           </article>
 
           <!-- 4. Featured Span-2: Voice Action Router (Python Agent) -->
-          <article class="project-card span-2" style="--card-accent: var(--yellow);">
+          <article class="project-card span-2" data-proj="voice-action-router" style="--card-accent: var(--yellow);">
             <div class="project-top">
               <div style="display:flex;gap:14px;align-items:center;">
                 <div class="project-icon" style="color:var(--yellow);">⟐</div>
@@ -368,7 +655,7 @@
           </article>
 
           <!-- 5. Span-1: Galaxy Portal -->
-          <article class="project-card" style="--card-accent: var(--mauve);">
+          <article class="project-card" data-proj="galaxy-portal" style="--card-accent: var(--mauve);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--mauve);">✦</div>
               <span class="project-lang">Kotlin · One UI</span>
@@ -392,7 +679,7 @@
           </article>
 
           <!-- 6. Span-1: LightTranslate Android -->
-          <article class="project-card" style="--card-accent: var(--teal);">
+          <article class="project-card" data-proj="light-translate-android" style="--card-accent: var(--teal);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--teal);">译</div>
               <span class="project-lang">Kotlin · Edge AI</span>
@@ -416,7 +703,7 @@
           </article>
 
           <!-- 7. Span-1: LightTranslate Desktop -->
-          <article class="project-card" style="--card-accent: var(--blue);">
+          <article class="project-card" data-proj="light-translate" style="--card-accent: var(--blue);">
             <div class="project-top">
               <div class="project-icon" style="color:var(--blue);">文</div>
               <span class="project-lang">Python · Qt6</span>
@@ -440,7 +727,7 @@
           </article>
 
           <!-- 8. Span-1: PerfLite (Python Classic Edition) -->
-          <article class="project-card" style="--card-accent: var(--pink);">
+          <article class="project-card" data-proj="perflite-py" style="--card-accent: var(--pink);">
             <div class="project-top">
               <div class="project-icon">
                 <img src="./assets/img/perflite-cat.webp" alt="PerfLite Python Cat" width="48" height="48" loading="lazy">
@@ -466,7 +753,7 @@
           </article>
 
           <!-- 9. Featured Span-2: Win11 Catppuccin Dotfiles -->
-          <article class="project-card span-2" style="--card-accent: var(--peach);">
+          <article class="project-card span-2" data-proj="dotfiles" style="--card-accent: var(--peach);">
             <div class="project-top">
               <div style="display:flex;gap:14px;align-items:center;">
                 <div class="project-icon" style="color:var(--peach);">&gt;_</div>
@@ -495,8 +782,20 @@
       </div>
     </section>
 
+    <!-- Deck Bulkhead 03: Orbital Pulse -->
+    <div class="deck-bulkhead" data-deck-id="03" style="--deck-c1:var(--green);--deck-c2:var(--blue);" aria-hidden="true">
+      <div class="deck-bulkhead-inner">
+        <div class="deck-bh-left">
+          <span class="deck-pill"><i class="deck-pill-dot"></i>03 PULSE</span>
+          <span class="deck-sub" data-v45-en="Now Status &amp; GitHub Contribution Graph">近况与开源提交脉搏</span>
+        </div>
+        <span class="deck-trace"></span>
+        <span class="deck-coord">SEC-03 // DAILY SYNC · GH-GRAPH</span>
+      </div>
+    </div>
+
     <!-- Orbital Pulse: Live GitHub Contribution Heatmap & NOW Card -->
-    <section id="pulse" class="section">
+    <section id="pulse" class="section" data-deck="03">
       <div class="container">
         <div class="section-head">
           <div>
@@ -513,12 +812,24 @@
       </div>
     </section>
 
+    <!-- Deck Bulkhead 04: Sector 3-250 -->
+    <div class="deck-bulkhead is-miu-bh" data-deck-id="04" style="--deck-c1:var(--miu-magenta,#ff18b8);--deck-c2:var(--miu-cyan,#00f0ff);" aria-hidden="true">
+      <div class="deck-bulkhead-inner">
+        <div class="deck-bh-left">
+          <span class="deck-pill"><i class="deck-pill-dot"></i>04 SECTOR 3-250</span>
+          <span class="deck-sub" data-v45-en="Miu-3250 Webcore Anomaly Stage">未寻网核观测舱 · 暗场展台</span>
+        </div>
+        <span class="deck-trace"></span>
+        <span class="deck-coord">SEC-04 // 250 KB · CH-250</span>
+      </div>
+    </div>
+
     <!-- Miu-3250 Compact OC Portal Banner -->
-    <section id="miu-showcase" class="section miu-showcase-sec">
+    <section id="miu-showcase" class="section miu-showcase-sec" data-deck="04">
       <div class="container">
         <div class="miu-showcase">
           <div class="miu-showcase-media">
-            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=44" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
+            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=45" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
             <img class="miu-showcase-art" src="./assets/img/miu/v3_5_master_anchor.webp" alt="未寻 Miu-3250 v3.5 立绘定稿锚点" loading="lazy">
           </div>
           <div class="miu-showcase-body">
@@ -540,8 +851,20 @@
       </div>
     </section>
 
+    <!-- Deck Bulkhead 05: Orbital Cinema -->
+    <div class="deck-bulkhead" data-deck-id="05" style="--deck-c1:var(--blue);--deck-c2:var(--lavender);" aria-hidden="true">
+      <div class="deck-bulkhead-inner">
+        <div class="deck-bh-left">
+          <span class="deck-pill"><i class="deck-pill-dot"></i>05 CINEMA</span>
+          <span class="deck-sub" data-v45-en="Multi-Channel Bilibili Stream Deck">太空舱多频道信号放映</span>
+        </div>
+        <span class="deck-trace"></span>
+        <span class="deck-coord">SEC-05 // CH-01..02 · LAZY-MOUNT</span>
+      </div>
+    </div>
+
     <!-- Orbital Cinema: Multi-Channel Click-to-load Bilibili Player (CH-02 BV1dGUWzAE63 & CH-01 BV1H1N76PEPv) -->
-    <section id="cinema" class="section">
+    <section id="cinema" class="section" data-deck="05">
       <div class="container">
         <div class="section-head">
           <div>
@@ -575,8 +898,20 @@
       </div>
     </section>
 
+    <!-- Deck Bulkhead 06: Transmission Logs -->
+    <div class="deck-bulkhead" data-deck-id="06" style="--deck-c1:var(--peach);--deck-c2:var(--pink);" aria-hidden="true">
+      <div class="deck-bulkhead-inner">
+        <div class="deck-bh-left">
+          <span class="deck-pill"><i class="deck-pill-dot"></i>06 LOGS</span>
+          <span class="deck-sub" data-v45-en="Essays, Reflections &amp; Field Notes">随笔、思辨与轨道日志</span>
+        </div>
+        <span class="deck-trace"></span>
+        <span class="deck-coord">SEC-06 // 05 TRANSMISSIONS · RSS</span>
+      </div>
+    </div>
+
     <!-- Posts / Transmissions -->
-    <section id="posts" class="section">
+    <section id="posts" class="section" data-deck="06">
       <div class="container">
         <div class="section-head">
           <div>
@@ -590,48 +925,90 @@
           </div>
         </div>
 
-        <div class="posts-grid">
-          <a class="post-item" href="./posts/my-first-post/">
-            <time class="post-date" datetime="2026-07-25T00:21:56+08:00">2026-07-25</time>
-            <div>
-              <h3 class="post-title">My First Post</h3>
-              <p class="post-excerpt">喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 — 轨道空间站的第一条喵星广播信号。</p>
+        <div class="posts-grid posts-editorial">
+          <a class="post-item post-featured-card" data-post-order="1" href="./posts/subjectivity-and-negentropy/">
+            <div class="post-featured-top">
+              <span class="post-featured-badge" data-v45-en="★ FEATURED ESSAY · NEW">★ FEATURED ESSAY · 最新随笔</span>
+              <time class="post-date" datetime="2026-12-01T00:00:00+08:00">2026-12-01</time>
+            </div>
+            <div class="post-featured-body">
+              <h3 class="post-title">主体性的光辉：在热寂中逆熵而行</h3>
+              <p class="post-excerpt">人生不只是一条路线，它有很多分支，甚至不是一个平面。抛开外部规训、唤醒主体性的光辉，以微小的力量在热寂中逆熵而行。</p>
+              <div class="post-pull-quote" data-v45-en="“Though my strength is tiny, I can still move negentropically against heat death.”">
+                “我的力量尽管很小，但仍能在热寂中逆熵而行。”
+              </div>
+            </div>
+            <div class="post-featured-foot">
+              <div class="post-featured-tags">
+                <span class="mini-pill" data-v45-en="#subjectivity">#主体性</span>
+                <span class="mini-pill" data-v45-en="#negentropy">#逆熵</span>
+                <span class="mini-pill" data-v45-en="#reflection">#思考</span>
+                <span class="mini-pill" data-v45-en="#essay">#随笔</span>
+              </div>
+              <span class="post-featured-cta" data-v45-en="Read Essay →">阅读全文 →</span>
             </div>
             <span class="post-arrow">→</span>
           </a>
 
-          <a class="post-item" href="./posts/beyond-and-alienation/">
-            <time class="post-date" datetime="2026-06-12T11:05:00+08:00">2026-06-12</time>
-            <div>
-              <h3 class="post-title">超越、退化与语言的重力：谈异化与理想主义</h3>
-              <p class="post-excerpt">“beyond”与“back and depression”的分化，象征界的语言创伤，以及如何让空中阁楼落地。毕业快乐。</p>
-            </div>
-            <span class="post-arrow">→</span>
-          </a>
+          <div class="posts-ledger">
+            <a class="post-item post-ledger-item" data-post-order="2" href="./posts/my-first-post/">
+              <span class="ledger-dot" aria-hidden="true"></span>
+              <time class="post-date" datetime="2026-07-25T00:21:56+08:00">2026-07-25</time>
+              <div>
+                <h3 class="post-title">My First Post</h3>
+                <p class="post-excerpt">喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 — 轨道空间站的第一条喵星广播信号。</p>
+              </div>
+              <span class="post-arrow">→</span>
+            </a>
 
-          <a class="post-item" href="./posts/first-ray-and-anchor/">
-            <time class="post-date" datetime="2026-05-28T19:59:00+08:00">2026-05-28</time>
-            <div>
-              <h3 class="post-title">第一缕阳光与锚点</h3>
-              <p class="post-excerpt">我们的感受从来不是对事物本身的直接反应，而是对“关系”的反应。世间很多烦恼源于锚点的变化。</p>
-            </div>
-            <span class="post-arrow">→</span>
-          </a>
+            <a class="post-item post-ledger-item" data-post-order="3" href="./posts/beyond-and-alienation/">
+              <span class="ledger-dot" aria-hidden="true"></span>
+              <time class="post-date" datetime="2026-06-12T11:05:00+08:00">2026-06-12</time>
+              <div>
+                <h3 class="post-title">超越、退化与语言的重力：谈异化与理想主义</h3>
+                <p class="post-excerpt">“beyond”与“back and depression”的分化，象征界的语言创伤，以及如何让空中阁楼落地。毕业快乐。</p>
+              </div>
+              <span class="post-arrow">→</span>
+            </a>
 
-          <a class="post-item" href="./posts/school-and-conformity/">
-            <time class="post-date" datetime="2026">2026 · 随笔</time>
-            <div>
-              <h3 class="post-title">学校教育、从众与“我是谁”</h3>
-              <p class="post-excerpt">关于服从性教育、模板化的作文与阅读理解，以及在审视旧价值观后重新面对“who is you?”。</p>
-            </div>
-            <span class="post-arrow">→</span>
-          </a>
+            <a class="post-item post-ledger-item" data-post-order="4" href="./posts/first-ray-and-anchor/">
+              <span class="ledger-dot" aria-hidden="true"></span>
+              <time class="post-date" datetime="2026-05-28T19:59:00+08:00">2026-05-28</time>
+              <div>
+                <h3 class="post-title">第一缕阳光与锚点</h3>
+                <p class="post-excerpt">我们的感受从来不是对事物本身的直接反应，而是对“关系”的反应。世间很多烦恼源于锚点的变化。</p>
+              </div>
+              <span class="post-arrow">→</span>
+            </a>
+
+            <a class="post-item post-ledger-item" data-post-order="5" href="./posts/school-and-conformity/">
+              <span class="ledger-dot" aria-hidden="true"></span>
+              <time class="post-date" datetime="2025-05-02">2025-05-02</time>
+              <div>
+                <h3 class="post-title">学校教育、从众与“我是谁”</h3>
+                <p class="post-excerpt">关于服从性教育、模板化的作文与阅读理解，以及在审视旧价值观后重新面对“who is you?”。</p>
+              </div>
+              <span class="post-arrow">→</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- Deck Bulkhead 07: Visual DNA -->
+    <div class="deck-bulkhead" data-deck-id="07" style="--deck-c1:var(--mauve);--deck-c2:var(--pink);" aria-hidden="true">
+      <div class="deck-bulkhead-inner">
+        <div class="deck-bh-left">
+          <span class="deck-pill"><i class="deck-pill-dot"></i>07 VISUAL DNA</span>
+          <span class="deck-sub" data-v45-en="Catppuccin Palette &amp; Desktop Rig">桌面美学与配色基因</span>
+        </div>
+        <span class="deck-trace"></span>
+        <span class="deck-coord">SEC-07 // #F5C2E7 × #C6A0F6</span>
+      </div>
+    </div>
+
     <!-- Aesthetic DNA: VS Code Palette & Desktop Craft -->
-    <section id="setup" class="section">
+    <section id="setup" class="section" data-deck="07">
       <div class="container">
         <div class="section-head">
           <div>
@@ -736,17 +1113,18 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/core.js?v=44" defer></script>
-  <script src="./assets/js/bootloader.js?v=44" defer></script>
-  <script src="./assets/js/i18n.js?v=44" defer></script>
-  <script src="./assets/js/space-cabin.js?v=44" defer></script>
-  <script src="./assets/js/about-drawer.js?v=44" defer></script>
-  <script src="./assets/js/vinyl-player.js?v=44" defer></script>
-  <script src="./assets/js/easter-eggs.js?v=44" defer></script>
-  <script src="./assets/js/station-plus.js?v=44" defer></script>
-  <script src="./assets/js/miu-companion.js?v=44" defer></script>
-  <script src="./assets/js/miu-v5-upgrade.js?v=44" defer></script>
-  <script src="./assets/js/app.js?v=44" defer></script>
-  <script src="./assets/js/festivals.js?v=44" defer></script>
+  <script src="./assets/js/core.js?v=45" defer></script>
+  <script src="./assets/js/bootloader.js?v=45" defer></script>
+  <script src="./assets/js/i18n.js?v=45" defer></script>
+  <script src="./assets/js/space-cabin.js?v=45" defer></script>
+  <script src="./assets/js/about-drawer.js?v=45" defer></script>
+  <script src="./assets/js/vinyl-player.js?v=45" defer></script>
+  <script src="./assets/js/easter-eggs.js?v=45" defer></script>
+  <script src="./assets/js/station-plus.js?v=45" defer></script>
+  <script src="./assets/js/miu-companion.js?v=45" defer></script>
+  <script src="./assets/js/miu-v5-upgrade.js?v=45" defer></script>
+  <script src="./assets/js/app.js?v=45" defer></script>
+  <script src="./assets/js/festivals.js?v=45" defer></script>
+  <script src="./assets/js/depth-v45.js?v=45" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
    CXESTY ON TOP — Bilingual Mode Engine (中文 / English)
    - Instant zero-reload toggle (preserves Black Vinyl audio & Space Cabin)
    - Lossless original-ZH snapshot via WeakMap for clean 中 ↔ EN switching
-   - Full coverage: chrome, homepage, projects, guestbook, about, all 4 essays
+   - Full coverage: chrome, homepage, projects, guestbook, about, all 5 essays
    - Broadcasts `cxesty:lang-change` so all dynamic JS widgets live-update
    ========================================================================== */
 (function () {
@@ -67,6 +67,7 @@
 
   function detectRoute() {
     const p = location.pathname.replace(/index\.html$/, "");
+    if (/\/posts\/subjectivity-and-negentropy\/?$/.test(p)) return "post:subjectivity-and-negentropy";
     if (/\/posts\/my-first-post\/?$/.test(p)) return "post:my-first-post";
     if (/\/posts\/beyond-and-alienation\/?$/.test(p)) return "post:beyond-and-alienation";
     if (/\/posts\/first-ray-and-anchor\/?$/.test(p)) return "post:first-ray-and-anchor";
@@ -86,6 +87,10 @@
     miu: ["未寻 / Miu-3250 · SECTOR 3-250 · CXESTY ON TOP", "Miu-3250 · SECTOR 3-250 · CXESTY ON TOP"],
     guestbook: ["轨道留言板 · CXESTY ON TOP", "Orbital Guestbook · CXESTY ON TOP"],
     posts: ["日志归档 · CXESTY ON TOP", "Transmission Archive · CXESTY ON TOP"],
+    "post:subjectivity-and-negentropy": [
+      "主体性的光辉：在热寂中逆熵而行 · CXESTY ON TOP",
+      "The Radiance of Subjectivity: Going Negentropic Against Heat Death · CXESTY ON TOP",
+    ],
     "post:my-first-post": ["My First Post · CXESTY ON TOP", "My First Post · CXESTY ON TOP"],
     "post:beyond-and-alienation": [
       "超越、退化与语言的重力：谈异化与理想主义 · CXESTY ON TOP",
@@ -506,6 +511,15 @@
   function translatePostCards(container) {
     const items = container.querySelectorAll(".post-item");
     const postsBySlug = {
+      "subjectivity-and-negentropy": {
+        title: "The Radiance of Subjectivity: Going Negentropic Against Heat Death",
+        excerpt:
+          "Life is not a single track—it branches beyond any flat plane. Shedding external discipline to awaken subjectivity, moving negentropically against heat death with our own small spark.",
+        badge: "★ FEATURED ESSAY · LATEST",
+        quote: "“Small as my strength may be, it can still move negentropically against heat death.”",
+        tags: ["#subjectivity", "#negentropy", "#reflection", "#essay"],
+        cta: "Read Essay →",
+      },
       "my-first-post": {
         title: "My First Post",
         excerpt: "Meow meow meow meow meow — the very first feline test signal from the Orbital Station.",
@@ -519,7 +533,7 @@
         excerpt: 'Our feelings are never direct reactions to things themselves, but to "relationships". Most distress comes from a shift in anchors.',
       },
       "school-and-conformity": {
-        date: "2026 · Essay",
+        date: "2025-05-02",
         title: 'Schooling, Conformity & "Who Is You?"',
         excerpt: 'On obedience-driven schooling, templated essays & reading comprehension, and asking "who is you?" once the old life map falls away.',
       },
@@ -533,12 +547,24 @@
       if (p.date) setText(item.querySelector(".post-date"), p.date);
       setText(item.querySelector(".post-title"), p.title);
       setText(item.querySelector(".post-excerpt"), p.excerpt);
+      const badgeEl = item.querySelector(".post-featured-badge");
+      if (p.badge && badgeEl && !badgeEl.hasAttribute("data-v45-en")) setText(badgeEl, p.badge);
+      const quoteEl = item.querySelector(".post-pull-quote");
+      if (p.quote && quoteEl && !quoteEl.hasAttribute("data-v45-en")) setText(quoteEl, p.quote);
+      const ctaEl = item.querySelector(".post-featured-cta");
+      if (p.cta && ctaEl && !ctaEl.hasAttribute("data-v45-en")) setText(ctaEl, p.cta);
+      if (p.tags) {
+        const pills = item.querySelectorAll(".post-featured-tags .mini-pill");
+        p.tags.forEach((tg, j) => {
+          if (pills[j] && !pills[j].hasAttribute("data-v45-en")) setText(pills[j], tg);
+        });
+      }
     });
   }
 
   function applyPostsArchive() {
     setText(document.querySelector("main .section-title"), "All Transmissions");
-    setText(document.querySelector("main .section-sub"), "4 published posts · sorted newest first");
+    setText(document.querySelector("main .section-sub"), "5 published posts · sorted newest first");
     setText(document.querySelector("main .section-head [data-open-graph]"), "🌌 Knowledge Graph");
     setText(document.querySelector("main .section-head a.btn"), "Subscribe RSS");
     translatePostCards(document.querySelector("main"));
@@ -610,6 +636,39 @@
     if (ctas[2]) setText(ctas[2], "Read Posts");
   }
 
+  function applyPostSubjectivity() {
+    const card = document.querySelector(".article-card");
+    if (!card) return;
+    setText(card.querySelector("h1"), "The Radiance of Subjectivity: Going Negentropic Against Heat Death");
+    const metaSpans = card.querySelectorAll(".article-meta span");
+    if (metaSpans[1]) setText(metaSpans[1], "Tags: #subjectivity #negentropy #reflection #essay");
+
+    setHtml(
+      card.querySelector(".prose"),
+      `
+        <p>Life is not a single track—it has countless branches, and it isn't even confined to a flat plane. Strip away external discipline, and we don't even have a single adjective precise enough to describe who we are. The path of a life is not static; it can be dynamic.</p>
+
+        <p>Chasing external goals only leaves us drained and exhausted. Yet the moment we begin to notice—when reflections on life first surface in our minds—we stop living solely for others: we gain <strong>subjectivity</strong>. Using everything we have come to understand so far, we build our own values and logic. Even when we have to compromise under outside pressure, that seed remains buried deep inside my heart.</p>
+
+        <p>So I couldn't stop asking myself: why? I realized it was because my subjectivity was being constrained. Whenever I genuinely accomplish something on my own terms—like losing weight from 180 to 130 jin (90 to 65 kg)—that surge of pride wells up naturally from the inside out. It isn't external conditioning; it is the <strong>radiance of subjectivity</strong>. I began pondering these questions a long time ago, and those thoughts themselves are an expression of my subjectivity, not something anyone told me to do.</p>
+
+        <blockquote>
+          I think, therefore I am. Even when my consciousness fades away, the chemical reactions taking place within me right now still occur in the objective world; small as my strength may be, it can still move negentropically against heat death.
+        </blockquote>
+      `
+    );
+
+    const nav = document.querySelector(".post-nav");
+    if (nav) {
+      const dirs = nav.querySelectorAll(".post-nav-dir");
+      const titles = nav.querySelectorAll(".post-nav-title");
+      if (dirs[0]) setText(dirs[0], "← Archive");
+      if (titles[0]) setText(titles[0], "All Posts");
+      if (dirs[1]) setText(dirs[1], "Earlier · 2026-07-25 →");
+      if (titles[1]) setText(titles[1], "My First Post");
+    }
+  }
+
   function applyPostMyFirst() {
     const btnRain = document.getElementById("btn-meow-rain");
     if (btnRain) setText(btnRain, "♥ Launch Meow Hearts & Meteors");
@@ -620,8 +679,8 @@
     if (nav) {
       const dirs = nav.querySelectorAll(".post-nav-dir");
       const titles = nav.querySelectorAll(".post-nav-title");
-      if (dirs[0]) setText(dirs[0], "← Archive");
-      if (titles[0]) setText(titles[0], "All Posts");
+      if (dirs[0]) setText(dirs[0], "← Newer · 2026-12-01");
+      if (titles[0]) setText(titles[0], "The Radiance of Subjectivity: Going Negentropic Against Heat Death");
       if (dirs[1]) setText(dirs[1], "Earlier · 2026-06-12 →");
       if (titles[1]) setText(titles[1], "Beyond, Regression & the Gravity of Language");
     }
@@ -717,7 +776,7 @@
       const titles = nav.querySelectorAll(".post-nav-title");
       if (dirs[0]) setText(dirs[0], "← Newer · 2026-06-12");
       if (titles[0]) setText(titles[0], "Beyond, Regression & the Gravity of Language");
-      if (dirs[1]) setText(dirs[1], "Earlier · 2026 Essay →");
+      if (dirs[1]) setText(dirs[1], "Earlier · 2025-05-02 →");
       if (titles[1]) setText(titles[1], 'Schooling, Conformity & "Who Is You?"');
     }
   }
@@ -727,7 +786,7 @@
     if (!card) return;
     setText(card.querySelector("h1"), 'Schooling, Conformity & "Who Is You?"');
     const timeEl = card.querySelector(".article-meta time");
-    if (timeEl) setText(timeEl, "2026 · Early Essay");
+    if (timeEl) setText(timeEl, "2025-05-02");
     const metaSpans = card.querySelectorAll(".article-meta span");
     if (metaSpans[1]) setText(metaSpans[1], "Tags: #essay #reflection #education");
 
@@ -773,10 +832,24 @@
     setText(card.querySelector("h1"), "Categories");
     setText(card.querySelector("p"), "Station content organized by topic.");
     const tags = card.querySelectorAll(".pixel-tag");
-    const enTags = ["# Essays & Logs (4)", "# Open-Source Tools (9)", "# Desktop Rice (Catppuccin)", "# Bilibili Cinema"];
+    const enTags = ["# Essays & Reflections (5)", "# Open-Source Tools (9)", "# Desktop Rice (Catppuccin)", "# Bilibili Cinema"];
     tags.forEach((el, i) => {
       if (enTags[i]) setText(el, enTags[i]);
     });
+    const prose = card.querySelector(".prose");
+    if (prose) {
+      setText(prose.querySelector("h2"), "# Essays & Reflections (5)");
+      const enItems = [
+        "2026-12-01 · The Radiance of Subjectivity: Going Negentropic Against Heat Death",
+        "2026-07-25 · My First Post",
+        "2026-06-12 · Beyond, Regression & the Gravity of Language: On Alienation and Idealism",
+        "2026-05-28 · The First Ray of Sunlight & Anchors",
+        '2025-05-02 · Schooling, Conformity & "Who Is You?"',
+      ];
+      prose.querySelectorAll("li a").forEach((a, i) => {
+        if (enItems[i]) setText(a, enItems[i]);
+      });
+    }
   }
 
   function applyTags() {
@@ -785,7 +858,7 @@
     setText(card.querySelector("h1"), "Tags");
     setText(card.querySelector("p"), "Keyword index across the station.");
     const tags = card.querySelectorAll(".pixel-tag");
-    const enTags = ["#reflection", "#alienation", "#anchors", "#education", "#meow", "#Catppuccin"];
+    const enTags = ["#subjectivity", "#negentropy", "#reflection", "#essay", "#alienation", "#anchors", "#education", "#meow", "#Catppuccin"];
     tags.forEach((el, i) => {
       if (enTags[i]) setText(el, enTags[i]);
     });
@@ -1041,6 +1114,7 @@
     else if (route === "posts") applyPostsArchive();
     else if (route === "guestbook") applyGuestbook();
     else if (route === "about") applyAboutPage();
+    else if (route === "post:subjectivity-and-negentropy") applyPostSubjectivity();
     else if (route === "post:my-first-post") applyPostMyFirst();
     else if (route === "post:beyond-and-alienation") applyPostBeyond();
     else if (route === "post:first-ray-and-anchor") applyPostSunlight();

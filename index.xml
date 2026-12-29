@@ -5,9 +5,16 @@
     <link>https://ttdssb.github.io/cxesty/</link>
     <description>Cxesty (TTDSSB) 的个人轨道空间站 — Catppuccin Macchiato 终端美学、随笔思考与开源工具日志。</description>
     <language>zh-CN</language>
-    <pubDate>Thu, 24 Dec 2026 18:00:00 +0800</pubDate>
-    <lastBuildDate>Thu, 24 Dec 2026 18:00:00 +0800</lastBuildDate>
+    <pubDate>Tue, 29 Dec 2026 11:50:00 +0800</pubDate>
+    <lastBuildDate>Tue, 29 Dec 2026 11:50:00 +0800</lastBuildDate>
     <atom:link href="https://ttdssb.github.io/cxesty/index.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>主体性的光辉：在热寂中逆熵而行</title>
+      <link>https://ttdssb.github.io/cxesty/posts/subjectivity-and-negentropy/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <guid>https://ttdssb.github.io/cxesty/posts/subjectivity-and-negentropy/</guid>
+      <description>人生不只是一条路线，它有很多的分支，甚至不是一个平面。摒弃外部规训、唤醒主体性的光辉，以微小的力量在热寂中逆熵而行。</description>
+    </item>
     <item>
       <title>My First Post</title>
       <link>https://ttdssb.github.io/cxesty/posts/my-first-post/</link>
@@ -32,7 +39,7 @@
     <item>
       <title>学校教育、从众与“我是谁”</title>
       <link>https://ttdssb.github.io/cxesty/posts/school-and-conformity/</link>
-      <pubDate>Sun, 01 Mar 2026 00:00:00 +0800</pubDate>
+      <pubDate>Fri, 02 May 2025 00:00:00 +0800</pubDate>
       <guid>https://ttdssb.github.io/cxesty/posts/school-and-conformity/</guid>
       <description>关于服从性教育、模板化的作文与阅读理解，以及当固有的人生地图失效后重新审视“who is you?”。</description>
     </item>

@@ -1159,11 +1159,12 @@
     // 5 Concept Hub Stars
     { id: "hub-catppuccin", cat: "hub", r: 11, labelZh: "#Catppuccin", labelEn: "#Catppuccin", descZh: "Macchiato 樱花粉 #F5C2E7 × 薰衣草紫视觉基因", descEn: "Catppuccin Macchiato Sakura Pink & Mauve visual DNA", url: "#setup" },
     { id: "hub-offline", cat: "hub", r: 11, labelZh: "#Offline-First", labelEn: "#Offline-First", descZh: "零境外依赖、100% 本地离线可控的工具哲学", descEn: "Zero external blockers, 100% local offline-first craft", url: "#projects" },
-    { id: "hub-philosophy", cat: "hub", r: 11, labelZh: "#Philosophy", labelEn: "#Philosophy", descZh: "关于异化、锚点、从众与“我是谁”的随笔星团", descEn: "Essays on alienation, anchors, conformity & identity", url: "posts/" },
+    { id: "hub-philosophy", cat: "hub", r: 11, labelZh: "#Philosophy", labelEn: "#Philosophy", descZh: "关于主体性、异化、锚点、从众与“我是谁”的随笔星团", descEn: "Essays on subjectivity, alienation, anchors, conformity & identity", url: "posts/" },
     { id: "hub-sector3250", cat: "hub", r: 11, labelZh: "#Sector-3-250", labelEn: "#Sector-3-250", descZh: "未寻 Miu-3250 网核档案扇区与 250 KB 信号", descEn: "Miu-3250 Webcore archive sector & 250 KB signal", url: "miu/" },
     { id: "hub-pixelspace", cat: "hub", r: 11, labelZh: "#Pixel-Space", labelEn: "#Pixel-Space", descZh: "像素太空舱、流星交互、8-Bit 音频与实验玩具", descEn: "Pixel Space Cabin, meteors, 8-bit audio & sandbox toys", url: "" },
 
-    // 4 Essays
+    // 5 Essays
+    { id: "post-negentropy", cat: "post", r: 9.8, labelZh: "主体性的光辉：在热寂中逆熵而行", labelEn: "Subjectivity & Negentropy", descZh: "2026-12-01 · 抛开外部规训、唤醒主体性的光辉，以微小力量在热寂中逆熵而行", descEn: "2026-12-01 · Shedding external discipline, awakening subjectivity, and going negentropic against heat death", url: "posts/subjectivity-and-negentropy/" },
     { id: "post-beyond", cat: "post", r: 9.5, labelZh: "超越与语言的重力", labelEn: "Beyond & Alienation", descZh: "Beyond 与 Back and Depression 的分化，象征界与空中阁楼落地", descEn: "Alienation, idealism, symbolic trauma & grounding castles in the sky", url: "posts/beyond-and-alienation/" },
     { id: "post-sunlight", cat: "post", r: 9, labelZh: "第一缕阳光与锚点", labelEn: "First Ray & Anchors", descZh: "感受从来不是对事物本身，而是对「关系」与锚点的反应", descEn: "Feelings respond to relationships, contrast & shifting anchors", url: "posts/first-ray-and-anchor/" },
     { id: "post-school", cat: "post", r: 9.5, labelZh: "教育、从众与我是谁", labelEn: "School & Conformity", descZh: "服从性教育、模板化表达与抛开固有地图后的 who is you?", descEn: "Obedience schooling, standardized answers & questioning who is you?", url: "posts/school-and-conformity/" },
@@ -1212,6 +1213,7 @@
     ["hub-offline", "st-about", 0.7],
     ["hub-offline", "proj-dotfiles", 0.6],
     // #Philosophy
+    ["hub-philosophy", "post-negentropy", 1.0],
     ["hub-philosophy", "post-beyond", 1.0],
     ["hub-philosophy", "post-sunlight", 1.0],
     ["hub-philosophy", "post-school", 1.0],
@@ -1244,6 +1246,9 @@
     ["proj-voice-action-router", "st-lab", 0.7],
     ["proj-lt-android", "proj-lt-desktop", 0.9],
     ["proj-galaxy", "proj-lt-android", 0.7],
+    ["post-negentropy", "post-beyond", 0.9],
+    ["post-negentropy", "post-school", 0.85],
+    ["post-negentropy", "st-about", 0.8],
     ["post-beyond", "post-school", 0.8],
     ["post-sunlight", "post-beyond", 0.7],
     ["st-about", "st-lab", 0.7],
