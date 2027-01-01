@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-mode="macchiato">
+<html lang="zh-CN" data-mode="macchiato" class="v45-depth v45-materials v45-stage v45-rhythm v45-motion v48-atelier">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -254,22 +254,22 @@
 
       var BANDS = {
         flat: {
-          sprite: "assets/img/miu/miu_flat.png?v=48", color: "#8bd5ca", amp: 0.2, freq: 0.03,
+          sprite: "assets/img/miu/miu_flat.png?v=49", color: "#8bd5ca", amp: 0.2, freq: 0.03,
           zh: "轨道坐标不在星图里，你掉进了 3-250 扇区。先凑活在这儿歇一秒吧，或者点下面回主站。",
           en: "Coordinates missing from the star map—you fell into Sector 3-250. Rest a second or head back to the station."
         },
         glitch: {
-          sprite: "assets/img/miu/miu_glitch.png?v=48", color: "#ff18b8", amp: 0.85, freq: 0.13,
+          sprite: "assets/img/miu/miu_glitch.png?v=49", color: "#ff18b8", amp: 0.85, freq: 0.13,
           zh: "404 断频超频中——路径输错了，还是本来就不存在这页？端稳咖啡再确认一眼地址栏。",
           en: "404 signal overclocked—wrong URL, or did this page never exist? Check the address bar."
         },
         dissoc: {
-          sprite: "assets/img/miu/miu_dissoc.png?v=48", color: "#c6a0f6", amp: 0.48, freq: 0.07,
+          sprite: "assets/img/miu/miu_dissoc.png?v=49", color: "#c6a0f6", amp: 0.48, freq: 0.07,
           zh: "This page can't load……就算其他页面全都自洽，你此刻站在这个空坐标里依然是错位的。",
           en: "This page can't load… even when other routes resolve cleanly, standing on this empty coordinate feels misaligned."
         },
         breach: {
-          sprite: "assets/img/miu/miu_breach.png?v=48", color: "#f5c2e7", amp: 0.65, freq: 0.095,
+          sprite: "assets/img/miu/miu_breach.png?v=49", color: "#f5c2e7", amp: 0.65, freq: 0.095,
           zh: "……喂，屏幕外面那个。都撞进 404 了还不顺手摸一下小猫再走吗？喵。",
           en: "…Hey, viewer behind the glass. You wandered all the way into 404—at least pat the pixel cat before leaving. Meow."
         }
@@ -283,7 +283,7 @@
       spriteEl.onerror = function () {
         if (!this.dataset.fb) {
           this.dataset.fb = "1";
-          this.src = root + "assets/img/miu/miu_sprite.png?v=48";
+          this.src = root + "assets/img/miu/miu_sprite.png?v=49";
         }
       };
 

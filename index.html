@@ -17,9 +17,9 @@
   <meta property="og:image" content="https://ttdssb.github.io/cxesty/assets/img/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=48">
-  <link rel="icon" href="./favicon.ico?v=48" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=48">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=49">
+  <link rel="icon" href="./favicon.ico?v=49" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=49">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,13 +30,13 @@
   <script>
     (function(){try{var p=location.pathname.replace(/index\.html$/,""),h=p==="/"||p==="/cxesty/"||p==="/cxesty"||location.protocol==="file:",f=/(?:^|[?&])boot=1(?:&|$)/.test(location.search),ts=Number(localStorage.getItem("cxesty_boot_last_ts")||0),cool=ts>0&&(Date.now()-ts)<86400000,dl=/^#(?:beat=|shadow$|0300$)/i.test(location.hash||"");if(f||(h&&!dl&&!cool&&localStorage.getItem("cxesty_boot_skip")!=="1")){document.documentElement.classList.add("boot-pending");setTimeout(function(){document.documentElement.classList.remove("boot-pending");},1500);}}catch(_){}})();
   </script>
-  <link rel="stylesheet" href="./assets/css/main.css?v=48">
-  <link rel="stylesheet" href="./assets/css/plus.css?v=48">
-  <link rel="stylesheet" href="./assets/css/miu.css?v=48">
-  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=48">
-  <link rel="stylesheet" href="./assets/css/boot.css?v=48">
-  <link rel="stylesheet" href="./assets/css/festivals.css?v=48">
-  <link rel="stylesheet" href="./assets/css/depth-v45.css?v=48">
+  <link rel="stylesheet" href="./assets/css/main.css?v=49">
+  <link rel="stylesheet" href="./assets/css/plus.css?v=49">
+  <link rel="stylesheet" href="./assets/css/miu.css?v=49">
+  <link rel="stylesheet" href="./assets/css/miu-v5-upgrade.css?v=49">
+  <link rel="stylesheet" href="./assets/css/boot.css?v=49">
+  <link rel="stylesheet" href="./assets/css/festivals.css?v=49">
+  <link rel="stylesheet" href="./assets/css/depth-v45.css?v=49">
 </head>
 <body data-base=".">
   <!-- Live Space Cabin Canvas + Lazy Komari Mode Layer -->
@@ -350,7 +350,7 @@
                 <div class="project-top">
                   <div class="proj-arc-lead">
                     <div class="project-icon">
-                      <img src="./assets/img/perflite-rs.webp?v=48" alt="PerfLite-RS Icon" width="48" height="48" loading="lazy">
+                      <img src="./assets/img/perflite-rs.webp?v=49" alt="PerfLite-RS Icon" width="48" height="48" loading="lazy">
                     </div>
                     <div class="proj-arc-titles">
                       <h3 class="project-name">PerfLite-RS · Rust 原生性能监视器</h3>
@@ -644,7 +644,7 @@
 
               <div class="proj-spot-head">
                 <div class="project-icon proj-spot-icon" data-spot-icon>
-                  <img src="./assets/img/perflite-rs.webp?v=48" alt="PerfLite-RS Icon" width="48" height="48" loading="lazy">
+                  <img src="./assets/img/perflite-rs.webp?v=49" alt="PerfLite-RS Icon" width="48" height="48" loading="lazy">
                 </div>
                 <div class="proj-spot-titles">
                   <h3 class="proj-spot-name" data-spot-name>PerfLite-RS · Rust 原生性能监视器</h3>
@@ -678,9 +678,9 @@
               </div>
             </div>
 
-            <!-- Authentic 4-Mode Live PerfLite-RS Mini-HUD (visible when PerfLite-RS is selected) -->
+            <!-- Interactive Flagship Mini-HUD & Project Mini-Demos (PerfLite-RS / LanBridge / Voice Dictation / Action Router) -->
             <div class="proj-spot-hud" data-spot-hud>
-              <div class="perflite-hud-stage" data-hud-active="ledger" role="region" aria-label="PerfLite-RS 实时交互式 Mini-HUD">
+              <div class="perflite-hud-stage" data-demo-proj="perflite-rs" data-hud-active="ledger" role="region" aria-label="PerfLite-RS 实时交互式 Mini-HUD">
                 <div class="pf-hud-bar">
                   <div class="pf-hud-id">
                     <span class="pf-hud-led" aria-hidden="true"></span>
@@ -946,6 +946,121 @@
                   <span class="pf-hud-live-tag" data-pf-sim-state>● SIM LIVE</span>
                 </div>
               </div>
+
+              <!-- Mini-Demo 2: LanBridge Dual-Machine LAN Link Simulator -->
+              <div class="at-demo-stage at-demo-lan" data-demo-proj="lan-bridge" data-lan-active="audio" role="region" aria-label="LanBridge 双机局域网链路模拟" hidden>
+                <div class="at-demo-bar">
+                  <div class="at-demo-id">
+                    <span class="at-demo-dot" aria-hidden="true"></span>
+                    <span class="at-demo-title">LANBRIDGE · DUAL-PC LINK</span>
+                    <span class="at-demo-pill" data-lan-status>● 1.8ms LAN</span>
+                  </div>
+                  <div class="at-demo-tabs" role="tablist" aria-label="LanBridge 模式切换">
+                    <button type="button" class="at-demo-tab active" role="tab" aria-selected="true" data-lan-mode="audio">音频串流</button>
+                    <button type="button" class="at-demo-tab" role="tab" aria-selected="false" data-lan-mode="mic">跨机麦克风</button>
+                    <button type="button" class="at-demo-tab" role="tab" aria-selected="false" data-lan-mode="drop">局域网传文件</button>
+                  </div>
+                </div>
+
+                <div class="at-lan-topology">
+                  <div class="at-lan-node">
+                    <span class="at-lan-node-k">HOST A</span>
+                    <strong>PC-A · Win11</strong>
+                  </div>
+                  <div class="at-lan-link">
+                    <div class="at-lan-track" aria-hidden="true">
+                      <span class="at-lan-pkt"></span>
+                      <span class="at-lan-pkt is-rev"></span>
+                    </div>
+                    <div class="at-lan-stats">
+                      <span data-lan-rtt>1.8 ms</span>
+                      <span data-lan-rate>1.54 Mbps PCM</span>
+                    </div>
+                  </div>
+                  <div class="at-lan-node">
+                    <span class="at-lan-node-k">PEER B</span>
+                    <strong>PC-B · Laptop</strong>
+                  </div>
+                </div>
+
+                <div class="at-lan-meters">
+                  <div class="at-lan-meter-row">
+                    <span class="at-lan-ch">L</span>
+                    <div class="at-lan-bar"><i class="at-lan-fill" data-lan-meter="l" style="transform:scaleX(0.62)"></i></div>
+                  </div>
+                  <div class="at-lan-meter-row">
+                    <span class="at-lan-ch">R</span>
+                    <div class="at-lan-bar"><i class="at-lan-fill" data-lan-meter="r" style="transform:scaleX(0.54)"></i></div>
+                  </div>
+                  <div class="at-lan-log" data-lan-log aria-live="polite">WASAPI 进程回环 · 48kHz 立体声 · UDP:45800 · 零丢包</div>
+                </div>
+
+                <div class="at-demo-foot">
+                  <button type="button" class="at-demo-act" data-lan-ping>⚡ 测试双机回环</button>
+                  <span class="at-demo-live" data-lan-sim-state>● SIM LIVE</span>
+                </div>
+              </div>
+
+              <!-- Mini-Demo 3: Voice Dictation Local GPU ASR Live Demo -->
+              <div class="at-demo-stage at-demo-dict" data-demo-proj="voice-dictation" role="region" aria-label="Voice Dictation 本地 GPU 离线听写演示" hidden>
+                <div class="at-demo-bar">
+                  <div class="at-demo-id">
+                    <span class="at-demo-dot" aria-hidden="true"></span>
+                    <span class="at-demo-title">VOICE DICTATION · CUDA LOCAL</span>
+                    <span class="at-demo-pill">RTF 0.08x · 0 CLOUD</span>
+                  </div>
+                  <button type="button" class="at-demo-act" data-dict-play>▶ 模拟离线听写</button>
+                </div>
+
+                <div class="at-dict-wave" data-dict-bars aria-hidden="true"></div>
+
+                <div class="at-dict-stream" aria-live="polite">
+                  <span class="at-dict-text" data-dict-text>把 PerfLite-RS 的 32 线程负载条改成零拷贝更新，本地 CUDA 离线转写耗时 84ms。</span><span class="at-dict-cursor" aria-hidden="true"></span>
+                </div>
+
+                <div class="at-demo-foot">
+                  <span>Whisper / SenseVoice · Int8 · 100% Local</span>
+                  <span class="at-demo-live" data-dict-latency>GPU 84ms</span>
+                </div>
+              </div>
+
+              <!-- Mini-Demo 4: Voice Action Router 3-Stage Local Pipeline -->
+              <div class="at-demo-stage at-demo-router" data-demo-proj="voice-action-router" role="region" aria-label="Voice Action Router 三段式本地指令路由演示" hidden>
+                <div class="at-demo-bar">
+                  <div class="at-demo-id">
+                    <span class="at-demo-dot" aria-hidden="true"></span>
+                    <span class="at-demo-title">ACTION ROUTER · LOCAL PIPELINE</span>
+                  </div>
+                  <span class="at-demo-pill" data-router-ms>12ms MATCH</span>
+                </div>
+
+                <div class="at-router-presets" role="group" aria-label="语音指令预设">
+                  <button type="button" class="at-demo-tab active" data-router-preset="0" aria-pressed="true">"切到 Latte 亮色"</button>
+                  <button type="button" class="at-demo-tab" data-router-preset="1" aria-pressed="false">"播放下一首"</button>
+                  <button type="button" class="at-demo-tab" data-router-preset="2" aria-pressed="false">"静音并锁屏"</button>
+                </div>
+
+                <div class="at-router-steps">
+                  <div class="at-router-step is-done" data-router-step="0">
+                    <span class="at-router-k">01 ASR</span>
+                    <span class="at-router-v" data-router-asr>"切到 Latte 亮色" · Fun-ASR 4ms</span>
+                  </div>
+                  <div class="at-router-step is-done" data-router-step="1">
+                    <span class="at-router-k">02 INTENT</span>
+                    <span class="at-router-v" data-router-intent>fast_path → theme.switch(mode="latte") · 3ms</span>
+                  </div>
+                  <div class="at-router-step is-done" data-router-step="2">
+                    <span class="at-router-k">03 EXEC</span>
+                    <span class="at-router-v" data-router-exec>system_action(theme="latte") · 5ms</span>
+                    <span class="at-router-ok" data-router-ok>[ OK ]</span>
+                  </div>
+                </div>
+
+                <div class="at-demo-foot">
+                  <span data-v45-en="127.0.0.1:18765 · FAST-PATH + 7 ATOMIC TOOLS">127.0.0.1:18765 · 本地快路径 + 7 项原子工具</span>
+                  <span class="at-demo-live" data-router-state>● PIPELINE OK</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1080,7 +1195,7 @@
 
         <div class="miu-showcase">
           <div class="miu-showcase-media">
-            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=48" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
+            <img class="miu-pixel-art miu-showcase-sprite" src="./assets/img/miu/miu_sprite.png?v=49" alt="未寻 Miu-3250 手点低像素精灵" loading="lazy" data-miu-pat title="点击摸摸未寻 / 猫猫">
             <img class="miu-showcase-art" src="./assets/img/miu/v3_5_master_anchor.webp" alt="未寻 Miu-3250 v3.5 立绘定稿锚点" loading="lazy">
           </div>
           <div class="miu-showcase-body">
@@ -1300,18 +1415,18 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/core.js?v=48" defer></script>
-  <script src="./assets/js/bootloader.js?v=48" defer></script>
-  <script src="./assets/js/i18n.js?v=48" defer></script>
-  <script src="./assets/js/space-cabin.js?v=48" defer></script>
-  <script src="./assets/js/about-drawer.js?v=48" defer></script>
-  <script src="./assets/js/vinyl-player.js?v=48" defer></script>
-  <script src="./assets/js/easter-eggs.js?v=48" defer></script>
-  <script src="./assets/js/station-plus.js?v=48" defer></script>
-  <script src="./assets/js/miu-companion.js?v=48" defer></script>
-  <script src="./assets/js/miu-v5-upgrade.js?v=48" defer></script>
-  <script src="./assets/js/app.js?v=48" defer></script>
-  <script src="./assets/js/festivals.js?v=48" defer></script>
-  <script src="./assets/js/depth-v45.js?v=48" defer></script>
+  <script src="./assets/js/core.js?v=49" defer></script>
+  <script src="./assets/js/bootloader.js?v=49" defer></script>
+  <script src="./assets/js/i18n.js?v=49" defer></script>
+  <script src="./assets/js/space-cabin.js?v=49" defer></script>
+  <script src="./assets/js/about-drawer.js?v=49" defer></script>
+  <script src="./assets/js/vinyl-player.js?v=49" defer></script>
+  <script src="./assets/js/easter-eggs.js?v=49" defer></script>
+  <script src="./assets/js/station-plus.js?v=49" defer></script>
+  <script src="./assets/js/miu-companion.js?v=49" defer></script>
+  <script src="./assets/js/miu-v5-upgrade.js?v=49" defer></script>
+  <script src="./assets/js/app.js?v=49" defer></script>
+  <script src="./assets/js/festivals.js?v=49" defer></script>
+  <script src="./assets/js/depth-v45.js?v=49" defer></script>
 </body>
 </html>

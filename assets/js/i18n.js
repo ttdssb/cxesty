@@ -162,9 +162,20 @@
       langBtn.setAttribute("aria-label", langBtn.title);
     }
 
-    // Command palette modal input
+    // Command palette modal, full-text search input & group headers
+    const palModal = document.getElementById("palette-modal");
+    if (palModal) setAttr(palModal, "aria-label", "Command Palette & Full-Text Search");
     const palInput = document.getElementById("palette-input");
-    if (palInput) setAttr(palInput, "placeholder", "Search pages, full text, themes, or commands...");
+    if (palInput) setAttr(palInput, "placeholder", "Search essays, projects, pages, themes, or commands...");
+    const palGroupMap = {
+      essays: ["随笔全文", "Essay Full-Text"],
+      projects: ["开源作品", "Open-Source Projects"],
+      pages: ["站点页面", "Site Pages"],
+    };
+    document.querySelectorAll("#palette-list .palette-section-sep[data-palette-group]").forEach((sep) => {
+      const pair = palGroupMap[sep.dataset.paletteGroup];
+      if (pair) sep.textContent = currentLang === "en" ? pair[1] : pair[0];
+    });
 
     // Diagnostics modal
     const diagModal = document.getElementById("diag-modal");
@@ -561,6 +572,54 @@
       setAttr(spotPanel, "aria-label", "Selected open-source project details");
       const spotNav = spotPanel.querySelector(".proj-spot-nav");
       if (spotNav) setAttr(spotNav, "aria-label", "Switch project");
+
+      // PerfLite-RS HUD stage aria-labels
+      const pfStage = spotPanel.querySelector(".perflite-hud-stage");
+      if (pfStage) {
+        setAttr(pfStage, "aria-label", "PerfLite-RS Live Interactive Mini-HUD");
+        const pfTabs = pfStage.querySelector(".pf-hud-tabs");
+        if (pfTabs) setAttr(pfTabs, "aria-label", "PerfLite-RS UI Modes");
+      }
+
+      // LanBridge Dual-Machine LAN Link Simulator
+      const lanDemo = spotPanel.querySelector('[data-demo-proj="lan-bridge"]');
+      if (lanDemo) {
+        setAttr(lanDemo, "aria-label", "LanBridge Dual-PC LAN Link Simulator");
+        const lanTabs = lanDemo.querySelector(".at-demo-tabs");
+        if (lanTabs) setAttr(lanTabs, "aria-label", "LanBridge Mode Switcher");
+        const lanModeLabels = {
+          audio: "Audio Stream",
+          mic: "Mic Bridge",
+          drop: "LAN Drop",
+        };
+        Object.keys(lanModeLabels).forEach((k) => {
+          const btn = lanDemo.querySelector(`[data-lan-mode="${k}"]`);
+          if (btn) setText(btn, lanModeLabels[k]);
+        });
+        const lanPing = lanDemo.querySelector("[data-lan-ping]");
+        if (lanPing) setText(lanPing, "⚡ Run Loopback Test");
+      }
+
+      // Voice Dictation Local GPU ASR Live Demo
+      const dictDemo = spotPanel.querySelector('[data-demo-proj="voice-dictation"]');
+      if (dictDemo) {
+        setAttr(dictDemo, "aria-label", "Voice Dictation Local GPU Offline ASR Demo");
+        const dictPlay = dictDemo.querySelector("[data-dict-play]");
+        if (dictPlay) setText(dictPlay, "▶ Simulate Offline ASR");
+      }
+
+      // Voice Action Router 3-Stage Local Pipeline
+      const routerDemo = spotPanel.querySelector('[data-demo-proj="voice-action-router"]');
+      if (routerDemo) {
+        setAttr(routerDemo, "aria-label", "Voice Action Router 3-Stage Local Pipeline Demo");
+        const presetsWrap = routerDemo.querySelector(".at-router-presets");
+        if (presetsWrap) setAttr(presetsWrap, "aria-label", "Voice Command Presets");
+        const routerPresetLabels = ['"Switch to Latte"', '"Play Next Track"', '"Mute & Lock"'];
+        routerPresetLabels.forEach((enLbl, idx) => {
+          const chip = routerDemo.querySelector(`[data-router-preset="${idx}"]`);
+          if (chip) setText(chip, enLbl);
+        });
+      }
     }
 
     // Setup / Aesthetic DNA section (restored compact Deck 07)
@@ -1179,6 +1238,29 @@
     }
   }
 
+  function applyArticleReadingUi() {
+    const isEnLang = currentLang === "en";
+    const progressEl = document.getElementById("at-read-progress");
+    if (progressEl) {
+      progressEl.setAttribute("aria-label", isEnLang ? "Reading Progress" : "阅读进度");
+    }
+    const tocEl = document.getElementById("at-article-toc");
+    if (tocEl) {
+      const tocLabel = isEnLang ? "On This Page" : "文章目录";
+      const progLabel = isEnLang ? "Reading Progress" : "阅读进度";
+      tocEl.setAttribute("aria-label", tocLabel);
+      const titleEl = tocEl.querySelector("[data-at-toc-title]");
+      if (titleEl) titleEl.textContent = tocLabel;
+      const pctEl = tocEl.querySelector("[data-at-toc-pct]");
+      if (pctEl) {
+        pctEl.title = progLabel;
+        pctEl.setAttribute("aria-label", progLabel);
+      }
+      const progLblEl = tocEl.querySelector("[data-at-toc-progress-label]");
+      if (progLblEl) progLblEl.textContent = progLabel;
+    }
+  }
+
   function applyDom() {
     document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
     document.documentElement.dataset.lang = currentLang;
@@ -1200,6 +1282,7 @@
     else if (route === "post:school-and-conformity") applyPostSchool();
     else if (route === "categories") applyCategories();
     else if (route === "tags") applyTags();
+    applyArticleReadingUi();
   }
 
   function setLang(next, silent) {

@@ -17,15 +17,35 @@
   const isEn = () => Boolean(window.CxestyI18n && window.CxestyI18n.isEn());
 
   /* ------------------------------------------------------------------------
-     1. Ensure v45 Depth Classes & Reduced-Motion Safety
+     1. Ensure v45 Depth & Whole-Site v48 Atelier Classes + Page Classification
      ------------------------------------------------------------------------ */
   function isHomePage() {
-    return Boolean(document.querySelector("section.hero[data-deck='01']"));
+    return Boolean(document.getElementById("hero") && document.getElementById("projects"));
+  }
+
+  function getArticleBodyEl() {
+    const direct = document.querySelector(".article-body");
+    if (direct) return direct;
+    const prose = document.querySelector("article.article-card .prose");
+    if (!prose) return null;
+    const path = (location.pathname || "").replace(/index\.html$/, "");
+    if (document.querySelector("nav.post-nav") || /\/posts\/[^/]+\/?$/.test(path)) {
+      return prose;
+    }
+    return null;
+  }
+
+  function detectAtPage() {
+    if (isHomePage()) return "home";
+    if (getArticleBodyEl()) return "article";
+    return "subpage";
   }
 
   function ensureDepthClasses() {
-    root.classList.add("v45-depth", "v45-materials", "v45-stage", "v45-rhythm", "v45-motion");
-    root.classList.toggle("v48-atelier", isHomePage());
+    root.classList.add("v45-depth", "v45-materials", "v45-stage", "v45-rhythm", "v45-motion", "v48-atelier");
+    if (document.body) {
+      document.body.dataset.atPage = detectAtPage();
+    }
     if (reducedMotionMq.matches) {
       root.style.setProperty("--v45-bg-py", "0px");
       root.style.setProperty("--v45-glow-py", "0px");
@@ -84,6 +104,7 @@
     syncTermMoreLabel();
     syncProjectSpotlight();
     renderHudDom();
+    syncMiniDemosI18n();
   }
 
   /* ------------------------------------------------------------------------
@@ -733,7 +754,7 @@
 
   function syncHudRunning() {
     const hudWrap = hudStageEl && hudStageEl.closest("[data-spot-hud]");
-    const hudNotHidden = !hudWrap || !hudWrap.hidden;
+    const hudNotHidden = Boolean(hudStageEl && !hudStageEl.hidden && (!hudWrap || !hudWrap.hidden));
     const shouldRun = Boolean(hudStageEl && hudStageEl.isConnected && hudVisible && hudNotHidden && !document.hidden);
     const liveTag = hudStageEl && hudStageEl.querySelector("[data-pf-sim-state]");
 
@@ -866,24 +887,481 @@
       });
     }
     renderHudDom();
-    if ("IntersectionObserver" in window) {
+    const observeTarget = (hudStageEl && hudStageEl.closest("[data-spot-hud]")) || hudStageEl;
+    if ("IntersectionObserver" in window && observeTarget) {
       hudIo = new IntersectionObserver(
         (entries) => {
           entries.forEach((en) => {
             hudVisible = en.isIntersecting;
             syncHudRunning();
+            syncMiniDemosRunning();
           });
         },
         { threshold: 0.05 }
       );
-      hudIo.observe(hudStageEl);
+      hudIo.observe(observeTarget);
     } else {
       hudVisible = true;
       syncHudRunning();
+      syncMiniDemosRunning();
     }
   }
 
-  document.addEventListener("visibilitychange", syncHudRunning);
+  /* ------------------------------------------------------------------------
+     4.2. 3 Interactive Flagship Project Mini-Demos in #proj-spotlight
+          (LanBridge / Voice Dictation / Voice Action Router)
+     ------------------------------------------------------------------------ */
+  const DEMO_PROJECTS = ["perflite-rs", "lan-bridge", "voice-dictation", "voice-action-router"];
+
+  // 4.2a LanBridge Dual-Machine LAN Link Simulator
+  let lanStageEl = null;
+  let lanMode = "audio";
+  let lanTick = 0;
+  let lanTimer = 0;
+  let lanPingTimer = 0;
+  let lanPingUntil = 0;
+
+  const LAN_MODES = {
+    audio: {
+      baseRtt: 1.8,
+      rate: "1.54 Mbps PCM",
+      zh: "WASAPI 进程回环 · 48kHz 立体声 · UDP:45800 · 零丢包",
+      en: "WASAPI Process Loopback · 48kHz Stereo · UDP:45800 · 0% Loss",
+    },
+    mic: {
+      baseRtt: 1.4,
+      rate: "384 kbps Mono",
+      zh: "Shared Mode 跨机麦克风 · 降噪门限 -42dB · UDP:45801",
+      en: "Shared Mode Mic Bridge · Noise Gate -42dB · UDP:45801",
+    },
+    drop: {
+      baseRtt: 1.1,
+      rate: "862 Mbps TCP",
+      zh: "TCP:45802 局域网直传 · perflite-rs.exe (4.2 MB) · SHA-256 校验通过",
+      en: "TCP:45802 LAN Drop · perflite-rs.exe (4.2 MB) · SHA-256 Verified",
+    },
+  };
+
+  function renderLanDemo(pingBurst) {
+    if (!lanStageEl || !lanStageEl.isConnected) return;
+    const en = isEn();
+    const spec = LAN_MODES[lanMode] || LAN_MODES.audio;
+    const now = Date.now();
+    const isPinging = Boolean(pingBurst || now < lanPingUntil);
+
+    const rttJitter = Math.sin(lanTick * 0.45) * 0.25 + Math.cos(lanTick * 0.23) * 0.15;
+    const rttVal = isPinging ? 0.9 : clamp(spec.baseRtt + rttJitter, 0.8, 3.2);
+    const rttStr = rttVal.toFixed(1) + " ms";
+
+    let lvlL = 0.56;
+    let lvlR = 0.48;
+    if (lanMode === "audio") {
+      lvlL = clamp(0.46 + Math.sin(lanTick * 0.72) * 0.28 + Math.cos(lanTick * 0.31) * 0.14, 0.14, 0.96);
+      lvlR = clamp(0.44 + Math.cos(lanTick * 0.66 + 0.5) * 0.28 + Math.sin(lanTick * 0.29) * 0.14, 0.14, 0.94);
+    } else if (lanMode === "mic") {
+      const voice = Math.max(0, Math.sin(lanTick * 0.55)) * 0.58 + 0.18;
+      lvlL = clamp(voice + Math.sin(lanTick * 1.1) * 0.12, 0.12, 0.92);
+      lvlR = clamp(voice * 0.92, 0.12, 0.88);
+    } else {
+      const sweep = ((lanTick * 9) % 100) / 100;
+      lvlL = clamp(0.28 + sweep * 0.68, 0.22, 0.98);
+      lvlR = clamp(0.62 + Math.sin(lanTick * 0.5) * 0.2, 0.36, 0.9);
+    }
+    if (isPinging) {
+      lvlL = Math.max(lvlL, 0.88);
+      lvlR = Math.max(lvlR, 0.84);
+    }
+
+    const stEl = lanStageEl.querySelector("[data-lan-status]");
+    const rttEl = lanStageEl.querySelector("[data-lan-rtt]");
+    const rateEl = lanStageEl.querySelector("[data-lan-rate]");
+    const logEl = lanStageEl.querySelector("[data-lan-log]");
+    const mL = lanStageEl.querySelector("[data-lan-meter='l']");
+    const mR = lanStageEl.querySelector("[data-lan-meter='r']");
+
+    if (stEl) stEl.textContent = isPinging ? "⚡ PING 0.9ms OK" : "● " + rttVal.toFixed(1) + "ms LAN";
+    if (rttEl) rttEl.textContent = rttStr;
+    if (rateEl) rateEl.textContent = spec.rate;
+    if (mL) mL.style.transform = "scaleX(" + lvlL.toFixed(3) + ")";
+    if (mR) mR.style.transform = "scaleX(" + lvlR.toFixed(3) + ")";
+    if (logEl) {
+      if (isPinging) {
+        logEl.textContent = en
+          ? "LOOPBACK OK · 0.9ms / 1.1ms / 1.0ms · Jitter 0.14ms · 0% Loss"
+          : "双机回环通过 · 0.9ms / 1.1ms / 1.0ms · 抖动 0.14ms · 零丢包";
+      } else {
+        logEl.textContent = en ? spec.en : spec.zh;
+      }
+    }
+  }
+
+  function setLanMode(mode) {
+    if (!lanStageEl || !LAN_MODES[mode]) return;
+    lanMode = mode;
+    lanPingUntil = 0;
+    lanStageEl.setAttribute("data-lan-active", mode);
+    lanStageEl.querySelectorAll("[data-lan-mode]").forEach((btn) => {
+      const on = btn.getAttribute("data-lan-mode") === mode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    renderLanDemo(false);
+  }
+
+  function triggerLanPing() {
+    if (!lanStageEl) return;
+    lanPingUntil = Date.now() + 2200;
+    const linkEl = lanStageEl.querySelector(".at-lan-link");
+    if (linkEl) {
+      linkEl.classList.remove("is-pinging");
+      void linkEl.offsetWidth;
+      linkEl.classList.add("is-pinging");
+    }
+    clearTimeout(lanPingTimer);
+    lanPingTimer = setTimeout(() => {
+      if (linkEl) linkEl.classList.remove("is-pinging");
+      renderLanDemo(false);
+    }, 2250);
+    renderLanDemo(true);
+  }
+
+  function syncLanRunning() {
+    const hudWrap = lanStageEl && lanStageEl.closest("[data-spot-hud]");
+    const visible = Boolean(lanStageEl && lanStageEl.isConnected && !lanStageEl.hidden && (!hudWrap || !hudWrap.hidden) && hudVisible && !document.hidden);
+    const stateEl = lanStageEl && lanStageEl.querySelector("[data-lan-sim-state]");
+
+    if (visible) {
+      if (stateEl) stateEl.textContent = reducedMotionMq.matches ? "● STATIC" : "● SIM LIVE";
+      if (!lanTimer && !reducedMotionMq.matches) {
+        lanTimer = setInterval(() => {
+          lanTick += 1;
+          renderLanDemo(false);
+        }, 380);
+      }
+      renderLanDemo(false);
+    } else {
+      if (stateEl) stateEl.textContent = "○ PAUSED";
+      if (lanTimer) {
+        clearInterval(lanTimer);
+        lanTimer = 0;
+      }
+      clearTimeout(lanPingTimer);
+      lanPingTimer = 0;
+      lanPingUntil = 0;
+      const linkEl = lanStageEl && lanStageEl.querySelector(".at-lan-link");
+      if (linkEl) linkEl.classList.remove("is-pinging");
+    }
+  }
+
+  // 4.2b Voice Dictation Local GPU ASR Live Demo
+  let dictStageEl = null;
+  let dictIdx = 0;
+  let dictCharPos = 0;
+  let dictPlaying = false;
+  let dictTimer = 0;
+  let dictTick = 0;
+
+  const DICT_SAMPLES = [
+    {
+      zh: "把 PerfLite-RS 的 32 线程负载条改成零拷贝更新，本地 CUDA 离线转写耗时 84ms。",
+      en: "Refactor PerfLite-RS 32-thread strips to zero-copy updates — local CUDA ASR in 84ms.",
+      ms: "GPU 84ms",
+    },
+    {
+      zh: "使用 WASAPI Process Loopback 隔离回声，Rust 单文件 .exe 在 Win11 稳定低延迟运行。",
+      en: "Isolate loopback echo via WASAPI Process Loopback; single Rust .exe runs smoothly on Win11.",
+      ms: "GPU 78ms",
+    },
+    {
+      zh: "开启 Silero VAD 自动感应，1.5ms UIA 焦点守卫避免误触，全程 100% 离线零云端。",
+      en: "Enable Silero VAD auto-sense with 1.5ms Win32 UIA focus guard — 100% offline, zero cloud.",
+      ms: "GPU 91ms",
+    },
+  ];
+
+  const DICT_IDLE_BARS = [
+    0.24, 0.42, 0.64, 0.36, 0.78, 0.54, 0.3, 0.86, 0.58, 0.4, 0.72, 0.92,
+    0.62, 0.44, 0.76, 0.48, 0.32, 0.68, 0.52, 0.38, 0.6, 0.34, 0.26, 0.2,
+  ];
+
+  function ensureDictBars() {
+    if (!dictStageEl) return [];
+    const host = dictStageEl.querySelector("[data-dict-bars]");
+    if (!host) return [];
+    if (host.children.length !== 24) {
+      host.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 24; i++) {
+        const bar = document.createElement("span");
+        bar.className = "at-dict-bar";
+        bar.style.transform = "scaleY(" + DICT_IDLE_BARS[i] + ")";
+        frag.appendChild(bar);
+      }
+      host.appendChild(frag);
+    }
+    return Array.from(host.children);
+  }
+
+  function applyDictIdleBars() {
+    const bars = ensureDictBars();
+    for (let i = 0; i < bars.length; i++) {
+      bars[i].style.transform = "scaleY(" + (DICT_IDLE_BARS[i] || 0.3) + ")";
+    }
+  }
+
+  function stopDictSimulation(completeText) {
+    if (dictTimer) {
+      clearInterval(dictTimer);
+      dictTimer = 0;
+    }
+    dictPlaying = false;
+    if (!dictStageEl || !dictStageEl.isConnected) return;
+    dictStageEl.classList.remove("is-recording");
+    const playBtn = dictStageEl.querySelector("[data-dict-play]");
+    if (playBtn) playBtn.classList.remove("is-active");
+    applyDictIdleBars();
+    if (completeText) {
+      const sample = DICT_SAMPLES[dictIdx % DICT_SAMPLES.length];
+      const textEl = dictStageEl.querySelector("[data-dict-text]");
+      const latEl = dictStageEl.querySelector("[data-dict-latency]");
+      if (textEl) textEl.textContent = isEn() ? sample.en : sample.zh;
+      if (latEl) latEl.textContent = sample.ms;
+    }
+  }
+
+  function startDictSimulation() {
+    if (!dictStageEl || !dictStageEl.isConnected) return;
+    stopDictSimulation(false);
+    dictIdx = (dictIdx + 1) % DICT_SAMPLES.length;
+    const sample = DICT_SAMPLES[dictIdx];
+    const fullText = isEn() ? sample.en : sample.zh;
+    const textEl = dictStageEl.querySelector("[data-dict-text]");
+    const latEl = dictStageEl.querySelector("[data-dict-latency]");
+
+    if (reducedMotionMq.matches) {
+      if (textEl) textEl.textContent = fullText;
+      if (latEl) latEl.textContent = sample.ms;
+      applyDictIdleBars();
+      return;
+    }
+
+    const bars = ensureDictBars();
+    dictPlaying = true;
+    dictCharPos = 0;
+    dictTick = 0;
+    dictStageEl.classList.add("is-recording");
+    const playBtn = dictStageEl.querySelector("[data-dict-play]");
+    if (playBtn) playBtn.classList.add("is-active");
+    if (textEl) textEl.textContent = "";
+    if (latEl) latEl.textContent = "REC · VAD ON";
+
+    const charsPerStep = isEn() ? 3 : 2;
+    dictTimer = setInterval(() => {
+      if (!dictStageEl || !dictStageEl.isConnected || dictStageEl.hidden || !hudVisible || document.hidden) {
+        stopDictSimulation(true);
+        return;
+      }
+      dictTick += 1;
+      dictCharPos = Math.min(fullText.length, dictCharPos + charsPerStep);
+      if (textEl) textEl.textContent = fullText.slice(0, dictCharPos);
+
+      for (let i = 0; i < bars.length; i++) {
+        const env = Math.sin(((i + 0.5) / bars.length) * Math.PI);
+        const wave = 0.22 + env * (0.45 + 0.35 * Math.abs(Math.sin(dictTick * 0.65 + i * 0.52)));
+        bars[i].style.transform = "scaleY(" + clamp(wave, 0.16, 1).toFixed(3) + ")";
+      }
+
+      if (dictCharPos >= fullText.length) {
+        stopDictSimulation(true);
+      }
+    }, 85);
+  }
+
+  // 4.2c Voice Action Router 3-Stage Local Pipeline
+  let routerStageEl = null;
+  let routerIdx = 0;
+  let routerTimers = [];
+
+  const ROUTER_PRESETS = [
+    {
+      asrZh: '"切到 Latte 亮色" · Fun-ASR 4ms',
+      asrEn: '"Switch to Latte" · Fun-ASR 4ms',
+      intent: 'fast_path → theme.switch(mode="latte") · 3ms',
+      exec: 'system_action(theme="latte") · 5ms',
+      ms: "12ms MATCH",
+    },
+    {
+      asrZh: '"播放下一首" · Fun-ASR 3ms',
+      asrEn: '"Play Next Track" · Fun-ASR 3ms',
+      intent: 'fast_path → media.control(op="next") · 2ms',
+      exec: 'media(action="next_track") · 4ms',
+      ms: "9ms MATCH",
+    },
+    {
+      asrZh: '"静音并锁屏" · Fun-ASR 4ms',
+      asrEn: '"Mute & Lock" · Fun-ASR 4ms',
+      intent: "fast_path → multi_tool[volume, system] · 4ms",
+      exec: 'volume(mute=true) + system_action("lock") · 6ms',
+      ms: "14ms MATCH",
+    },
+  ];
+
+  function clearRouterTimers() {
+    while (routerTimers.length) {
+      clearTimeout(routerTimers.pop());
+    }
+  }
+
+  function applyRouterPreset(idx, animate) {
+    if (!routerStageEl || !routerStageEl.isConnected) return;
+    clearRouterTimers();
+    routerIdx = ((idx % ROUTER_PRESETS.length) + ROUTER_PRESETS.length) % ROUTER_PRESETS.length;
+    const p = ROUTER_PRESETS[routerIdx];
+    const en = isEn();
+
+    routerStageEl.querySelectorAll("[data-router-preset]").forEach((btn) => {
+      const on = Number(btn.getAttribute("data-router-preset")) === routerIdx;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    const asrEl = routerStageEl.querySelector("[data-router-asr]");
+    const intEl = routerStageEl.querySelector("[data-router-intent]");
+    const exeEl = routerStageEl.querySelector("[data-router-exec]");
+    const okEl = routerStageEl.querySelector("[data-router-ok]");
+    const msEl = routerStageEl.querySelector("[data-router-ms]");
+    const stEl = routerStageEl.querySelector("[data-router-state]");
+    const steps = Array.from(routerStageEl.querySelectorAll("[data-router-step]"));
+
+    if (asrEl) asrEl.textContent = en ? p.asrEn : p.asrZh;
+    if (intEl) intEl.textContent = p.intent;
+    if (exeEl) exeEl.textContent = p.exec;
+
+    const finishInstant = () => {
+      steps.forEach((s) => {
+        s.classList.remove("is-active");
+        s.classList.add("is-done");
+      });
+      if (okEl) okEl.textContent = "[ OK ]";
+      if (msEl) msEl.textContent = p.ms;
+      if (stEl) stEl.textContent = "● PIPELINE OK";
+    };
+
+    if (!animate || reducedMotionMq.matches || document.hidden || routerStageEl.hidden) {
+      finishInstant();
+      return;
+    }
+
+    steps.forEach((s, i) => {
+      s.classList.remove("is-done", "is-active");
+      if (i === 0) s.classList.add("is-active");
+    });
+    if (okEl) okEl.textContent = "[ .. ]";
+    if (msEl) msEl.textContent = "ROUTING...";
+    if (stEl) stEl.textContent = "● 01 ASR";
+
+    routerTimers.push(
+      setTimeout(() => {
+        if (!routerStageEl || routerStageEl.hidden) return finishInstant();
+        if (steps[0]) {
+          steps[0].classList.remove("is-active");
+          steps[0].classList.add("is-done");
+        }
+        if (steps[1]) steps[1].classList.add("is-active");
+        if (stEl) stEl.textContent = "● 02 INTENT";
+      }, 210)
+    );
+
+    routerTimers.push(
+      setTimeout(() => {
+        if (!routerStageEl || routerStageEl.hidden) return finishInstant();
+        if (steps[1]) {
+          steps[1].classList.remove("is-active");
+          steps[1].classList.add("is-done");
+        }
+        if (steps[2]) steps[2].classList.add("is-active");
+        if (stEl) stEl.textContent = "● 03 EXEC";
+      }, 430)
+    );
+
+    routerTimers.push(setTimeout(finishInstant, 670));
+  }
+
+  function syncMiniDemosRunning() {
+    syncLanRunning();
+    const dictVisible = Boolean(dictStageEl && dictStageEl.isConnected && !dictStageEl.hidden && hudVisible && !document.hidden);
+    if (!dictVisible && dictPlaying) {
+      stopDictSimulation(true);
+    }
+    const routerVisible = Boolean(routerStageEl && routerStageEl.isConnected && !routerStageEl.hidden && hudVisible && !document.hidden);
+    if (!routerVisible && routerTimers.length) {
+      clearRouterTimers();
+      if (routerStageEl && routerStageEl.isConnected) {
+        applyRouterPreset(routerIdx, false);
+      }
+    }
+  }
+
+  function syncMiniDemosI18n() {
+    renderLanDemo(false);
+    if (dictStageEl && dictStageEl.isConnected && !dictPlaying) {
+      const sample = DICT_SAMPLES[dictIdx % DICT_SAMPLES.length];
+      const textEl = dictStageEl.querySelector("[data-dict-text]");
+      if (textEl) textEl.textContent = isEn() ? sample.en : sample.zh;
+    }
+    if (routerStageEl && routerStageEl.isConnected && !routerTimers.length) {
+      applyRouterPreset(routerIdx, false);
+    }
+  }
+
+  function mountMiniDemos() {
+    lanStageEl = document.querySelector("[data-demo-proj='lan-bridge']");
+    dictStageEl = document.querySelector("[data-demo-proj='voice-dictation']");
+    routerStageEl = document.querySelector("[data-demo-proj='voice-action-router']");
+
+    if (lanStageEl && !lanStageEl.dataset.atLanBound) {
+      lanStageEl.dataset.atLanBound = "1";
+      lanStageEl.addEventListener("click", (e) => {
+        const tab = e.target.closest("[data-lan-mode]");
+        if (tab) {
+          setLanMode(tab.getAttribute("data-lan-mode") || "audio");
+          return;
+        }
+        if (e.target.closest("[data-lan-ping]")) {
+          triggerLanPing();
+        }
+      });
+    }
+
+    if (dictStageEl && !dictStageEl.dataset.atDictBound) {
+      dictStageEl.dataset.atDictBound = "1";
+      ensureDictBars();
+      dictStageEl.addEventListener("click", (e) => {
+        if (e.target.closest("[data-dict-play]")) {
+          startDictSimulation();
+        }
+      });
+    }
+
+    if (routerStageEl && !routerStageEl.dataset.atRouterBound) {
+      routerStageEl.dataset.atRouterBound = "1";
+      routerStageEl.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-router-preset]");
+        if (chip) {
+          const idx = Number(chip.getAttribute("data-router-preset"));
+          if (Number.isFinite(idx)) applyRouterPreset(idx, true);
+        }
+      });
+    }
+
+    syncMiniDemosI18n();
+    syncMiniDemosRunning();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    syncHudRunning();
+    syncMiniDemosRunning();
+  });
   if ("MutationObserver" in window) {
     new MutationObserver(() => {
       renderHudDom();
@@ -922,11 +1400,12 @@
     const en = isEn();
     const projId = card.getAttribute("data-proj") || "";
     const isPerflite = projId === "perflite-rs";
+    const hasDemo = DEMO_PROJECTS.includes(projId);
     const accentRaw = (card.style.getPropertyValue("--card-accent") || "var(--pink)").trim();
 
     spot.dataset.activeProj = projId;
     spot.style.setProperty("--spot-accent", accentRaw);
-    spot.classList.toggle("has-hud", isPerflite);
+    spot.classList.toggle("has-hud", hasDemo);
 
     const idxStr = String(orbitActiveIdx + 1).padStart(2, "0") + " / " + String(orbitCards.length).padStart(2, "0");
     const mobileCnt = orbitStageEl && orbitStageEl.querySelector("[data-orbit-mobile-count]");
@@ -934,11 +1413,16 @@
 
     const badgeEl = spot.querySelector("[data-spot-badge]");
     if (badgeEl) {
-      const suffix = isPerflite
-        ? " · ★ FLAGSHIP · RUST SINGLE-EXE"
-        : en
-        ? " · ORBITAL ARTIFACT"
-        : " · 轨道造物详情";
+      let suffix = en ? " · ORBITAL ARTIFACT" : " · 轨道造物详情";
+      if (isPerflite) {
+        suffix = " · ★ FLAGSHIP · RUST SINGLE-EXE";
+      } else if (projId === "lan-bridge") {
+        suffix = en ? " · ★ LIVE DEMO · LAN P2P" : " · ★ 交互演示 · 双机局域网";
+      } else if (projId === "voice-dictation") {
+        suffix = en ? " · ★ LIVE DEMO · LOCAL CUDA" : " · ★ 交互演示 · 本地 GPU 听写";
+      } else if (projId === "voice-action-router") {
+        suffix = en ? " · ★ LIVE DEMO · AGENT ROUTER" : " · ★ 交互演示 · 本地指令路由";
+      }
       badgeEl.innerHTML = '<i class="flagship-dot"></i>' + idxStr + suffix;
     }
 
@@ -1017,8 +1501,12 @@
 
     const hudHost = spot.querySelector("[data-spot-hud]");
     if (hudHost) {
-      hudHost.hidden = !isPerflite;
+      hudHost.hidden = !hasDemo;
+      hudHost.querySelectorAll("[data-demo-proj]").forEach((stage) => {
+        stage.hidden = stage.getAttribute("data-demo-proj") !== projId;
+      });
       syncHudRunning();
+      syncMiniDemosRunning();
     }
   }
 
@@ -1227,7 +1715,7 @@
               return;
             }
             const t = e.target;
-            if (t && t.closest && t.closest("button, a, input, textarea, select, .perflite-hud-stage")) {
+            if (t && t.closest && t.closest("button, a, input, textarea, select, .perflite-hud-stage, .at-demo-stage")) {
               swipeActive = false;
               return;
             }
@@ -1285,6 +1773,309 @@
 
     syncProjectSpotlight();
     scheduleOrbitTethers();
+
+    if (pendingSelectProjId && Date.now() - pendingSelectProjTs < 4000) {
+      const queued = pendingSelectProjId;
+      pendingSelectProjId = "";
+      pendingSelectProjTs = 0;
+      selectProject(queued);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     4.6. Public Project Selector API (window.CxestyDepth.selectProject)
+     ------------------------------------------------------------------------ */
+  const PROJ_ALIASES = {
+    "lighttranslate-android": "light-translate-android",
+    "lighttranslate-desktop": "light-translate",
+    "perflite-python": "perflite-py",
+    perflite: "perflite-py",
+    "catppuccin-perf-monitor": "perflite-py",
+  };
+  let pendingSelectProjId = "";
+  let pendingSelectProjTs = 0;
+
+  function selectProject(projId) {
+    if (!projId) return false;
+    const raw = String(projId).trim().toLowerCase();
+    const canonical = PROJ_ALIASES[raw] || raw;
+    if (!orbitCards.length) {
+      orbitStageEl = document.querySelector("#projects .proj-orbit-stage");
+      const arcEl = orbitStageEl && orbitStageEl.querySelector(".proj-orbit-arc");
+      orbitCards = arcEl ? Array.from(arcEl.querySelectorAll(".project-card")) : [];
+    }
+    if (!orbitCards.length) {
+      pendingSelectProjId = canonical;
+      pendingSelectProjTs = Date.now();
+      return false;
+    }
+    let idx = orbitCards.findIndex((c) => (c.getAttribute("data-proj") || "").toLowerCase() === canonical);
+    if (idx < 0) {
+      idx = orbitCards.findIndex((c) => {
+        const repoEl = c.querySelector(".project-repo");
+        const repo = repoEl ? repoEl.textContent.trim().toLowerCase() : "";
+        return repo === canonical || repo.endsWith("/" + canonical);
+      });
+    }
+    if (idx < 0) return false;
+
+    selectOrbitProject(idx, true);
+    loadAndMountAscii();
+    const projectsSec = document.getElementById("projects");
+    if (projectsSec && typeof projectsSec.scrollIntoView === "function") {
+      projectsSec.scrollIntoView({ behavior: reducedMotionMq.matches ? "auto" : "smooth", block: "start" });
+    }
+    return true;
+  }
+
+  /* ------------------------------------------------------------------------
+     4.7. Article 1px Reading Progress Bar + Auto-Generated Sticky TOC & ScrollSpy
+     ------------------------------------------------------------------------ */
+  let articleProgressEl = null;
+  let articleProgressBarEl = null;
+  let articleTocEl = null;
+  let articleTocHost = null;
+  let articleTocPctEl = null;
+  let articleHeadings = [];
+  let articleTocLinks = [];
+  let articleHeadingIo = null;
+  let articleProgressRaf = 0;
+  let articleScrollBound = false;
+
+  function setActiveTocId(activeId) {
+    for (let i = 0; i < articleTocLinks.length; i++) {
+      const link = articleTocLinks[i];
+      const on = link.dataset.tocTarget === activeId;
+      link.classList.toggle("is-active", on);
+      if (on) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+
+  function updateArticleReadingProgress() {
+    articleProgressRaf = 0;
+    if (!articleProgressBarEl || !articleProgressBarEl.isConnected) return;
+    const docEl = document.documentElement;
+    const scrollTop = window.scrollY || docEl.scrollTop || 0;
+    const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+    const ratio = maxScroll > 0 ? clamp(scrollTop / maxScroll, 0, 1) : 0;
+
+    articleProgressBarEl.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    if (articleTocPctEl && articleTocPctEl.isConnected) {
+      articleTocPctEl.textContent = Math.round(ratio * 100) + "%";
+    }
+
+    if (articleHeadings.length && articleTocLinks.length) {
+      let activeId = articleHeadings[0].id;
+      if (maxScroll > 0 && scrollTop >= maxScroll - 8) {
+        activeId = articleHeadings[articleHeadings.length - 1].id;
+      } else {
+        for (let i = 0; i < articleHeadings.length; i++) {
+          const rect = articleHeadings[i].getBoundingClientRect();
+          if (rect.top <= 128) {
+            activeId = articleHeadings[i].id;
+          } else {
+            break;
+          }
+        }
+      }
+      setActiveTocId(activeId);
+    }
+  }
+
+  function scheduleArticleReadingUpdate() {
+    if (!articleProgressRaf) {
+      articleProgressRaf = requestAnimationFrame(updateArticleReadingProgress);
+    }
+  }
+
+  function teardownArticleReadingUi() {
+    if (articleProgressRaf) {
+      cancelAnimationFrame(articleProgressRaf);
+      articleProgressRaf = 0;
+    }
+    if (articleScrollBound) {
+      window.removeEventListener("scroll", scheduleArticleReadingUpdate);
+      window.removeEventListener("resize", scheduleArticleReadingUpdate);
+      articleScrollBound = false;
+    }
+    if (articleHeadingIo) {
+      articleHeadingIo.disconnect();
+      articleHeadingIo = null;
+    }
+    if (articleProgressEl) {
+      articleProgressEl.remove();
+      articleProgressEl = null;
+    }
+    const staleBar = document.getElementById("at-read-progress");
+    if (staleBar) staleBar.remove();
+    articleProgressBarEl = null;
+
+    if (articleTocEl) {
+      articleTocEl.remove();
+      articleTocEl = null;
+    }
+    const staleToc = document.getElementById("at-article-toc");
+    if (staleToc) staleToc.remove();
+    if (articleTocHost) {
+      articleTocHost.classList.remove("has-at-toc");
+      articleTocHost = null;
+    }
+    document.querySelectorAll(".has-at-toc").forEach((el) => el.classList.remove("has-at-toc"));
+    articleTocPctEl = null;
+    articleHeadings = [];
+    articleTocLinks = [];
+  }
+
+  function makeHeadingId(heading, idx, usedIds) {
+    const existing = (heading.getAttribute("id") || "").trim();
+    if (existing && !usedIds.has(existing)) return existing;
+    const asciiSlug = (heading.textContent || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 32);
+    const base = asciiSlug ? "sec-" + (idx + 1) + "-" + asciiSlug : "sec-" + (idx + 1);
+    let candidate = base;
+    let n = 2;
+    while (usedIds.has(candidate) || (document.getElementById(candidate) && document.getElementById(candidate) !== heading)) {
+      candidate = base + "-" + n++;
+    }
+    return candidate;
+  }
+
+  function mountArticleReadingUi() {
+    teardownArticleReadingUi();
+
+    const bodyEl = getArticleBodyEl();
+    if (!bodyEl || !document.body) return;
+
+    // 1. Mount top 1px reading progress bar
+    const prog = document.createElement("div");
+    prog.id = "at-read-progress";
+    prog.className = "at-read-progress";
+    prog.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("span");
+    bar.className = "at-read-progress-bar";
+    bar.style.transform = "scaleX(0)";
+    prog.appendChild(bar);
+    document.body.appendChild(prog);
+    articleProgressEl = prog;
+    articleProgressBarEl = bar;
+
+    // 2. Scan h2, h3 inside article body; mount sticky/collapsible TOC when >= 2 headings
+    const headings = Array.from(bodyEl.querySelectorAll("h2, h3")).filter((h) => (h.textContent || "").trim().length > 0);
+    if (headings.length >= 2) {
+      const usedIds = new Set();
+      headings.forEach((h, idx) => {
+        const id = makeHeadingId(h, idx, usedIds);
+        h.id = id;
+        usedIds.add(id);
+      });
+      articleHeadings = headings;
+
+      const host = bodyEl.closest(".article-shell") || bodyEl.closest("main.article-wrap") || bodyEl.parentElement;
+      if (host) {
+        host.classList.add("has-at-toc");
+        articleTocHost = host;
+
+        const en = isEn();
+        const tocTitleText = en ? "On This Page" : "文章目录";
+        const nav = document.createElement("nav");
+        nav.id = "at-article-toc";
+        nav.className = "at-article-toc";
+        nav.setAttribute("aria-label", tocTitleText);
+
+        const headBtn = document.createElement("button");
+        headBtn.type = "button";
+        headBtn.className = "at-toc-head";
+        headBtn.setAttribute("aria-expanded", "false");
+        headBtn.setAttribute("aria-controls", "at-toc-list");
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "at-toc-title";
+        titleSpan.setAttribute("data-at-toc-title", "");
+        titleSpan.textContent = tocTitleText;
+
+        const pctSpan = document.createElement("span");
+        pctSpan.className = "at-toc-pct";
+        pctSpan.setAttribute("data-at-toc-pct", "");
+        pctSpan.textContent = "0%";
+
+        headBtn.appendChild(titleSpan);
+        headBtn.appendChild(pctSpan);
+
+        const list = document.createElement("ol");
+        list.id = "at-toc-list";
+        list.className = "at-toc-list";
+
+        const links = [];
+        headings.forEach((h, idx) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.className = "at-toc-link" + (idx === 0 ? " is-active" : "");
+          a.setAttribute("data-toc-level", h.tagName === "H3" ? "3" : "2");
+          a.dataset.tocTarget = h.id;
+          a.href = "#" + h.id;
+          a.textContent = (h.textContent || "").trim();
+          if (idx === 0) a.setAttribute("aria-current", "location");
+          li.appendChild(a);
+          list.appendChild(li);
+          links.push(a);
+        });
+
+        headBtn.addEventListener("click", () => {
+          const open = nav.classList.toggle("is-open");
+          headBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+
+        list.addEventListener("click", (e) => {
+          const a = e.target.closest(".at-toc-link");
+          if (!a) return;
+          e.preventDefault();
+          const targetId = a.dataset.tocTarget || "";
+          const targetEl = targetId ? document.getElementById(targetId) : null;
+          if (targetEl) {
+            const top = targetEl.getBoundingClientRect().top + window.scrollY - 82;
+            window.scrollTo({
+              top: Math.max(0, top),
+              behavior: reducedMotionMq.matches ? "auto" : "smooth",
+            });
+            setActiveTocId(targetId);
+          }
+          nav.classList.remove("is-open");
+          headBtn.setAttribute("aria-expanded", "false");
+        });
+
+        nav.appendChild(headBtn);
+        nav.appendChild(list);
+
+        const crumb = host.querySelector(":scope > .breadcrumb");
+        if (crumb) {
+          crumb.insertAdjacentElement("afterend", nav);
+        } else {
+          host.insertBefore(nav, host.firstChild);
+        }
+
+        articleTocEl = nav;
+        articleTocPctEl = pctSpan;
+        articleTocLinks = links;
+
+        if ("IntersectionObserver" in window) {
+          articleHeadingIo = new IntersectionObserver(scheduleArticleReadingUpdate, {
+            rootMargin: "-64px 0px -65% 0px",
+            threshold: [0, 1],
+          });
+          headings.forEach((h) => articleHeadingIo.observe(h));
+        }
+      }
+    }
+
+    window.addEventListener("scroll", scheduleArticleReadingUpdate, { passive: true });
+    window.addEventListener("resize", scheduleArticleReadingUpdate, { passive: true });
+    articleScrollBound = true;
+    updateArticleReadingProgress();
   }
 
   /* ------------------------------------------------------------------------
@@ -1645,10 +2436,12 @@
   function syncPage() {
     ensureDepthClasses();
     mountTermMoreToggle();
+    mountPerfLiteHud();
+    mountMiniDemos();
     mountProjectOrbit();
+    mountArticleReadingUi();
     syncV45I18n();
     bindMaterialInteractions();
-    mountPerfLiteHud();
     mountAsciiStage();
     setupScrollReveals();
     ensureDeckRail();
@@ -1656,17 +2449,28 @@
 
   syncPage();
   window.addEventListener("cxesty:page-ready", syncPage);
-  window.addEventListener("cxesty:lang-change", syncV45I18n);
+  window.addEventListener("cxesty:lang-change", () => {
+    syncV45I18n();
+    if (getArticleBodyEl()) {
+      mountArticleReadingUi();
+    }
+  });
   if (typeof reducedMotionMq.addEventListener === "function") {
     reducedMotionMq.addEventListener("change", () => {
       ensureDepthClasses();
       syncHudRunning();
+      syncMiniDemosRunning();
     });
   }
+
+  window.CxestyDepth = {
+    selectProject,
+  };
 
   window.CxestyDepthV45 = {
     syncPage,
     setHudMode,
     selectOrbitProject,
+    selectProject,
   };
 })();

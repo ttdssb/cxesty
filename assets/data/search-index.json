@@ -1,227 +1,29 @@
-[
-  {
-    "id": "post-subjectivity-and-negentropy",
-    "type": "post",
-    "titleZh": "主体性的光辉：在热寂中逆熵而行",
-    "titleEn": "The Radiance of Subjectivity: Going Negentropic Against Heat Death",
-    "url": "posts/subjectivity-and-negentropy/",
-    "tags": ["#主体性", "#逆熵", "#思考", "#随笔", "subjectivity", "negentropy", "philosophy"],
-    "text": "2026-12-01 人生不只是一条路线，它有很多的分支，甚至不是一个平面。摒弃掉外部的规训，我们甚至连一个能精准描绘我们的形容词都没有。人生的路径不是静止的，可以是动态的。靠外部的目标只会让我们心力憔悴，当我们开始觉察、涌现对生命的思考，我们有了主体性，用认知构建自己的价值观和逻辑，纵使为外部压力所妥协，那颗种子依然埋在内心之中。靠自己做一些事比如减肥从 180 到 130 斤，那种由内向外的自豪不是外部规训，而是主体性的光辉。我思故我在。即使我的意识消亡，我在此刻的化学反应也是客观世界发生的；我的力量尽管很小，但仍能在热寂中逆熵而行。Subjectivity, negentropy, heat death, cogito ergo sum, shedding external discipline, dynamic life paths, inner pride."
-  },
-  {
-    "id": "post-my-first-post",
-    "type": "post",
-    "titleZh": "My First Post · 第一条喵星广播",
-    "titleEn": "My First Post · First Feline Signal",
-    "url": "posts/my-first-post/",
-    "tags": ["#meow", "post", "broadcast", "喵"],
-    "text": "2026-07-25 My First Post 喵喵喵喵喵 轨道空间站的第一条喵星测试广播信号。点击发射喵星爱心与像素流星。The very first feline test broadcast from CXESTY ON TOP Orbital Station."
-  },
-  {
-    "id": "post-beyond-and-alienation",
-    "type": "post",
-    "titleZh": "超越、退化与语言的重力：谈异化与理想主义",
-    "titleEn": "Beyond, Regression & the Gravity of Language: On Alienation and Idealism",
-    "url": "posts/beyond-and-alienation/",
-    "tags": ["#思考", "#异化", "#毕业季", "philosophy", "idealism"],
-    "text": "2026-06-12 人在社会中不可避免地遭到异化，理想主义者分化出两种形式：一是 beyond 超越，在建制中扩大自由、像甘地非暴力不合作般反抗规训实现自我；二是 back and depression，向未分化婴儿状态的全能感退化与抑郁。从实在界进入象征界，人类无法像三体人用脑电波交流，学会语言后感觉坍缩为苹果等符号既是创伤也是必经之路。正是语言的重力与异化，让空中阁楼般的幻想落地为脚踏实地的作品与马拉松。毕业快乐。Alienation, idealism, transcendence, regression, Symbolic vs Real, gravity of language grounding castles in the sky."
-  },
-  {
-    "id": "post-first-ray-and-anchor",
-    "type": "post",
-    "titleZh": "第一缕阳光与锚点",
-    "titleEn": "The First Ray of Sunlight & Anchors",
-    "url": "posts/first-ray-and-anchor/",
-    "tags": ["#随笔", "#思考", "#锚点", "philosophy", "anchors"],
-    "text": "2026-05-28 清晨的第一缕阳光在冬季觉得温暖，在夏季感觉燥热。明明什么都没变，只是环境改变就让想法改变。我们的感受从来不是对事物本身的直接反应，而是对关系的反应。幸福感很大程度上源于对比，经过漫长寒夜曙光是希望，夏夜后同样光芒成为侵扰。世间很多烦恼并非事情本身有多糟，而是锚点发生了变化。让我难受的究竟是这个事情，还是所处的环境？First ray of morning sunlight, winter warmth vs summer heat, feelings react to relationships and contrast, shifting anchor points."
-  },
-  {
-    "id": "post-school-and-conformity",
-    "type": "post",
-    "titleZh": "学校教育、从众与“我是谁”",
-    "titleEn": "Schooling, Conformity & \"Who Is You?\"",
-    "url": "posts/school-and-conformity/",
-    "tags": ["#随笔", "#反思", "#教育", "conformity", "identity"],
-    "text": "2025-05-02 早期随笔。讨论长期服从性教育与内化焦虑、抑郁、社恐等心理负担；学校除了知识外反复强化的课程是从众与集体表演。作文沦为套模板、好词好句与强行升华而非真实情感交流，阅读理解强求唯一标准答案。握住旧价值观会带来人生地图与安全感，抛弃固有路径后会重新面对核心追问：who is you? 审视单一标尺、倾听不同声音同样重要。Exam-driven schooling, obedience, conformity, standardized essays and reading comprehension, standard answers, life map, questioning who is you."
-  },
-  {
-    "id": "proj-perflite-rs",
-    "type": "project",
-    "titleZh": "PerfLite-RS · Rust 原生性能监视器",
-    "titleEn": "PerfLite-RS · Native Rust Telemetry Monitor",
-    "url": "#projects",
-    "tags": ["Rust", "egui", "Win11", "NVML", "PDH", "14 UI Modes"],
-    "text": "ttdssb/perflite-rs 纯 Rust eframe egui 单文件便携 .exe Windows 10/11 性能监视器，无需 Python 运行时。内置 14 套可切换 UI（4 套 Pro Minimal Dense Spec/Ledger/Rail/TTY + 4 套 Ultra-Minimal Ribbon/Swiss/Rings/Pulse + 6 套 Classic 含太空站像素 CRT 与可摸头萌猫灵动岛 Kitty Dynamic Island）、8 套主题与中英实时切换；零管理员权限直读 P/E 混合架构 CPU、双显卡 NVML/PDH、NVMe IOPS 与电池状态，支持 8 边矢量缩放与鼠标穿透。Native Rust portable telemetry monitor with 14 UI modes, 8 themes, click-through overlay."
-  },
-  {
-    "id": "proj-lan-bridge",
-    "type": "project",
-    "titleZh": "LanBridge · 双机局域网音麦与文件桥",
-    "titleEn": "LanBridge · Dual-Windows LAN Audio & File Bridge",
-    "url": "#projects",
-    "tags": ["Rust", "WASAPI", "LAN", "P2P", "Audio", "Clipboard"],
-    "text": "ttdssb/lan-bridge 单文件便携 .exe 100% 私有局域网 P2P 双机互联工具（零云端）。基于 Win32 WASAPI Process Loopback 实现无回声双向系统音频串流（UDP 48kHz 16-bit PCM），Shared Mode + VB-Cable 实现一支麦供双机使用；内置 4 通道独立增益（0%–200%）、60fps VU 表、15ms/30ms/60ms 抖动缓冲档位与 TCP 拖拽递归传文件/剪贴板同步。Dual-Windows private-LAN P2P audio, shared mic, and recursive file/clipboard bridge."
-  },
-  {
-    "id": "proj-voice-dictation",
-    "type": "project",
-    "titleZh": "Voice Dictation · 本地 GPU AI 语音输入",
-    "titleEn": "Voice Dictation · Local GPU AI Dictation",
-    "url": "#projects",
-    "tags": ["Python", "CUDA", "ASR", "Fun-ASR", "Whisper", "Silero VAD"],
-    "text": "ttdssb/voice-dictation 100% 离线本地 NVIDIA CUDA GPU AI 语音输入听写工具（Win10/11，推荐 8GB VRAM）。内置 Fun-ASR-Nano (~350ms 亚秒级) / Qwen3-ASR-1.7B / faster-whisper 三引擎，支持按住说话 Push-to-Talk (Right Alt) 与 Silero VAD 自动感应 (F9, 350ms pre-roll)；~1.5ms Win32 UIA 输入焦点防误触、不抢焦磨砂黑曜石 HUD (WS_EX_NOACTIVATE)、OpenCC 繁简转换与无损剪贴板恢复。100% offline local GPU speech-to-text dictation with Silero VAD and Win32 UIA focus guard."
-  },
-  {
-    "id": "proj-voice-action-router",
-    "type": "project",
-    "titleZh": "Voice Action Router · 语音指令路由器",
-    "titleEn": "Voice Action Router · Post-STT Desktop & Agent Router",
-    "url": "#projects",
-    "tags": ["Python", "Agent", "Voice Router", "Vibe Coding", "Function Calling"],
-    "text": "ttdssb/voice-action-router 零耦合后置语音动作路由守护进程（127.0.0.1:18765，离线时静默透传）。采用 <10ms 本地确定性快路径（ASR 同音字规整 + 开始菜单模糊应用匹配）叠加 OpenAI 兼容多工具 LLM 兜底（Gemini/DeepSeek/Qwen/OpenAI）；内置 7 项原子 Windows 工具（send_to_agent、media_control、volume_control、launch_app、window_control、open_web、system_action）与 Vibe Coding Agent 桥接（Antigravity / Cursor / VS Code / Windsurf），完美搭配 voice-dictation。Zero-coupling post-STT voice command router with 7 atomic Windows tools and Vibe Coding Agent bridge."
-  },
-  {
-    "id": "proj-perflite",
-    "type": "project",
-    "titleZh": "PerfLite (Python) · Catppuccin Macchiato 性能监视器",
-    "titleEn": "PerfLite (Python) · Catppuccin Macchiato Classic Monitor",
-    "url": "#projects",
-    "tags": ["Python", "PySide6", "Win11", "Catppuccin", "NVML", "PDH"],
-    "text": "ttdssb/catppuccin-perf-monitor 经典 PySide6 初代 6-UI 版本（对应 Rust 重写版 PerfLite-RS）：轻量级 Windows 11 桌面全量性能监视器，内置 6 套差异化 UI 一键切换：Macchiato 全能侧栏、太空站像素 CRT、VS Code 樱花粉抽屉、霓虹环形仪表舱、战术角标 HUD、可摸头冒爱心的萌猫灵动岛 Kitty Dynamic Island。零管理员权限直读 P/E 混合架构、双显卡 NVML、Win32 PDH、磁盘 IOPS 与电池状态，支持 DWM 原生圆角拖动。Classic PySide6 Win11 telemetry monitor with 6 UI modes."
-  },
-  {
-    "id": "proj-galaxy-portal",
-    "type": "project",
-    "titleZh": "星门 · Galaxy Portal (三星 One UI 传送门)",
-    "titleEn": "Galaxy Portal · Samsung One UI Edge Panel",
-    "url": "#projects",
-    "tags": ["Kotlin", "Android", "One UI", "OCR", "Offline"],
-    "text": "ttdssb/galaxy-portal 专为三星 One UI 打造的小米传送门复刻版（免 Root，Android 11+）。融合无障碍视图树 Accessibility 与纯离线 ML Kit OCR，支持 Big Bang 炸词分词、提图识图与零悬浮窗三星侧屏面板 Edge Panel 触发。Rootless Samsung One UI text tokenization, image extraction, and offline OCR utility."
-  },
-  {
-    "id": "proj-light-translate-android",
-    "type": "project",
-    "titleZh": "轻译 Android 版 · LightTranslate Android",
-    "titleEn": "LightTranslate Android · On-Device Edge AI Translator",
-    "url": "#projects",
-    "tags": ["Kotlin", "Edge AI", "ONNX", "HY-MT", "Offline"],
-    "text": "ttdssb/light-translate-android 100% 脱离谷歌服务（零 GMS）的纯本地离线翻译 App：支持腾讯混元 HY-MT1.5-1.8B 端侧大模型与 Opus-MT ONNX Runtime 极速双引擎，直译 33+ 语种，支持系统划词翻译，默认走 hf-mirror 国内镜像源按需下载。100% GMS-free offline Android translator powered by HY-MT 1.8B LLM and Opus-MT ONNX."
-  },
-  {
-    "id": "proj-light-translate-desktop",
-    "type": "project",
-    "titleZh": "轻译桌面版 · LightTranslate Desktop",
-    "titleEn": "LightTranslate Desktop · Offline Windows Translator",
-    "url": "#projects",
-    "tags": ["Python", "PySide6", "Qt6", "Ollama", "RapidOCR"],
-    "text": "ttdssb/light-translate 主打轻与快的 Windows 100% 断网可用离线桌面翻译软件：Argos 30ms 极速离线 NMT 引擎 + 本地 Ollama Qwen 大模型双切换，支持零剪贴板干扰划词翻译与 RapidOCR 截屏原位译图。PySide6 Qt6 minimal Windows offline translator with clipboard-safe selection and screenshot OCR."
-  },
-  {
-    "id": "proj-dotfiles",
-    "type": "project",
-    "titleZh": "Win11 Catppuccin Dotfiles 终端与桌面配置",
-    "titleEn": "Win11 Catppuccin Macchiato Dotfiles & Rice",
-    "url": "#projects",
-    "tags": ["PowerShell", "Catppuccin", "omfetch", "VS Code", "Rice"],
-    "text": "ttdssb/dotfiles 一套完整的 Windows 11 Catppuccin Macchiato 终端与编辑器美化配置：含自写 ASCII 小猫 omfetch、渐变 PowerShell Prompt、JetBrainsMono NF 连字字体、亚克力 Windows Terminal、Space Cabin 像素太空舱壁纸与 VS Code 樱花粉 #F5C2E7 深度配色。Complete Win11 Catppuccin rice with PowerMode and vscode-pets."
-  },
-  {
-    "id": "memo-05",
-    "type": "memo",
-    "titleZh": "轨道碎片 #05 · 像素画板接入太空舱窗外",
-    "titleEn": "Orbital Memo #05 · 16x16 Pixel Painter & Space Window",
-    "url": "posts/#memos-wall-slot",
-    "tags": ["#station", "memo", "pixel"],
-    "text": "2026-12-14 把 16x16 像素画板直接接进了太空舱窗外图层，顺手把网站图标也换成了故障艺术封面。半夜折腾完看自己画的小猫飘过星窗，挺解压的。Wired the 16x16 pixel painter straight into the space cabin outer window layer and swapped in the glitch artwork favicon."
-  },
-  {
-    "id": "memo-04",
-    "type": "memo",
-    "titleZh": "轨道碎片 #04 · 让不同 AI 互相挑错",
-    "titleEn": "Orbital Memo #04 · Multi-AI Cross-Examination",
-    "url": "posts/#memos-wall-slot",
-    "tags": ["#ai", "memo", "Neon", "Claude", "DeepSeek"],
-    "text": "2026-12-12 让不同 AI 互相挑代码和观点的毛病真的很好玩——嘴硬的负责挑硬伤，温和的负责补边界，最后做裁判的还是自己。Having different AIs review each other's code and arguments is genuinely fun; the blunt one catches real flaws, the calm one checks blind spots, and I remain the final judge."
-  },
-  {
-    "id": "memo-03",
-    "type": "memo",
-    "titleZh": "轨道碎片 #03 · 去掉黑胶中心钉与 PJAX 不断流",
-    "titleEn": "Orbital Memo #03 · Clean Vinyl Disc & PJAX Continuity",
-    "url": "posts/#memos-wall-slot",
-    "tags": ["#craft", "memo", "vinyl", "PJAX"],
-    "text": "2026-12-08 把黑胶唱片机中央那个突兀的大钉子去掉、顺手用 PJAX 让切页音乐不断流之后，整个站突然有了真的住着人的感觉。Removed the awkward center spindle nail from the vinyl cover and added PJAX so music never drops across pages."
-  },
-  {
-    "id": "memo-02",
-    "type": "memo",
-    "titleZh": "轨道碎片 #02 · 白天想大问题，凌晨听歌撸猫",
-    "titleEn": "Orbital Memo #02 · Heavy Questions for Daylight",
-    "url": "posts/#memos-wall-slot",
-    "tags": ["#thought", "memo", "midnight"],
-    "text": "2026-12-05 大问题留给白天晒完太阳再想，凌晨的大脑只适合听歌、撸猫和写点无关痛痒的小玩具。Save heavy questions for daylight after seeing the sun; a post-midnight brain is best reserved for vinyl tracks, pixel cats, and small harmless toys."
-  },
-  {
-    "id": "memo-01",
-    "type": "memo",
-    "titleZh": "轨道碎片 #01 · NOPLAN 的真正含义",
-    "titleEn": "Orbital Memo #01 · What NOPLAN Actually Means",
-    "url": "posts/#memos-wall-slot",
-    "tags": ["#noplan", "memo", "shipping"],
-    "text": "2026-11-28 NOPLAN 不是什么都不做，而是不等一份十页计划书，先把能跑起来的 0.1 版本搓出来再说。NOPLAN does not mean doing nothing; it means skipping the ten-page roadmap and shipping a working v0.1 first."
-  },
-  {
-    "id": "miu-profile",
-    "type": "miu",
-    "titleZh": "未寻 / Miu-3250 · SECTOR 3-250 网核档案舱",
-    "titleEn": "Weixun / Miu-3250 · SECTOR 3-250 Webcore Cabin",
-    "url": "miu/",
-    "tags": ["Miu-3250", "SECTOR 3-250", "OC", "pixel", "CH-250"],
-    "text": "驻留在 CX-ORBITAL 扇区 3-250 的手点低像素二次元元宇宙观测者（250 KB，160 cm，v4.1 定稿精灵）。Oversize 实验室白大褂 #EAEAF0、雾薰衣草紫衬衫 #C6A0F6、黑领带与 3-250 领带夹、高腰深炭黑 JK 百褶裙、樱花粉 8-bit 像素猫发卡 #F5C2E7、左颊荧光洋红显存坏点 #FF18B8、NOPLAN 低电量徽章与复古磁带机 Odiokasetto De Saisei。伴生体 8-bit 白色像素小猫 Catppuccin Kitty。支持左下角看板娘、CH-250 终端与窗外零重力飘游。"
-  },
-  {
-    "id": "miu-bands",
-    "type": "miu",
-    "titleZh": "未寻角色设定圣经 · 四重心理波段与立绘画廊",
-    "titleEn": "Miu-3250 OC Bible · 4 Psychological Bands & Art Gallery",
-    "url": "miu/#miu-dossier",
-    "tags": ["Miu-3250", "Anhedonia", "Derealization", "4th Wall", "Gallery"],
-    "text": "未寻四重心理波段示波器：平线 Flatline 快感缺失 Anhedonia、断频 Overclock Glitch 双相极性与混合态、解离 Derealization 现实解体与灰白透明棋盘格图层、第四面墙 4th Wall 过度理智化与防卫性喵。立绘画廊收录 6 幅概念设定：v3.5 Master Anchor 正比定稿、01 Key Visual 轨道主视觉、02 Character Sheet 三视图、v4.0 Chibi Main Sheet、03 Expressions 表情差分、v4.1 Hand-Pixeled 4-Styles 手点低像素四风格对照。"
-  },
-  {
-    "id": "page-about",
-    "type": "page",
-    "titleZh": "关于我 · About Cxesty (AI 三重视角与技术栈)",
-    "titleEn": "About Cxesty · 3 AI Lenses & Tech Stack",
-    "url": "about/",
-    "tags": ["About", "INTP", "NOPLAN", "Rust", "CUDA", "Neon", "Claude", "DeepSeek"],
-    "text": "你好！我是 TTDSSB / Cxesty，INTP、NOPLAN、UTC+8 Beijing。技术栈涵盖 Rust / egui / WASAPI 原生桌面工具、Local Voice AI / CUDA 本地语音与 Agent 路由、Python / PySide6 桌面工具、Kotlin / Android One UI 离线 AI 应用、C / STM32 嵌入式、On-Device AI / ONNX / OCR、PowerShell Windows Rice 与 Pixel Canvas Web 开发。包含 Neon 外部侧写、Claude 深度侧写与 DeepSeek 工程画像三重视角（隐私内容已脱敏过滤），以及 Catppuccin Macchiato、JetBrainsMono NF、PowerMode、vscode-pets 完整桌面配置。"
-  },
-  {
-    "id": "page-guestbook",
-    "type": "page",
-    "titleZh": "轨道留言板 · Orbital Guestbook Signal Wall",
-    "titleEn": "Orbital Guestbook · Signal Wall",
-    "url": "guestbook/",
-    "tags": ["Guestbook", "GitHub Issues", "留言板", "Signal"],
-    "text": "CXESTY ON TOP 轨道留言板，欢迎留下星际坐标、听完黑胶 Odiokasetto De Saisei 的感受、对随笔的看法或单纯喵一声。支持 GitHub Issues 公开同步留言（全站访客可见）与免登录本地便签 Local Sticky Note，提供路过打卡、喵一声、聊聊想法、听黑胶、催更项目五种信号情绪标签。"
-  },
-  {
-    "id": "page-station",
-    "type": "page",
-    "titleZh": "CXESTY ON TOP · Catppuccin 轨道空间站首页",
-    "titleEn": "CXESTY ON TOP · Catppuccin Orbital Station Home",
-    "url": "",
-    "tags": ["Home", "Terminal", "Vinyl", "Orbital Lab", "PWA", "VFS"],
-    "text": "Catppuccin Macchiato 终端美学与太空舱像素宇宙个人站。内置交互式 catppuccin-shell 模拟终端（含虚拟文件系统 VFS、omfetch、彩蛋雷达）、零境外 CDN 离线优先 PWA、黑胶唱片机与 0-KB 深夜白噪音混音器、Orbital Lab 六大互动玩具（像素画板、五声音阶太空琴、三模型辩论、宇宙遥测、盲盒电台、WebOS 浮窗）、太空舱放映室 Bilibili BV1H1N76PEPv、轨道弹幕街机 Arcade、16 步编曲机 Sequencer、知识星图 Graph 与 3D 昼夜地球仪 Globe。"
-  },
-  {
-    "id": "page-posts",
-    "type": "page",
-    "titleZh": "全部日志与轨道碎片归档 · Posts & Memos",
-    "titleEn": "All Transmissions & Orbital Memos Archive",
-    "url": "posts/",
-    "tags": ["Posts", "Essays", "RSS", "Memos", "Archive"],
-    "text": "CXESTY ON TOP 全部已发布随笔与日志归档（共 5 篇）及轨道碎片随手记时间轴，支持标签筛选、阅读进度条、字数统计、代码块一键复制、知识星图跳转与 RSS 订阅。Archive of all 5 essays, Orbital Memos micro-timeline, RSS feed, and knowledge constellation."
-  }
-]
+{
+  "version": "v49",
+  "essays": [
+    {"slug":"subjectivity-and-negentropy","url":"posts/subjectivity-and-negentropy/","date":"2026-12-01","title":"主体性的光辉：在热寂中逆熵而行","titleEn":"The Radiance of Subjectivity: Going Negentropic Against Heat Death","tags":["#主体性","#逆熵","#思考","#随笔","subjectivity","negentropy"],"body":"人生不只是一条路线，它有很多的分支，甚至不是一个平面。摒弃掉外部的规训，我们甚至连一个能精准描绘我们的形容词都没有。人生的路径不是静止的，可以是动态的。 靠外部的目标只会让我们心力憔悴，但当我们开始觉察、脑子里第一次涌现对生命的思考，我们就不止为别人而活了——我们有了主体性。我们用之前的认知来构建属于自己的价值观和逻辑，纵使为外部的压力所妥协，那颗种子依然埋在我的内心之中。 于是我停不下来地思考：为什么呢？我觉得是我的主体性被限制了。当我真正靠自己做一些事——比如减肥从 180 到 130 斤，那种自豪是油然而生、由内向外的；这不是外部的规训，而是主体性的光辉。我很早之前就开始思考这些问题，这些也是我主体性的体现，而不是别人叫我做的。 我思故我在。即使我的意识消亡，我在此刻的化学反应也是客观世界发生的；我的力量尽管很小，但仍能在热寂中逆熵而行。"},
+    {"slug":"my-first-post","url":"posts/my-first-post/","date":"2026-07-25","title":"My First Post","titleEn":"My First Post","tags":["#meow","喵"],"body":"喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 轨道空间站第一条喵星测试广播。"},
+    {"slug":"beyond-and-alienation","url":"posts/beyond-and-alienation/","date":"2026-06-12","title":"超越、退化与语言的重力：谈异化与理想主义","titleEn":"Beyond, Regression & the Gravity of Language: On Alienation and Idealism","tags":["#思考","#异化","#毕业季","alienation","idealism"],"body":"人在社会中是不可避免地遭到异化的。你的社会需要的不是你的灵魂有多么深邃和灵动，它更在乎的是你的变现能力。怀揣着理想和虚幻的理想主义者，常常会分化出两种形式。 一、“Beyond”：在建制中寻找自由的超越 我给它下一个定义——“beyond”，一种超越。我觉得是一种超越一切的感觉：它是向前的，站在自由主体之上的视角，是一种主观能动性很强的、为了实现自我和对世界的反抗。 他们具有社会化的能力，在意识到现有的社会无法改变的情况下，尽可能去扩大自己的自由，即使在一个权威或者物质的压迫下，也竭尽全力去活出自己。这有点像甘地的非暴力不合作：我不去维护和建设社会的规训，但依然在建制中寻找自己的生存空间，并尽可能地以最小的代价去避免损失地反抗建制。 二、“Back and Depression”：向婴儿状态的退化 我给它下个定义——“back and depression”，一种对未分化的婴儿状态绝对自由掌控的怀念，和对社会现状的抑郁。 它表现为对这个无聊麻烦世界的极度厌倦和憎恶，批判这个世界是如何异化、物化我们的。但这些只是自己的颅内高潮，没有导向更多的创造和实现自我，从而更加封闭和退化。他们经常以婴儿状态为背景，从那种全能感、极具自我中心感中感受到痛苦、丧失和抑郁。 三、象征界的创伤与语言的重力 我想说，就目前的环境来说，我们不能达到那种想有就有、想干什么就干什么的状态。我们进入社会，就不可避免地发生自我和社会关系的摩擦，所以我们需要表演、需要妥协——这就是异化。 但作为一个人，我们不可能像三体人一样真诚地通过脑电波进行纯粹的信息交换。当我们学会语言时，我们就从混沌感觉和全能的婴儿“实在界”进入了“象征界”。我们用抽象的语言符号来描述真实的事物；当我们知道苹果是苹果的时候，我们的感觉就直接坍缩成了“苹果”这个语言符号，这是一种异化和创伤。 但这就是错的吗？并非如此，这是一个人从婴儿到人的必经之路。如果没有语言教育和一些好的规则的约束，那我们其实没有办法与他人或者这个世界交流的。脑内的想法无论多么宏大伟岸，也需要语言去描述才能让别人知晓，这就像美好的空中阁楼和脚踏实地的马拉松。 但也就是这种异化、这种重力，让美妙的空中阁楼似的幻想，变为一种脚踏实地、能被感知的作品。 我没有想批判任何人或者装逼吧，我只想表达我自己的空中阁楼。希望我们在世界中都能找到幻想和现实的平衡点。毕业快乐，祝大家一切安好。"},
+    {"slug":"first-ray-and-anchor","url":"posts/first-ray-and-anchor/","date":"2026-05-28","title":"第一缕阳光与锚点","titleEn":"The First Ray of Sunlight & Anchors","tags":["#随笔","#思考","#锚点","sunlight","anchors"],"body":"清晨的第一缕阳光，如果放在冬季会觉得温暖，而如果放在夏季就会感觉燥热。明明我们什么都没有变，只是环境的改变就让我们的想法改变。 我们总以为自己是稳定的，感受源于内心。但事实上，我们的感受，从来不是对事物本身的直接反应，而是对“关系”的反应。 那缕阳光的温度恒定，变的是它与环境、与我们的关系。幸福感很大程度上源于对比——经过漫长寒夜，第一缕曙光是希望；而在闷热难眠的夏夜后，同样的光芒就成了侵扰。 世间很多烦恼，并非事情本身有多糟，而是我们的锚点发生了变化。 让我难受的，究竟是这个事情，还是我们所处的环境？ 2026-05-28 19:59 · 窗外的晴空与阳光"},
+    {"slug":"school-and-conformity","url":"posts/school-and-conformity/","date":"2025-05-02","title":"学校教育、从众与“我是谁”","titleEn":"Schooling, Conformity & \"Who Is You?\"","tags":["#随笔","#反思","#教育","conformity","education"],"body":"中国的学校教育就是屎。学校就是一个心灵创伤工厂，but 我们都没有在谈论这些 shit。 一方面，我们的见识不能用严谨的语言去描绘它的不对；另一方面，我们感觉它有害，但在长期服从性教育的压力下，我们会内化一些所谓的美德——甚至如果我们出现某些心理问题（焦虑、抑郁、社恐）等，还会觉得是自己的问题，而不是这个鸡巴环境。 一、唯一的课程：“从众” 如果你是一个有个性的人，你一定会觉得他妈的学校唯一教会你的，除了知识就是“从众”。在这个学校社会中，你被要求做一个完美的学生。从古至今，我们都要磨灭个性去强调集体服从，而不是去鼓励你去做你自己。 这并不是说完全不能表露自己个性，但是有一个前提，就是你要做老师的 gou，还有你的成绩要好。如果不是的话，你会被你的老师骂，还有同学会觉得你是个小丑。我觉得这非常的傻逼。 想象一下，每天升国旗的学生都发自内心地爱这个 gj、都想成为一个三好学生吗？我不这么认为。我们不是渴望这些东西，我们其实都只是在表演而已。我们内心真正想要的东西是会被别人瞧不起、是可耻的，所以我们不敢去展示一个真正的自己，因为你不会被包容和尊重。当然，我说的只是一个不完全归纳。 二、作文与阅读理解：被标准化的表达 拿作文举例，作文不是一种用来表达你真实情感的工具，不是用来与别人交流反馈的东西。写作在学校就是套模板，写好词好句，强行升华的节目。你不能写自己传小纸条、抄作业、谈恋爱、开玩笑、夸别人漂亮美丽帅气，你得说美丽风景、中国崛起、优秀份子——只让你写天真美好的，而不让你写动物的、私人的、个性的愿望。比如写父母的爱，就必须得套严父慈母那一套：母亲象征着等级秩序中通过奉献使人感恩，父亲就象征着秩序中硬性的一面、让人学会顺从。这样你就可以得高分，然后嘲笑别人了，哈哈哈哈。 还有就是阅读理解，真是有点好笑。这个他妈文章就一定有标准答案？你是老几，难道我读了文章，我的内心情感就必须符合标准答案，要不我就不是人了？要不你就把那个文章写得透彻一点，而不是我他妈在那被硬控去猜。 三、当固有地图失效：Who is you? 你的人生不一定就需要学校教的那样活，那是可以改变的。 这个价值观如果你握住了，你就会觉得人生会有一个地图、一个路径、一个方向，这会带给你一种安全感；如果你抛弃这种价值观，你会觉得没有方向，你所信奉的东西、关于你自己和一些事情可能是假的——那么那个时候，who is you? 我知道上学可能是一个改变你阶层的方式，但我们也需要一些别的声音去说这个事情。我们去审视这种事情，也非常重要。 感谢！"}
+  ],
+  "projects": [
+    {"id":"perflite-rs","name":"PerfLite-RS · Rust 原生性能监视器","nameEn":"PerfLite-RS · Native Rust Telemetry Monitor","repo":"ttdssb/perflite-rs","lang":"Rust · Win11","tags":["14 UI Modes","egui","NVML+PDH","鼠标穿透"],"desc":"Rust 单文件监视器：14 套 UI（像素 CRT 与萌猫灵动岛）、8 主题、P/E 核、双显卡与鼠标穿透。","descEn":"Single-.exe Rust/egui monitor: 14 UI modes (CRT & Kitty Island), P/E CPU, dual-GPU NVML/PDH & click-through."},
+    {"id":"lan-bridge","name":"LanBridge · 双机局域网音麦与文件桥","nameEn":"LanBridge · Dual-Windows LAN Audio & File Bridge","repo":"ttdssb/lan-bridge","lang":"Rust · LAN","tags":["WASAPI Loopback","4ch Gain","UDP PCM","文件/剪贴板"],"desc":"零云端局域网 P2P：WASAPI 无回声双向音频、共享麦克风、4 通道增益与拖拽传文件/剪贴板。","descEn":"Zero-cloud LAN P2P: echo-free WASAPI audio, shared mic via VB-Cable, 4ch gain & file/clipboard transfer."},
+    {"id":"voice-dictation","name":"Voice Dictation · 本地 GPU AI 语音输入","nameEn":"Voice Dictation · Local GPU AI Dictation","repo":"ttdssb/voice-dictation","lang":"Python · CUDA","tags":["Fun-ASR ~350ms","Silero VAD","UIA Guard","Whisper"],"desc":"离线 CUDA 听写（Fun-ASR-Nano / Qwen3-ASR / Whisper），按住说话、VAD 与不抢焦 HUD。","descEn":"Offline CUDA ASR (Fun-ASR, Qwen3-ASR, Whisper) with Push-to-Talk, Silero VAD & UIA focus guard."},
+    {"id":"voice-action-router","name":"Voice Action Router · 语音指令路由器","nameEn":"Voice Action Router · Post-STT Desktop & Agent Router","repo":"ttdssb/voice-action-router","lang":"Python · Agent","tags":["<10ms Fast-Path","7 Atomic Tools","Vibe Coding","127.0.0.1"],"desc":"后置语音路由：<10ms 快路径 + LLM 兜底，7 项 Windows 工具与 Antigravity / Cursor Agent 桥接。","descEn":"Post-STT router (127.0.0.1:18765): <10ms fast-path + LLM fallback, 7 Windows tools & Agent bridge."},
+    {"id":"galaxy-portal","name":"星门 · Galaxy Portal","nameEn":"Galaxy Portal · Edge Panel","repo":"ttdssb/galaxy-portal","lang":"Kotlin · One UI","tags":["ML Kit OCR","Big Bang 炸词","Edge Panel"],"desc":"三星 One UI 免 Root 传送门：无障碍视图树 + 离线 OCR，炸词分词、提图与侧屏触发。","descEn":"Rootless Samsung One UI portal: Accessibility tree, offline OCR, Big Bang text split & Edge Panel."},
+    {"id":"light-translate-android","name":"轻译 Android 版","nameEn":"LightTranslate Android","repo":"ttdssb/light-translate-android","lang":"Kotlin · Edge AI","tags":["HY-MT 1.8B","ONNX","Zero GMS","hf-mirror"],"desc":"零 GMS 离线安卓翻译：混元 HY-MT1.5-1.8B + Opus-MT ONNX 双引擎，33+ 语种。","descEn":"GMS-free offline Android translator: HY-MT1.5-1.8B LLM + Opus-MT ONNX across 33+ languages."},
+    {"id":"light-translate","name":"轻译桌面版 · LightTranslate","nameEn":"LightTranslate Desktop","repo":"ttdssb/light-translate","lang":"Python · Qt6","tags":["PySide6","30ms NMT","RapidOCR","Ollama"],"desc":"Windows 离线翻译：Argos 30ms NMT + Ollama Qwen，无干扰划词与 RapidOCR 截屏译图。","descEn":"Windows offline translator: Argos 30ms NMT + Ollama Qwen, clipboard-safe selection & RapidOCR."},
+    {"id":"perflite-py","name":"PerfLite (Python) · Catppuccin Macchiato","nameEn":"PerfLite (Python) · Catppuccin Macchiato","repo":"ttdssb/catppuccin-perf-monitor","lang":"Python · PySide6","tags":["PySide6 · 6 UI","PDH+NVML","Kitty Island"],"desc":"经典 PySide6 初代 6-UI 监视器：像素 CRT 与萌猫灵动岛，P/E 核、NVML 与磁盘 IOPS。","descEn":"Classic PySide6 6-UI monitor: pixel CRT & Kitty Island with zero-admin P/E core, NVML & IOPS."},
+    {"id":"dotfiles","name":"Win11 Catppuccin Dotfiles","nameEn":"Win11 Catppuccin Dotfiles","repo":"ttdssb/dotfiles","lang":"PowerShell · Rice","tags":["omfetch","JetBrainsMono NF","Space Cabin"],"desc":"Win11 Catppuccin Macchiato 配置：ASCII 小猫 omfetch、亚克力终端与 VS Code 樱花粉。","descEn":"Win11 Catppuccin Macchiato rice: omfetch cat, gradient prompt, Windows Terminal & VS Code."}
+  ],
+  "pages": [
+    {"id":"about","url":"about/","title":"关于我 · About Cxesty","titleEn":"About Cxesty","tags":["About","INTP","NOPLAN","STM32","Neon","Claude","DeepSeek"],"desc":"TTDSSB / Cxesty 技术栈、桌面配置与 AI 三重视角。","descEn":"Tech stack, Catppuccin setup & 3 AI lenses."},
+    {"id":"miu","url":"miu/","title":"未寻 / Miu-3250","titleEn":"Weixun / Miu-3250","tags":["Miu-3250","SECTOR 3-250","OC Bible","Gallery","CH-250"],"desc":"低像素观测者舱室：标本舱、波段示波器、终端与画廊。","descEn":"Pixel observer cabin: pod, 4-band scope, terminal & gallery."},
+    {"id":"guestbook","url":"guestbook/","title":"轨道留言板 · Guestbook","titleEn":"Orbital Guestbook","tags":["Guestbook","GitHub Issues","留言板"],"desc":"GitHub Issues 公开同步留言与免登录本地便签。","descEn":"GitHub Issues sync & no-login local sticky notes."},
+    {"id":"posts","url":"posts/","title":"日志归档 · All Posts","titleEn":"Transmission Archive","tags":["Posts","Memos","RSS","归档"],"desc":"5 篇随笔归档、轨道碎片时间轴、知识星图与 RSS。","descEn":"5 essays, Orbital Memos, Knowledge Graph & RSS."},
+    {"id":"categories","url":"categories/","title":"分类 · Categories","titleEn":"Categories","tags":["Categories","分类"],"desc":"随笔 (5)、开源工具 (9)、桌面美化与放映室。","descEn":"Essays (5), Open-Source Tools (9), Rice & Cinema."},
+    {"id":"tags","url":"tags/","title":"标签 · Tags","titleEn":"Tags","tags":["Tags","标签","#主体性","#逆熵","#异化","#锚点","#meow"],"desc":"全站关键词索引与文章标签聚合。","descEn":"Station-wide keyword & essay tag index."}
+  ]
+}

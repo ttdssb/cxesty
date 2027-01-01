@@ -7,7 +7,7 @@
   "use strict";
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "48";
+  const VER = (core && core.version) || "49";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
@@ -2771,32 +2771,317 @@
   let palSelected = 0;
   let palFiltered = getPaletteItems();
   let palSearchSeq = 0;
+  let searchIndexCache = null;
+  let searchIndexPromise = null;
 
-  function sanitizeSnippetHtml(raw) {
+  function loadSearchIndex() {
+    if (searchIndexCache) return Promise.resolve(searchIndexCache);
+    if (searchIndexPromise) return searchIndexPromise;
+    const url = rel("assets/data/search-index.json");
+    searchIndexPromise = fetch(url, { credentials: "same-origin" })
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then((data) => {
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          searchIndexCache = {
+            version: String(data.version || ""),
+            essays: Array.isArray(data.essays) ? data.essays : [],
+            projects: Array.isArray(data.projects) ? data.projects : [],
+            pages: Array.isArray(data.pages) ? data.pages : [],
+          };
+          return searchIndexCache;
+        }
+        return null;
+      })
+      .catch(() => {
+        searchIndexPromise = null;
+        return null;
+      });
+    return searchIndexPromise;
+  }
+
+  function buildSearchSnippet(rawText, fullLower, terms, maxLen) {
+    const text = String(rawText || "").replace(/\s+/g, " ").trim();
+    if (!text) return "";
+    const lower = text.toLowerCase();
+    const needles = Array.from(new Set([fullLower, ...(terms || [])].filter((s) => s && s.length > 0))).sort(
+      (a, b) => b.length - a.length
+    );
+
+    let firstHit = fullLower ? lower.indexOf(fullLower) : -1;
+    let firstLen = firstHit >= 0 ? fullLower.length : 0;
+    if (firstHit < 0) {
+      for (let i = 0; i < needles.length; i++) {
+        const idx = lower.indexOf(needles[i]);
+        if (idx >= 0 && (firstHit < 0 || idx < firstHit)) {
+          firstHit = idx;
+          firstLen = needles[i].length;
+        }
+      }
+    }
+
+    const limit = Math.max(maxLen || 46, firstLen + 14);
+    let start = 0;
+    if (firstHit >= 0) {
+      const lead = Math.max(8, Math.floor((limit - firstLen) / 2));
+      start = Math.max(0, firstHit - lead);
+    }
+    let end = Math.min(text.length, start + limit);
+    if (end - start < limit && start > 0) {
+      start = Math.max(0, end - limit);
+    }
+
+    const slice = text.slice(start, end);
+    const sliceLower = slice.toLowerCase();
+    const ranges = [];
+    for (let i = 0; i < needles.length; i++) {
+      const needle = needles[i];
+      let pos = 0;
+      while (pos < sliceLower.length) {
+        const hit = sliceLower.indexOf(needle, pos);
+        if (hit < 0) break;
+        ranges.push([hit, hit + needle.length]);
+        pos = hit + needle.length;
+      }
+    }
+    ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+
+    const merged = [];
+    for (let i = 0; i < ranges.length; i++) {
+      const cur = ranges[i];
+      if (!merged.length || cur[0] > merged[merged.length - 1][1]) {
+        merged.push([cur[0], cur[1]]);
+      } else if (cur[1] > merged[merged.length - 1][1]) {
+        merged[merged.length - 1][1] = cur[1];
+      }
+    }
+
+    let html = start > 0 ? "…" : "";
+    let cursor = 0;
+    for (let i = 0; i < merged.length; i++) {
+      const [s, e] = merged[i];
+      if (s > cursor) html += escapeHtml(slice.slice(cursor, s));
+      html += `<mark class="cmd-hit">${escapeHtml(slice.slice(s, e))}</mark>`;
+      cursor = e;
+    }
+    if (cursor < slice.length) html += escapeHtml(slice.slice(cursor));
+    if (end < text.length) html += "…";
+    return html;
+  }
+
+  function sanitizeCmdSnippetHtml(raw) {
     const str = String(raw || "");
-    const OPEN = "\u0000HL_OPEN\u0000";
-    const CLOSE = "\u0000HL_CLOSE\u0000";
+    const OPEN = "\u0000CMD_HIT_OPEN\u0000";
+    const CLOSE = "\u0000CMD_HIT_CLOSE\u0000";
     return str
-      .replace(/<mark\s+class="palette-hl">/gi, OPEN)
+      .replace(/<mark\s+class="cmd-hit">/gi, OPEN)
       .replace(/<\/mark>/gi, CLOSE)
       .replace(/[<>]/g, (ch) => (ch === "<" ? "&lt;" : "&gt;"))
       .split(OPEN)
-      .join('<mark class="palette-hl">')
+      .join('<mark class="cmd-hit">')
       .split(CLOSE)
       .join("</mark>");
+  }
+
+  function jumpToProject(projId) {
+    const selectNow = () => {
+      if (window.CxestyDepth && typeof window.CxestyDepth.selectProject === "function") {
+        window.CxestyDepth.selectProject(projId);
+        return;
+      }
+      const cards = document.querySelectorAll("#projects .project-card[data-proj]");
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i].getAttribute("data-proj") === projId) {
+          cards[i].click();
+          break;
+        }
+      }
+      safeHashScroll("#projects", false);
+    };
+    if (document.querySelector("#projects .proj-orbit-arc")) {
+      selectNow();
+    } else {
+      Promise.resolve(softNavigate(rel("#projects"), true)).then(() => {
+        requestAnimationFrame(() => selectNow());
+      });
+    }
+  }
+
+  function queryLocalSearchIndex(indexData, rawQuery) {
+    const q = String(rawQuery || "").trim();
+    if (!q || !indexData) return [];
+    const fullLower = q.toLowerCase();
+    const terms = Array.from(new Set(fullLower.split(/\s+/).filter(Boolean)));
+    if (terms.length === 0) return [];
+
+    const scoreFields = (fields) => {
+      let score = 0;
+      let matched = 0;
+      const joined = fields.map((f) => f.low).join(" ");
+      for (let i = 0; i < fields.length; i++) {
+        if (fields[i].low.includes(fullLower)) score += fields[i].exact;
+      }
+      for (let k = 0; k < terms.length; k++) {
+        const term = terms[k];
+        if (!joined.includes(term)) continue;
+        matched += 1;
+        for (let i = 0; i < fields.length; i++) {
+          if (fields[i].low.includes(term)) score += fields[i].term;
+        }
+      }
+      return { score, matched, all: matched === terms.length };
+    };
+
+    const pickMatches = (list, limit) => {
+      const exact = list.filter((x) => x._all);
+      const pool = exact.length > 0 ? exact : list;
+      pool.sort((a, b) => b._score - a._score);
+      return pool.slice(0, limit).map(({ _score, _all, ...item }) => item);
+    };
+
+    // 1. Essays (Full-Text Search with ~46-char snippet)
+    const essayHits = [];
+    const essays = Array.isArray(indexData.essays) ? indexData.essays : [];
+    for (let i = 0; i < essays.length; i++) {
+      const es = essays[i];
+      const titleZh = String(es.title || "");
+      const titleEn = String(es.titleEn || "");
+      const tagsStr = Array.isArray(es.tags) ? es.tags.join(" ") : "";
+      const bodyStr = String(es.body || "");
+      const dateStr = String(es.date || "");
+      const slugStr = String(es.slug || "");
+      const res = scoreFields([
+        { low: titleZh.toLowerCase(), exact: 30, term: 14 },
+        { low: titleEn.toLowerCase(), exact: 28, term: 12 },
+        { low: tagsStr.toLowerCase(), exact: 20, term: 9 },
+        { low: bodyStr.toLowerCase(), exact: 18, term: 8 },
+        { low: `${dateStr} ${slugStr}`.toLowerCase(), exact: 10, term: 4 },
+      ]);
+      if (res.matched === 0) continue;
+
+      const bodyLow = bodyStr.toLowerCase();
+      const hitInBody = bodyLow.includes(fullLower) || terms.some((tm) => bodyLow.includes(tm));
+      const snippetSource = hitInBody ? bodyStr : tagsStr && tagsStr.toLowerCase().includes(fullLower) ? `${tagsStr} · ${bodyStr}` : bodyStr;
+      const cleanUrl = String(es.url || `posts/${slugStr}/`).replace(/^\/+/, "");
+      essayHits.push({
+        isSearch: true,
+        group: "essays",
+        groupLabel: t("随笔全文", "Essay Full-Text"),
+        label: isEn() ? titleEn || titleZh : titleZh || titleEn,
+        tag: dateStr || t("随笔", "essay"),
+        snippetHtml: buildSearchSnippet(snippetSource, fullLower, terms, 46),
+        run: () => softNavigate(rel(cleanUrl), true),
+        _score: res.score,
+        _all: res.all,
+      });
+    }
+
+    // 2. All 9 Open-Source Projects (jumps to #projects & lights up semicircle via CxestyDepth.selectProject)
+    const projHits = [];
+    const projects = Array.isArray(indexData.projects) ? indexData.projects : [];
+    for (let i = 0; i < projects.length; i++) {
+      const pr = projects[i];
+      const nameZh = String(pr.name || "");
+      const nameEn = String(pr.nameEn || "");
+      const repoStr = String(pr.repo || "");
+      const langStr = String(pr.lang || "");
+      const idStr = String(pr.id || "");
+      const tagsStr = Array.isArray(pr.tags) ? pr.tags.join(" · ") : "";
+      const descZh = String(pr.desc || "");
+      const descEn = String(pr.descEn || "");
+      const res = scoreFields([
+        { low: `${nameZh} ${nameEn}`.toLowerCase(), exact: 32, term: 15 },
+        { low: `${idStr} ${repoStr}`.toLowerCase(), exact: 28, term: 12 },
+        { low: `${langStr} ${tagsStr}`.toLowerCase(), exact: 22, term: 10 },
+        { low: `${descZh} ${descEn}`.toLowerCase(), exact: 16, term: 7 },
+      ]);
+      if (res.matched === 0) continue;
+
+      const primaryDesc = isEn() ? descEn || descZh : descZh || descEn;
+      const altDesc = isEn() ? descZh : descEn;
+      const hasHit = (s) => {
+        const low = s.toLowerCase();
+        return low.includes(fullLower) || terms.some((tm) => low.includes(tm));
+      };
+      let snippetSource = primaryDesc;
+      if (!hasHit(primaryDesc)) {
+        if (hasHit(altDesc)) snippetSource = altDesc;
+        else if (hasHit(`${repoStr} ${tagsStr}`)) snippetSource = `${repoStr} · ${tagsStr}`;
+      }
+      projHits.push({
+        isSearch: true,
+        group: "projects",
+        groupLabel: t("开源作品", "Open-Source Projects"),
+        label: isEn() ? nameEn || nameZh : nameZh || nameEn,
+        tag: langStr || "project",
+        snippetHtml: buildSearchSnippet(snippetSource, fullLower, terms, 54),
+        run: () => jumpToProject(idStr),
+        _score: res.score,
+        _all: res.all,
+      });
+    }
+
+    // 3. Key Site Pages (/about/, /miu/, /guestbook/, /posts/, /categories/, /tags/)
+    const pageHits = [];
+    const pages = Array.isArray(indexData.pages) ? indexData.pages : [];
+    for (let i = 0; i < pages.length; i++) {
+      const pg = pages[i];
+      const titleZh = String(pg.title || "");
+      const titleEn = String(pg.titleEn || "");
+      const tagsStr = Array.isArray(pg.tags) ? pg.tags.join(" · ") : "";
+      const descZh = String(pg.desc || "");
+      const descEn = String(pg.descEn || "");
+      const urlStr = String(pg.url || "").replace(/^\/+/, "");
+      const res = scoreFields([
+        { low: `${titleZh} ${titleEn}`.toLowerCase(), exact: 26, term: 12 },
+        { low: `${urlStr} ${tagsStr}`.toLowerCase(), exact: 20, term: 9 },
+        { low: `${descZh} ${descEn}`.toLowerCase(), exact: 14, term: 6 },
+      ]);
+      if (res.matched === 0) continue;
+
+      const primaryDesc = isEn() ? descEn || descZh : descZh || descEn;
+      const altDesc = isEn() ? descZh : descEn;
+      const lowPrimary = primaryDesc.toLowerCase();
+      const snippetSource =
+        lowPrimary.includes(fullLower) || terms.some((tm) => lowPrimary.includes(tm))
+          ? primaryDesc
+          : altDesc.toLowerCase().includes(fullLower)
+          ? altDesc
+          : `${tagsStr} · ${primaryDesc}`;
+      pageHits.push({
+        isSearch: true,
+        group: "pages",
+        groupLabel: t("站点页面", "Site Pages"),
+        label: isEn() ? titleEn || titleZh : titleZh || titleEn,
+        tag: `/${urlStr}`,
+        snippetHtml: buildSearchSnippet(snippetSource, fullLower, terms, 50),
+        run: () => softNavigate(rel(urlStr), true),
+        _score: res.score,
+        _all: res.all,
+      });
+    }
+
+    const isSingleAscii = q.length === 1 && /^[a-z0-9]$/i.test(q);
+    return []
+      .concat(pickMatches(essayHits, 5))
+      .concat(pickMatches(projHits, isSingleAscii ? 5 : 9))
+      .concat(pickMatches(pageHits, isSingleAscii ? 3 : 6));
   }
 
   function renderPalette() {
     if (!paletteList) return;
     paletteList.innerHTML = "";
-    let addedSearchSep = false;
+    let lastGroup = "";
     palFiltered.forEach((item, idx) => {
-      if (item.isSearch && !addedSearchSep) {
-        addedSearchSep = true;
+      if (item.group && item.group !== lastGroup) {
+        lastGroup = item.group;
         const sep = document.createElement("li");
         sep.className = "palette-section-sep";
         sep.setAttribute("aria-hidden", "true");
-        sep.textContent = t("🔎 全文搜索结果", "🔎 FULL-TEXT MATCHES");
+        sep.dataset.paletteGroup = item.group;
+        sep.textContent = item.groupLabel || item.group;
         paletteList.appendChild(sep);
       }
       const li = document.createElement("li");
@@ -2806,7 +3091,7 @@
         (idx === palSelected ? " selected" : "");
       if (item.isSearch) {
         const snippetHtml = item.snippetHtml
-          ? `<div class="palette-snippet">${sanitizeSnippetHtml(item.snippetHtml)}</div>`
+          ? `<div class="palette-snippet cmd-snippet">${sanitizeCmdSnippetHtml(item.snippetHtml)}</div>`
           : "";
         li.innerHTML =
           `<div class="palette-item-main"><span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.tag)}</small></div>` +
@@ -2841,14 +3126,8 @@
     paletteModal.classList.add("open");
     if (core && typeof core.notifyOverlayChange === "function") core.notifyOverlayChange();
     palSelected = 0;
-    // Seamlessly warm up lazy pro module & search-index.json in background
-    if (window.CxestyPro && window.CxestyPro.search) {
-      try {
-        Promise.resolve(window.CxestyPro.search("")).catch(() => {});
-      } catch (_) {}
-    } else if (core && typeof core.loadModule === "function") {
-      core.loadModule("pro").then((m) => m && m.search && m.search("")).catch(() => {});
-    }
+    // Strictly lazy-fetch search-index.json ONCE on first Ctrl+K open (0 cold-boot requests)
+    loadSearchIndex();
     if (paletteInput) {
       paletteInput.value = "";
       palFiltered = getPaletteItems();
@@ -2892,54 +3171,57 @@
       if (q && hidden.keywords.some((kw) => kw.includes(q) || q.includes(kw))) {
         cmdHits.unshift(hidden);
       }
+
+      const seq = ++palSearchSeq;
+      if (!rawQ) {
+        palFiltered = cmdHits;
+        palSelected = 0;
+        renderPalette();
+        return;
+      }
+
+      if (searchIndexCache) {
+        palFiltered = cmdHits.concat(queryLocalSearchIndex(searchIndexCache, rawQ));
+        palSelected = 0;
+        renderPalette();
+        return;
+      }
+
       palFiltered = cmdHits;
       palSelected = 0;
       renderPalette();
 
-      const seq = ++palSearchSeq;
-      if (rawQ.length >= 2 && window.CxestyPro && typeof window.CxestyPro.search === "function") {
-        Promise.resolve()
-          .then(() => window.CxestyPro.search(rawQ))
-          .then((hits) => {
-            if (seq !== palSearchSeq) return;
-            if (!paletteModal || !paletteModal.classList.contains("open")) return;
-            if (!Array.isArray(hits) || hits.length === 0) return;
-            const searchItems = hits.slice(0, 6).map((item) => ({
-              isSearch: true,
-              label: item.title || item.titleZh || item.titleEn || item.url || "",
-              snippetHtml: item.snippetHtml || "",
-              tag: item.tag || item.type || "text",
-              run: () => {
-                const u = item.url || "";
-                if (/^https?:\/\//i.test(u)) {
-                  const safe = safeHttpsUrl(u);
-                  if (safe) window.open(safe, "_blank", "noopener,noreferrer");
-                } else {
-                  softNavigate(rel(u), true);
-                }
-              },
-            }));
-            palFiltered = cmdHits.concat(searchItems);
-            if (palSelected >= palFiltered.length) palSelected = 0;
-            renderPalette();
-          })
-          .catch(() => {});
-      }
+      loadSearchIndex().then((indexData) => {
+        if (seq !== palSearchSeq) return;
+        if (!paletteModal || !paletteModal.classList.contains("open")) return;
+        if (!indexData) return;
+        const extra = queryLocalSearchIndex(indexData, rawQ);
+        if (extra.length === 0) return;
+        palFiltered = cmdHits.concat(extra);
+        if (palSelected >= palFiltered.length) palSelected = 0;
+        renderPalette();
+      });
     });
     paletteInput.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        palSelected = (palSelected + 1) % Math.max(1, palFiltered.length);
-        renderPalette();
+        if (palFiltered.length > 0) {
+          palSelected = (palSelected + 1) % palFiltered.length;
+          renderPalette();
+        }
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        palSelected = (palSelected - 1 + Math.max(1, palFiltered.length)) % Math.max(1, palFiltered.length);
-        renderPalette();
+        if (palFiltered.length > 0) {
+          palSelected = (palSelected - 1 + palFiltered.length) % palFiltered.length;
+          renderPalette();
+        }
       } else if (e.key === "Enter") {
         e.preventDefault();
         const chosen = palFiltered[palSelected];
-        closePalette();
-        if (chosen) chosen.run();
+        if (chosen) {
+          closePalette();
+          chosen.run();
+        }
       }
     });
   }
