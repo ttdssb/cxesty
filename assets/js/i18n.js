@@ -215,14 +215,16 @@
     );
 
     const ctaBtns = document.querySelectorAll(".hero-card .cta-row > *");
-    if (ctaBtns[0]) setText(ctaBtns[0], "✦ Explore Projects");
-    if (ctaBtns[1]) setText(ctaBtns[1], ">_ Open Terminal");
+    if (ctaBtns[0]) setText(ctaBtns[0], "Explore Projects →");
+    if (ctaBtns[1]) setText(ctaBtns[1], "Read Essays");
+    if (ctaBtns[3]) setText(ctaBtns[3], ">_ Terminal");
 
     const skyHint = document.querySelector(".sky-hint");
     if (skyHint) {
-      setText(skyHint.querySelector("span"), "✦ Click the starry sky to shoot pixel meteors");
+      const skyNote = skyHint.querySelector(".atelier-sky-note") || skyHint.querySelector(":scope > span:not(.atelier-dot-sep)");
+      if (skyNote) setText(skyNote, "✦ Click empty sky for meteors");
       const immBtn = skyHint.querySelector("[data-action='immersive']");
-      if (immBtn) setText(immBtn, "[ Fullscreen Space Cabin ]");
+      if (immBtn) setText(immBtn, "Wallpaper");
       const eggBtn = skyHint.querySelector("[data-open-eggs]");
       if (eggBtn) {
         const countSpan = eggBtn.querySelector("[data-egg-count]");
@@ -239,27 +241,34 @@
         if (countSpan) {
           const labelSpan = eggBtn.querySelector(".egg-btn-label");
           if (labelSpan) {
-            setText(labelSpan, "Egg Radar");
+            setText(labelSpan, "Eggs");
           } else if (eggBtn.firstChild && eggBtn.firstChild.nodeType === 3) {
-            setText(eggBtn.firstChild, "[ 🥚 Egg Radar ");
+            setText(eggBtn.firstChild, "Eggs ");
           } else {
             const lbl = document.createElement("span");
             lbl.className = "egg-btn-label";
-            lbl.textContent = "[ 🥚 彩蛋雷达 ";
+            lbl.textContent = "彩蛋";
             eggBtn.insertBefore(lbl, countSpan);
-            setText(lbl, "[ 🥚 Egg Radar ");
+            setText(lbl, "Eggs");
           }
           if (liveCnt && countSpan.textContent !== liveCnt) {
             countSpan.textContent = liveCnt;
           }
         } else {
-          setText(eggBtn, `[ 🥚 Egg Radar ${liveCnt || "0/7"} ]`);
+          setText(eggBtn, `Eggs ${liveCnt || "0/7"}`);
         }
       }
       const labBtn = skyHint.querySelector("[data-open-lab]");
-      if (labBtn) setText(labBtn, "[ 🧪 Orbital Lab (6) ]");
+      if (labBtn) setText(labBtn, "Lab");
       const miuCabinBtn = skyHint.querySelector("[data-cycle-miu-cabin]");
-      if (miuCabinBtn) setText(miuCabinBtn, "[ 🐾 Cabin Miu ]");
+      if (miuCabinBtn) setText(miuCabinBtn, "Cabin Miu");
+    }
+
+    const termMoreBtn = document.getElementById("btn-term-more");
+    if (termMoreBtn) {
+      const panel = document.getElementById("term-more-panel");
+      const expanded = Boolean(panel && !panel.hidden);
+      termMoreBtn.textContent = currentLang === "en" ? (expanded ? "−Less" : "+More") : (expanded ? "−收起" : "+更多");
     }
 
     const miuSig = document.querySelector(".miu-signal-tag");
@@ -302,7 +311,7 @@
     if (teleCards[1]) setText(teleCards[1].querySelector(".tele-sub"), "ScreenFetch Orbital Countdown");
     if (teleCards[2]) {
       const spans = teleCards[2].querySelectorAll(".tele-label span");
-      if (spans[0]) setText(spans[0], "CN-FAST CHECK");
+      if (spans[0]) setText(spans[0], "CN-FAST");
       if (spans[1]) setText(spans[1], "⚡ Details");
       setAttr(teleCards[2], "title", "View Connectivity & Speed Diagnostics");
     }
@@ -361,6 +370,7 @@
           link: "Source Code ↗",
         },
         "ttdssb/light-translate-android": {
+          icon: "Aa",
           name: "LightTranslate Android",
           lang: "Kotlin · Edge AI",
           desc: "100% GMS-free on-device offline translator: dual-engine Tencent HY-MT1.5-1.8B edge LLM + Opus-MT ONNX covering 33+ languages with fast China mirror downloads.",
@@ -369,6 +379,7 @@
           link: "Source Code ↗",
         },
         "ttdssb/light-translate": {
+          icon: "Tr",
           name: "LightTranslate Desktop",
           lang: "Python · Qt6",
           desc: "Fast & minimal Windows offline translator: Argos 30ms NMT + local Ollama Qwen LLM dual switch, clipboard-safe text selection, and RapidOCR in-place screenshot translation.",
@@ -399,6 +410,7 @@
         const repoKey = repoEl ? repoEl.textContent.trim() : "";
         const d = projByRepo[repoKey];
         if (!d) return;
+        if (d.icon) setText(card.querySelector(".project-icon"), d.icon);
         if (d.name) setText(card.querySelector(".project-name"), d.name);
         if (d.lang) setText(card.querySelector(".project-lang"), d.lang);
         if (d.descHtml) setHtml(card.querySelector(".project-desc"), d.descHtml);
@@ -419,10 +431,10 @@
     // Pulse section (NOW + GitHub Heatmap)
     const pulseSec = document.getElementById("pulse");
     if (pulseSec) {
-      setText(pulseSec.querySelector(".section-title"), "Now & Open-Source Pulse");
+      setText(pulseSec.querySelector(".section-title"), "Pulse & Palette DNA");
       setText(
         pulseSec.querySelector(".section-sub"),
-        "Daily auto-synced GitHub contribution heatmap & live stars — zero client API rate limits."
+        "Daily auto-synced GitHub contribution heatmap & live status, paired with Catppuccin aesthetics."
       );
       setText(document.getElementById("btn-pwa-install"), "📱 Install App");
     }
@@ -430,9 +442,9 @@
     // Miu-3250 Homepage Portal Banner
     const miuSec = document.getElementById("miu-showcase");
     if (miuSec) {
-      setText(miuSec.querySelector(".miu-showcase-title, h2"), "Weixun / Miu-3250 · Webcore Archive Cabin");
+      setText(miuSec.querySelector(".miu-showcase-title"), "Weixun / Miu-3250 · Webcore Archive Cabin");
       setText(
-        miuSec.querySelector(".miu-showcase-desc, p"),
+        miuSec.querySelector(".miu-showcase-desc"),
         "A low-battery metaverse observer residing in CX-ORBITAL SECTOR 3-250 (250 KB) — with a bottom-left pixel companion, Hero CH-250 dual shell, zero-G Space Cabin crossover, and a dedicated concept gallery."
       );
       setText(miuSec.querySelector("[data-open-miu-modal]"), "📡 Open 3-250 Terminal");

@@ -19,14 +19,47 @@
   /* ------------------------------------------------------------------------
      1. Ensure v45 Depth Classes & Reduced-Motion Safety
      ------------------------------------------------------------------------ */
+  function isHomePage() {
+    return Boolean(document.querySelector("section.hero[data-deck='01']"));
+  }
+
   function ensureDepthClasses() {
     root.classList.add("v45-depth", "v45-materials", "v45-stage", "v45-rhythm", "v45-motion");
+    root.classList.toggle("v48-atelier", isHomePage());
     if (reducedMotionMq.matches) {
       root.style.setProperty("--v45-bg-py", "0px");
       root.style.setProperty("--v45-glow-py", "0px");
       root.style.setProperty("--v45-bh-py", "0px");
       resetAllTilts();
     }
+  }
+
+  function syncTermMoreLabel() {
+    const btn = document.getElementById("btn-term-more");
+    const panel = document.getElementById("term-more-panel");
+    if (!btn) return;
+    const expanded = Boolean(panel && !panel.hidden);
+    btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    btn.classList.toggle("is-open", expanded);
+    if (isEn()) {
+      btn.textContent = expanded ? "−Less" : "+More";
+    } else {
+      btn.textContent = expanded ? "−收起" : "+更多";
+    }
+  }
+
+  function mountTermMoreToggle() {
+    const btn = document.getElementById("btn-term-more");
+    const panel = document.getElementById("term-more-panel");
+    if (!btn || !panel) return;
+    if (!btn.dataset.atMoreBound) {
+      btn.dataset.atMoreBound = "1";
+      btn.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+        syncTermMoreLabel();
+      });
+    }
+    syncTermMoreLabel();
   }
 
   /* ------------------------------------------------------------------------
@@ -48,6 +81,7 @@
     if (togBtn) {
       togBtn.title = en ? "Expand/collapse island details" : "展开/收起灵动岛详情";
     }
+    syncTermMoreLabel();
     syncProjectSpotlight();
     renderHudDom();
   }
@@ -116,7 +150,7 @@
     cards.forEach((card) => {
       if (card.dataset.v45SpotBound) return;
       card.dataset.v45SpotBound = "1";
-      const isTilt = card.matches(TILT_SEL);
+      const isTilt = !root.classList.contains("v48-atelier") && card.matches(TILT_SEL);
       if (isTilt) {
         card.classList.add("v45-tilt-ready");
         if (!tiltStates.has(card)) {
@@ -1334,10 +1368,10 @@
   const DECKS = [
     { id: "01", label: "BRIDGE", sel: "section.hero", color: "var(--pink)" },
     { id: "02", label: "ARTIFACTS", sel: "#projects", color: "var(--teal)" },
-    { id: "03", label: "PULSE", sel: "#pulse", color: "var(--green)" },
+    { id: "03", label: "LOGS", sel: "#posts", color: "var(--peach)" },
     { id: "04", label: "MIU-3250", sel: "#miu-showcase", color: "var(--miu-magenta, #ff18b8)" },
     { id: "05", label: "CINEMA", sel: "#cinema", color: "var(--blue)" },
-    { id: "06", label: "LOGS", sel: "#posts", color: "var(--peach)" },
+    { id: "06", label: "PULSE", sel: "#pulse", color: "var(--green)" },
     { id: "07", label: "DNA", sel: "#setup", color: "var(--mauve)" },
   ];
 
@@ -1610,6 +1644,7 @@
      ------------------------------------------------------------------------ */
   function syncPage() {
     ensureDepthClasses();
+    mountTermMoreToggle();
     mountProjectOrbit();
     syncV45I18n();
     bindMaterialInteractions();

@@ -7,7 +7,7 @@
   "use strict";
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "47";
+  const VER = (core && core.version) || "48";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;

@@ -20,7 +20,7 @@ html[data-mode="latte"] {
   --overlay0: #9ca0b0;
   --overlay1: #8c8fa1;
   --overlay2: #7c7f93;
-  --subtext0: #6c6f85;
+  --subtext0: #55586f;
   --subtext1: #5c5f77;
   --text: #4c4f69;
   --pink: #ea76cb;
@@ -437,6 +437,10 @@ html[data-mode="latte"] .sb-pill:hover,
 html[data-mode="latte"] .vinyl-mini-btn:hover,
 html[data-mode="latte"] .skip-link {
   color: #ffffff;
+}
+
+html[data-mode="latte"] .btn-primary {
+  background: linear-gradient(135deg, var(--pink-text), var(--mauve-text));
 }
 
 html[data-mode="latte"] .cinema-facade,

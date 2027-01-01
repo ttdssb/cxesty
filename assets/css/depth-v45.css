@@ -3724,3 +3724,2292 @@ html.ascii-fs-open .deck-rail {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   7. v48 Atelier — Borderless Swiss Editorial × Linear Studio Redesign
+      Strictly scoped under `html.v48-atelier` (homepage only; subpages clean)
+      Top-level @media ONLY (0 nested @media), balanced braces, pure LF.
+   ========================================================================== */
+
+html.v48-atelier {
+  --container-w: 1240px;
+  --topbar-h: 54px;
+  --bg-page: #0b0c12;
+  --at-bg: #0b0c12;
+  --at-ink: #f4f6ff;
+  --at-body: #c6cee8;
+  --at-muted: #939bb9;
+  --at-line: rgba(255, 255, 255, 0.09);
+  --at-line-strong: rgba(255, 255, 255, 0.17);
+  --at-glass: rgba(12, 14, 22, 0.72);
+  --at-glass-hover: rgba(255, 255, 255, 0.045);
+  --at-accent: #f5c2e7;
+  --at-accent-2: #c6a0f6;
+  --at-chapter-num: #8b94b4;
+  background-color: #0b0c12;
+}
+
+html[data-mode="crt"].v48-atelier {
+  --at-accent: #8bd5ca;
+  --at-accent-2: #8aadf4;
+}
+
+html[data-mode="latte"].v48-atelier {
+  --bg-page: #f6f7fb;
+  --at-bg: #f6f7fb;
+  --at-ink: #111322;
+  --at-body: #3e4258;
+  --at-muted: #52556d;
+  --at-line: rgba(18, 20, 32, 0.11);
+  --at-line-strong: rgba(18, 20, 32, 0.21);
+  --at-glass: rgba(255, 255, 255, 0.84);
+  --at-glass-hover: rgba(18, 20, 32, 0.04);
+  --at-accent: #6e28b5;
+  --at-accent-2: #b51f89;
+  --at-chapter-num: #52556d;
+  background-color: #f6f7fb;
+}
+
+/* Cinematic Radial + Vertical Vignette over Space Cabin Canvas */
+html.v48-atelier .bg-stage {
+  background: #07080e;
+}
+
+html.v48-atelier #space-canvas {
+  opacity: 0.72;
+}
+
+html.v48-atelier .bg-scrim {
+  background:
+    radial-gradient(ellipse 84% 58% at 68% 22%, rgba(11, 12, 18, 0.24) 0%, rgba(11, 12, 18, 0.72) 66%, rgba(8, 9, 14, 0.92) 100%),
+    linear-gradient(180deg, rgba(11, 12, 18, 0.44) 0%, rgba(11, 12, 18, 0.66) 48%, rgba(9, 10, 16, 0.89) 100%);
+}
+
+html[data-mode="latte"].v48-atelier #space-canvas {
+  opacity: 0.26;
+  filter: saturate(0.72) contrast(0.94);
+}
+
+html[data-mode="latte"].v48-atelier .bg-scrim {
+  background:
+    radial-gradient(ellipse 90% 65% at 62% 20%, rgba(246, 247, 251, 0.76) 0%, rgba(246, 247, 251, 0.89) 68%, rgba(242, 244, 249, 0.96) 100%),
+    linear-gradient(180deg, rgba(246, 247, 251, 0.74) 0%, rgba(246, 247, 251, 0.87) 50%, rgba(243, 245, 250, 0.96) 100%);
+}
+
+/* Strip Legacy Bulkheads, Deck Rail, Muddy Section Glows & Box Spotlight Rings */
+html.v48-atelier .deck-bulkhead,
+html.v48-atelier .deck-rail {
+  display: none !important;
+}
+
+html.v48-atelier .hero::before,
+html.v48-atelier #projects.section::before,
+html.v48-atelier #pulse.section::before,
+html.v48-atelier #cinema.section::before,
+html.v48-atelier #posts.section::before,
+html.v48-atelier #setup.section::before {
+  display: none;
+}
+
+html.v48-atelier .hero-card::before,
+html.v48-atelier .hero-card::after,
+html.v48-atelier .proj-spotlight::after,
+html.v48-atelier .pulse-card::after,
+html.v48-atelier .glass-panel::after,
+html.v48-atelier .cinema-frame::after,
+html.v48-atelier .post-item::after,
+html.v48-atelier .project-card::before,
+html.v48-atelier .project-card::after {
+  display: none !important;
+}
+
+html.v48-atelier .container {
+  max-width: var(--container-w);
+  padding: 0 24px;
+}
+
+/* --------------------------------------------------------------------------
+   7.1 Single Ultra-Minimal Top Navigation Bar (54px Whisper Glass)
+   -------------------------------------------------------------------------- */
+html.v48-atelier .topbar {
+  height: var(--topbar-h);
+  background: rgba(11, 12, 18, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+html[data-mode="latte"].v48-atelier .topbar {
+  background: rgba(246, 247, 251, 0.8);
+  border-bottom: 1px solid rgba(18, 20, 32, 0.09);
+}
+
+html.v48-atelier .topbar-inner {
+  max-width: var(--container-w);
+  padding: 0 24px;
+  gap: 16px;
+}
+
+html.v48-atelier .topbar-left {
+  gap: 14px;
+}
+
+html.v48-atelier .brand {
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  gap: 8px;
+}
+
+html.v48-atelier .brand-dots {
+  gap: 5px;
+  margin-right: 0;
+}
+
+html.v48-atelier .brand-dots span {
+  width: 6px;
+  height: 6px;
+  opacity: 0.82;
+}
+
+html.v48-atelier .brand-name {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--at-ink);
+}
+
+html.v48-atelier .gb-top-pill {
+  height: 22px;
+  padding: 0 0 0 14px;
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid var(--at-line);
+  background: transparent;
+  color: var(--at-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+html.v48-atelier .gb-top-pill:hover {
+  background: transparent;
+  color: var(--at-ink);
+  transform: none;
+}
+
+html.v48-atelier .gb-top-pill.active {
+  background: transparent;
+  color: var(--at-accent);
+  font-weight: 700;
+}
+
+html.v48-atelier .topbar .nav-tab {
+  padding: 0 13px;
+  font-size: 13px;
+  color: var(--at-muted);
+  border-top: none;
+  background: transparent;
+}
+
+html.v48-atelier .topbar .nav-tab .tab-dot {
+  display: none;
+}
+
+html.v48-atelier .topbar .nav-tab:hover {
+  color: var(--at-ink);
+  background: transparent;
+}
+
+html.v48-atelier .topbar .nav-tab.active {
+  color: var(--at-ink);
+  background: transparent;
+}
+
+html.v48-atelier .topbar .nav-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--at-accent);
+}
+
+html.v48-atelier .topbar-actions {
+  gap: 4px;
+}
+
+html.v48-atelier .topbar-actions .icon-btn {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--at-muted);
+  font-size: 12.5px;
+  gap: 5px;
+}
+
+html.v48-atelier .topbar-actions .icon-btn:hover {
+  background: var(--at-glass-hover);
+  border-color: var(--at-line);
+  color: var(--at-ink);
+}
+
+html.v48-atelier .topbar-actions .icon-btn.is-on {
+  background: var(--at-accent);
+  border-color: var(--at-accent);
+  color: #0b0c12;
+  font-weight: 700;
+}
+
+html[data-mode="latte"].v48-atelier .topbar-actions .icon-btn.is-on {
+  color: #ffffff;
+}
+
+html.v48-atelier .topbar-actions .kbd {
+  border-color: var(--at-line-strong);
+  background: transparent;
+  color: var(--at-muted);
+  font-size: 10.5px;
+  padding: 1px 4px;
+}
+
+/* --------------------------------------------------------------------------
+   7.2 Borderless Monumental Hero (#hero) + Floating Glass Terminal + Hairline Ticker
+   -------------------------------------------------------------------------- */
+html.v48-atelier #hero.hero {
+  padding: clamp(18px, 2.6vh, 28px) 0 44px;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+}
+
+html.v48-atelier #hero > .container {
+  width: 100%;
+  max-width: 1120px;
+}
+
+html.v48-atelier .atelier-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: clamp(16px, 2.2vh, 24px);
+  border-bottom: 1px solid var(--at-line);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html.v48-atelier .atelier-eyebrow-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+html.v48-atelier .atelier-eyebrow .online-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--at-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+html.v48-atelier .atelier-eyebrow-sep {
+  color: var(--at-line-strong);
+}
+
+html.v48-atelier .atelier-eyebrow-meta {
+  color: var(--at-muted);
+  letter-spacing: 0.1em;
+}
+
+html.v48-atelier .atelier-eyebrow-link.miu-signal-tag {
+  padding: 2px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--at-accent);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+html.v48-atelier .atelier-eyebrow-link.miu-signal-tag:hover {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--at-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html.v48-atelier .hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(28px, 4vw, 60px);
+  align-items: center;
+}
+
+/* Completely Borderless Left Typography Column */
+html.v48-atelier .hero-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  transform: none !important;
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0;
+}
+
+html.v48-atelier .identity-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+html.v48-atelier .avatar-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--at-accent), var(--at-accent-2));
+  box-shadow: none;
+}
+
+html.v48-atelier .avatar-wrap img {
+  border-radius: 50%;
+}
+
+html.v48-atelier .status-dot {
+  width: 10px;
+  height: 10px;
+  right: -1px;
+  bottom: -1px;
+  border-width: 2px;
+  border-color: var(--at-bg);
+  box-shadow: none;
+}
+
+html.v48-atelier .hero-handle {
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  color: var(--at-muted);
+}
+
+/* Monumental Two-Line Sculptural Title */
+html.v48-atelier .hero-title {
+  font-family: var(--font-sans);
+  font-size: clamp(56px, 6.8vw, 102px);
+  font-weight: 800;
+  letter-spacing: -0.048em;
+  line-height: 0.94;
+  margin-bottom: 24px;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--at-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+html.v48-atelier .hero-title-l1 {
+  display: block;
+  color: var(--at-ink);
+}
+
+html.v48-atelier .hero-title-l2 {
+  display: block;
+  background: linear-gradient(96deg, var(--at-accent) 0%, var(--at-accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.v48-atelier .hero-title-mark {
+  font-style: normal;
+}
+
+html.v48-atelier .hero-desc {
+  font-size: 17.5px;
+  line-height: 1.75;
+  color: var(--at-body);
+  max-width: 540px;
+  margin-bottom: 30px;
+  font-weight: 400;
+}
+
+/* Refined Editorial Action Row: 1 High-Contrast Pill + Minimal Typographic Links */
+html.v48-atelier .hero-card .cta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-bottom: 0;
+}
+
+html.v48-atelier .hero-card .btn-primary {
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: #f4f6ff;
+  color: #0b0c12;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 30px rgba(245, 194, 231, 0.14);
+}
+
+html.v48-atelier .hero-card .btn-primary:hover {
+  background: var(--at-accent);
+  color: #0b0c12;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 32px rgba(245, 194, 231, 0.24);
+}
+
+html[data-mode="latte"].v48-atelier .hero-card .btn-primary {
+  background: #111322;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(17, 19, 34, 0.16);
+}
+
+html[data-mode="latte"].v48-atelier .hero-card .btn-primary:hover {
+  background: #6e28b5;
+  color: #ffffff;
+}
+
+html.v48-atelier .atelier-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border: none;
+  border-bottom: 1px solid var(--at-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--at-ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+html.v48-atelier .atelier-link:hover {
+  color: var(--at-accent);
+  border-bottom-color: var(--at-accent);
+}
+
+html.v48-atelier .sky-hint {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--at-line);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier .sky-hint .atelier-micro-link {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 0;
+  color: var(--at-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+html.v48-atelier .sky-hint .atelier-micro-link:hover {
+  background: transparent;
+  color: var(--at-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html[data-mode="latte"].v48-atelier .sky-hint .atelier-micro-link {
+  color: var(--at-muted);
+}
+
+html[data-mode="latte"].v48-atelier .sky-hint .atelier-micro-link:hover {
+  color: var(--at-accent);
+  background: transparent;
+}
+
+html.v48-atelier .atelier-dot-sep {
+  color: var(--at-line-strong);
+  user-select: none;
+}
+
+html.v48-atelier .atelier-sky-note {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--at-muted);
+}
+
+/* Right: Singular Sculptural Glass Terminal (#terminal-window) */
+html.v48-atelier #terminal-window.terminal-window {
+  background: var(--at-glass) !important;
+  background-image: none !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 28px 64px rgba(0, 0, 0, 0.48) !important;
+  transform: none !important;
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window.terminal-window {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(18, 20, 32, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 22px 52px rgba(18, 20, 32, 0.09) !important;
+}
+
+html.v48-atelier #terminal-window .terminal-header {
+  background: transparent;
+  border-bottom: 1px solid var(--at-line);
+  padding: 11px 16px;
+  font-size: 12px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #terminal-window .terminal-pill {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  color: var(--at-accent);
+  font-weight: 600;
+}
+
+html.v48-atelier #terminal-window .term-ch-tabs {
+  background: transparent;
+  border-bottom: 1px solid var(--at-line);
+  padding: 0 16px;
+  gap: 18px;
+}
+
+html.v48-atelier #terminal-window .term-ch-tab {
+  padding: 8px 0;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 11.5px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #terminal-window .term-ch-tab:hover {
+  color: var(--at-ink);
+}
+
+html.v48-atelier #terminal-window .term-ch-tab.active {
+  color: var(--at-ink);
+  border-top: none;
+  border-bottom-color: var(--at-accent);
+}
+
+html.v48-atelier #terminal-window .term-ch-tab.active[data-term-ch="miu"] {
+  color: var(--miu-magenta);
+  border-bottom-color: var(--miu-magenta);
+}
+
+html.v48-atelier #terminal-window .terminal-body {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: 318px;
+  min-height: 300px;
+  max-height: 328px;
+  padding: 12px 15px 10px;
+  font-size: 12.2px;
+  line-height: 1.54;
+}
+
+html.v48-atelier #terminal-window .omfetch-grid {
+  background: rgba(255, 255, 255, 0.025) !important;
+  background-image: none !important;
+  border: 1px solid var(--at-line) !important;
+  box-shadow: none !important;
+  border-radius: 8px;
+  padding: 7px 11px;
+  gap: 10px;
+  margin: 4px 0 6px;
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window .omfetch-grid {
+  background: rgba(18, 20, 32, 0.03) !important;
+}
+
+html.v48-atelier #terminal-window .omfetch-rows {
+  font-size: 11.2px;
+  gap: 2px;
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window .term-prompt-top,
+html[data-mode="latte"].v48-atelier #terminal-window .term-muted {
+  color: #52556d;
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window .term-val {
+  color: #111322;
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window .term-user {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #6e28b5;
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window .term-path {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #1552cc;
+}
+
+html.v48-atelier #terminal-window .terminal-input-row {
+  background: transparent !important;
+  border-top: 1px solid var(--at-line);
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+html.v48-atelier #terminal-window .terminal-input {
+  font-size: 13px;
+  color: var(--at-ink);
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window .terminal-input::placeholder {
+  color: #52556d;
+}
+
+/* Whisper-Clean Inline Mono Command Strip (No 18-Chip Button Wall!) */
+html.v48-atelier #terminal-window .term-chips {
+  background: transparent !important;
+  border-top: 1px solid var(--at-line);
+  padding: 9px 16px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.v48-atelier #terminal-window .term-chips-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+html.v48-atelier #terminal-window .term-chips-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--at-line);
+}
+
+html.v48-atelier #terminal-window .term-chips-more[hidden] {
+  display: none;
+}
+
+html.v48-atelier #terminal-window .term-chip {
+  padding: 2px 0;
+  border: none !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--at-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+html.v48-atelier #terminal-window .term-chip:hover {
+  background: transparent !important;
+  color: var(--at-accent) !important;
+}
+
+html.v48-atelier #terminal-window .term-chip.term-chip-more {
+  margin-left: auto;
+  color: var(--at-ink);
+  font-weight: 700;
+}
+
+html.v48-atelier #terminal-window .term-chip.chip-miu {
+  color: #ff7ad9;
+}
+
+html[data-mode="latte"].v48-atelier #terminal-window .term-chip.chip-miu {
+  color: #b51f89;
+}
+
+html.v48-atelier #terminal-window .term-chip.chip-claude {
+  color: var(--peach-text);
+}
+
+html.v48-atelier #terminal-window .term-chip.chip-gemini {
+  color: var(--blue-text);
+}
+
+/* Bottom Full-Width Swiss Hairline Telemetry Rule (Zero Rounded Cards!) */
+html.v48-atelier .telemetry-strip {
+  margin-top: clamp(18px, 2.4vh, 26px);
+  border-top: 1px solid var(--at-line);
+  border-bottom: 1px solid var(--at-line);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+html.v48-atelier .telemetry-strip .tele-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 12px 18px;
+  min-height: 70px;
+  gap: 4px;
+  transition: background-color 0.18s ease;
+}
+
+html.v48-atelier .telemetry-strip .tele-card:first-child {
+  padding-left: 2px;
+}
+
+html.v48-atelier .telemetry-strip .tele-card:last-child {
+  padding-right: 2px;
+}
+
+html.v48-atelier .telemetry-strip .tele-card + .tele-card {
+  border-left: 1px solid var(--at-line) !important;
+}
+
+html.v48-atelier .telemetry-strip .tele-card.clickable:hover,
+html.v48-atelier .telemetry-strip .tele-card.tele-ny-card:hover {
+  background: var(--at-glass-hover) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+html.v48-atelier .telemetry-strip .tele-label {
+  font-size: 10.5px;
+  letter-spacing: 0.11em;
+  color: var(--at-muted);
+}
+
+html.v48-atelier .telemetry-strip .tele-val {
+  font-size: clamp(16px, 1.55vw, 20px);
+  font-weight: 700;
+  color: var(--at-ink);
+  letter-spacing: -0.01em;
+}
+
+html.v48-atelier .telemetry-strip .tele-sub {
+  font-size: 11.5px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier .tele-accent-pink { color: var(--pink-text); }
+html.v48-atelier .tele-accent-mauve { color: var(--mauve-text); }
+html.v48-atelier .tele-accent-teal { color: var(--teal-text); }
+html.v48-atelier .tele-accent-blue { color: var(--blue-text); }
+
+/* --------------------------------------------------------------------------
+   7.3 Monumental Swiss Chapter Headers (01 / 02 / 03 / 04)
+   -------------------------------------------------------------------------- */
+html.v48-atelier .section {
+  padding: clamp(54px, 6.5vw, 84px) 0 clamp(42px, 4.8vw, 66px);
+}
+
+html.v48-atelier .section:not(.atelier-sub-sec):not(#miu-showcase) > .container {
+  border-top: 1px solid var(--at-line);
+  padding-top: clamp(38px, 4.8vw, 58px);
+}
+
+html.v48-atelier .section.atelier-sub-sec {
+  padding-top: clamp(34px, 4.2vw, 54px);
+}
+
+html.v48-atelier .section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(28px, 3.6vw, 44px);
+}
+
+html.v48-atelier .section-head-main {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(16px, 2.4vw, 28px);
+  min-width: 0;
+}
+
+html.v48-atelier .chapter-num {
+  font-family: var(--font-mono);
+  font-size: clamp(40px, 4.6vw, 64px);
+  font-weight: 300;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  color: var(--at-chapter-num);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+html.v48-atelier .section-kicker {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--at-accent);
+  margin-bottom: 6px;
+}
+
+html.v48-atelier .section-kicker::before {
+  display: none;
+}
+
+html.v48-atelier .section-title {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--at-ink);
+  line-height: 1.14;
+}
+
+html.v48-atelier .section-sub {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--at-muted);
+  margin-top: 8px;
+  max-width: 60ch;
+}
+
+html.v48-atelier .atelier-head-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+html.v48-atelier .atelier-head-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 0 !important;
+  min-height: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid var(--at-line-strong) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--at-ink) !important;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+html.v48-atelier .atelier-head-link:hover {
+  color: var(--at-accent) !important;
+  border-bottom-color: var(--at-accent) !important;
+  transform: none;
+}
+
+html.v48-atelier .atelier-head-link.is-muted {
+  color: var(--at-muted) !important;
+  border-bottom-color: var(--at-line) !important;
+}
+
+html.v48-atelier .atelier-head-link.is-muted:hover {
+  color: var(--at-ink) !important;
+  border-bottom-color: var(--at-ink) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7.4 Chapter 01 · Floating 3D ASCII Sculpture + Borderless Hairline Semicircle
+   -------------------------------------------------------------------------- */
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) {
+  gap: 14px;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-bar,
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-dock {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-title {
+  color: var(--at-ink);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-pill {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--at-muted);
+  font-size: 10px;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-pal-group {
+  border-top: 1px solid var(--at-line);
+  border-bottom: 1px solid var(--at-line);
+  padding: 4px 0;
+  gap: 6px;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-ctrl-btn {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1.5px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 2px;
+  color: var(--at-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-ctrl-btn:hover {
+  color: var(--at-ink);
+  border-bottom-color: var(--at-line-strong) !important;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-pal-btn.active {
+  color: var(--at-ink) !important;
+  border-bottom-color: var(--at-accent) !important;
+  font-weight: 700;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-next-btn,
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-fs-btn {
+  color: var(--at-ink);
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-next-btn:hover,
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-fs-btn:hover {
+  color: var(--at-accent);
+  border-bottom-color: var(--at-accent) !important;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-viewport {
+  border: 1px solid var(--at-line-strong);
+  box-shadow:
+    inset 0 0 36px rgba(0, 0, 0, 0.82),
+    0 24px 60px rgba(0, 0, 0, 0.52);
+}
+
+html[data-mode="latte"].v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-viewport {
+  border-color: rgba(18, 20, 32, 0.22);
+  box-shadow:
+    inset 0 0 34px rgba(0, 0, 0, 0.78),
+    0 18px 46px rgba(18, 20, 32, 0.16);
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-label {
+  color: var(--at-ink);
+  text-shadow: none;
+  font-size: 11.5px;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-morph-hint {
+  color: var(--at-muted);
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-logo-strip {
+  border-top: 1px solid var(--at-line);
+  padding-top: 6px;
+  gap: 4px 8px;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-logo-pill {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1.5px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 3px 0;
+  color: var(--at-muted);
+  font-size: 11px;
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-logo-pill:hover {
+  color: var(--at-ink);
+}
+
+html.v48-atelier .ascii-morph-card:not(.is-fullscreen) .ascii-logo-pill.active {
+  color: var(--at-ink) !important;
+  border-bottom-color: var(--at-accent) !important;
+  font-weight: 700;
+}
+
+/* Delicate Architectural SVG Tethers */
+html.v48-atelier .proj-tether-ring {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 0.85;
+}
+
+html.v48-atelier .proj-tether-ring.is-dashed {
+  stroke: rgba(255, 255, 255, 0.11);
+}
+
+html.v48-atelier .proj-tether-ring.is-outer {
+  stroke: rgba(255, 255, 255, 0.07);
+}
+
+html.v48-atelier .proj-tether-guide,
+html.v48-atelier .proj-tether-line {
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 0.95;
+}
+
+html.v48-atelier .proj-tether-line.is-active {
+  stroke-width: 1.85;
+}
+
+html[data-mode="latte"].v48-atelier .proj-tether-ring,
+html[data-mode="latte"].v48-atelier .proj-tether-guide,
+html[data-mode="latte"].v48-atelier .proj-tether-line {
+  stroke: rgba(18, 20, 32, 0.14);
+}
+
+/* Borderless Hairline Semicircle Rows (9 Projects) */
+html.v48-atelier .proj-orbit-arc .project-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: 1px solid var(--at-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 8px 0 16px;
+}
+
+html.v48-atelier .proj-orbit-arc .project-card:hover {
+  background: rgba(245, 194, 231, 0.05) !important;
+  border-bottom-color: color-mix(in srgb, var(--card-accent, var(--at-accent)) 68%, transparent) !important;
+  box-shadow: none !important;
+}
+
+html.v48-atelier .proj-orbit-arc .project-card.is-selected {
+  background: rgba(245, 194, 231, 0.075) !important;
+  border-bottom-color: var(--card-accent, var(--at-accent)) !important;
+  box-shadow: none !important;
+}
+
+html[data-mode="latte"].v48-atelier .proj-orbit-arc .project-card:hover {
+  background: rgba(110, 40, 181, 0.045) !important;
+  border-bottom-color: rgba(110, 40, 181, 0.45) !important;
+}
+
+html[data-mode="latte"].v48-atelier .proj-orbit-arc .project-card.is-selected {
+  background: rgba(110, 40, 181, 0.065) !important;
+  border-bottom-color: #6e28b5 !important;
+  box-shadow: none !important;
+}
+
+html.v48-atelier .proj-orbit-arc .proj-arc-node {
+  width: 7px;
+  height: 7px;
+  left: -4px;
+  background: var(--at-bg);
+  border-width: 1.5px;
+}
+
+html.v48-atelier .proj-orbit-arc .project-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--at-line);
+  font-size: 14px;
+}
+
+html[data-mode="latte"].v48-atelier .proj-orbit-arc .project-icon {
+  background: rgba(18, 20, 32, 0.04);
+}
+
+html.v48-atelier .proj-orbit-arc .project-name {
+  color: var(--at-body);
+  font-weight: 600;
+  transition: color 0.16s ease;
+}
+
+html.v48-atelier .proj-orbit-arc .project-card:hover .project-name,
+html.v48-atelier .proj-orbit-arc .project-card.is-selected .project-name {
+  color: var(--at-ink);
+  font-weight: 700;
+}
+
+html.v48-atelier .proj-orbit-arc .project-lang {
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+  font-size: 11px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier .proj-orbit-arc .proj-new-badge {
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--at-accent);
+}
+
+html.v48-atelier .proj-orbit-arc .proj-arc-ext {
+  background: transparent !important;
+  border: none !important;
+  width: 24px;
+  height: 24px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier .proj-orbit-arc .proj-arc-ext:hover {
+  background: transparent !important;
+  color: var(--at-ink);
+}
+
+/* Open Lower Docked Spotlight (#proj-spotlight — Zero Outer Box!) */
+html.v48-atelier #proj-spotlight.proj-spotlight {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: 1px solid var(--at-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 32px 0 8px !important;
+  gap: 36px;
+}
+
+html.v48-atelier #proj-spotlight .flagship-pill {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: var(--at-accent);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-meta .project-lang,
+html.v48-atelier #proj-spotlight .proj-spot-meta .proj-new-badge,
+html.v48-atelier #proj-spotlight .proj-spot-meta .gh-live-stat {
+  background: transparent !important;
+  border: 1px solid var(--at-line) !important;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-name {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--at-ink);
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-repo {
+  color: var(--at-muted);
+  font-size: 12.5px;
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-desc {
+  color: var(--at-body);
+  font-size: 15.5px;
+  line-height: 1.76;
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-tags .mini-pill {
+  background: transparent !important;
+  border: 1px solid var(--at-line) !important;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-foot {
+  border-top: 1px solid var(--at-line);
+  padding-top: 16px;
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-note {
+  color: var(--at-muted);
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-step {
+  background: transparent;
+  border: 1px solid var(--at-line-strong);
+  border-radius: 6px;
+  color: var(--at-ink);
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-step:hover {
+  border-color: var(--at-accent);
+  background: var(--at-glass-hover);
+  color: var(--at-accent);
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-cta {
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: #f4f6ff;
+  color: #0b0c12;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+html.v48-atelier #proj-spotlight .proj-spot-cta:hover {
+  background: var(--at-accent);
+  color: #0b0c12;
+}
+
+html[data-mode="latte"].v48-atelier #proj-spotlight .proj-spot-cta {
+  background: #111322;
+  color: #ffffff;
+}
+
+html[data-mode="latte"].v48-atelier #proj-spotlight .proj-spot-cta:hover {
+  background: #6e28b5;
+  color: #ffffff;
+}
+
+html.v48-atelier .perflite-hud-stage {
+  background-color: rgba(12, 14, 22, 0.8);
+  background-image: none !important;
+  border: 1px solid var(--at-line-strong);
+  border-radius: 10px;
+  box-shadow: none !important;
+}
+
+html[data-mode="latte"].v48-atelier .perflite-hud-stage {
+  background-color: #ffffff;
+  border-color: rgba(18, 20, 32, 0.14);
+}
+
+html[data-mode="latte"].v48-atelier .pf-hud-mode-code {
+  background: rgba(181, 31, 137, 0.06);
+  border-color: rgba(140, 18, 104, 0.34);
+  color: #8c1268;
+}
+
+/* --------------------------------------------------------------------------
+   7.5 Chapter 02 · Borderless Swiss Literary Magazine Spread (#posts)
+   -------------------------------------------------------------------------- */
+html.v48-atelier #posts .posts-grid {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 0;
+  border-top: 1px solid var(--at-line);
+  border-bottom: 1px solid var(--at-line);
+}
+
+html.v48-atelier #posts .post-featured-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-right: 1px solid var(--at-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+  align-items: stretch !important;
+  padding: 34px 40px 34px 0 !important;
+  gap: 22px;
+}
+
+html.v48-atelier #posts .post-featured-top,
+html.v48-atelier #posts .post-featured-body,
+html.v48-atelier #posts .post-featured-foot {
+  width: 100%;
+}
+
+html.v48-atelier #posts .post-featured-card:hover {
+  background: transparent !important;
+  border-color: var(--at-line) !important;
+  transform: none !important;
+}
+
+html.v48-atelier #posts .post-featured-badge {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  color: var(--at-accent);
+}
+
+html.v48-atelier #posts .post-featured-card .post-date {
+  font-size: 12px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #posts .post-featured-card .post-title {
+  font-size: clamp(26px, 2.7vw, 35px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.24;
+  color: var(--at-ink);
+  transition: color 0.18s ease;
+}
+
+html.v48-atelier #posts .post-featured-card:hover .post-title {
+  color: var(--at-accent);
+}
+
+html.v48-atelier #posts .post-featured-card .post-excerpt {
+  font-size: 15.8px;
+  line-height: 1.82;
+  color: var(--at-body);
+}
+
+html.v48-atelier #posts .post-pull-quote {
+  margin-top: 6px;
+  padding: 4px 0 4px 20px;
+  border-left: 2px solid var(--at-accent);
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--at-ink);
+  font-size: 16px;
+  line-height: 1.78;
+}
+
+html.v48-atelier #posts .post-featured-foot {
+  border-top: 1px solid var(--at-line);
+  padding-top: 16px;
+}
+
+html.v48-atelier #posts .post-featured-tags {
+  gap: 12px;
+}
+
+html.v48-atelier #posts .post-featured-tags .mini-pill {
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+  color: var(--at-muted);
+  font-size: 12px;
+}
+
+html.v48-atelier #posts .post-featured-cta {
+  color: var(--at-ink);
+  font-size: 12.5px;
+}
+
+html.v48-atelier #posts .post-featured-card:hover .post-featured-cta {
+  color: var(--at-accent);
+}
+
+html.v48-atelier #posts .posts-ledger {
+  padding-left: 36px;
+  gap: 0;
+  justify-content: flex-start;
+}
+
+html.v48-atelier #posts .posts-ledger::before,
+html.v48-atelier #posts .ledger-dot {
+  display: none !important;
+}
+
+html.v48-atelier #posts .post-ledger-item {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: 1px solid var(--at-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 20px 6px !important;
+  flex: 0 0 auto;
+}
+
+html.v48-atelier #posts .post-ledger-item:last-child {
+  border-bottom: none !important;
+}
+
+html.v48-atelier #posts .post-ledger-item:hover {
+  background: var(--at-glass-hover) !important;
+  transform: none !important;
+}
+
+html.v48-atelier #posts .post-ledger-item .post-date {
+  font-size: 11.5px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #posts .post-ledger-item .post-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--at-ink);
+  transition: color 0.16s ease;
+}
+
+html.v48-atelier #posts .post-ledger-item:hover .post-title {
+  color: var(--at-accent);
+}
+
+html.v48-atelier #posts .post-ledger-item .post-excerpt {
+  font-size: 13.5px;
+  color: var(--at-muted);
+  -webkit-line-clamp: 1;
+}
+
+html.v48-atelier #posts .post-ledger-item .post-arrow {
+  color: var(--at-muted);
+  font-size: 16px;
+}
+
+html.v48-atelier #posts .post-ledger-item:hover .post-arrow {
+  color: var(--at-accent);
+  transform: translateX(5px);
+}
+
+/* --------------------------------------------------------------------------
+   7.6 Chapter 03 · Open Curated Gallery (#miu-showcase Dark Band + #cinema)
+   -------------------------------------------------------------------------- */
+html.v48-atelier #miu-showcase.section {
+  --at-ink: #f4f6ff;
+  --at-body: #d0d7f2;
+  --at-muted: #a6aecb;
+  --at-line: rgba(255, 255, 255, 0.11);
+  --at-line-strong: rgba(255, 255, 255, 0.24);
+  --at-accent: #ff7ad9;
+  --at-chapter-num: #a6aecb;
+
+  margin: 12px 0 0;
+  padding: clamp(46px, 5.5vw, 72px) 0;
+  background: rgba(11, 12, 18, 0.82) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+
+html.v48-atelier #miu-showcase.section::before,
+html.v48-atelier #miu-showcase .miu-showcase::before {
+  display: none !important;
+}
+
+html.v48-atelier #miu-showcase .atelier-ch-head {
+  margin-bottom: 34px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.v48-atelier #miu-showcase .miu-showcase {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: clamp(24px, 3.6vw, 44px);
+}
+
+html.v48-atelier #miu-showcase .miu-showcase-art {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+}
+
+html.v48-atelier #miu-showcase .miu-band-pill,
+html[data-mode="latte"].v48-atelier #miu-showcase .miu-band-pill {
+  background: rgba(11, 12, 18, 0.65);
+  border: 1px solid rgba(139, 213, 202, 0.34);
+  border-radius: 4px;
+  color: #8bd5ca;
+  font-size: 11px;
+}
+
+html.v48-atelier #miu-showcase .miu-showcase-title {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #f4f6ff;
+}
+
+html.v48-atelier #miu-showcase .miu-showcase-desc {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #c8d0eb;
+  max-width: 60ch;
+}
+
+html.v48-atelier #miu-showcase .miu-showcase-actions {
+  gap: 14px 22px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+html.v48-atelier #miu-showcase .btn-primary,
+html[data-mode="latte"].v45-depth.v45-rhythm.v48-atelier #miu-showcase .btn-primary {
+  background: #f4f6ff;
+  color: #0b0c12;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+html.v48-atelier #miu-showcase .btn-primary:hover,
+html[data-mode="latte"].v45-depth.v45-rhythm.v48-atelier #miu-showcase .btn-primary:hover {
+  background: #ff7ad9;
+  color: #0b0c12;
+}
+
+html.v48-atelier #miu-showcase .atelier-inline-btn {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 0 !important;
+  padding: 4px 0 !important;
+  min-height: 0 !important;
+  color: #e8edff !important;
+  font-size: 13px;
+  box-shadow: none !important;
+}
+
+html.v48-atelier #miu-showcase .atelier-inline-btn:hover {
+  color: #ff7ad9 !important;
+  border-bottom-color: #ff7ad9 !important;
+}
+
+/* Borderless 2-Column 16:9 Broadcast Gallery (#cinema) */
+html.v48-atelier #cinema .cinema-frame {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.62fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 36px;
+  row-gap: 16px;
+  align-items: start;
+}
+
+html.v48-atelier #cinema .cinema-bar {
+  grid-column: 1 / -1;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--at-line) !important;
+  padding: 0 0 12px !important;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #cinema .cinema-stage {
+  grid-column: 1;
+  grid-row: 2;
+  border-radius: 8px;
+  border: 1px solid var(--at-line-strong);
+  overflow: hidden;
+}
+
+html.v48-atelier #cinema .cinema-channels {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--at-line) !important;
+}
+
+html.v48-atelier #cinema .cinema-ch-btn {
+  flex: 0 0 auto;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px 10px !important;
+  border: none !important;
+  border-bottom: 1px solid var(--at-line) !important;
+  border-left: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html.v48-atelier #cinema .cinema-ch-btn:hover {
+  background: var(--at-glass-hover) !important;
+}
+
+html.v48-atelier #cinema .cinema-ch-btn.active {
+  background: var(--at-glass-hover) !important;
+  border-left-color: var(--at-accent) !important;
+}
+
+html.v48-atelier #cinema .cinema-ch-tag {
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #cinema .cinema-ch-btn.active .cinema-ch-tag {
+  color: var(--at-accent);
+}
+
+html.v48-atelier #cinema .cinema-ch-name {
+  white-space: normal;
+  line-height: 1.48;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--at-body);
+}
+
+html.v48-atelier #cinema .cinema-ch-btn.active .cinema-ch-name {
+  color: var(--at-ink);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   7.7 Chapter 04 · Architectural Spec Ledger (#pulse + #setup)
+   -------------------------------------------------------------------------- */
+html.v48-atelier #pulse .pulse-grid {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 0;
+  border-top: 1px solid var(--at-line);
+  border-bottom: 1px solid var(--at-line);
+}
+
+html.v48-atelier #pulse .pulse-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 30px 0 !important;
+}
+
+html.v48-atelier #pulse #now-card-slot.pulse-card {
+  padding-right: 36px !important;
+  border-right: 1px solid var(--at-line) !important;
+}
+
+html.v48-atelier #pulse #gh-heatmap-slot.pulse-card {
+  padding-left: 36px !important;
+}
+
+html.v48-atelier #pulse .pulse-kicker {
+  color: var(--at-accent);
+  letter-spacing: 0.14em;
+}
+
+html.v48-atelier #pulse .pulse-head h3 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--at-ink);
+}
+
+html.v48-atelier #pulse .pulse-pill {
+  background: transparent !important;
+  border: 1px solid var(--at-line-strong) !important;
+  border-radius: 4px;
+  color: var(--at-muted) !important;
+  font-size: 11.5px;
+}
+
+html.v48-atelier #pulse .now-bat-track {
+  height: 3px;
+  border-radius: 0;
+  background: var(--at-line);
+}
+
+html.v48-atelier #pulse .now-bat-fill {
+  border-radius: 0;
+}
+
+html.v48-atelier #pulse .now-list {
+  gap: 0;
+  border-top: 1px solid var(--at-line);
+}
+
+html.v48-atelier #pulse .now-list li {
+  border-bottom: 1px solid var(--at-line);
+  padding: 10px 0;
+}
+
+html.v48-atelier #pulse .now-list span {
+  color: var(--at-muted);
+  letter-spacing: 0.08em;
+}
+
+html.v48-atelier #pulse .now-list strong {
+  color: var(--at-ink);
+}
+
+html.v48-atelier #pulse .now-quote {
+  background: transparent !important;
+  border-left: 2px solid var(--at-accent);
+  border-radius: 0;
+  padding: 4px 0 4px 16px;
+  color: var(--at-body);
+}
+
+html.v48-atelier #pulse .hm-scroll {
+  background: rgba(10, 12, 19, 0.55) !important;
+  background-image: none !important;
+  border: 1px solid var(--at-line) !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+  padding: 14px;
+}
+
+html[data-mode="latte"].v48-atelier #pulse .hm-scroll {
+  background: rgba(18, 20, 32, 0.03) !important;
+}
+
+html.v48-atelier #pulse .hm-foot {
+  color: var(--at-muted);
+}
+
+/* Setup: Architectural Color Bars + Swiss Technical Spec Sheet */
+html.v48-atelier #setup .dna-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(28px, 4.4vw, 56px);
+  align-items: start;
+}
+
+html.v48-atelier #setup .glass-panel {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+
+html.v48-atelier .atelier-spec-h {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--at-ink);
+  font-weight: 700;
+}
+
+html.v48-atelier .atelier-spec-p {
+  font-size: 13.5px;
+  color: var(--at-muted);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+
+html.v48-atelier .atelier-spec-p code {
+  background: transparent;
+  color: var(--at-accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+html.v48-atelier #setup .palette-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+
+html.v48-atelier #setup .swatch-btn {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 8px;
+}
+
+html.v48-atelier #setup .swatch-btn:hover {
+  transform: translateY(-4px);
+}
+
+html.v48-atelier #setup .swatch-chip {
+  height: 76px;
+  border-radius: 4px;
+  border: 1px solid var(--at-line);
+  box-shadow: none;
+}
+
+html.v48-atelier #setup .swatch-name {
+  font-size: 11px;
+  color: var(--at-ink);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.v48-atelier #setup .swatch-hex {
+  font-size: 10.5px;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #setup .setup-list {
+  margin-top: 18px;
+  border-top: 1px solid var(--at-line);
+  gap: 0;
+}
+
+html.v48-atelier #setup .setup-list li {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--at-line);
+  align-items: baseline;
+}
+
+html.v48-atelier #setup .setup-k {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--at-muted);
+}
+
+html.v48-atelier #setup .setup-v {
+  font-size: 14px;
+  color: var(--at-ink);
+}
+
+html.v48-atelier #setup .atelier-spec-teal {
+  color: var(--teal-text);
+}
+
+/* --------------------------------------------------------------------------
+   7.8 Harmonized Footer & Quiet Floating Chrome
+   -------------------------------------------------------------------------- */
+html.v48-atelier .site-footer {
+  margin-top: 40px;
+  padding: 30px 0 128px;
+  border-top: 1px solid var(--at-line);
+  color: var(--at-muted);
+}
+
+html.v48-atelier .site-footer a {
+  color: var(--at-muted);
+}
+
+html.v48-atelier .site-footer a:hover {
+  color: var(--at-ink);
+}
+
+html.v48-atelier .statusbar {
+  background: rgba(11, 12, 18, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--at-body);
+}
+
+html.v48-atelier .statusbar .sb-pill {
+  background: rgba(245, 194, 231, 0.14);
+  color: var(--at-accent);
+}
+
+html[data-mode="latte"].v48-atelier .statusbar {
+  background: rgba(246, 247, 251, 0.94);
+  border-top: 1px solid rgba(18, 20, 32, 0.11);
+  color: #111322;
+}
+
+html[data-mode="latte"].v48-atelier .statusbar .sb-item {
+  color: #3e4258;
+}
+
+html[data-mode="latte"].v48-atelier .statusbar .sb-pill {
+  background: #111322;
+  color: #ffffff;
+}
+
+html[data-mode="latte"].v48-atelier #sb-festival.is-active {
+  background: rgba(110, 40, 181, 0.12);
+  color: #5e1fa0;
+  border-color: rgba(110, 40, 181, 0.34);
+}
+
+html.v48-atelier .about-edge-tab {
+  background: rgba(12, 14, 22, 0.78);
+  border-color: var(--at-line-strong);
+  color: var(--at-body);
+  box-shadow: none;
+}
+
+html[data-mode="latte"].v48-atelier .about-edge-tab {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(18, 20, 32, 0.16);
+  color: #111322;
+}
+
+html.v48-atelier .vinyl-mini {
+  background: rgba(12, 14, 22, 0.86);
+  border-color: var(--at-line-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+html[data-mode="latte"].v48-atelier .vinyl-mini {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(18, 20, 32, 0.15);
+  box-shadow: 0 10px 26px rgba(18, 20, 32, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   7.9 v48 Atelier Responsive Breakpoints (Top-Level ONLY — 0 Nested @media!)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1240px) {
+  html.v48-atelier .topbar {
+    height: auto;
+  }
+  html.v48-atelier .topbar-inner {
+    padding: 8px calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+  }
+  html.v48-atelier .nav-tabs {
+    border-top-color: var(--at-line);
+  }
+}
+
+@media (max-width: 1079px) {
+  html.v48-atelier #cinema .cinema-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: 16px;
+  }
+  html.v48-atelier #cinema .cinema-stage {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  html.v48-atelier #cinema .cinema-channels {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  html.v48-atelier #setup .palette-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html.v48-atelier .proj-orbit-arc .project-card {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 980px) {
+  html.v48-atelier #hero.hero {
+    min-height: 0;
+    display: block;
+    padding: 28px 0 24px;
+  }
+  html.v48-atelier .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  html.v48-atelier .telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html.v48-atelier .telemetry-strip .tele-card:first-child,
+  html.v48-atelier .telemetry-strip .tele-card:nth-child(3) {
+    padding-left: 2px;
+    border-left: none !important;
+  }
+  html.v48-atelier .telemetry-strip .tele-card:nth-child(3),
+  html.v48-atelier .telemetry-strip .tele-card:nth-child(4) {
+    border-top: 1px solid var(--at-line) !important;
+  }
+  html.v48-atelier #posts .posts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html.v48-atelier #posts .post-featured-card {
+    border-right: none !important;
+    border-bottom: 1px solid var(--at-line) !important;
+    padding: 26px 0 !important;
+  }
+  html.v48-atelier #posts .posts-ledger {
+    padding-left: 0;
+  }
+  html.v48-atelier #pulse .pulse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html.v48-atelier #pulse #now-card-slot.pulse-card {
+    padding: 24px 0 !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--at-line) !important;
+  }
+  html.v48-atelier #pulse #gh-heatmap-slot.pulse-card {
+    padding: 24px 0 !important;
+  }
+  html.v48-atelier #setup .dna-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (max-width: 860px) {
+  html.v48-atelier .statusbar .sb-muted {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  html.v48-atelier .container {
+    padding: 0 16px;
+  }
+  html.v48-atelier .topbar-inner {
+    padding: 6px calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
+  }
+  html.v48-atelier .gb-top-pill {
+    padding-left: 8px;
+    font-size: 11px;
+    height: 20px;
+  }
+  html.v48-atelier .topbar .nav-tabs .nav-tab {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  html.v48-atelier .topbar .nav-tab.active::after {
+    left: 10px;
+    right: 10px;
+  }
+  html.v48-atelier #hero.hero {
+    padding: 18px 0 20px;
+  }
+  html.v48-atelier .atelier-eyebrow {
+    font-size: 10.5px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    gap: 8px;
+  }
+  html.v48-atelier .atelier-eyebrow-left {
+    gap: 8px;
+  }
+  html.v48-atelier .atelier-eyebrow-sep {
+    display: none;
+  }
+  html.v48-atelier .atelier-eyebrow .online-badge {
+    font-size: 10.5px;
+  }
+  html.v48-atelier .identity-row {
+    margin-bottom: 16px;
+  }
+  html.v48-atelier .avatar-wrap {
+    width: 34px;
+    height: 34px;
+  }
+  html.v48-atelier .hero-handle {
+    font-size: 11.5px;
+  }
+  html.v48-atelier .hero-title {
+    font-size: clamp(42px, 12vw, 56px);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    margin-bottom: 16px;
+  }
+  html.v48-atelier .hero-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+  }
+  html.v48-atelier .hero-card .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+  html.v48-atelier .hero-card .cta-row .btn {
+    width: auto;
+  }
+  html.v48-atelier .hero-card .btn-primary {
+    padding: 10px 20px;
+    font-size: 13.5px;
+  }
+  html.v48-atelier .sky-hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 9px;
+    margin-top: 20px;
+    padding-top: 14px;
+    font-size: 11.5px;
+  }
+  html.v48-atelier .sky-hint .atelier-micro-link {
+    min-height: 28px;
+    padding: 2px 0;
+    border: none;
+    background: transparent;
+    font-size: 11.5px;
+  }
+  html.v48-atelier .atelier-sky-note {
+    flex: 1 0 100%;
+    margin-left: 0;
+    font-size: 11px;
+  }
+  html.v48-atelier #terminal-window .terminal-body {
+    height: 218px;
+    min-height: 196px;
+    padding: 12px 12px 8px;
+    font-size: 12px;
+  }
+  html.v48-atelier #terminal-window .term-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding: 9px 12px 10px;
+  }
+  html.v48-atelier #terminal-window .term-chip {
+    min-height: 28px;
+    font-size: 11.5px;
+    padding: 3px 0;
+  }
+  html.v48-atelier .telemetry-strip {
+    margin-top: 24px;
+  }
+  html.v48-atelier .telemetry-strip .tele-card {
+    padding: 12px 10px;
+    min-height: 70px;
+  }
+  html.v48-atelier .telemetry-strip .tele-card:first-child,
+  html.v48-atelier .telemetry-strip .tele-card:nth-child(3) {
+    padding-left: 0;
+  }
+  html.v48-atelier .telemetry-strip .tele-card:nth-child(2),
+  html.v48-atelier .telemetry-strip .tele-card:nth-child(4) {
+    padding-right: 0;
+  }
+  html.v48-atelier .section {
+    padding: 40px 0 30px;
+  }
+  html.v48-atelier .section:not(.atelier-sub-sec):not(#miu-showcase) > .container {
+    padding-top: 30px;
+  }
+  html.v48-atelier .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  html.v48-atelier .section-head-main {
+    gap: 14px;
+  }
+  html.v48-atelier .chapter-num {
+    font-size: 32px;
+    padding-top: 2px;
+  }
+  html.v48-atelier .section-title {
+    font-size: 24px;
+  }
+  html.v48-atelier .section-sub {
+    font-size: 13.5px;
+  }
+  html.v48-atelier .proj-orbit-arc .project-card {
+    border: 1px solid var(--at-line) !important;
+    border-radius: 6px !important;
+    padding: 0 11px;
+  }
+  html.v48-atelier .proj-orbit-arc .project-card.is-selected {
+    border-color: var(--at-accent) !important;
+  }
+  html.v48-atelier #proj-spotlight.proj-spotlight {
+    padding: 22px 0 4px !important;
+    gap: 20px;
+  }
+  html.v48-atelier #miu-showcase.section {
+    padding: 36px 0;
+  }
+  html.v48-atelier #miu-showcase .miu-showcase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  html.v48-atelier #setup .palette-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+  html.v48-atelier #setup .swatch-chip {
+    height: 48px;
+  }
+  html.v48-atelier footer.site-footer {
+    padding: 24px 0 calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 420px) {
+  html.v48-atelier .topbar-inner {
+    padding: 6px calc(10px + env(safe-area-inset-right, 0px)) 0 calc(10px + env(safe-area-inset-left, 0px));
+    column-gap: 4px;
+  }
+  html.v48-atelier .topbar-left {
+    gap: 6px;
+  }
+  html.v48-atelier .brand {
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  html.v48-atelier .gb-top-pill {
+    padding-left: 6px;
+    font-size: 10.5px;
+  }
+  html.v48-atelier .topbar-actions {
+    gap: 2px;
+  }
+  html.v48-atelier .topbar-actions .icon-btn {
+    padding: 0 5px;
+    min-width: 26px;
+    height: 28px;
+    font-size: 10.5px;
+  }
+}

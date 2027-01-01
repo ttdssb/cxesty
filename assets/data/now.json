@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-29",
-  "battery": 82,
+  "updated": "2027-01-01",
+  "battery": 86,
   "status": {
-    "zh": "上线 v47 WebGL2 3D ASCII 粒子核与 9 项目半圆轨道展台 · 移动端手势精修",
-    "en": "Shipped v47 WebGL2 3D ASCII Core & 9-Project Orbital Showcase · Mobile swipe polish"
+    "zh": "上线 v48 无边框编辑画廊重塑（Editorial Atelier）· 2027 新年快乐",
+    "en": "Shipped v48 Borderless Editorial Atelier redesign · Happy 2027"
   },
   "building": {
-    "zh": "CXESTY ON TOP (v47 PWA) · Rust 桌面工具 (perflite-rs / lan-bridge) & 本地 GPU 语音 AI (voice-dictation / voice-action-router)",
-    "en": "CXESTY ON TOP (v47 PWA) · Rust desktop tools (perflite-rs / lan-bridge) & local GPU Voice AI (voice-dictation / voice-action-router)"
+    "zh": "CXESTY ON TOP (v48 PWA) · Rust 桌面工具 (perflite-rs / lan-bridge) & 本地 GPU 语音 AI (voice-dictation / voice-action-router)",
+    "en": "CXESTY ON TOP (v48 PWA) · Rust desktop tools (perflite-rs / lan-bridge) & local GPU Voice AI (voice-dictation / voice-action-router)"
   },
   "listening": "Odiokasetto De Saisei — Rory in early 20s",
   "thinking": {
