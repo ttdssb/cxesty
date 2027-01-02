@@ -26,7 +26,7 @@
 
   const coreSrc = detectScriptSrc();
   const verMatch = coreSrc.match(/[?&]v=([^&#]+)/);
-  const version = verMatch ? decodeURIComponent(verMatch[1]) : "50";
+  const version = verMatch ? decodeURIComponent(verMatch[1]) : "51";
 
   function resolveSiteRoot() {
     if (window.CxestyRoot) return window.CxestyRoot;
@@ -326,6 +326,11 @@
       css: null,
       globalName: "CxestyAscii",
     },
+    festivals: {
+      js: "assets/js/festivals.js",
+      css: "assets/css/festivals.css",
+      globalName: "CxestyFestivals",
+    },
   };
 
   const cssPromises = new Map();
@@ -574,6 +579,202 @@
   }
 
   /* ------------------------------------------------------------------------
+     7B. Compact UTC+8 Festival Detector & Lazy Proxy for festivals.js (-161 KB)
+         Loads festivals.css + festivals.js strictly on-demand (or idle on active
+         holiday / manual override / Dec 31 NYE window).
+     ------------------------------------------------------------------------ */
+  const FEST_CNY = {
+    2026: [20260216, 20260303], 2027: [20270205, 20270220], 2028: [20280125, 20280209],
+    2029: [20290212, 20290227], 2030: [20300202, 20300217], 2031: [20310122, 20310206],
+    2032: [20320210, 20320225],
+  };
+  const FEST_MID = {
+    2026: [20260924, 20260926], 2027: [20270914, 20270916], 2028: [20281002, 20281004],
+    2029: [20290921, 20290923], 2030: [20300911, 20300913], 2031: [20310930, 20311002],
+    2032: [20320918, 20320920],
+  };
+  const FEST_META = {
+    xmas: { id: "xmas", icon: "🎄", nameZh: "圣诞节", nameEn: "Christmas", shortZh: "圣诞", shortEn: "Xmas" },
+    newyear: { id: "newyear", icon: "🎆", nameZh: "元旦跨年", nameEn: "New Year", shortZh: "跨年", shortEn: "NYE" },
+    cny: { id: "cny", icon: "🏮", nameZh: "春节 · 元宵", nameEn: "Lunar New Year", shortZh: "新春", shortEn: "CNY" },
+    valentine: { id: "valentine", icon: "💝", nameZh: "情人节", nameEn: "Valentine's", shortZh: "心动", shortEn: "Love" },
+    sakura: { id: "sakura", icon: "🌸", nameZh: "樱花季", nameEn: "Sakura Season", shortZh: "樱花", shortEn: "Sakura" },
+    aprilfools: { id: "aprilfools", icon: "🃏", nameZh: "愚人节", nameEn: "April Fools", shortZh: "整活", shortEn: "Glitch" },
+    midautumn: { id: "midautumn", icon: "🌕", nameZh: "中秋佳节", nameEn: "Mid-Autumn", shortZh: "中秋", shortEn: "Moon" },
+    halloween: { id: "halloween", icon: "🎃", nameZh: "万圣夜", nameEn: "Halloween", shortZh: "万圣", shortEn: "Spooky" },
+  };
+  const FEST_ALIASES = {
+    christmas: "xmas", ny: "newyear", kuanian: "newyear", spring: "cny", lunar: "cny",
+    moon: "midautumn", autumn: "midautumn", spooky: "halloween", fool: "aprilfools", fools: "aprilfools",
+  };
+
+  function getBeijingDate(nowDate) {
+    const d = nowDate instanceof Date ? nowDate : new Date();
+    const bj = new Date(d.getTime() + 8 * 3600000);
+    return {
+      year: bj.getUTCFullYear(),
+      month: bj.getUTCMonth() + 1,
+      day: bj.getUTCDate(),
+      hours: bj.getUTCHours(),
+      minutes: bj.getUTCMinutes(),
+      seconds: bj.getUTCSeconds(),
+      rawUtcMs: d.getTime(),
+    };
+  }
+
+  function detectFestivalId(nowDate) {
+    const bj = getBeijingDate(nowDate);
+    const { year, month, day } = bj;
+    const code = year * 10000 + month * 100 + day;
+    if (month === 12 && day >= 23 && day <= 26) return "xmas";
+    if ((month === 12 && day >= 30) || (month === 1 && day <= 3)) return "newyear";
+    if (month === 4 && day === 1) return "aprilfools";
+    const cny = FEST_CNY[year];
+    if (cny && code >= cny[0] && code <= cny[1]) return "cny";
+    if (month === 2 && day >= 13 && day <= 15) return "valentine";
+    if ((month === 3 && day >= 25) || (month === 4 && day <= 15)) return "sakura";
+    const mid = FEST_MID[year];
+    if (mid && code >= mid[0] && code <= mid[1]) return "midautumn";
+    if ((month === 10 && day >= 29) || (month === 11 && day <= 1)) return "halloween";
+    return null;
+  }
+
+  function normalizeFestTheme(id) {
+    const clean = String(id || "").trim().toLowerCase();
+    if (!clean || clean === "auto") return "auto";
+    if (clean === "off" || clean === "none" || clean === "disable") return "off";
+    const mapped = FEST_ALIASES[clean] || clean;
+    return FEST_META[mapped] ? mapped : null;
+  }
+
+  function getFestOverride() {
+    try {
+      return normalizeFestTheme(localStorage.getItem("cxesty_festival_override")) || "auto";
+    } catch (_) {
+      return "auto";
+    }
+  }
+
+  function getFestActive(nowDate) {
+    const mode = getFestOverride();
+    if (mode === "off") return null;
+    const activeId = mode === "auto" ? detectFestivalId(nowDate) : mode;
+    const meta = activeId ? FEST_META[activeId] : null;
+    return meta ? Object.assign({}, meta, { mode, autoDetected: mode === "auto" }) : null;
+  }
+
+  function syncFestivalEntryUi() {
+    const active = getFestActive();
+    const override = getFestOverride();
+    document.documentElement.dataset.festival = active ? active.id : "";
+
+    const leftGroup = document.querySelector(".statusbar .sb-group:first-child");
+    if (leftGroup) {
+      let sbBtn = document.getElementById("sb-festival");
+      if (!sbBtn) {
+        sbBtn = document.createElement("button");
+        sbBtn.id = "sb-festival";
+        sbBtn.className = "sb-item sb-festival-pill";
+        sbBtn.type = "button";
+        sbBtn.dataset.festBound = "1";
+        leftGroup.appendChild(sbBtn);
+      }
+      if (active) {
+        sbBtn.textContent = `${active.icon} ${isEn() ? active.shortEn : active.shortZh}`;
+        sbBtn.classList.add("is-active");
+        sbBtn.title = t(
+          `当前节日主题: ${active.nameZh} (${override === "auto" ? "自动" : "手动"}) · 点击切换或预览跨年彩蛋`,
+          `Active Holiday: ${active.nameEn} (${override === "auto" ? "Auto" : "Manual"}) · Click to switch or preview NY Egg`
+        );
+      } else {
+        sbBtn.textContent = t("✨ 节日", "✨ Fest");
+        sbBtn.classList.remove("is-active");
+        sbBtn.title = t(
+          "8 大节日主题切换器 & 跨年像素烟花彩蛋 · 点击打开",
+          "8 Holiday Themes & New Year Pixel Fireworks Egg · Click to open"
+        );
+      }
+      sbBtn.setAttribute("aria-label", sbBtn.title);
+    }
+
+    const nyVal = document.getElementById("ny-countdown");
+    const card = nyVal && nyVal.closest(".tele-card");
+    if (card) {
+      card.classList.add("clickable", "tele-ny-card");
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.dataset.nyBound = "1";
+      const tip = t(
+        "点击体验跨年 10 秒内核跃迁 & 像素烟花终端彩蛋",
+        "Click to launch New Year 10s Kernel Upgrade & Pixel Fireworks Egg"
+      );
+      card.title = tip;
+      card.setAttribute("aria-label", tip);
+      const labelRow = card.querySelector(".tele-label");
+      if (labelRow) {
+        let badge = labelRow.querySelector(".tele-ny-badge");
+        if (!badge) {
+          const spans = labelRow.querySelectorAll("span");
+          badge = spans.length >= 2 ? spans[spans.length - 1] : document.createElement("span");
+          badge.className = "tele-ny-badge";
+          badge.removeAttribute("style");
+          if (!badge.parentNode) labelRow.appendChild(badge);
+        }
+        badge.textContent = t("🎆 跨年彩蛋", "🎆 NY Egg");
+      }
+    }
+  }
+
+  if (!window.CxestyFestivals) {
+    window.CxestyFestivals = {
+      __isProxy: true,
+      getActive: getFestActive,
+      getOverride: getFestOverride,
+      detectFestivalId,
+      getBeijingDate,
+      getTargetNewYear(nowDate) {
+        const bj = getBeijingDate(nowDate);
+        return bj.month === 1 && bj.day <= 7 ? bj.year : bj.year + 1;
+      },
+      isNyVoyager() {
+        try {
+          return localStorage.getItem("cxesty_ny_voyager") === "1";
+        } catch (_) {
+          return false;
+        }
+      },
+      listThemes() {
+        return Object.keys(FEST_META).map((k) => Object.assign({}, FEST_META[k]));
+      },
+      setTheme(themeId, silent) {
+        const norm = normalizeFestTheme(themeId);
+        if (!norm) return false;
+        try {
+          localStorage.setItem("cxesty_festival_override", norm);
+        } catch (_) {}
+        syncFestivalEntryUi();
+        loadModule("festivals")
+          .then((m) => m && m.setTheme && m.setTheme(norm, silent))
+          .catch(() => {});
+        return true;
+      },
+      openPicker() {
+        return loadModule("festivals")
+          .then((m) => m && m.openPicker && m.openPicker())
+          .catch(() => {});
+      },
+      closePicker() {},
+      launchNewYearShow(fromUser, startSec) {
+        return loadModule("festivals")
+          .then((m) => m && m.launchNewYearShow && m.launchNewYearShow(fromUser, startSec))
+          .catch(() => {});
+      },
+      closeNewYearShow() {},
+      syncPage: syncFestivalEntryUi,
+    };
+  }
+
+  /* ------------------------------------------------------------------------
      8. Unified Delegated Entry Triggers & Deep-Link Hash Routing
         (Works identically before AND after lazy modules load; zero double-fire)
      ------------------------------------------------------------------------ */
@@ -629,6 +830,32 @@
 
     if (el.closest("[data-open-graph]")) {
       window.CxestyPro.openGraph();
+      return;
+    }
+
+    if (el.closest("#sb-festival")) {
+      e.preventDefault();
+      if (window.CxestyFestivals && typeof window.CxestyFestivals.openPicker === "function") {
+        window.CxestyFestivals.openPicker();
+      }
+      return;
+    }
+
+    if (el.closest(".tele-ny-card")) {
+      e.preventDefault();
+      if (window.CxestyFestivals && typeof window.CxestyFestivals.launchNewYearShow === "function") {
+        window.CxestyFestivals.launchNewYearShow(true);
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const nyCard = e.target && e.target.closest && e.target.closest(".tele-ny-card");
+    if (!nyCard) return;
+    e.preventDefault();
+    if (window.CxestyFestivals && typeof window.CxestyFestivals.launchNewYearShow === "function") {
+      window.CxestyFestivals.launchNewYearShow(true);
     }
   });
 
@@ -648,9 +875,25 @@
 
   window.addEventListener("hashchange", checkSpecialHashes);
 
+  function maybeAutoLoadFestivals() {
+    if (window.CxestyFestivals && !window.CxestyFestivals.__isProxy) return;
+    const active = getFestActive();
+    const bj = getBeijingDate();
+    const nearNye = bj.month === 12 && bj.day === 31 && bj.hours === 23 && bj.minutes >= 50;
+    if (!active && !nearNye) return;
+    const kick = () => loadModule("festivals").catch(() => {});
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(kick, { timeout: 1200 });
+    } else {
+      setTimeout(kick, 180);
+    }
+  }
+
   function initCoreDom() {
     injectShadowFooter();
     syncSbClockWhisper();
+    syncFestivalEntryUi();
+    maybeAutoLoadFestivals();
     if (location.hash) {
       setTimeout(checkSpecialHashes, 120);
     }
@@ -665,6 +908,7 @@
   window.addEventListener("cxesty:lang-change", () => {
     injectShadowFooter();
     syncSbClockWhisper();
+    if (window.CxestyFestivals && window.CxestyFestivals.__isProxy) syncFestivalEntryUi();
   });
 
   window.CxestyCore = {

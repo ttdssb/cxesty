@@ -7,7 +7,7 @@
   "use strict";
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "50";
+  const VER = (core && core.version) || "51";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
@@ -205,8 +205,7 @@
     btn.setAttribute("aria-label", a11yLabel);
   }
 
-  function applyMode(mode, silent) {
-    const valid = MODES.includes(mode) ? mode : "macchiato";
+  function commitMode(valid, silent) {
     document.documentElement.dataset.mode = valid;
     try {
       if (valid === "komari") localStorage.removeItem("cxesty_mode");
@@ -226,6 +225,76 @@
           : t(`主题已切换: ${MODE_LABELS[valid]}`, `Theme switched: ${MODE_LABELS[valid]}`)
       );
     }
+  }
+
+  function applyMode(mode, silent, originCoords) {
+    const valid = MODES.includes(mode) ? mode : "macchiato";
+    const curMode = document.documentElement.dataset.mode || "macchiato";
+    const reduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    if (
+      silent ||
+      reduced ||
+      valid === curMode ||
+      typeof document.startViewTransition !== "function" ||
+      document.documentElement.classList.contains("vt-nav")
+    ) {
+      commitMode(valid, silent);
+      return;
+    }
+
+    let ox = window.innerWidth - 52;
+    let oy = 27;
+    if (originCoords && Number.isFinite(originCoords.x) && Number.isFinite(originCoords.y)) {
+      ox = originCoords.x;
+      oy = originCoords.y;
+    } else {
+      const mBtn = document.getElementById("btn-mode");
+      if (mBtn) {
+        const r = mBtn.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          ox = r.left + r.width * 0.5;
+          oy = r.top + r.height * 0.5;
+        }
+      }
+    }
+    const endR = Math.hypot(Math.max(ox, window.innerWidth - ox), Math.max(oy, window.innerHeight - oy));
+    const rootEl = document.documentElement;
+    rootEl.classList.add("vt-theme");
+    let vt;
+    try {
+      vt = document.startViewTransition(() => commitMode(valid, silent));
+    } catch (_) {
+      rootEl.classList.remove("vt-theme");
+      commitMode(valid, silent);
+      return;
+    }
+    const clearVtTheme = () => {
+      clearTimeout(window.__cxVtThemeT);
+      rootEl.classList.remove("vt-theme");
+    };
+    clearTimeout(window.__cxVtThemeT);
+    window.__cxVtThemeT = setTimeout(clearVtTheme, 950);
+    vt.ready
+      .then(() => {
+        try {
+          const anim = rootEl.animate(
+            {
+              clipPath: [`circle(0px at ${ox}px ${oy}px)`, `circle(${endR}px at ${ox}px ${oy}px)`],
+            },
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+          if (anim && anim.finished) anim.finished.catch(() => {}).finally(clearVtTheme);
+        } catch (_) {
+          clearVtTheme();
+        }
+      })
+      .catch(clearVtTheme);
+    vt.finished.catch(() => {}).finally(clearVtTheme);
   }
 
   function toggleCrt(force, silent) {
@@ -320,10 +389,11 @@
 
   const btnMode = document.getElementById("btn-mode");
   if (btnMode) {
-    btnMode.addEventListener("click", () => {
+    btnMode.addEventListener("click", (e) => {
       const cur = document.documentElement.dataset.mode || "macchiato";
       const next = MODES[(MODES.indexOf(cur) + 1) % MODES.length];
-      applyMode(next);
+      const coords = e && (e.clientX > 0 || e.clientY > 0) ? { x: e.clientX, y: e.clientY } : null;
+      applyMode(next, false, coords);
     });
   }
 
@@ -396,6 +466,15 @@
     const sCtx = scopeCtxRef;
     sCtx.clearRect(0, 0, w, h);
 
+    const ap =
+      !(reducedMotionMq && reducedMotionMq.matches) &&
+      window.CxestyAudioPulse &&
+      typeof window.CxestyAudioPulse.sample === "function"
+        ? window.CxestyAudioPulse.sample(performance.now())
+        : null;
+    const audioLive = Boolean(ap && ap.active);
+    const effBoost = audioLive ? Math.min(1.6, scopeBoost + ap.bass * 1.15) : scopeBoost;
+
     sCtx.strokeStyle = "rgba(183, 189, 248, 0.14)";
     sCtx.beginPath();
     sCtx.moveTo(0, h / 2);
@@ -403,22 +482,39 @@
     sCtx.stroke();
 
     sCtx.strokeStyle = "#8bd5ca";
-    sCtx.lineWidth = 1.6;
+    sCtx.lineWidth = audioLive ? 1.8 : 1.6;
     sCtx.beginPath();
     for (let x = 0; x <= w; x += 3) {
-      const env = Math.sin((x / w) * Math.PI);
-      const y = h / 2 + Math.sin(x * 0.08 + scopePhase) * (5 + scopeBoost * 9) * env;
+      const u = x / w;
+      const env = Math.sin(u * Math.PI);
+      let y;
+      if (audioLive) {
+        const bi = Math.min(23, Math.floor(u * 23));
+        const spec = (ap.bins[bi] || 0) * (h * 0.42);
+        const carrier = Math.sin(x * 0.11 + scopePhase * 1.15);
+        y = h / 2 + (carrier * (4 + spec) + Math.sin(x * 0.05 + scopePhase) * effBoost * 4) * env;
+      } else {
+        y = h / 2 + Math.sin(x * 0.08 + scopePhase) * (5 + effBoost * 9) * env;
+      }
       if (x === 0) sCtx.moveTo(x, y);
       else sCtx.lineTo(x, y);
     }
     sCtx.stroke();
 
     sCtx.strokeStyle = "#f5c2e7";
-    sCtx.lineWidth = 1.4;
+    sCtx.lineWidth = audioLive ? 1.6 : 1.4;
     sCtx.beginPath();
     for (let x = 0; x <= w; x += 3) {
-      const env = Math.sin((x / w) * Math.PI);
-      const y = h / 2 + Math.cos(x * 0.11 - scopePhase * 1.25) * (4 + scopeBoost * 7) * env;
+      const u = x / w;
+      const env = Math.sin(u * Math.PI);
+      let y;
+      if (audioLive) {
+        const bi = Math.min(23, 23 - Math.floor(u * 23));
+        const spec = (ap.bins[bi] || 0) * (h * 0.34);
+        y = h / 2 + Math.cos(x * 0.13 - scopePhase * 1.35) * (3 + spec + ap.mid * 5) * env;
+      } else {
+        y = h / 2 + Math.cos(x * 0.11 - scopePhase * 1.25) * (4 + effBoost * 7) * env;
+      }
       if (x === 0) sCtx.moveTo(x, y);
       else sCtx.lineTo(x, y);
     }
@@ -1836,6 +1932,21 @@
   /* ------------------------------------------------------------------------
      9. Delegated Page Widget Click / Key Handlers (Work seamlessly across PJAX)
      ------------------------------------------------------------------------ */
+  document.addEventListener("pointerenter", (e) => {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (a) prefetchLinkElement(a);
+  }, true);
+
+  document.addEventListener("focusin", (e) => {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (a) prefetchLinkElement(a);
+  });
+
+  document.addEventListener("touchstart", (e) => {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (a) prefetchLinkElement(a);
+  }, { passive: true });
+
   document.addEventListener("click", (e) => {
     const tEl = e.target;
     if (!tEl || !tEl.closest) return;
@@ -2574,6 +2685,128 @@
     return false;
   }
 
+  /* Speculative Hover/Focus/Touch HTML Prefetch Cache + 1.5px Nav Hairline + View Transitions */
+  const PREFETCH_MAX = 12;
+  const PREFETCH_TTL_MS = 60000;
+  const htmlPrefetchCache = new Map(); // canonicalKey -> { html, ts }
+  const htmlPrefetchFlight = new Map(); // canonicalKey -> Promise<string>
+  let navBarEl = null;
+  let navBarShowTimer = null;
+  let navBarHideTimer = null;
+
+  function normPageKey(urlObj) {
+    return urlObj.origin + urlObj.pathname.replace(/index\.html$/, "") + urlObj.search;
+  }
+
+  function canSpeculativelyPrefetch() {
+    if (document.hidden || navigator.onLine === false) return false;
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn) {
+      if (conn.saveData) return false;
+      if (typeof conn.effectiveType === "string" && /(?:slow-2g|2g)/i.test(conn.effectiveType)) return false;
+    }
+    return true;
+  }
+
+  function readCachedHtml(key) {
+    const entry = htmlPrefetchCache.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.ts > PREFETCH_TTL_MS) {
+      htmlPrefetchCache.delete(key);
+      return null;
+    }
+    // Refresh LRU order
+    htmlPrefetchCache.delete(key);
+    htmlPrefetchCache.set(key, entry);
+    return entry.html;
+  }
+
+  function writeCachedHtml(key, html) {
+    if (htmlPrefetchCache.has(key)) htmlPrefetchCache.delete(key);
+    htmlPrefetchCache.set(key, { html, ts: Date.now() });
+    if (htmlPrefetchCache.size > PREFETCH_MAX) {
+      const oldestKey = htmlPrefetchCache.keys().next().value;
+      if (oldestKey !== undefined) htmlPrefetchCache.delete(oldestKey);
+    }
+  }
+
+  function fetchPageHtml(destUrl, lowPriority) {
+    const key = normPageKey(destUrl);
+    const cached = readCachedHtml(key);
+    if (cached) return Promise.resolve(cached);
+    if (htmlPrefetchFlight.has(key)) return htmlPrefetchFlight.get(key);
+
+    const opts = {
+      credentials: "same-origin",
+      headers: { Accept: "text/html" },
+    };
+    if (lowPriority) opts.priority = "low";
+
+    const p = fetch(destUrl.href, opts)
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then((html) => {
+        writeCachedHtml(key, html);
+        return html;
+      })
+      .finally(() => {
+        if (htmlPrefetchFlight.get(key) === p) htmlPrefetchFlight.delete(key);
+      });
+
+    htmlPrefetchFlight.set(key, p);
+    return p;
+  }
+
+  function prefetchLinkElement(a) {
+    if (!canSpeculativelyPrefetch() || !isPjaxEligibleLink(a)) return;
+    let dest;
+    try {
+      dest = new URL(a.href, location.href);
+    } catch (_) {
+      return;
+    }
+    const cur = new URL(location.href);
+    if (dest.origin === cur.origin && dest.pathname.replace(/index\.html$/, "") === cur.pathname.replace(/index\.html$/, "")) {
+      return;
+    }
+    fetchPageHtml(dest, true).catch(() => {});
+  }
+
+  function ensureNavBar() {
+    if (navBarEl && navBarEl.isConnected) return navBarEl;
+    navBarEl = document.getElementById("cx-nav-progress");
+    if (!navBarEl) {
+      navBarEl = document.createElement("div");
+      navBarEl.id = "cx-nav-progress";
+      navBarEl.setAttribute("aria-hidden", "true");
+      document.body.appendChild(navBarEl);
+    }
+    return navBarEl;
+  }
+
+  function startNavProgress() {
+    clearTimeout(navBarShowTimer);
+    clearTimeout(navBarHideTimer);
+    navBarShowTimer = setTimeout(() => {
+      const bar = ensureNavBar();
+      bar.classList.remove("is-done");
+      bar.classList.add("is-loading");
+    }, 65);
+  }
+
+  function finishNavProgress() {
+    clearTimeout(navBarShowTimer);
+    clearTimeout(navBarHideTimer);
+    if (!navBarEl || !navBarEl.classList.contains("is-loading")) return;
+    navBarEl.classList.remove("is-loading");
+    navBarEl.classList.add("is-done");
+    navBarHideTimer = setTimeout(() => {
+      if (navBarEl) navBarEl.classList.remove("is-done");
+    }, 260);
+  }
+
   let navSeq = 0;
   async function softNavigate(targetHref, pushState = true) {
     const dest = new URL(targetHref, location.href);
@@ -2601,61 +2834,86 @@
     }
 
     const seq = ++navSeq;
-    const curMain = document.querySelector("main");
-    if (curMain) curMain.style.opacity = "0.45";
+    const key = normPageKey(dest);
+    const isWarm = Boolean(readCachedHtml(key));
+    if (!isWarm) startNavProgress();
 
     try {
-      const res = await fetch(dest.href, {
-        credentials: "same-origin",
-        headers: { Accept: "text/html" },
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const html = await res.text();
+      const html = await fetchPageHtml(dest, false);
       if (seq !== navSeq) return;
 
       const doc = new DOMParser().parseFromString(html, "text/html");
       const newMain = doc.querySelector("main");
       if (!newMain) throw new Error("No <main> in target");
 
-      if (pushState) {
-        history.pushState({ pjax: true }, "", dest.href);
-      }
-      document.title = doc.title || document.title;
+      const applySwap = () => {
+        if (pushState) {
+          history.pushState({ pjax: true }, "", dest.href);
+        }
+        document.title = doc.title || document.title;
 
-      // Sync <main>
-      const liveMain = document.querySelector("main");
-      const importedMain = document.importNode(newMain, true);
-      if (liveMain) liveMain.replaceWith(importedMain);
+        // Sync <main>
+        const liveMain = document.querySelector("main");
+        const importedMain = document.importNode(newMain, true);
+        if (liveMain) liveMain.replaceWith(importedMain);
 
-      // Sync optional .site-footer
-      const newFooter = doc.querySelector("footer.site-footer");
-      const liveFooter = document.querySelector("footer.site-footer");
-      if (newFooter && !liveFooter) {
-        importedMain.insertAdjacentElement("afterend", document.importNode(newFooter, true));
-      } else if (!newFooter && liveFooter) {
-        liveFooter.remove();
-      } else if (newFooter && liveFooter) {
-        liveFooter.replaceWith(document.importNode(newFooter, true));
-      }
+        // Sync optional .site-footer
+        const newFooter = doc.querySelector("footer.site-footer");
+        const liveFooter = document.querySelector("footer.site-footer");
+        if (newFooter && !liveFooter) {
+          importedMain.insertAdjacentElement("afterend", document.importNode(newFooter, true));
+        } else if (!newFooter && liveFooter) {
+          liveFooter.remove();
+        } else if (newFooter && liveFooter) {
+          liveFooter.replaceWith(document.importNode(newFooter, true));
+        }
 
-      // Ensure #diag-modal exists if navigating from a subpage back to home
-      const newDiag = doc.getElementById("diag-modal");
-      if (newDiag && !document.getElementById("diag-modal")) {
-        document.body.appendChild(document.importNode(newDiag, true));
-      }
+        // Ensure #diag-modal exists if navigating from a subpage back to home
+        const newDiag = doc.getElementById("diag-modal");
+        if (newDiag && !document.getElementById("diag-modal")) {
+          document.body.appendChild(document.importNode(newDiag, true));
+        }
 
-      updateActiveNavTab(dest);
-      if (window.CxestyI18n && window.CxestyI18n.applyDom) {
-        window.CxestyI18n.applyDom();
-      }
-      bindPageLocalInputs(false);
+        updateActiveNavTab(dest);
+        if (window.CxestyI18n && window.CxestyI18n.applyDom) {
+          window.CxestyI18n.applyDom();
+        }
+        bindPageLocalInputs(false);
 
-      if (dest.hash) {
-        safeHashScroll(dest.hash, true);
+        if (dest.hash) {
+          safeHashScroll(dest.hash, true);
+        } else {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      };
+
+      const canVt =
+        typeof document.startViewTransition === "function" &&
+        !(reducedMotionMq && reducedMotionMq.matches) &&
+        !document.documentElement.classList.contains("vt-theme");
+
+      if (canVt) {
+        const rootEl = document.documentElement;
+        rootEl.classList.add("vt-nav");
+        const clearVtNav = () => {
+          clearTimeout(window.__cxVtNavT);
+          rootEl.classList.remove("vt-nav");
+        };
+        clearTimeout(window.__cxVtNavT);
+        window.__cxVtNavT = setTimeout(clearVtNav, 700);
+        try {
+          const vt = document.startViewTransition(applySwap);
+          vt.finished.catch(() => {}).finally(clearVtNav);
+        } catch (_) {
+          clearVtNav();
+          applySwap();
+        }
       } else {
-        window.scrollTo({ top: 0, behavior: "instant" });
+        applySwap();
       }
+      finishNavProgress();
     } catch (_) {
+      finishNavProgress();
       location.href = dest.href;
     }
   }
@@ -2677,6 +2935,21 @@
     if (/\.(xml|json|m4a|mp3|webp|png|jpg|jpeg|svg|ico|pdf|zip)$/i.test(url.pathname)) return false;
     return true;
   }
+
+  document.addEventListener("pointerenter", (e) => {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (a) prefetchLinkElement(a);
+  }, true);
+
+  document.addEventListener("focusin", (e) => {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (a) prefetchLinkElement(a);
+  });
+
+  document.addEventListener("touchstart", (e) => {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (a) prefetchLinkElement(a);
+  }, { passive: true });
 
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -3250,8 +3523,26 @@
     );
   }
 
+  let gChordActive = false;
+  let gChordTimer = null;
+  let gHintTimer = null;
+
+  function clearGChord() {
+    gChordActive = false;
+    clearTimeout(gChordTimer);
+    clearTimeout(gHintTimer);
+  }
+
+  function isEditableTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    return Boolean(el.isContentEditable || (el.closest && el.closest("[contenteditable='true']")));
+  }
+
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      clearGChord();
       if (core && typeof core.isHighOverlayOpen === "function") {
         if (core.isHighOverlayOpen("palette")) return;
       } else if (
@@ -3264,7 +3555,11 @@
       e.preventDefault();
       if (paletteModal && paletteModal.classList.contains("open")) closePalette();
       else openPalette();
-    } else if (e.key === "Escape" && !core) {
+      return;
+    }
+
+    if (e.key === "Escape" && !core) {
+      clearGChord();
       if (document.querySelector(".pro-overlay.open, #cxesty-boot.open, #ny-egg-overlay.open, #festival-modal.open")) return;
       if (paletteModal && paletteModal.classList.contains("open")) {
         closePalette();
@@ -3273,6 +3568,52 @@
       } else if (document.documentElement.classList.contains("immersive-wallpaper")) {
         toggleImmersive(false);
       }
+      return;
+    }
+
+    // Power-user Linear/GitHub navigation shortcuts ('/' search, 'g h/p/m/a/g/r' jump)
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isEditableTarget(e.target) || isEditableTarget(document.activeElement)) return;
+    if (paletteModal && paletteModal.classList.contains("open")) return;
+    if (core && typeof core.isHighOverlayOpen === "function" && core.isHighOverlayOpen()) return;
+    if (document.documentElement.classList.contains("immersive-wallpaper")) return;
+
+    const k = e.key.toLowerCase();
+    if (e.key === "/") {
+      clearGChord();
+      e.preventDefault();
+      openPalette();
+      return;
+    }
+
+    if (gChordActive) {
+      const destMap = {
+        h: rel(""),
+        p: rel("posts/"),
+        m: rel("miu/"),
+        a: rel("about/"),
+        g: rel("guestbook/"),
+        r: rel("#projects"),
+      };
+      clearGChord();
+      if (destMap[k]) {
+        e.preventDefault();
+        if (window.CxestyAboutDrawer) window.CxestyAboutDrawer.close();
+        softNavigate(destMap[k], true);
+      }
+      return;
+    }
+
+    if (k === "g" && !e.shiftKey) {
+      gChordActive = true;
+      clearTimeout(gChordTimer);
+      clearTimeout(gHintTimer);
+      gHintTimer = setTimeout(() => {
+        if (gChordActive) {
+          showToast(t("g → h 首页 · r 项目 · p 日志 · m 未寻 · a 关于 · g 留言", "g → h Home · r Repos · p Posts · m Miu · a About · g Guestbook"), 1400);
+        }
+      }, 260);
+      gChordTimer = setTimeout(clearGChord, 950);
     }
   });
 

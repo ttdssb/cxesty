@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v50)
+   CXESTY ON TOP — Classic Catppuccin GRUB2 / UEFI Multi-OS Bootloader (v51)
    - Auto-shows once per 24-hour TTL at homepage root (or ?boot=1)
    - Never blocks shared subpage deep links (/posts/..., /miu/, #beat=, #shadow, #0300)
    - Safe early execution right after core.js (paints immediately!)
@@ -19,7 +19,7 @@
   window.__cxestyBootLoaded = true;
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "50";
+  const VER = (core && core.version) || "51";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;

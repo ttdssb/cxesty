@@ -1671,6 +1671,106 @@
   // Silently preload same-origin 4 KB playlist.json so Next/Prev immediately cycles all 25 tracks!
   loadPlaylistData();
 
+  /* ------------------------------------------------------------------------
+     Zero-GC Live Audio Resonance Bus (window.CxestyAudioPulse)
+     Drives 3D ASCII Core, Space Cabin CRT Oscilloscope & Hero Mini-Scope
+     with real FFT spectrum + adaptive beat detection when audio is active.
+     ------------------------------------------------------------------------ */
+  const pulseBins = new Float32Array(24);
+  const pulseState = {
+    active: false,
+    mode: "idle",
+    bass: 0,
+    mid: 0,
+    high: 0,
+    energy: 0,
+    beat: 0,
+    bins: pulseBins,
+  };
+  let pulseLastMs = -1;
+  let pulseBassAvg = 0.18;
+  let pulseLastBeatMs = -1000;
+
+  function sampleAudioPulse(nowMs) {
+    const tNow = typeof nowMs === "number" ? nowMs : performance.now();
+    if (pulseLastMs >= 0 && tNow - pulseLastMs < 12) return pulseState;
+    pulseLastMs = tNow;
+
+    if (document.hidden || !isAnyPlaying()) {
+      pulseState.active = false;
+      pulseState.mode = "idle";
+      pulseState.bass *= 0.8;
+      pulseState.mid *= 0.8;
+      pulseState.high *= 0.8;
+      pulseState.energy *= 0.8;
+      pulseState.beat *= 0.75;
+      return pulseState;
+    }
+
+    if (isLocalPlaying() && analyser && freqData && !audio.muted) {
+      analyser.getByteFrequencyData(freqData);
+      let bSum = 0;
+      let mSum = 0;
+      let hSum = 0;
+      const n = freqData.length;
+      for (let i = 0; i < 5 && i < n; i++) bSum += freqData[i];
+      for (let i = 5; i < 19 && i < n; i++) mSum += freqData[i];
+      for (let i = 19; i < 43 && i < n; i++) hSum += freqData[i];
+
+      const rawBass = bSum / (5 * 255);
+      const rawMid = mSum / (14 * 255);
+      const rawHigh = hSum / (24 * 255);
+
+      pulseState.bass += (rawBass - pulseState.bass) * (rawBass > pulseState.bass ? 0.42 : 0.18);
+      pulseState.mid += (rawMid - pulseState.mid) * (rawMid > pulseState.mid ? 0.36 : 0.18);
+      pulseState.high += (rawHigh - pulseState.high) * (rawHigh > pulseState.high ? 0.36 : 0.20);
+      pulseState.energy = Math.min(1, pulseState.bass * 0.52 + pulseState.mid * 0.33 + pulseState.high * 0.15);
+
+      pulseBassAvg += (rawBass - pulseBassAvg) * 0.08;
+      if (rawBass > 0.24 && rawBass > pulseBassAvg * 1.16 && tNow - pulseLastBeatMs > 170) {
+        pulseLastBeatMs = tNow;
+        pulseState.beat = Math.min(1, (rawBass - pulseBassAvg) * 3.5 + 0.25);
+      } else {
+        pulseState.beat *= 0.84;
+      }
+
+      for (let i = 0; i < 24; i++) {
+        const idx = Math.min(n - 1, i * 2);
+        const nxt = Math.min(n - 1, idx + 1);
+        const v = ((freqData[idx] || 0) + (freqData[nxt] || 0)) / 510;
+        pulseBins[i] += (v - pulseBins[i]) * 0.36;
+      }
+
+      pulseState.active = true;
+      pulseState.mode = "fft";
+      return pulseState;
+    }
+
+    // Gentle organic rhythm envelope when NetEase cross-origin iframe is playing
+    const sec = tNow * 0.001;
+    const wBass = 0.22 + 0.13 * (0.5 + 0.5 * Math.sin(sec * 3.9));
+    const wMid = 0.18 + 0.10 * (0.5 + 0.5 * Math.cos(sec * 5.2 + 0.8));
+    const wHigh = 0.14 + 0.09 * (0.5 + 0.5 * Math.sin(sec * 7.6 + 1.4));
+    pulseState.bass += (wBass - pulseState.bass) * 0.22;
+    pulseState.mid += (wMid - pulseState.mid) * 0.22;
+    pulseState.high += (wHigh - pulseState.high) * 0.22;
+    pulseState.energy = 0.22 + 0.10 * (0.5 + 0.5 * Math.sin(sec * 3.9));
+    pulseState.beat = Math.sin(sec * 3.9) > 0.96 ? 0.42 : pulseState.beat * 0.82;
+    for (let i = 0; i < 24; i++) {
+      const env = Math.sin(((i + 0.5) / 24) * Math.PI);
+      const target = (0.14 + 0.32 * Math.abs(Math.sin(sec * 3.4 + i * 0.38))) * (0.45 + 0.55 * env);
+      pulseBins[i] += (target - pulseBins[i]) * 0.25;
+    }
+    pulseState.active = true;
+    pulseState.mode = "ambient";
+    return pulseState;
+  }
+
+  window.CxestyAudioPulse = {
+    sample: sampleAudioPulse,
+    isActive: () => Boolean(isAnyPlaying() && !document.hidden),
+  };
+
   window.CxestyVinyl = {
     toggle: togglePlay,
     play: () => {

@@ -41,6 +41,47 @@
 
   const LOGOS = [
     {
+      name: "CXESTY ORBITAL",
+      draw(g, R) {
+        // Signature tilted Catppuccin orbital ring + luminous 4-point star + companion moon
+        g.save();
+        g.rotate(-0.42);
+        const ringGrad = g.createLinearGradient(-R, 0, R, 0);
+        ringGrad.addColorStop(0, "#8bd5ca");
+        ringGrad.addColorStop(0.5, "#c6a0f6");
+        ringGrad.addColorStop(1, "#f5c2e7");
+        g.strokeStyle = ringGrad;
+        g.lineWidth = R * 0.135;
+        g.beginPath();
+        g.ellipse(0, 0, R * 0.94, R * 0.38, 0, 0, Math.PI * 2);
+        g.stroke();
+
+        // Companion orbital satellite node
+        g.fillStyle = "#8bd5ca";
+        g.beginPath();
+        g.arc(R * 0.86, -R * 0.14, R * 0.115, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+
+        // Central 4-point Sakura/Mauve star totem
+        const starGrad = g.createLinearGradient(-R * 0.6, -R * 0.78, R * 0.6, R * 0.78);
+        starGrad.addColorStop(0, "#f5c2e7");
+        starGrad.addColorStop(0.52, "#c6a0f6");
+        starGrad.addColorStop(1, "#8aadf4");
+        g.fillStyle = starGrad;
+        const arm = R * 0.80;
+        const pinch = R * 0.16;
+        g.beginPath();
+        g.moveTo(0, -arm);
+        g.quadraticCurveTo(pinch * 0.35, -pinch * 0.35, arm, 0);
+        g.quadraticCurveTo(pinch * 0.35, pinch * 0.35, 0, arm);
+        g.quadraticCurveTo(-pinch * 0.35, pinch * 0.35, -arm, 0);
+        g.quadraticCurveTo(-pinch * 0.35, -pinch * 0.35, 0, -arm);
+        g.closePath();
+        g.fill();
+      },
+    },
+    {
       name: "ARCH LINUX",
       draw(g, R) {
         g.fillStyle = "#24b0f0";
@@ -617,6 +658,15 @@
   /* ------------------------------------------------------------------------
      5. Physics & Single-Draw-Call WebGL2 / Canvas2D Render Step
      ------------------------------------------------------------------------ */
+  let lastAudioSyncOn = false;
+  let lastAudioBeatT = -10;
+  let audioTintStep = 0;
+  const AUDIO_TINTS = [
+    [0.9608, 0.7608, 0.9059], // Sakura Pink
+    [0.7765, 0.6275, 0.9647], // Mauve
+    [0.5451, 0.8353, 0.7922], // Teal
+  ];
+
   function stepAndPack(dt) {
     elapsedSim += dt;
     switchTimer += dt;
@@ -624,13 +674,40 @@
       switchToLogo(currentLogoIdx + 1, false);
     }
 
+    const ap =
+      !isReducedMotion() && window.CxestyAudioPulse && typeof window.CxestyAudioPulse.sample === "function"
+        ? window.CxestyAudioPulse.sample(performance.now())
+        : null;
+    const audioActive = Boolean(ap && ap.active);
+    if (cardEl && audioActive !== lastAudioSyncOn) {
+      lastAudioSyncOn = audioActive;
+      cardEl.classList.toggle("is-audio-sync", audioActive);
+      const pill = cardEl.querySelector(".ascii-morph-pill");
+      if (pill) pill.textContent = audioActive ? "WEBGL2 · 2100 · ♪" : "WEBGL2 · 2100";
+    }
+    const audioBass = audioActive ? ap.bass : 0;
+    const audioMid = audioActive ? ap.mid : 0;
+    const audioHigh = audioActive ? ap.high : 0;
+    const audioEnergy = audioActive ? ap.energy : 0;
+
     const tSec = elapsedSim;
-    rotY += dt * 0.62;
-    const rotX = Math.sin(tSec * 0.45) * 0.20;
+    rotY += dt * (0.62 + audioEnergy * 0.34);
+    const rotX = Math.sin(tSec * 0.45) * 0.20 + audioBass * 0.05;
     const cosY = Math.cos(rotY);
     const sinY = Math.sin(rotY);
     const cosX = Math.cos(rotX);
     const sinX = Math.sin(rotX);
+
+    if (audioActive && ap.beat > 0.36 && tSec - lastAudioBeatT > 0.32 && pulseStrength < 0.45) {
+      lastAudioBeatT = tSec;
+      const tint = AUDIO_TINTS[audioTintStep % AUDIO_TINTS.length];
+      audioTintStep += 1;
+      pulseR = tint[0];
+      pulseG = tint[1];
+      pulseB = tint[2];
+      pulseStrength = Math.max(pulseStrength, 0.30 + ap.beat * 0.34);
+      pulseWave = 0.0;
+    }
 
     if (dt > 0) {
       const mDamp = Math.exp(-dt * 10.0);
@@ -641,7 +718,7 @@
     const cx = vw * 0.5;
     const minDim = Math.min(vw, vh);
     const cy = vh * (isFullscreen ? 0.49 : 0.485);
-    const scale = minDim * (isFullscreen ? 0.34 : 0.36);
+    const scale = minDim * (isFullscreen ? 0.34 : 0.36) * (1.0 + audioBass * 0.085);
     const fov = 3.2;
     const disturbRadius = Math.max(54, minDim * (isFullscreen ? 0.22 : 0.24));
     const disturbR2 = disturbRadius * disturbRadius;
@@ -726,8 +803,10 @@
         cb[i] += (tgt[to + 5] - cb[i]) * cLerp;
       }
 
-      const x1 = px[i] * cosY + pz[i] * sinY;
-      const z1 = -px[i] * sinY + pz[i] * cosY;
+      const zRipple = audioActive ? Math.sin(Math.hypot(px[i], py[i]) * 5.2 - tSec * 5.0) * audioMid * 0.11 : 0;
+      const pzEff = pz[i] + zRipple;
+      const x1 = px[i] * cosY + pzEff * sinY;
+      const z1 = -px[i] * sinY + pzEff * cosY;
       const y2 = py[i] * cosX - z1 * sinX;
       const z2 = py[i] * sinX + z1 * cosX;
 
@@ -777,7 +856,7 @@
       const waveBand = hasPulse
         ? Math.max(0, 1.0 - Math.abs(Math.hypot(x1, y2) - pulseWave) * 3.1) * pulseStrength
         : 0;
-      const effEnergy = Math.min(1.0, energy[i] + waveBand * 0.65);
+      const effEnergy = Math.min(1.0, energy[i] + waveBand * 0.65 + audioHigh * 0.16);
       const alpha = 0.28 + depthN * 0.72;
       const gIdx =
         effEnergy > 0.55
@@ -844,7 +923,7 @@
       vertData[vo + 3] = gg;
       vertData[vo + 4] = bb;
       vertData[vo + 5] = alpha;
-      vertData[vo + 6] = basePtSize * (0.78 + depthN * 0.42 + effEnergy * 0.25);
+      vertData[vo + 6] = basePtSize * (0.78 + depthN * 0.42 + effEnergy * 0.25 + audioBass * 0.11);
       vertData[vo + 7] = gIdx;
     }
 
@@ -1456,7 +1535,7 @@
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         selectLogo(currentLogoIdx - 1);
-      } else if (e.key >= "1" && e.key <= "8") {
+      } else if (e.key >= "1" && e.key <= "9") {
         selectLogo(parseInt(e.key, 10) - 1);
       }
     });

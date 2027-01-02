@@ -707,7 +707,8 @@
         sbBtn.id = "sb-festival";
         sbBtn.className = "sb-item sb-festival-pill";
         sbBtn.type = "button";
-        sbBtn.addEventListener("click", () => openPicker());
+        if (!window.CxestyCore) sbBtn.addEventListener("click", () => openPicker());
+        sbBtn.dataset.festBound = "1";
         leftGroup.appendChild(sbBtn);
       }
     }
@@ -762,16 +763,18 @@
 
     if (!card.dataset.nyBound) {
       card.dataset.nyBound = "1";
-      card.addEventListener("click", (e) => {
-        e.preventDefault();
-        launchNewYearShow(true);
-      });
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
+      if (!window.CxestyCore) {
+        card.addEventListener("click", (e) => {
           e.preventDefault();
           launchNewYearShow(true);
-        }
-      });
+        });
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            launchNewYearShow(true);
+          }
+        });
+      }
     }
   }
 
@@ -2483,7 +2486,7 @@
 
             <div class="ny-omfetch-grid">
               <div class="ny-mascots">
-                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=50")}" alt="Miu-3250 v5" width="58" height="87">
+                <img class="ny-miu-sprite" id="ny-miu-sprite" src="${rel("assets/img/miu/miu_breach.png?v=51")}" alt="Miu-3250 v5" width="58" height="87">
                 <div class="ny-mascot-side">
                   <pre class="ny-ascii-cat" aria-hidden="true"> /\\_/\\
 ( ^ω^ )

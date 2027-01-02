@@ -903,9 +903,9 @@
     img.addEventListener("load", onAssetLoaded, { once: true });
     try {
       const root = window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
-      img.src = new URL("assets/img/miu/miu_sprite.png?v=50", root).href;
+      img.src = new URL("assets/img/miu/miu_sprite.png?v=51", root).href;
     } catch (_) {
-      img.src = imgUrl("miu/miu_sprite.png?v=50");
+      img.src = imgUrl("miu/miu_sprite.png?v=51");
     }
     miuSpriteImg = img;
   }
@@ -1193,21 +1193,37 @@
   }
 
   function drawWaveformMonitor(dt, t) {
-    graphAcc += dt;
-    if (graphAcc >= 0.11) {
-      graphAcc = 0;
-      graphPhase += 0.48;
-      if (Math.random() < 0.12) {
-        graphSpike = (Math.random() < 0.5 ? 1 : -1) * (0.24 + Math.random() * 0.22);
-      } else {
-        graphSpike *= 0.42;
+    const ap =
+      !reducedMotion && window.CxestyAudioPulse && typeof window.CxestyAudioPulse.sample === "function"
+        ? window.CxestyAudioPulse.sample(performance.now())
+        : null;
+    const audioLive = Boolean(ap && ap.active);
+
+    if (audioLive) {
+      for (let i = 0; i < GRAPH_POINTS; i++) {
+        const targetA = Math.max(0.10, Math.min(0.92, 0.16 + (ap.bins[i] || 0) * 0.74));
+        const mirror = ap.bins[GRAPH_POINTS - 1 - i] || 0;
+        const targetB = Math.max(0.12, Math.min(0.84, 0.18 + mirror * 0.44 + ap.bass * 0.26));
+        graphWaveA[i] += (targetA - graphWaveA[i]) * 0.34;
+        graphWaveB[i] += (targetB - graphWaveB[i]) * 0.28;
       }
-      const nextA = Math.max(0.10, Math.min(0.90, 0.5 + Math.sin(graphPhase) * 0.19 + Math.sin(graphPhase * 2.4) * 0.11 + graphSpike));
-      const nextB = Math.max(0.14, Math.min(0.84, 0.42 + Math.cos(graphPhase * 0.72) * 0.17 + Math.sin(graphPhase * 1.45) * 0.06));
-      graphWaveA.shift();
-      graphWaveA.push(nextA);
-      graphWaveB.shift();
-      graphWaveB.push(nextB);
+    } else {
+      graphAcc += dt;
+      if (graphAcc >= 0.11) {
+        graphAcc = 0;
+        graphPhase += 0.48;
+        if (Math.random() < 0.12) {
+          graphSpike = (Math.random() < 0.5 ? 1 : -1) * (0.24 + Math.random() * 0.22);
+        } else {
+          graphSpike *= 0.42;
+        }
+        const nextA = Math.max(0.10, Math.min(0.90, 0.5 + Math.sin(graphPhase) * 0.19 + Math.sin(graphPhase * 2.4) * 0.11 + graphSpike));
+        const nextB = Math.max(0.14, Math.min(0.84, 0.42 + Math.cos(graphPhase * 0.72) * 0.17 + Math.sin(graphPhase * 1.45) * 0.06));
+        graphWaveA.shift();
+        graphWaveA.push(nextA);
+        graphWaveB.shift();
+        graphWaveB.push(nextB);
+      }
     }
 
     const sx = 857, sy = 263, sw = 78, sh = 72;
@@ -1227,7 +1243,8 @@
     ctx.fillRect(860, 267, 2, 63);
     ctx.fillRect(860, 328, 69, 2);
 
-    const sweepX = 861 + Math.floor((t * 28) % 68);
+    const sweepSpeed = audioLive ? 28 + ap.energy * 36 : 28;
+    const sweepX = 861 + Math.floor((t * sweepSpeed) % 68);
     ctx.save();
     ctx.translate(sweepX, 0);
     ctx.fillStyle = staticGrads.scopeSweep;
@@ -1242,19 +1259,20 @@
       ptsB.push([px, 326 - graphWaveB[i] * 52]);
     }
 
-    drawPixelPolyline(ptsB, "rgba(148, 162, 255, 0.58)", 1);
+    drawPixelPolyline(ptsB, audioLive ? "rgba(245, 194, 231, 0.72)" : "rgba(148, 162, 255, 0.58)", 1);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    drawPixelPolyline(ptsA, "rgba(155, 185, 255, 0.32)", 3);
+    drawPixelPolyline(ptsA, audioLive ? "rgba(139, 213, 202, 0.44)" : "rgba(155, 185, 255, 0.32)", 3);
     ctx.restore();
     drawPixelPolyline(ptsA, "#eef3ff", 2);
 
     const headX = Math.round(ptsA[GRAPH_POINTS - 1][0]);
     const headY = Math.round(ptsA[GRAPH_POINTS - 1][1]);
+    const beatGlow = audioLive && ap.beat > 0.25 ? 1 : 0;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.fillStyle = "rgba(180, 215, 255, 0.45)";
-    ctx.fillRect(headX - 2, headY - 2, 6, 6);
+    ctx.fillStyle = beatGlow ? "rgba(245, 194, 231, 0.72)" : "rgba(180, 215, 255, 0.45)";
+    ctx.fillRect(headX - 2 - beatGlow, headY - 2 - beatGlow, 6 + beatGlow * 2, 6 + beatGlow * 2);
     ctx.restore();
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(headX - 1, headY - 1, 3, 3);

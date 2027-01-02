@@ -1486,8 +1486,122 @@ html.v48-atelier [data-at-page="subpage"] h1.section-title, html.v48-atelier [da
   .at-router-presets { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ==========================================================================
+   v51 Sensory Resonance & Native Fluidity
+   - 1.5px Sakura-to-Mauve speculative navigation hairline (#cx-nav-progress)
+   - Native View Transitions API: cross-page <main> glide & circular theme ripple
+   - Live Audio Resonance badge glow on 3D ASCII Core
+   - Below-the-fold home deck content-visibility rendering acceleration
+   ========================================================================== */
+#cx-nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--pink) 0%, var(--mauve) 55%, var(--teal) 100%);
+  box-shadow: 0 0 10px rgba(245, 194, 231, 0.55);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+#cx-nav-progress.is-loading {
+  opacity: 1;
+  transform: scaleX(0.76);
+}
+#cx-nav-progress.is-done {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 0.14s ease-out, opacity 0.22s ease 0.08s;
+}
+
+/* Transient PJAX View Transition on <main> only (topbar, vinyl, miu, wallpaper stay frozen) */
+html.vt-nav main {
+  view-transition-name: cx-page-stage;
+}
+@keyframes cx-vt-stage-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-7px); }
+}
+@keyframes cx-vt-stage-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+::view-transition-old(cx-page-stage) {
+  animation: cx-vt-stage-out 170ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(cx-page-stage) {
+  animation: cx-vt-stage-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Circular Radial Clip-Path Reveal for Theme Mode Switches (Macchiato <-> Latte <-> CRT) */
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.vt-theme::view-transition-old(root) {
+  z-index: 1;
+}
+html.vt-theme::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Live Audio Sync Glow on 3D ASCII Core */
+.ascii-morph-card.is-audio-sync .ascii-live-dot {
+  background: var(--pink);
+  box-shadow: 0 0 10px rgba(245, 194, 231, 0.85);
+}
+.ascii-morph-card.is-audio-sync .ascii-morph-pill {
+  color: var(--pink-text);
+  border-color: rgba(245, 194, 231, 0.42);
+}
+
+/* Lazy-festival lightweight entry pills (so non-festival days skip 45 KB festivals.css cleanly) */
+#sb-festival {
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-radius: 5px;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+#sb-festival.is-active {
+  background: rgba(245, 194, 231, 0.16);
+  color: var(--pink);
+  border: 1px solid rgba(245, 194, 231, 0.32);
+}
+html[data-mode="latte"] #sb-festival.is-active {
+  background: rgba(30, 32, 48, 0.30);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.tele-ny-badge {
+  color: var(--yellow);
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+html[data-mode="latte"] .tele-ny-badge {
+  color: #9a5a05;
+}
+
+/* Below-the-fold home deck rendering acceleration (zero layout shift, faster paint) */
+body[data-at-page="home"] #posts,
+body[data-at-page="home"] #miu-showcase,
+body[data-at-page="home"] #cinema,
+body[data-at-page="home"] #pulse,
+body[data-at-page="home"] #setup {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v45-motion #space-canvas { translate: 0 0 !important; transform: none !important; }
   .v45-motion .v45-reveal { opacity: 1 !important; translate: 0 0 !important; transition: none !important; }
   .ascii-live-dot, .at-lan-pkt, .at-dict-cursor { animation: none !important; }
+  ::view-transition-old(cx-page-stage),
+  ::view-transition-new(cx-page-stage) { animation: none !important; }
 }
