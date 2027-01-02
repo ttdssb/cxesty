@@ -1598,10 +1598,39 @@ body[data-at-page="home"] #setup {
   contain-intrinsic-size: auto 520px;
 }
 
+/* Gliding Topbar Active Indicator (Homepage ScrollSpy + PJAX) */
+.v48-atelier .topbar .nav-tabs {
+  position: relative;
+}
+.v48-atelier .topbar .nav-tabs.has-glide .nav-tab.active::after {
+  opacity: 0;
+}
+.nav-glide-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1.5px;
+  background: var(--at-accent, var(--pink));
+  box-shadow: 0 0 8px rgba(245, 194, 231, 0.45);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  will-change: transform;
+}
+.nav-glide-indicator.is-visible {
+  opacity: 1;
+}
+.nav-glide-indicator.no-anim {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v45-motion #space-canvas { translate: 0 0 !important; transform: none !important; }
   .v45-motion .v45-reveal { opacity: 1 !important; translate: 0 0 !important; transition: none !important; }
   .ascii-live-dot, .at-lan-pkt, .at-dict-cursor { animation: none !important; }
+  .nav-glide-indicator { transition: none !important; }
   ::view-transition-old(cx-page-stage),
   ::view-transition-new(cx-page-stage) { animation: none !important; }
 }

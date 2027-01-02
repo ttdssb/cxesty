@@ -7,7 +7,7 @@
   "use strict";
 
   const core = window.CxestyCore || null;
-  const VER = (core && core.version) || "51";
+  const VER = (core && core.version) || "52";
   const basePath = (document.body && document.body.dataset.base) || ".";
   const siteRoot = (core && core.siteRoot) || window.CxestyRoot || new URL(basePath === "." ? "./" : `${basePath}/`, location.href).href;
   window.CxestyRoot = siteRoot;
@@ -2568,19 +2568,47 @@
   }
   normalizePersistentLinks();
 
-  function updateActiveNavTab(urlObj) {
-    const rootPath = siteRootUrl.pathname.replace(/\/$/, "");
-    let sub = urlObj.pathname;
-    if (rootPath && sub.startsWith(rootPath)) sub = sub.slice(rootPath.length);
-    sub = sub.replace(/index\.html$/, "");
+  let lastActiveNavSection = "";
+  let scrollSpyLockUntil = 0;
+  let navGlideEl = null;
 
-    let section = "home";
-    if (sub.startsWith("/posts")) section = "posts";
-    else if (sub.startsWith("/guestbook")) section = "guestbook";
-    else if (sub.startsWith("/miu")) section = "miu";
-    else if (sub.startsWith("/about")) section = "about";
-    else if (urlObj.hash === "#projects") section = "projects";
-    else if (urlObj.hash === "#cinema") section = "cinema";
+  function syncNavGlideIndicator(immediate) {
+    const nav = document.querySelector(".topbar .nav-tabs");
+    if (!nav) return;
+    if (!navGlideEl || !nav.contains(navGlideEl)) {
+      navGlideEl = nav.querySelector(".nav-glide-indicator");
+      if (!navGlideEl) {
+        navGlideEl = document.createElement("span");
+        navGlideEl.className = "nav-glide-indicator";
+        navGlideEl.setAttribute("aria-hidden", "true");
+        nav.appendChild(navGlideEl);
+      }
+      nav.classList.add("has-glide");
+    }
+    const active = nav.querySelector(".nav-tab.active");
+    if (!active) {
+      navGlideEl.classList.remove("is-visible");
+      return;
+    }
+    const cs = window.getComputedStyle ? getComputedStyle(active) : null;
+    const padL = cs ? parseFloat(cs.paddingLeft) || 0 : 12;
+    const padR = cs ? parseFloat(cs.paddingRight) || 0 : 12;
+    const base = active.offsetParent === nav ? 0 : nav.offsetLeft;
+    const x = active.offsetLeft - base + padL;
+    const w = Math.max(12, active.offsetWidth - padL - padR);
+    if (immediate) navGlideEl.classList.add("no-anim");
+    navGlideEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scaleX(${w.toFixed(1)})`;
+    navGlideEl.classList.add("is-visible");
+    if (immediate) {
+      void navGlideEl.offsetWidth;
+      navGlideEl.classList.remove("no-anim");
+    }
+  }
+
+  function setActiveNavSection(section, immediate) {
+    if (!section) section = "home";
+    const changed = section !== lastActiveNavSection;
+    lastActiveNavSection = section;
 
     document.querySelectorAll(".topbar .nav-tab").forEach((tab) => {
       const text = (tab.textContent || "").toLowerCase();
@@ -2596,7 +2624,76 @@
     document.querySelectorAll(".topbar .gb-top-pill").forEach((pill) => {
       pill.classList.toggle("active", section === "guestbook");
     });
-    revealActiveNavTab();
+    if (changed || immediate) {
+      revealActiveNavTab();
+      syncNavGlideIndicator(Boolean(immediate));
+    }
+  }
+
+  function updateActiveNavTab(urlObj, immediate) {
+    const rootPath = siteRootUrl.pathname.replace(/\/$/, "");
+    let sub = urlObj.pathname;
+    if (rootPath && sub.startsWith(rootPath)) sub = sub.slice(rootPath.length);
+    sub = sub.replace(/index\.html$/, "");
+
+    let section = "home";
+    if (sub.startsWith("/posts")) section = "posts";
+    else if (sub.startsWith("/guestbook")) section = "guestbook";
+    else if (sub.startsWith("/miu")) section = "miu";
+    else if (sub.startsWith("/about")) section = "about";
+    else if (urlObj.hash === "#projects") section = "projects";
+    else if (urlObj.hash === "#posts") section = "posts";
+    else if (urlObj.hash === "#miu-showcase") section = "miu";
+    else if (urlObj.hash === "#cinema") section = "cinema";
+    else if (urlObj.hash === "#pulse" || urlObj.hash === "#setup") section = "about";
+
+    setActiveNavSection(section, immediate);
+  }
+
+  // Homepage ScrollSpy: keeps topbar active tab & gliding hairline synced with scroll position
+  const HOME_SPY_SECTIONS = [
+    { id: "hero", section: "home" },
+    { id: "projects", section: "projects" },
+    { id: "posts", section: "posts" },
+    { id: "miu-showcase", section: "miu" },
+    { id: "cinema", section: "cinema" },
+    { id: "pulse", section: "about" },
+    { id: "setup", section: "about" },
+  ];
+  let navSpyRaf = 0;
+
+  function syncHomeNavScrollSpy(force) {
+    if (!force && performance.now() < scrollSpyLockUntil) return;
+    if (!document.getElementById("hero") || !document.getElementById("projects")) return;
+
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const docEl = document.documentElement;
+    const maxScroll = Math.max(0, (docEl ? docEl.scrollHeight : 0) - window.innerHeight);
+
+    let matched = "home";
+    if (scrollY < 48) {
+      matched = "home";
+    } else if (maxScroll > 120 && scrollY >= maxScroll - 28) {
+      matched = "about";
+    } else {
+      const probeY = Math.max(100, Math.min(280, window.innerHeight * 0.32));
+      for (let i = 0; i < HOME_SPY_SECTIONS.length; i++) {
+        const entry = HOME_SPY_SECTIONS[i];
+        const el = document.getElementById(entry.id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if (top <= probeY) matched = entry.section;
+      }
+    }
+    setActiveNavSection(matched, false);
+  }
+
+  function scheduleHomeNavSpy() {
+    if (navSpyRaf) return;
+    navSpyRaf = requestAnimationFrame(() => {
+      navSpyRaf = 0;
+      syncHomeNavScrollSpy(false);
+    });
   }
 
   // v20: horizontally scrollable nav tabs -> edge fade cues + keep active tab in view
@@ -2623,8 +2720,31 @@
     const nav = document.querySelector(".topbar .nav-tabs");
     if (!nav) return;
     nav.addEventListener("scroll", syncNavOverflow, { passive: true });
-    window.addEventListener("resize", syncNavOverflow, { passive: true });
-    window.addEventListener("cxesty:lang-change", () => requestAnimationFrame(syncNavOverflow));
+    window.addEventListener("scroll", scheduleHomeNavSpy, { passive: true });
+    window.addEventListener(
+      "resize",
+      () => {
+        syncNavOverflow();
+        syncNavGlideIndicator(true);
+        scheduleHomeNavSpy();
+      },
+      { passive: true }
+    );
+    window.addEventListener("cxesty:lang-change", () =>
+      requestAnimationFrame(() => {
+        syncNavOverflow();
+        syncNavGlideIndicator(true);
+      })
+    );
+    window.addEventListener("cxesty:page-ready", () =>
+      requestAnimationFrame(() => {
+        syncNavGlideIndicator(false);
+        if (window.scrollY > 48) syncHomeNavScrollSpy(false);
+      })
+    );
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => syncNavGlideIndicator(true)).catch(() => {});
+    }
     revealActiveNavTab();
   })();
 
@@ -2817,6 +2937,7 @@
       if (pushState && dest.hash !== cur.hash) {
         history.pushState({ pjax: true }, "", dest.href);
       }
+      scrollSpyLockUntil = performance.now() + 750;
       if (dest.hash) {
         safeHashScroll(dest.hash, false);
       } else {
@@ -3619,7 +3740,8 @@
 
   // Initial page bindings
   bindPageLocalInputs(true);
-  updateActiveNavTab(new URL(location.href));
+  updateActiveNavTab(new URL(location.href), true);
+  if (window.scrollY > 48) syncHomeNavScrollSpy(true);
 
   window.addEventListener("cxesty:lang-change", () => {
     const curMode = document.documentElement.dataset.mode || "macchiato";
