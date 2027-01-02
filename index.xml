@@ -2,45 +2,45 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>CXESTY ON TOP</title>
-    <link>https://ttdssb.github.io/cxesty/</link>
+    <link>https://cxesty.is-a.dev/</link>
     <description>Cxesty (TTDSSB) 的个人轨道空间站 — Catppuccin Macchiato 终端美学、随笔思考与开源工具日志。</description>
     <language>zh-CN</language>
     <pubDate>Tue, 29 Dec 2026 11:50:00 +0800</pubDate>
-    <lastBuildDate>Tue, 29 Dec 2026 11:50:00 +0800</lastBuildDate>
-    <atom:link href="https://ttdssb.github.io/cxesty/index.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>Sat, 02 Jan 2027 22:35:00 +0800</lastBuildDate>
+    <atom:link href="https://cxesty.is-a.dev/index.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>主体性的光辉：在热寂中逆熵而行</title>
-      <link>https://ttdssb.github.io/cxesty/posts/subjectivity-and-negentropy/</link>
+      <link>https://cxesty.is-a.dev/posts/subjectivity-and-negentropy/</link>
       <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
-      <guid>https://ttdssb.github.io/cxesty/posts/subjectivity-and-negentropy/</guid>
+      <guid>https://cxesty.is-a.dev/posts/subjectivity-and-negentropy/</guid>
       <description>人生不只是一条路线，它有很多的分支，甚至不是一个平面。摒弃外部规训、唤醒主体性的光辉，以微小的力量在热寂中逆熵而行。</description>
     </item>
     <item>
       <title>My First Post</title>
-      <link>https://ttdssb.github.io/cxesty/posts/my-first-post/</link>
+      <link>https://cxesty.is-a.dev/posts/my-first-post/</link>
       <pubDate>Sat, 25 Jul 2026 00:21:56 +0800</pubDate>
-      <guid>https://ttdssb.github.io/cxesty/posts/my-first-post/</guid>
+      <guid>https://cxesty.is-a.dev/posts/my-first-post/</guid>
       <description>喵喵喵喵喵 喵喵喵喵喵 喵喵喵喵喵 — 轨道空间站的第一条喵星测试广播。</description>
     </item>
     <item>
       <title>超越、退化与语言的重力：谈异化与理想主义</title>
-      <link>https://ttdssb.github.io/cxesty/posts/beyond-and-alienation/</link>
+      <link>https://cxesty.is-a.dev/posts/beyond-and-alienation/</link>
       <pubDate>Fri, 12 Jun 2026 11:05:00 +0800</pubDate>
-      <guid>https://ttdssb.github.io/cxesty/posts/beyond-and-alienation/</guid>
+      <guid>https://cxesty.is-a.dev/posts/beyond-and-alienation/</guid>
       <description>理想主义者在社会异化中分化出的“beyond”与“back and depression”，以及语言的重力如何让空中阁楼落地为作品。</description>
     </item>
     <item>
       <title>第一缕阳光与锚点</title>
-      <link>https://ttdssb.github.io/cxesty/posts/first-ray-and-anchor/</link>
+      <link>https://cxesty.is-a.dev/posts/first-ray-and-anchor/</link>
       <pubDate>Thu, 28 May 2026 19:59:00 +0800</pubDate>
-      <guid>https://ttdssb.github.io/cxesty/posts/first-ray-and-anchor/</guid>
+      <guid>https://cxesty.is-a.dev/posts/first-ray-and-anchor/</guid>
       <description>我们的感受从来不是对事物本身的直接反应，而是对“关系”的反应。世间很多烦恼，并非事情本身有多糟，而是我们的锚点发生了变化。</description>
     </item>
     <item>
       <title>学校教育、从众与“我是谁”</title>
-      <link>https://ttdssb.github.io/cxesty/posts/school-and-conformity/</link>
+      <link>https://cxesty.is-a.dev/posts/school-and-conformity/</link>
       <pubDate>Fri, 02 May 2025 00:00:00 +0800</pubDate>
-      <guid>https://ttdssb.github.io/cxesty/posts/school-and-conformity/</guid>
+      <guid>https://cxesty.is-a.dev/posts/school-and-conformity/</guid>
       <description>关于服从性教育、模板化的作文与阅读理解，以及当固有的人生地图失效后重新审视“who is you?”。</description>
     </item>
   </channel>

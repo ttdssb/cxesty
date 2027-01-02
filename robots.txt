@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ttdssb.github.io/cxesty/sitemap.xml
+Sitemap: https://cxesty.is-a.dev/sitemap.xml

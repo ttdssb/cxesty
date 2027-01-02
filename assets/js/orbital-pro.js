@@ -107,7 +107,44 @@
           });
     searchLoadPromise = req
       .then((data) => {
-        searchIndex = Array.isArray(data) ? data : [];
+        if (Array.isArray(data)) {
+          searchIndex = data;
+        } else if (data && typeof data === "object") {
+          const flat = [];
+          (Array.isArray(data.essays) ? data.essays : []).forEach((e) => {
+            flat.push({
+              type: "post",
+              titleZh: e.title || "",
+              titleEn: e.titleEn || e.title || "",
+              url: e.url || "",
+              tags: Array.isArray(e.tags) ? e.tags : [],
+              text: e.body || "",
+            });
+          });
+          (Array.isArray(data.projects) ? data.projects : []).forEach((p) => {
+            flat.push({
+              type: "project",
+              titleZh: p.name || "",
+              titleEn: p.nameEn || p.name || "",
+              url: "#projects",
+              tags: Array.isArray(p.tags) ? p.tags : [],
+              text: `${p.desc || ""} ${p.descEn || ""} ${p.repo || ""} ${p.lang || ""}`,
+            });
+          });
+          (Array.isArray(data.pages) ? data.pages : []).forEach((pg) => {
+            flat.push({
+              type: pg.id === "miu" ? "miu" : "page",
+              titleZh: pg.title || "",
+              titleEn: pg.titleEn || pg.title || "",
+              url: pg.url || "",
+              tags: Array.isArray(pg.tags) ? pg.tags : [],
+              text: `${pg.desc || ""} ${pg.descEn || ""}`,
+            });
+          });
+          searchIndex = flat;
+        } else {
+          searchIndex = [];
+        }
         return searchIndex;
       })
       .catch(() => {

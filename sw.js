@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CXESTY ON TOP — China-Resilient Service Worker (v49)
+   CXESTY ON TOP — China-Resilient Service Worker (v50)
    - Slim PRECACHE (<= 700 KB): core shell, core eager CSS, critical boot JS, playlist.json & icons
    - Versioned static assets (?v=N): Cache-First (caches lazy modules on first use)
    - HTML navigations & unversioned JSON: Fast Network-First w/ AbortController
@@ -7,22 +7,20 @@
    - Unversioned images / manifest: Stale-While-Revalidate (with waitUntil)
    - REDLINE: Always bypasses .m4a / .mp3 and HTTP Range requests natively!
    ========================================================================== */
-const CACHE_NAME = "cxesty-orbital-v49";
+const CACHE_NAME = "cxesty-orbital-v50";
 const PRECACHE = [
   "./",
   "./manifest.webmanifest",
-  "./favicon.png?v=49",
-  "./icon-192.png?v=49",
-  "./assets/css/main.css?v=49",
-  "./assets/css/plus.css?v=49",
-  "./assets/css/miu.css?v=49",
-  "./assets/css/miu-v5-upgrade.css?v=49",
-  "./assets/css/boot.css?v=49",
-  "./assets/js/core.js?v=49",
-  "./assets/js/bootloader.js?v=49",
-  "./assets/js/i18n.js?v=49",
-  "./assets/js/station-plus.js?v=49",
-  "./assets/js/app.js?v=49",
+  "./favicon.png?v=50",
+  "./icon-192.png?v=50",
+  "./assets/css/main.css?v=50",
+  "./assets/css/plus.css?v=50",
+  "./assets/css/miu.css?v=50",
+  "./assets/js/core.js?v=50",
+  "./assets/js/bootloader.js?v=50",
+  "./assets/js/i18n.js?v=50",
+  "./assets/js/station-plus.js?v=50",
+  "./assets/js/app.js?v=50",
   "./assets/data/playlist.json",
 ];
 

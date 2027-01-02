@@ -530,7 +530,7 @@
     g.fillStyle = "#939ab7";
     g.font = "600 15px Consolas, monospace";
     g.fillText(`ISSUED: ${stamp}`, 56, 434);
-    g.fillText(`SERIAL: #${serial}   ·   ttdssb.github.io/cxesty`, 56, 462);
+    g.fillText(`SERIAL: #${serial}   ·   cxesty.is-a.dev`, 56, 462);
 
     // Stylized barcode on bottom right
     g.fillStyle = "#cad3f5";
